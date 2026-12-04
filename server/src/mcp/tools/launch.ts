@@ -7,6 +7,7 @@ import { killSucceeded } from '../../launch/mpLauncher.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
 import { CLIENTS_INPUT, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import { ROLE_INPUT } from './play.js';
+import { attachGameDialogs } from '../../tiler/tilerService.js';
 
 const AUTO_SLOT_INPUT = z
   .boolean()
@@ -56,9 +57,10 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         deps.session.abortController.signal,
         extra?.signal,
       );
+      const callStartedAt = Date.now();
       try {
         const res = await deps.launcher.launch({ ...args, signal: combined.signal });
-        return jsonContent(res);
+        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt));
       } finally {
         combined.dispose();
         acquired.lease.release();
@@ -134,9 +136,10 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         deps.session.abortController.signal,
         extra?.signal,
       );
+      const callStartedAt = Date.now();
       try {
         const res = await deps.mpLauncher.launchMp(args, combined.signal);
-        return jsonContent(res);
+        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt));
       } finally {
         combined.dispose();
         acquired.lease.release();

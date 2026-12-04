@@ -37,7 +37,7 @@
     "windowWidth": 1600,
     "windowHeight": 900
   },
-  "windowTiler": { "enabled": true, "stacks": [], "focusGuard": true },
+  "windowTiler": { "enabled": true, "stacks": [], "focusGuard": true, "dismissDialogs": true },
   "exec": { "defaultTimeoutMs": 5000, "maxCodeBytes": 131072 },
   "capture": { "dir": "", "keepMax": 100 },
   "mcp": {

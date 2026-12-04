@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  resolveServerImage,
   resolveStacksRoot,
   resolveStateDir,
   resolveWebRoot,
@@ -14,6 +15,7 @@ import { defaultStackContext } from './stack/stackContext.js';
 import { createStackBundle } from './stack/stackRuntime.js';
 import { StackRegistry } from './stack/stackRegistry.js';
 import { WindowTilerService } from './tiler/tilerService.js';
+import { SERVER_IMAGE_CANDIDATES } from './armaImages.js';
 import { log } from './log.js';
 
 export { deriveExpectedMachines } from './stack/stackRuntime.js';
@@ -82,15 +84,19 @@ export async function startSharedRuntime(
   }
   await stacks.loadPersisted();
 
-  // 게임 창 4분할과 포커스 가드는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
+  // 게임 창 4분할, 포커스 가드, 메시지 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
   const tiler =
-    (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard) && process.platform === 'win32'
+    (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard || cfg.windowTiler.dismissDialogs) &&
+    process.platform === 'win32'
       ? new WindowTilerService({
           stacksRoot: resolveStacksRoot(cfg),
           stacks: cfg.windowTiler.stacks,
           tile: cfg.windowTiler.enabled,
           aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
           focusGuard: cfg.windowTiler.focusGuard,
+          dismissDialogs: cfg.windowTiler.dismissDialogs,
+          // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
+          serverImages: [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))],
           stateFile: path.join(resolveStateDir(cfg), 'window-tiler.json'),
         })
       : null;

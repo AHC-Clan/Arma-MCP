@@ -308,8 +308,51 @@ daemon 은 앞에 없는 창 모드 게임에 `WM_ACTIVATE(WA_INACTIVE)` 를 보
   앞 창이 바뀌면 다른 게임의 활성 처리가 바꾼 값일 수 있어 지켜보기를 그만둔다.
 - Windows 의 앞 창과 포커스는 바꾸지 않고, 키와 마우스 입력도 보내지 않는다. 사람이나 도구가 게임을 앞으로 가져오면 그 게임은 키를 받는다.
 - 뒤에 있는 창 모드 게임은 비활성이 되어 `-noPause` 로도 약 60 FPS 로 묶인다. 표시가 켜진 채 뒤에 있던 창은 그보다 빨리 그렸다.
-- `enabled` 가 `false` 여도 `focusGuard` 가 `true` 면 같은 헬퍼가 돌고 창은 옮기지 않는다. 둘 다 끄면 헬퍼를 띄우지 않는다.
+- `enabled` 가 `false` 여도 `focusGuard` 가 `true` 면 같은 헬퍼가 돌고 창은 옮기지 않는다.
+  `enabled`, `focusGuard`, `dismissDialogs`(아래)를 모두 끄면 헬퍼를 띄우지 않는다.
 - 알림은 daemon 로그의 `[tiler] 포커스 가드:` 줄로 본다. 게임마다 처음 한 번만 남기고, 처리하지 못한 까닭이 뜻밖이면 경고를 남긴다.
+
+### 게임 메시지 창
+
+Arma 는 시작 화면(애드온 초기화)에서 경고를 Windows 메시지 창으로 띄우고, 누를 때까지 로딩을 멈춘다.
+클라와 전용 서버가 모두 그렇다. 흔한 예는 모드 목록에 빠진 의존 모드다.
+
+```text
+Addon 'ampv_c_lk' requires addon 'rhsusf_c_heavyweapons'
+```
+
+daemon 은 자기가 띄운 클라와 전용 서버에 뜬 메시지 창을 알아보고, 버튼이 하나뿐이면 눌러 닫는다.
+
+```json
+{ "windowTiler": { "enabled": true, "stacks": [], "focusGuard": true, "dismissDialogs": true } }
+```
+
+- 대상은 daemon 이 띄운 클라와 전용 서버, `-profiles` 가 `stacks.root` 아래인 클라와 서버다(`stacks` 패턴은 창 4분할과 같다).
+  사람이 직접 띄운 게임과 서버(외부 프로세스 관리자가 띄운 운영 서버 포함)의 창은 건드리지 않는다. 서버 창은 칸에 놓지 않는다.
+  서버 이미지는 `mp.serverExePath` 의 이름과 알려진 서버 이미지(`arma3server_x64.exe`, `arma3serverprofiling_x64.exe`, `arma3server.exe`)다.
+- 창 헬퍼가 게임 프로세스의 대화 상자 창(`#32770`)에서 제목, 본문, 버튼을 읽는다.
+  Arma 의 시작 화면 창도 같은 클래스다(제목 표시줄 없음, 글 없는 버튼 10개). 그래서 메시지 창 모양인 창만 다룬다.
+  제목 표시줄이 있고, 본문 컨트롤(`Static`, id `0xFFFF`)이 있고, 버튼이 1~4개이며 모두 표준 id(1~11)인 창이다.
+  모양은 메시지를 보내지 않는 호출로만 본다. 메시지 창이면 다른 프로세스의 컨트롤 글이라 `WM_GETTEXT` 를 200 ms 시간 제한으로 보낸다.
+  창이 떠 있는 동안 게임 스레드는 그 창의 메시지 루프를 돌아 바로 답한다.
+- 버튼이 하나(확인)인 창만 누른다. 그 버튼을 누른 것과 같은 `WM_COMMAND` 를 창에 게시한다.
+  앞 창, 포커스, 마우스, 키보드는 건드리지 않는다. 그래서 창이 뒤에 있거나 사람이 다른 창에서 일하는 중이어도 된다.
+  본문을 읽은 관찰에 바로 누르므로 창은 0.5초 안팎으로 보였다 사라진다. 본문을 못 읽으면 1초 기다린 뒤 누른다.
+  안 닫히면 1.5초마다 다시 눌러 4번까지 한다.
+- 버튼이 둘 이상인 창은 고르는 일이라 누르지 않는다. `dismissDialogs: false` 면 어떤 창도 누르지 않는다.
+  이때 창은 열린 채 남고 게임은 거기서 멈춘다. 한 게임에서 100개를 넘게 누르면 그 뒤 창도 누르지 않는다.
+- 본 창은 누르든 안 누르든 기록한다. `arma_status` 의 `gameDialogs` 와 `hints`, `arma_play`, `arma_launch`, `arma_launch_mp`
+  결과의 `gameDialogs` 와 `warnings` 에 나온다([툴 레퍼런스](tools.md#arma_status--상태)).
+  본문이 `Addon 'a' requires addon 'b'` 꼴이면 `missingAddon` 에 b 가 들어간다. b 가 든 모드를 모드 목록에 넣으면 그 창이 안 뜬다.
+- daemon 이 누르지 않는 창이 열려 있으면 그 스택을 기다리던 호출이 시간 제한까지 기다리지 않고 바로 끝나고 오류에 그 창을 적는다.
+  `arma_play` 의 인게임 대기, `arma_launch_mp`, `arma_launch_server`, `arma_play`(mp)의 서버 부팅과 클라 접속 대기, `arma_status` 의 `waitFor` 가 그렇다.
+- `arma_play` 의 SP 처럼 `-autotest` 로 뜬 클라는 같은 경고를 RPT 에만 남기고 메시지 창을 띄우지 않았다(2.22 실측).
+  mp 클라와 전용 서버는 띄웠다. `arma_launch` 의 미션 없는 실행도 `-autotest` 가 없지만 시험하지 않았다.
+- Arma 에는 이 창을 끄는 실행 인자가 없다. `-noLogs` 는 일부 경고를 줄이지만 RPT 기록도 끈다. daemon 은 RPT 를 증거로 쓰므로 붙이지 않는다.
+  창이 아예 안 뜨게 하려면 원인(빠진 모드)을 고친다.
+- 기록은 daemon 로그의 `[tiler] 메시지 창:` 줄로도 본다. 누르지 않은 까닭과 누르기 실패는 경고로 남는다.
+- `enabled`, `focusGuard`, `dismissDialogs` 가 모두 `false` 면 헬퍼가 돌지 않아 메시지 창을 알아보지도 않는다.
+  누르지 않고 알아보기만 하려면 `dismissDialogs: false` 에 `enabled` 나 `focusGuard` 하나를 켜 둔다.
 
 ## 전용 서버
 

@@ -1,17 +1,27 @@
 // agentSource.ts: 창 타일러가 쓰는 Win32 관찰 헬퍼의 C# 소스.
 //
-// 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
+// 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
 //   stdout: 한 줄에 JSON 하나.
 //     {"t":"snap","area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
 //      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...]}
 //       area 는 주 모니터 작업 영역이고 mons 는 모든 모니터의 작업 영역이다. 칸을 채울 모니터 순서는 데몬이 정한다.
-//       procs 항목 {"pid","start":<시작 시각 epoch ms>,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
-//       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b]}
+//       procs 항목 {"pid","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
+//       procs 는 클라(arma3_x64)와 전용 서버(--server 로 받은 이미지, 없으면 알려진 서버 이미지)다. srv 는 서버 프로세스다.
+//       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
+//       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
+//                  "dlg"?:{...}}
+//       dlg 는 대화 상자 창(#32770)에만 붙는다. {"mb":<메시지 창 모양>,"title","text","btns":[[<컨트롤 id>,<글>],...]}
+//       Arma 의 시작 화면 창도 #32770 이다(제목 표시줄 없음, 글 없는 버튼 10개). 그래서 모양을 본다.
+//       mb 는 제목 표시줄이 있고, 본문 컨트롤(Static, id 0xFFFF)이 있고, 버튼이 1~4개이며 모두 표준 id(1~11)인 창이다.
+//       메시지 창 모양일 때만 컨트롤 글을 읽는다. 그 밖의 창은 text 가 비고 버튼 글도 비어 있다.
+//       text 는 글이 있는 Static 컨트롤을 줄바꿈으로 이은 것이다.
 //     {"t":"moved","h","ok","err"}
+//     {"t":"dismiss","h","ok","why":<안 보낸 까닭, 보냈으면 null>}
 //     {"t":"focus","op":"deact","h","ok","why":<안 보냈거나 처리를 못 본 까닭, 처리됐으면 null>}
 //   stdin: 한 줄에 명령 하나. 창 주인이 pid 일 때만 한다.
 //     "move <hwnd> <pid> <x> <y> <w> <h>" 는 창을 옮긴다.
 //     "deact <hwnd> <pid>" 는 앞 창이 그 프로세스 것이 아니고 마우스 단추가 눌려 있지 않을 때 WM_ACTIVATE(WA_INACTIVE) 를 보낸다.
+//     "dismiss <hwnd> <pid> <id>" 는 그 창이 대화 상자이고 id 버튼이 있을 때 그 버튼을 누른 것과 같은 WM_COMMAND 를 게시한다.
 //     stdin 이 닫히면(데몬이 죽으면) 헬퍼도 끝난다.
 //
 // 좌표계: 매니페스트 없는 exe 는 DPI 를 인식하지 않는다. Arma 도 DPI 를 인식하지 않아 배율이 100% 를 넘으면
@@ -24,6 +34,11 @@
 // 활성 알림은 보내지 않는다. Arma 는 활성 알림마다 화면 보호기 값을 새로 저장해, 겹쳐 보내면 사람이 정한 값을 잃는다.
 // 보내기는 따로 도는 스레드가 한다. 시간 안에 처리되지 않는 창이 관찰과 옮기기를 막지 않는다.
 // 사람 입력은 마우스 왼쪽 버튼과 Win 키를 30 ms 마다 본다. 관찰 사이에 끝나는 짧은 끌기와 Win+방향키 스냅도 잡는다.
+// 다른 프로세스 컨트롤의 글은 GetWindowText 로 못 읽어 WM_GETTEXT 를 SendMessageTimeout(200 ms)으로 보낸다.
+// 메시지 창이 떠 있는 동안 게임 스레드는 그 창의 메시지 루프를 돌아 바로 답한다. 본문을 읽은 창은 다시 묻지 않는다.
+// 모양은 메시지를 보내지 않는 호출(GetClassName, GetDlgCtrlID, GetWindowLong)로만 본다. 로딩 중인 시작 화면에 메시지를 보내면
+// 답을 기다리느라 관찰이 늦어진다.
+// 누르기는 BM_CLICK 이 아니라 WM_COMMAND 게시다. BM_CLICK 은 대화 상자가 활성이 아니면 안 될 수 있고, 활성으로 만들면 포커스를 빼앗는다.
 
 export const TILER_AGENT_CS_SOURCE: string = String.raw`
 using System;
@@ -70,8 +85,19 @@ static class TilerAgent {
   static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint winIni);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint winIni);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h, int id);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", SetLastError = true)] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
+  static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
+  [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
+  static extern IntPtr SendTextMessage(IntPtr h, uint msg, IntPtr w, StringBuilder l, uint flags, uint timeoutMs, out IntPtr result);
 
   const string ExeName = "arma3_x64";
+  // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
+  static readonly List<string> serverExes = new List<string>();
   const int GWL_STYLE = -16;
   const int WS_CAPTION = 0xC00000;
   const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -85,6 +111,11 @@ static class TilerAgent {
   const uint SPI_GETSCREENSAVEACTIVE = 0x10, SPI_SETSCREENSAVEACTIVE = 0x11;
   const int CmdTries = 5;
   const int CmdRetryMs = 2000;
+  const string DialogClass = "#32770";
+  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111;
+  const uint DialogTextTimeoutMs = 200;
+  const int DialogTextMax = 4096;
+  const int MsgBoxTextId = 0xFFFF;
 
   static readonly object outLock = new object();
   static readonly object queueLock = new object();
@@ -107,12 +138,21 @@ static class TilerAgent {
   static DateTime ssBaseUntil = DateTime.MinValue;
   static readonly Dictionary<string, DateTime> cmdNext = new Dictionary<string, DateTime>();
   static readonly HashSet<string> cmdDone = new HashSet<string>();
+  // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
+  static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
+  static readonly HashSet<long> dialogSeen = new HashSet<long>();
 
   static int Main(string[] args) {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
+      if (args[i] == "--server") {
+        string s = args[i + 1].Trim();
+        if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
+        if (s.Length > 0 && !serverExes.Contains(s) && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) serverExes.Add(s);
+      }
     }
+    if (serverExes.Count == 0) serverExes.AddRange(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
     if (tickMs < 50) tickMs = 50;
     // 이 스레드는 DPI 를 인식하지 않게 둔다(매니페스트가 없어 기본도 그렇다). 함수가 없는 옛 Windows 는 넘어간다.
     try { SetThreadDpiAwarenessContext(new IntPtr(-1)); } catch { }
@@ -164,6 +204,7 @@ static class TilerAgent {
       if (p.Length == 1 && p[0] == "quit") { quit = true; return; }
       if (p.Length == 7 && p[0] == "move") Move(p);
       if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
+      if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
     }
   }
 
@@ -283,6 +324,89 @@ static class TilerAgent {
     Emit("{\"t\":\"moved\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"err\":" + err + "}");
   }
 
+  // 대화 상자의 버튼을 누른 것과 같은 WM_COMMAND(BN_CLICKED) 를 창에 게시한다. 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 대화 상자이며 그 버튼이 있을 때만 한다.
+  static void Dismiss(string[] p) {
+    long h; int pid, id;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid) || !int.TryParse(p[3], out id)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    StringBuilder cls = new StringBuilder(64);
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (GetClassName(hwnd, cls, 64) == 0 || cls.ToString() != DialogClass) why = "class";
+    else {
+      IntPtr btn = GetDlgItem(hwnd, id);
+      if (btn == IntPtr.Zero) why = "button";
+      else {
+        ok = PostMessage(hwnd, WM_COMMAND, new IntPtr(id & 0xFFFF), btn);
+        if (!ok) why = "post " + Marshal.GetLastWin32Error();
+      }
+    }
+    Emit("{\"t\":\"dismiss\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // 대화 상자 창의 모양, 제목, 본문, 버튼. 본문을 읽은 메시지 창은 저장해 둔 것을 쓴다.
+  // 제목은 최상위 창이라 GetWindowText 가 메시지 없이 읽는다.
+  static string DialogJson(IntPtr h, bool caption) {
+    long key = h.ToInt64();
+    dialogSeen.Add(key);
+    string cached;
+    if (dialogCache.TryGetValue(key, out cached)) return cached;
+    StringBuilder title = new StringBuilder(512);
+    GetWindowText(h, title, title.Capacity);
+    List<IntPtr> statics = new List<IntPtr>();
+    List<IntPtr> buttons = new List<IntPtr>();
+    bool hasText = false, stdIds = true;
+    EnumChildWindows(h, delegate(IntPtr c, IntPtr l) {
+      if (!IsWindowVisible(c)) return true;
+      StringBuilder ccls = new StringBuilder(64);
+      GetClassName(c, ccls, 64);
+      string kind = ccls.ToString();
+      int id = GetDlgCtrlID(c);
+      if (kind == "Button") {
+        buttons.Add(c);
+        if (id < 1 || id > 11) stdIds = false;
+      } else if (kind == "Static") {
+        statics.Add(c);
+        if (id == MsgBoxTextId) hasText = true;
+      }
+      return true;
+    }, IntPtr.Zero);
+    bool mb = caption && hasText && stdIds && buttons.Count >= 1 && buttons.Count <= 4;
+    List<string> texts = new List<string>();
+    StringBuilder btns = new StringBuilder();
+    foreach (IntPtr b in buttons) {
+      if (btns.Length > 0) btns.Append(',');
+      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b) ?? "") : "")).Append(']');
+    }
+    if (mb) {
+      foreach (IntPtr s in statics) {
+        string t = ControlText(s);
+        if (!string.IsNullOrEmpty(t)) texts.Add(t);
+      }
+    }
+    string json = "{\"mb\":" + (mb ? "true" : "false") + ",\"title\":" + Js(title.ToString()) +
+      ",\"text\":" + Js(string.Join("\n", texts.ToArray())) + ",\"btns\":[" + btns.ToString() + "]}";
+    if (mb && texts.Count > 0) dialogCache[key] = json;
+    return json;
+  }
+
+  // 다른 프로세스 컨트롤의 글. 시간 안에 답이 없으면 null.
+  static string ControlText(IntPtr c) {
+    IntPtr len;
+    if (SendMessageTimeoutW(c, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out len) == IntPtr.Zero) return null;
+    long n = len.ToInt64();
+    if (n <= 0) return "";
+    if (n > DialogTextMax) n = DialogTextMax;
+    StringBuilder s = new StringBuilder((int)n + 1);
+    IntPtr got;
+    if (SendTextMessage(c, WM_GETTEXT, new IntPtr(n + 1), s, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out got) == IntPtr.Zero) return null;
+    return s.ToString();
+  }
+
   static void SampleInput() {
     while (true) {
       if (Down(0x01) || Down(0x5B) || Down(0x5C)) Interlocked.Exchange(ref lastHumanTicks, DateTime.UtcNow.Ticks);
@@ -293,7 +417,13 @@ static class TilerAgent {
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
   static void Snap() {
-    Process[] ps = Process.GetProcessesByName(ExeName);
+    dialogSeen.Clear();
+    List<Process> all = new List<Process>(Process.GetProcessesByName(ExeName));
+    HashSet<int> servers = new HashSet<int>();
+    foreach (string name in serverExes) {
+      foreach (Process sp in Process.GetProcessesByName(name)) { servers.Add(sp.Id); all.Add(sp); }
+    }
+    Process[] ps = all.ToArray();
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
     HashSet<int> pids = new HashSet<int>();
     foreach (Process p in ps) pids.Add(p.Id);
@@ -330,6 +460,7 @@ static class TilerAgent {
       if (!firstProc) sb.Append(',');
       firstProc = false;
       sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start);
+      if (servers.Contains(p.Id)) sb.Append(",\"srv\":true");
       if (!cmdDone.Contains(key)) {
         DateTime next;
         if (!cmdNext.TryGetValue(key, out next) || DateTime.UtcNow >= next) {
@@ -362,6 +493,9 @@ static class TilerAgent {
     List<string> stale = new List<string>();
     foreach (string k in cmdTries.Keys) if (!alive.Contains(k)) stale.Add(k);
     foreach (string k in stale) { cmdTries.Remove(k); cmdNext.Remove(k); }
+    List<long> gone = new List<long>();
+    foreach (long k in dialogCache.Keys) if (!dialogSeen.Contains(k)) gone.Add(k);
+    foreach (long k in gone) dialogCache.Remove(k);
     Emit(sb.ToString());
   }
 
@@ -392,6 +526,7 @@ static class TilerAgent {
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
     }
+    if (cls.ToString() == DialogClass) sb.Append(",\"dlg\":").Append(DialogJson(h, (style & WS_CAPTION) == WS_CAPTION));
     sb.Append('}');
   }
 

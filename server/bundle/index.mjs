@@ -29024,11 +29024,14 @@ var ConfigSchema = external_exports.object({
   // 게임 창 4분할. 데몬이 띄운 클라 창이 둘 이상이면 주 모니터 작업 영역을 네 칸으로 나눠 놓는다.
   // 하나뿐이면 손대지 않는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
   // focusGuard 는 같은 대상 중 앞에 없는 창 모드 게임에 비활성 알림을 보내 사람이 다른 창에 치는 키를 쓰지 않게 한다.
+  // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
+  // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: external_exports.object({
     enabled: external_exports.boolean().default(true),
     stacks: external_exports.array(external_exports.string().min(1)).default([]),
-    focusGuard: external_exports.boolean().default(true)
-  }).default({ enabled: true, stacks: [], focusGuard: true }),
+    focusGuard: external_exports.boolean().default(true),
+    dismissDialogs: external_exports.boolean().default(true)
+  }).default({ enabled: true, stacks: [], focusGuard: true, dismissDialogs: true }),
   exec: external_exports.object({
     defaultTimeoutMs: external_exports.number().int().positive().default(5e3),
     maxCodeBytes: external_exports.number().int().positive().default(131072)
@@ -42103,7 +42106,7 @@ import { readdir as readdir3 } from "node:fs/promises";
 import path18 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.15";
+var ARMA_MCP_VERSION = "0.5.16";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -42925,8 +42928,19 @@ static class TilerAgent {
   static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint winIni);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, IntPtr value, uint winIni);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr parent, EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr h, int id);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", SetLastError = true)] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
+  static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
+  [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
+  static extern IntPtr SendTextMessage(IntPtr h, uint msg, IntPtr w, StringBuilder l, uint flags, uint timeoutMs, out IntPtr result);
 
   const string ExeName = "arma3_x64";
+  // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
+  static readonly List<string> serverExes = new List<string>();
   const int GWL_STYLE = -16;
   const int WS_CAPTION = 0xC00000;
   const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -42940,6 +42954,11 @@ static class TilerAgent {
   const uint SPI_GETSCREENSAVEACTIVE = 0x10, SPI_SETSCREENSAVEACTIVE = 0x11;
   const int CmdTries = 5;
   const int CmdRetryMs = 2000;
+  const string DialogClass = "#32770";
+  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111;
+  const uint DialogTextTimeoutMs = 200;
+  const int DialogTextMax = 4096;
+  const int MsgBoxTextId = 0xFFFF;
 
   static readonly object outLock = new object();
   static readonly object queueLock = new object();
@@ -42962,12 +42981,21 @@ static class TilerAgent {
   static DateTime ssBaseUntil = DateTime.MinValue;
   static readonly Dictionary<string, DateTime> cmdNext = new Dictionary<string, DateTime>();
   static readonly HashSet<string> cmdDone = new HashSet<string>();
+  // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
+  static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
+  static readonly HashSet<long> dialogSeen = new HashSet<long>();
 
   static int Main(string[] args) {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
+      if (args[i] == "--server") {
+        string s = args[i + 1].Trim();
+        if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
+        if (s.Length > 0 && !serverExes.Contains(s) && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) serverExes.Add(s);
+      }
     }
+    if (serverExes.Count == 0) serverExes.AddRange(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
     if (tickMs < 50) tickMs = 50;
     // 이 스레드는 DPI 를 인식하지 않게 둔다(매니페스트가 없어 기본도 그렇다). 함수가 없는 옛 Windows 는 넘어간다.
     try { SetThreadDpiAwarenessContext(new IntPtr(-1)); } catch { }
@@ -43019,6 +43047,7 @@ static class TilerAgent {
       if (p.Length == 1 && p[0] == "quit") { quit = true; return; }
       if (p.Length == 7 && p[0] == "move") Move(p);
       if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
+      if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
     }
   }
 
@@ -43138,6 +43167,89 @@ static class TilerAgent {
     Emit("{\"t\":\"moved\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"err\":" + err + "}");
   }
 
+  // 대화 상자의 버튼을 누른 것과 같은 WM_COMMAND(BN_CLICKED) 를 창에 게시한다. 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 대화 상자이며 그 버튼이 있을 때만 한다.
+  static void Dismiss(string[] p) {
+    long h; int pid, id;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid) || !int.TryParse(p[3], out id)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    StringBuilder cls = new StringBuilder(64);
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (GetClassName(hwnd, cls, 64) == 0 || cls.ToString() != DialogClass) why = "class";
+    else {
+      IntPtr btn = GetDlgItem(hwnd, id);
+      if (btn == IntPtr.Zero) why = "button";
+      else {
+        ok = PostMessage(hwnd, WM_COMMAND, new IntPtr(id & 0xFFFF), btn);
+        if (!ok) why = "post " + Marshal.GetLastWin32Error();
+      }
+    }
+    Emit("{\"t\":\"dismiss\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // 대화 상자 창의 모양, 제목, 본문, 버튼. 본문을 읽은 메시지 창은 저장해 둔 것을 쓴다.
+  // 제목은 최상위 창이라 GetWindowText 가 메시지 없이 읽는다.
+  static string DialogJson(IntPtr h, bool caption) {
+    long key = h.ToInt64();
+    dialogSeen.Add(key);
+    string cached;
+    if (dialogCache.TryGetValue(key, out cached)) return cached;
+    StringBuilder title = new StringBuilder(512);
+    GetWindowText(h, title, title.Capacity);
+    List<IntPtr> statics = new List<IntPtr>();
+    List<IntPtr> buttons = new List<IntPtr>();
+    bool hasText = false, stdIds = true;
+    EnumChildWindows(h, delegate(IntPtr c, IntPtr l) {
+      if (!IsWindowVisible(c)) return true;
+      StringBuilder ccls = new StringBuilder(64);
+      GetClassName(c, ccls, 64);
+      string kind = ccls.ToString();
+      int id = GetDlgCtrlID(c);
+      if (kind == "Button") {
+        buttons.Add(c);
+        if (id < 1 || id > 11) stdIds = false;
+      } else if (kind == "Static") {
+        statics.Add(c);
+        if (id == MsgBoxTextId) hasText = true;
+      }
+      return true;
+    }, IntPtr.Zero);
+    bool mb = caption && hasText && stdIds && buttons.Count >= 1 && buttons.Count <= 4;
+    List<string> texts = new List<string>();
+    StringBuilder btns = new StringBuilder();
+    foreach (IntPtr b in buttons) {
+      if (btns.Length > 0) btns.Append(',');
+      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b) ?? "") : "")).Append(']');
+    }
+    if (mb) {
+      foreach (IntPtr s in statics) {
+        string t = ControlText(s);
+        if (!string.IsNullOrEmpty(t)) texts.Add(t);
+      }
+    }
+    string json = "{\"mb\":" + (mb ? "true" : "false") + ",\"title\":" + Js(title.ToString()) +
+      ",\"text\":" + Js(string.Join("\n", texts.ToArray())) + ",\"btns\":[" + btns.ToString() + "]}";
+    if (mb && texts.Count > 0) dialogCache[key] = json;
+    return json;
+  }
+
+  // 다른 프로세스 컨트롤의 글. 시간 안에 답이 없으면 null.
+  static string ControlText(IntPtr c) {
+    IntPtr len;
+    if (SendMessageTimeoutW(c, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out len) == IntPtr.Zero) return null;
+    long n = len.ToInt64();
+    if (n <= 0) return "";
+    if (n > DialogTextMax) n = DialogTextMax;
+    StringBuilder s = new StringBuilder((int)n + 1);
+    IntPtr got;
+    if (SendTextMessage(c, WM_GETTEXT, new IntPtr(n + 1), s, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out got) == IntPtr.Zero) return null;
+    return s.ToString();
+  }
+
   static void SampleInput() {
     while (true) {
       if (Down(0x01) || Down(0x5B) || Down(0x5C)) Interlocked.Exchange(ref lastHumanTicks, DateTime.UtcNow.Ticks);
@@ -43148,7 +43260,13 @@ static class TilerAgent {
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
   static void Snap() {
-    Process[] ps = Process.GetProcessesByName(ExeName);
+    dialogSeen.Clear();
+    List<Process> all = new List<Process>(Process.GetProcessesByName(ExeName));
+    HashSet<int> servers = new HashSet<int>();
+    foreach (string name in serverExes) {
+      foreach (Process sp in Process.GetProcessesByName(name)) { servers.Add(sp.Id); all.Add(sp); }
+    }
+    Process[] ps = all.ToArray();
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
     HashSet<int> pids = new HashSet<int>();
     foreach (Process p in ps) pids.Add(p.Id);
@@ -43185,6 +43303,7 @@ static class TilerAgent {
       if (!firstProc) sb.Append(',');
       firstProc = false;
       sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start);
+      if (servers.Contains(p.Id)) sb.Append(",\"srv\":true");
       if (!cmdDone.Contains(key)) {
         DateTime next;
         if (!cmdNext.TryGetValue(key, out next) || DateTime.UtcNow >= next) {
@@ -43217,6 +43336,9 @@ static class TilerAgent {
     List<string> stale = new List<string>();
     foreach (string k in cmdTries.Keys) if (!alive.Contains(k)) stale.Add(k);
     foreach (string k in stale) { cmdTries.Remove(k); cmdNext.Remove(k); }
+    List<long> gone = new List<long>();
+    foreach (long k in dialogCache.Keys) if (!dialogSeen.Contains(k)) gone.Add(k);
+    foreach (long k in gone) dialogCache.Remove(k);
     Emit(sb.ToString());
   }
 
@@ -43247,6 +43369,7 @@ static class TilerAgent {
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
     }
+    if (cls.ToString() == DialogClass) sb.Append(",\"dlg\":").Append(DialogJson(h, (style & WS_CAPTION) == WS_CAPTION));
     sb.Append('}');
   }
 
@@ -43314,48 +43437,6 @@ static class TilerAgent {
   }
 }
 `;
-
-// src/tiler/focusGuard.ts
-var FOCUS_REASSERT_MS = 1e3;
-var GAME_CLASS = "Arma 3";
-var FocusGuard = class {
-  constructor(opts) {
-    this.opts = opts;
-    this.now = opts.now ?? Date.now;
-    this.log = opts.log ?? (() => {
-    });
-  }
-  opts;
-  state = /* @__PURE__ */ new Map();
-  now;
-  log;
-  onSnapshot(snap, targets) {
-    const live = new Set(targets.map((t) => t.key));
-    for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
-    if (typeof snap.fgPid !== "number") return;
-    const now = this.now();
-    for (const t of targets) {
-      const w = t.win;
-      if (!w || w.cls !== GAME_CLASS || !w.cap || w.min) continue;
-      let s = this.state.get(t.key);
-      if (!s) {
-        s = { wasFg: false, lastDeact: 0 };
-        this.state.set(t.key, s);
-      }
-      if (snap.fgPid === t.pid) {
-        s.wasFg = true;
-        continue;
-      }
-      if (snap.btn) continue;
-      const first = s.lastDeact === 0;
-      if (!first && !s.wasFg && now - s.lastDeact < FOCUS_REASSERT_MS) continue;
-      if (first) this.log(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC: ${t.label} \uAC00 \uC55E\uC5D0 \uC5C6\uC5B4 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uBCF4\uB0C4(\uADF8 \uB4A4\uB85C ${FOCUS_REASSERT_MS / 1e3}\uCD08\uB9C8\uB2E4)`);
-      this.opts.send({ hwnd: w.h, pid: t.pid });
-      s.lastDeact = now;
-      s.wasFg = false;
-    }
-  }
-};
 
 // src/tiler/windowTiler.ts
 import path16 from "node:path";
@@ -43535,6 +43616,7 @@ function tileWindowRect(area, slot, frame = WINDOW_FRAME, aspect = DEFAULT_ASPEC
 }
 
 // src/tiler/windowTiler.ts
+var DIALOG_CLASS = "#32770";
 var SLOT_NAMES = ["\uC67C\uCABD \uC704", "\uC624\uB978\uCABD \uC704", "\uC67C\uCABD \uC544\uB798", "\uC624\uB978\uCABD \uC544\uB798"];
 function slotName(slot) {
   const monitor = Math.floor(slot / TILE_SLOTS);
@@ -43553,7 +43635,7 @@ var REAPPLY_WINDOW_MS = 12e4;
 var HUMAN_RECENT_MS = 1e3;
 var MIN_W = 320;
 var MIN_H = 240;
-var GAME_CLASS2 = "Arma 3";
+var GAME_CLASS = "Arma 3";
 var LAUNCH_MATCH_MS = 3e4;
 var LAUNCH_FORGET_MS = 6e4;
 function measuredFrame(win) {
@@ -43601,6 +43683,8 @@ var WindowTiler = class {
   tracked = /* @__PURE__ */ new Map();
   ignored = /* @__PURE__ */ new Map();
   launched = /* @__PURE__ */ new Map();
+  /** 대상 전용 서버. 칸에 놓지 않고 메시지 창 처리에만 쓴다. */
+  servers = /* @__PURE__ */ new Map();
   cmds = /* @__PURE__ */ new Map();
   cmdFailed = /* @__PURE__ */ new Set();
   saved = /* @__PURE__ */ new Map();
@@ -43609,7 +43693,7 @@ var WindowTiler = class {
   active = false;
   now;
   log;
-  /** 데몬이 클라를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
+  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
   noteLaunched(c) {
     if (!Number.isInteger(c.pid) || c.pid <= 0) return;
     this.launched.set(c.pid, { ...c, spawnedAt: this.now() });
@@ -43696,6 +43780,18 @@ var WindowTiler = class {
       win: byPid.get(t.pid)?.wins.find((w) => w.h === t.h)
     }));
   }
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. onSnapshot 뒤에 부른다. */
+  dialogTargets(snap) {
+    const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
+    const games = [...this.sorted(), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
+    return games.map((t) => ({
+      key: `${t.pid}:${t.start}`,
+      pid: t.pid,
+      stack: t.stack,
+      label: t.label,
+      wins: byPid.get(t.pid)?.wins ?? []
+    }));
+  }
   sorted() {
     return [...this.tracked.values()].sort((a, b) => a.start - b.start || a.pid - b.pid);
   }
@@ -43718,6 +43814,13 @@ var WindowTiler = class {
       const p = alive.get(pid);
       if (!p || reused(ig.start, p)) this.ignored.delete(pid);
     }
+    for (const [pid, s] of this.servers) {
+      const p = alive.get(pid);
+      if (!p || reused(s.start, p)) {
+        this.log(`\uB2EB\uD798: ${s.label} pid ${pid}`);
+        this.servers.delete(pid);
+      }
+    }
     for (const [pid, c] of this.launched) {
       const p = alive.get(pid);
       const gone = p ? !this.launchMatches(c, p) : now - c.spawnedAt > LAUNCH_FORGET_MS;
@@ -43734,12 +43837,18 @@ var WindowTiler = class {
       const key = `${p.pid}:${p.start}`;
       if (p.cmd !== void 0) this.cmds.set(key, p.cmd);
       if (p.cmdFail) this.cmdFailed.add(key);
-      if (this.tracked.has(p.pid) || this.ignored.has(p.pid)) continue;
+      if (this.tracked.has(p.pid) || this.ignored.has(p.pid) || this.servers.has(p.pid)) continue;
       const verdict = this.classify(p, this.cmds.get(key), this.cmdFailed.has(key));
       if (verdict === null) continue;
       if ("reason" in verdict) {
         this.ignored.set(p.pid, { start: p.start, reason: verdict.reason });
         this.log(`\uBB34\uC2DC: pid ${p.pid} ${verdict.reason}`);
+        continue;
+      }
+      if (p.srv) {
+        const s = { pid: p.pid, start: p.start, stack: verdict.stack, label: `${verdict.stack} \uC11C\uBC84` };
+        this.servers.set(p.pid, s);
+        this.log(`\uBC1C\uACAC: ${s.label} pid ${s.pid} (\uBA54\uC2DC\uC9C0 \uCC3D\uB9CC \uBCF8\uB2E4)`);
         continue;
       }
       const t = {
@@ -43827,13 +43936,13 @@ var WindowTiler = class {
     t.restored = true;
     this.log(`\uC774\uC5B4\uBC1B\uC74C: ${t.label}${t.slot >= 0 ? ` \uCE78 ${t.slot + 1}` : " (\uCE78 \uC5C6\uC74C)"}${t.manual ? " (\uC0AC\uB78C\uC774 \uC62E\uAE34 \uCC3D)" : ""}`);
   }
-  /** 프로세스의 보이는 최상위 창 중 게임 창을 고른다. 고른 창이 살아 있으면 그대로 둔다. */
+  /** 프로세스의 보이는 최상위 창 중 게임 창을 고른다. 고른 창이 살아 있으면 그대로 둔다. 메시지 창은 고르지 않는다. */
   pickWindow(t, p) {
-    const wins = p?.wins ?? [];
+    const wins = (p?.wins ?? []).filter((w) => w.dlg?.mb !== true);
     let best = null;
     let bestArea = -1;
     for (const w of wins) {
-      const area = Math.max(0, w.r[2] - w.r[0]) * Math.max(0, w.r[3] - w.r[1]) + (w.cls === GAME_CLASS2 ? 2 ** 40 : 0);
+      const area = Math.max(0, w.r[2] - w.r[0]) * Math.max(0, w.r[3] - w.r[1]) + (w.cls === GAME_CLASS ? 2 ** 40 : 0);
       if (area > bestArea) {
         bestArea = area;
         best = w;
@@ -43841,7 +43950,7 @@ var WindowTiler = class {
     }
     const cur = wins.find((w) => w.h === t.h) ?? null;
     let next = cur ? cur.h : best ? best.h : null;
-    if (cur && best && best.h !== cur.h && cur.cls !== GAME_CLASS2 && best.cls === GAME_CLASS2) next = best.h;
+    if (cur && best && best.h !== cur.h && cur.cls !== GAME_CLASS && best.cls === GAME_CLASS) next = best.h;
     if (next !== t.h) {
       t.h = next;
       this.changed();
@@ -44053,12 +44162,198 @@ var WindowTiler = class {
   }
 };
 
+// src/tiler/dialogGuard.ts
+var TEXT_WAIT_MS = 1e3;
+var RETRY_MS = 1500;
+var MAX_PRESSES = 4;
+var PER_GAME_LIMIT = 100;
+var HISTORY_MAX = 50;
+var REQUIRES_RE = /Addon\s+'([^']+)'\s+requires\s+addon\s+'([^']+)'/i;
+function buttonLabel(s) {
+  return s.replace(/&(&?)/g, "$1").trim();
+}
+function oneLine(s) {
+  return s.replace(/\s*\r?\n\s*/g, " ").trim();
+}
+var DialogGuard = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.now = opts.now ?? Date.now;
+    this.log = opts.log ?? (() => {
+    });
+    this.warn = opts.warn ?? this.log;
+  }
+  opts;
+  live = /* @__PURE__ */ new Map();
+  history = [];
+  pressedPerGame = /* @__PURE__ */ new Map();
+  now;
+  log;
+  warn;
+  onSnapshot(targets) {
+    const now = this.now();
+    const seen = /* @__PURE__ */ new Set();
+    for (const t of targets) {
+      for (const w of t.wins) {
+        if (w.cls !== DIALOG_CLASS || w.dlg?.mb !== true) continue;
+        const k = `${t.key}:${w.h}`;
+        seen.add(k);
+        let e = this.live.get(k);
+        if (!e) {
+          e = { rec: this.record(t, w, now), gameKey: t.key, firstSeen: now, presses: 0, lastPress: 0, noted: false };
+          this.live.set(k, e);
+          this.remember(e.rec);
+          this.log(`\uBA54\uC2DC\uC9C0 \uCC3D: ${t.label}(\uC2A4\uD0DD ${t.stack}, pid ${t.pid}) "${e.rec.title}" ${oneLine(e.rec.text) || "(\uBCF8\uBB38\uC744 \uC544\uC9C1 \uBABB \uC77D\uC74C)"}`);
+        } else if (w.dlg && !e.rec.text && w.dlg.text) {
+          this.fill(e.rec, w);
+          this.log(`\uBA54\uC2DC\uC9C0 \uCC3D \uBCF8\uBB38: ${t.label} ${oneLine(e.rec.text)}`);
+        }
+        this.decide(e, t, w, now);
+      }
+    }
+    for (const [k, e] of this.live) {
+      if (seen.has(k)) continue;
+      e.rec.closedAt = now;
+      e.rec.state = e.presses > 0 ? "dismissed" : "closed";
+      this.live.delete(k);
+      if (e.presses > 0) this.log(`\uBA54\uC2DC\uC9C0 \uCC3D \uB2EB\uD798(\uB370\uBAAC\uC774 '${e.rec.pressed ?? "?"}' \uBC84\uD2BC\uC744 \uB204\uB984): ${e.rec.label} ${oneLine(e.rec.text)}`);
+      else this.log(`\uBA54\uC2DC\uC9C0 \uCC3D \uB2EB\uD798(\uB370\uBAAC\uC774 \uB204\uB974\uC9C0 \uC54A\uC74C): ${e.rec.label} ${oneLine(e.rec.text)}`);
+    }
+    const games = new Set(targets.map((t) => t.key));
+    for (const k of this.pressedPerGame.keys()) if (!games.has(k)) this.pressedPerGame.delete(k);
+  }
+  /** 헬퍼가 누른 결과. 창이 이미 닫혔으면(owner) 넘어간다. 그 밖의 실패는 남긴다. */
+  onDismissResult(h, ok, why) {
+    if (ok || why === "owner") return;
+    const e = [...this.live.entries()].find(([k]) => k.endsWith(`:${h}`))?.[1];
+    this.warn(`\uBA54\uC2DC\uC9C0 \uCC3D \uB204\uB974\uAE30 \uC2E4\uD328: ${e ? e.rec.label : `\uCC3D ${h}`} (${String(why)})`);
+  }
+  /** 본 창(최근 것이 뒤). stack 을 주면 그 스택만, since 를 주면 그 뒤에 본 것만이다. 열린 창은 늘 들어간다. */
+  list(filter = {}) {
+    const all = [...this.history];
+    for (const e of this.live.values()) if (!all.includes(e.rec)) all.push(e.rec);
+    return all.filter((d) => filter.stack === void 0 || d.stack === filter.stack).filter((d) => filter.since === void 0 || d.seenAt >= filter.since || d.closedAt === null).sort((a, b) => a.seenAt - b.seenAt).map((d) => ({ ...d, buttons: [...d.buttons] }));
+  }
+  /** 그 스택에서 게임을 멈춰 세운 채 열려 있는 창(open, failed). 없으면 null. */
+  blocking(stack) {
+    for (const e of this.live.values()) {
+      const d = e.rec;
+      if (d.stack === stack && d.closedAt === null && (d.state === "open" || d.state === "failed")) {
+        return { ...d, buttons: [...d.buttons] };
+      }
+    }
+    return null;
+  }
+  record(t, w, now) {
+    const rec = {
+      stack: t.stack,
+      label: t.label,
+      pid: t.pid,
+      title: "",
+      text: "",
+      buttons: [],
+      state: "open",
+      seenAt: now,
+      closedAt: null
+    };
+    this.fill(rec, w);
+    return rec;
+  }
+  fill(rec, w) {
+    if (!w.dlg) return;
+    rec.title = w.dlg.title.trim();
+    rec.text = w.dlg.text.trim();
+    rec.buttons = w.dlg.btns.map(([, label]) => buttonLabel(label));
+    const m = REQUIRES_RE.exec(rec.text);
+    if (m) rec.missingAddon = m[2];
+  }
+  remember(rec) {
+    this.history.push(rec);
+    while (this.history.length > HISTORY_MAX) this.history.shift();
+  }
+  decide(e, t, w, now) {
+    const rec = e.rec;
+    if (rec.state === "failed") return;
+    const btns = w.dlg?.btns ?? [];
+    const notPressing = (why) => {
+      rec.state = e.presses > 0 ? "failed" : "open";
+      if (e.noted) return;
+      e.noted = true;
+      this.warn(`\uBA54\uC2DC\uC9C0 \uCC3D\uC744 \uB204\uB974\uC9C0 \uC54A\uC74C(${why}): ${t.label} "${rec.title}" ${oneLine(rec.text)}`);
+    };
+    if (this.opts.dismiss === false) return notPressing("windowTiler.dismissDialogs \uAC00 false");
+    if (btns.length !== 1) return notPressing(btns.length === 0 ? "\uBC84\uD2BC\uC744 \uBABB \uC77D\uC74C" : `\uBC84\uD2BC ${btns.length}\uAC1C\uB77C \uACE0\uB974\uB294 \uC77C`);
+    const pressed = this.pressedPerGame.get(e.gameKey) ?? 0;
+    if (e.presses === 0 && pressed >= PER_GAME_LIMIT) return notPressing(`\uC774 \uAC8C\uC784\uC5D0\uC11C ${PER_GAME_LIMIT}\uAC1C\uB97C \uB118\uAC8C \uB204\uB984`);
+    rec.state = "dismissing";
+    if (!rec.text && now - e.firstSeen < TEXT_WAIT_MS) return;
+    if (e.presses > 0 && now - e.lastPress < RETRY_MS) return;
+    if (e.presses >= MAX_PRESSES) {
+      rec.state = "failed";
+      this.warn(`\uBA54\uC2DC\uC9C0 \uCC3D\uC774 ${MAX_PRESSES}\uBC88 \uB20C\uB7EC\uB3C4 \uC548 \uB2EB\uD798: ${t.label} "${rec.title}" ${oneLine(rec.text)}`);
+      return;
+    }
+    const [id, label] = btns[0];
+    this.opts.send({ hwnd: w.h, pid: t.pid, button: id });
+    if (e.presses === 0) this.pressedPerGame.set(e.gameKey, pressed + 1);
+    e.presses++;
+    e.lastPress = now;
+    rec.pressed = buttonLabel(label) || String(id);
+  }
+};
+
+// src/tiler/focusGuard.ts
+var FOCUS_REASSERT_MS = 1e3;
+var GAME_CLASS2 = "Arma 3";
+var FocusGuard = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.now = opts.now ?? Date.now;
+    this.log = opts.log ?? (() => {
+    });
+  }
+  opts;
+  state = /* @__PURE__ */ new Map();
+  now;
+  log;
+  onSnapshot(snap, targets) {
+    const live = new Set(targets.map((t) => t.key));
+    for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
+    if (typeof snap.fgPid !== "number") return;
+    const now = this.now();
+    for (const t of targets) {
+      const w = t.win;
+      if (!w || w.cls !== GAME_CLASS2 || !w.cap || w.min) continue;
+      let s = this.state.get(t.key);
+      if (!s) {
+        s = { wasFg: false, lastDeact: 0 };
+        this.state.set(t.key, s);
+      }
+      if (snap.fgPid === t.pid) {
+        s.wasFg = true;
+        continue;
+      }
+      if (snap.btn) continue;
+      const first = s.lastDeact === 0;
+      if (!first && !s.wasFg && now - s.lastDeact < FOCUS_REASSERT_MS) continue;
+      if (first) this.log(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC: ${t.label} \uAC00 \uC55E\uC5D0 \uC5C6\uC5B4 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uBCF4\uB0C4(\uADF8 \uB4A4\uB85C ${FOCUS_REASSERT_MS / 1e3}\uCD08\uB9C8\uB2E4)`);
+      this.opts.send({ hwnd: w.h, pid: t.pid });
+      s.lastDeact = now;
+      s.wasFg = false;
+    }
+  }
+};
+
 // src/tiler/tilerService.ts
 var SAVE_DEBOUNCE_MS = 1e3;
 var RESTART_DELAY_MS = 5e3;
 var RESTART_LIMIT = 5;
 var RESTART_WINDOW_MS = 10 * 6e4;
 var current = null;
+function noteLaunchedServer(c) {
+  if (c.pid === void 0) return;
+  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: `${c.stack} \uC11C\uBC84`, role: "server" });
+}
 function noteLaunchedClient(c) {
   if (c.pid === void 0) return;
   current?.noteLaunched({ pid: c.pid, stack: c.stack, label: c.label });
@@ -44069,14 +44364,72 @@ function plannedTileSizes(stack, count) {
 function tiledWindows() {
   return current ? current.windows() : null;
 }
-async function defaultSpawnAgent() {
+function dialogInfo(d) {
+  return {
+    stack: d.stack,
+    label: d.label,
+    pid: d.pid,
+    title: d.title,
+    text: d.text,
+    buttons: d.buttons,
+    state: d.state,
+    ...d.pressed !== void 0 ? { pressed: d.pressed } : {},
+    ...d.missingAddon !== void 0 ? { missingAddon: d.missingAddon } : {},
+    seenAt: new Date(d.seenAt).toISOString(),
+    closedAt: d.closedAt === null ? null : new Date(d.closedAt).toISOString()
+  };
+}
+function gameDialogs(filter = {}) {
+  return current ? current.dialogs(filter).map(dialogInfo) : null;
+}
+function blockingDialog(stack) {
+  const d = current?.blockingDialog(stack) ?? null;
+  return d ? dialogInfo(d) : null;
+}
+function attachGameDialogs(out2, stack, since) {
+  const dialogs = gameDialogs({ stack, since });
+  if (!dialogs || dialogs.length === 0) return out2;
+  const rec = out2;
+  const prev = Array.isArray(rec.warnings) ? rec.warnings : [];
+  rec.warnings = [...prev, ...dialogs.map(describeDialog)];
+  rec.gameDialogs = dialogs;
+  return out2;
+}
+function watchBlockingDialog(stack, intervalMs = 500) {
+  const ctrl = new AbortController();
+  let found = null;
+  const timer = setInterval(() => {
+    const d = blockingDialog(stack);
+    if (!d) return;
+    found = d;
+    clearInterval(timer);
+    ctrl.abort(new Error(describeDialog(d)));
+  }, intervalMs);
+  timer.unref?.();
+  return {
+    signal: ctrl.signal,
+    dispose: () => {
+      clearInterval(timer);
+      return found;
+    }
+  };
+}
+function describeDialog(d) {
+  const text = d.text.replace(/\s*\r?\n\s*/g, " ").trim() || "(\uBCF8\uBB38\uC744 \uBABB \uC77D\uC74C)";
+  const pressed = d.pressed ? `'${d.pressed}' \uBC84\uD2BC` : "\uBC84\uD2BC";
+  const what = d.state === "dismissed" ? `\uB370\uBAAC\uC774 ${pressed}\uC744 \uB20C\uB7EC \uB2EB\uC74C` : d.state === "dismissing" ? `\uB370\uBAAC\uC774 ${pressed}\uC744 \uB204\uB974\uB294 \uC911` : d.state === "closed" ? "\uB370\uBAAC\uC774 \uB204\uB974\uC9C0 \uC54A\uC558\uB294\uB370 \uB2EB\uD798" : `\uC5F4\uB824 \uC788\uC5B4 \uAC8C\uC784\uC774 \uBA48\uCDA4, \uBC84\uD2BC: ${d.buttons.length ? d.buttons.join(", ") : "\uC5C6\uC74C"}`;
+  const fix = d.missingAddon ? `. \uBE60\uC9C4 \uC560\uB4DC\uC628: ${d.missingAddon}. \uC774 \uC560\uB4DC\uC628\uC774 \uB4E0 \uBAA8\uB4DC\uB97C \uBAA8\uB4DC \uBAA9\uB85D\uC5D0 \uB123\uC73C\uBA74 \uC774 \uCC3D\uC774 \uC548 \uB72C\uB2E4` : "";
+  return `\uAC8C\uC784 \uBA54\uC2DC\uC9C0 \uCC3D(${d.label}, ${what}): ${text}${fix}`;
+}
+async function defaultSpawnAgent(serverImages = []) {
   const helper = await ensureCsHelper({
     prefix: "arma-tiler",
     source: TILER_AGENT_CS_SOURCE,
     references: ["System.Management.dll"]
   });
   if ("error" in helper) return helper;
-  return spawn(helper.exe, [], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
+  const args = serverImages.flatMap((img) => ["--server", img]);
+  return spawn(helper.exe, args, { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
 }
 var WindowTilerService = class {
   constructor(opts) {
@@ -44092,10 +44445,17 @@ var WindowTilerService = class {
     });
     this.tiler.importState(this.load());
     this.guard = opts.focusGuard === false ? null : new FocusGuard({ send: (cmd) => this.sendFocus(cmd), log: (msg) => log.info(`[tiler] ${msg}`) });
+    this.dialogGuard = new DialogGuard({
+      dismiss: opts.dismissDialogs !== false,
+      send: (cmd) => this.sendDismiss(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`)
+    });
   }
   opts;
   tiler;
   guard;
+  dialogGuard;
   agent = null;
   stopped = false;
   restarts = [];
@@ -44137,11 +44497,17 @@ var WindowTilerService = class {
   plannedClientSizes(stack, count) {
     return this.tiler.plannedClientSizes(stack, count);
   }
+  dialogs(filter) {
+    return this.dialogGuard.list(filter);
+  }
+  blockingDialog(stack) {
+    return this.dialogGuard.blocking(stack);
+  }
   async launch() {
     if (this.stopped) return;
     let child;
     try {
-      child = await (this.opts.spawnAgent ?? defaultSpawnAgent)();
+      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts.serverImages)))();
     } catch (e) {
       child = { error: e.message };
     }
@@ -44192,7 +44558,9 @@ var WindowTilerService = class {
         const snap = msg;
         this.tiler.onSnapshot(snap);
         this.guard?.onSnapshot(snap, this.tiler.focusTargets(snap));
+        this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === "focus") this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === "dismiss") this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "moved") this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === "error") log.warn(`[tiler] \uCC3D \uD5EC\uD37C: ${String(msg.msg)}`);
     } catch (e) {
@@ -44211,6 +44579,12 @@ var WindowTilerService = class {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
     stdin.write(`deact ${cmd.hwnd} ${cmd.pid}
+`);
+  }
+  sendDismiss(cmd) {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`dismiss ${cmd.hwnd} ${cmd.pid} ${cmd.button}
 `);
   }
   send(cmd) {
@@ -44283,12 +44657,25 @@ function readinessSatisfied(readiness, waitFor) {
   if (waitFor === "game") return readiness.rawConnected;
   return readiness.dedicatedReady;
 }
+var DIALOG_RECENT_MS = 30 * 6e4;
+var DIALOG_HINT_MAX = 5;
 async function waitForReadiness(deps, waitFor, timeoutMs, signal) {
   const startedAt = Date.now();
   let lastTelemetryReq = 0;
+  const stackId = deps.stack?.id ?? "default";
   for (; ; ) {
     const readiness = statusReadiness(deps);
     if (readinessSatisfied(readiness, waitFor)) break;
+    const blocked = waitFor !== "none" ? blockingDialog(stackId) : null;
+    if (blocked) {
+      return {
+        satisfied: false,
+        timedOut: false,
+        aborted: false,
+        elapsedMs: Date.now() - startedAt,
+        blockedByDialog: blocked
+      };
+    }
     if (signal.aborted) {
       return {
         satisfied: false,
@@ -44381,7 +44768,7 @@ function registerStatusTool(server, shared) {
     "arma_status",
     {
       title: "Arma MCP \uC0C1\uD0DC",
-      description: "DLL \uC811\uC18D \uC5EC\uBD80/\uACBD\uB85C, \uD604\uC7AC \uBBF8\uC158, \uD154\uB808\uBA54\uD2B8\uB9AC \uC2E0\uC120\uB3C4, pending exec \uC218, Arma \uD074\uB77C/\uB370\uB514 \uC11C\uBC84 \uD504\uB85C\uC138\uC2A4 \uC2E4\uD589 \uC5EC\uBD80, \uCD5C\uC2E0 RPT(\uD074\uB77C/\uC11C\uBC84), \uB370\uBAAC/\uB2E4\uC911 \uC138\uC158/\uC804\uC5ED \uC791\uC5C5 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD55C\uB2E4. waitFor='game'\uC740 raw DLL \uC5F0\uACB0, 'dedicated'\uB294 \uD65C\uC131 \uB370\uB514 \uBBF8\uC158 \uBE0C\uB9AC\uC9C0\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4. operation.owner \uB294 \uC2E4\uD589 lease \uB97C \uC954 \uC138\uC158\uC774\uB2E4. profiles \uB294 arma_play \uC5D0 \uC4F8 \uC218 \uC788\uB294 \uC800\uC7A5\uB41C \uD504\uB85C\uD544 \uC774\uB984\uC774\uB2E4. stack \uC744 \uC8FC\uBA74 \uADF8 \uC2A4\uD0DD\uC758 \uAC8C\uC784 \uC5F0\uACB0\uACFC \uD504\uB85C\uC138\uC2A4\uB97C \uBCF8\uB2E4. stacks \uB294 \uBAA8\uB4E0 \uC2A4\uD0DD\uC758 \uD3EC\uD2B8, \uD30C\uC774\uD504, \uD504\uB85C\uC138\uC2A4, \uAC8C\uC784 \uC5F0\uACB0, \uC2E4\uD589 lease \uC694\uC57D\uC774\uB2E4. windowTiler \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uB294 \uAC8C\uC784 \uCC3D\uACFC \uCE78\uC774\uB2E4.",
+      description: "DLL \uC811\uC18D \uC5EC\uBD80/\uACBD\uB85C, \uD604\uC7AC \uBBF8\uC158, \uD154\uB808\uBA54\uD2B8\uB9AC \uC2E0\uC120\uB3C4, pending exec \uC218, Arma \uD074\uB77C/\uB370\uB514 \uC11C\uBC84 \uD504\uB85C\uC138\uC2A4 \uC2E4\uD589 \uC5EC\uBD80, \uCD5C\uC2E0 RPT(\uD074\uB77C/\uC11C\uBC84), \uB370\uBAAC/\uB2E4\uC911 \uC138\uC158/\uC804\uC5ED \uC791\uC5C5 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD55C\uB2E4. waitFor='game'\uC740 raw DLL \uC5F0\uACB0, 'dedicated'\uB294 \uD65C\uC131 \uB370\uB514 \uBBF8\uC158 \uBE0C\uB9AC\uC9C0\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4. operation.owner \uB294 \uC2E4\uD589 lease \uB97C \uC954 \uC138\uC158\uC774\uB2E4. profiles \uB294 arma_play \uC5D0 \uC4F8 \uC218 \uC788\uB294 \uC800\uC7A5\uB41C \uD504\uB85C\uD544 \uC774\uB984\uC774\uB2E4. stack \uC744 \uC8FC\uBA74 \uADF8 \uC2A4\uD0DD\uC758 \uAC8C\uC784 \uC5F0\uACB0\uACFC \uD504\uB85C\uC138\uC2A4\uB97C \uBCF8\uB2E4. stacks \uB294 \uBAA8\uB4E0 \uC2A4\uD0DD\uC758 \uD3EC\uD2B8, \uD30C\uC774\uD504, \uD504\uB85C\uC138\uC2A4, \uAC8C\uC784 \uC5F0\uACB0, \uC2E4\uD589 lease \uC694\uC57D\uC774\uB2E4. windowTiler \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uB294 \uAC8C\uC784 \uCC3D\uACFC \uCE78\uC774\uB2E4. gameDialogs \uB294 \uB370\uBAAC\uC774 \uB744\uC6B4 \uAC8C\uC784\uC5D0 \uB72C Windows \uBA54\uC2DC\uC9C0 \uCC3D(\uC2DC\uC791 \uD654\uBA74\uC758 \uC560\uB4DC\uC628 \uACBD\uACE0 \uB4F1)\uACFC \uB370\uBAAC\uC774 \uB20C\uB7EC \uB2EB\uC558\uB294\uC9C0\uB2E4. waitFor \uB294 \uADF8 \uC2A4\uD0DD\uC758 \uD074\uB77C\uB098 \uC11C\uBC84\uAC00 \uB370\uBAAC\uC774 \uB204\uB974\uC9C0 \uC54A\uB294 \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCD94\uBA74 \uBC14\uB85C \uB05D\uB098\uACE0 wait.blockedByDialog \uC5D0 \uADF8 \uCC3D\uC744 \uC2E3\uB294\uB2E4.",
       inputSchema: {
         stack: STACK_INPUT,
         waitFor: external_exports.enum(["none", "game", "dedicated"]).optional().describe("\uC900\uBE44 \uC0C1\uD0DC \uB300\uAE30. \uAE30\uBCF8 'none'."),
@@ -44442,12 +44829,19 @@ function registerStatusTool(server, shared) {
       }
       const updateHint = pendingUpdateHint(readSelfUpdateCache(), ARMA_MCP_VERSION);
       if (updateHint) hints.push(updateHint);
+      const dialogs = gameDialogs({ since: Date.now() - DIALOG_RECENT_MS });
+      const stackId = deps.stack?.id ?? "default";
+      for (const d of (dialogs ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
+        hints.push(describeDialog(d));
+      }
       return jsonContent({
         // 아래 게임 쪽 필드가 가리키는 스택. 모든 스택의 요약은 stacks 에 있다.
         stack: deps.stack?.id ?? "default",
         stacks,
         // 창 4분할이 보는 데몬 게임 창과 칸(0 왼쪽 위부터). 타일러가 꺼져 있으면 null 이다.
         windowTiler: tiledWindows(),
+        // 최근 30분 동안 데몬이 띄운 게임에 뜬 Windows 메시지 창(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
+        gameDialogs: dialogs,
         daemonVersion: ARMA_MCP_VERSION,
         daemonUptimeMs: Date.now() - deps.serverStartMs,
         daemon: {
@@ -45760,9 +46154,15 @@ var MpLauncher = class {
     }
     base.server.launched = true;
     log.info(`[launchMp] server pid=${base.server.pid} port=${port} mods=${mods.length}`);
-    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal);
+    noteLaunchedServer({ pid: base.server.pid, stack: ctx?.id ?? DEFAULT_STACK_ID });
+    const dialogBlock = watchBlockingDialog(ctx?.id ?? DEFAULT_STACK_ID);
+    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal);
     const finishServerWait = (result2) => {
       serverWait.dispose();
+      const blocked = dialogBlock.dispose();
+      if (blocked && !result2.ok && !result2.aborted) {
+        return { ...result2, error: `\uAC8C\uC784\uC774 Windows \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCDB0 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeDialog(blocked)}` };
+      }
       return result2;
     };
     const readyDeadline = Date.now() + serverReadyTimeoutMs;
@@ -46559,6 +46959,7 @@ async function handlePlay(deps, args, requestSignal) {
     deps.session.abortController.signal,
     requestSignal
   );
+  const callStartedAt = Date.now();
   try {
     const result = await deps.playOrchestrator.play(playOpts, combined.signal);
     const followStartedAt = Date.now();
@@ -46600,6 +47001,7 @@ async function handlePlay(deps, args, requestSignal) {
       }
       out2.profile = section2;
     }
+    if (!result.dryRun) attachGameDialogs(out2, deps.stack?.id ?? "default", callStartedAt);
     return jsonContent(out2);
   } finally {
     combined.dispose();
@@ -46663,9 +47065,10 @@ function registerLaunchTools(server, shared) {
         deps.session.abortController.signal,
         extra?.signal
       );
+      const callStartedAt = Date.now();
       try {
         const res = await deps.launcher.launch({ ...args, signal: combined.signal });
-        return jsonContent(res);
+        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? "default", callStartedAt));
       } finally {
         combined.dispose();
         acquired.lease.release();
@@ -46715,9 +47118,10 @@ function registerLaunchTools(server, shared) {
         deps.session.abortController.signal,
         extra?.signal
       );
+      const callStartedAt = Date.now();
       try {
         const res = await deps.mpLauncher.launchMp(args, combined.signal);
-        return jsonContent(res);
+        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? "default", callStartedAt));
       } finally {
         combined.dispose();
         acquired.lease.release();
@@ -47076,7 +47480,7 @@ import {
 } from "node:fs";
 import { networkInterfaces } from "node:os";
 import path27 from "node:path";
-var RETRY_MS = 5e3;
+var RETRY_MS2 = 5e3;
 var DEBOUNCE_MS = 150;
 var SSE_PING_MS = 2e4;
 var MAX_HTML_BYTES = 4 * 1024 * 1024;
@@ -47215,13 +47619,13 @@ var WebServer = class {
     srv.on("error", (e) => {
       if (e.code === "EADDRINUSE") {
         this.state = "port-busy";
-        log.warn(`[web] ${label} \uC0AC\uC6A9 \uC911 \u2014 port-busy, ${RETRY_MS}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+        log.warn(`[web] ${label} \uC0AC\uC6A9 \uC911 \u2014 port-busy, ${RETRY_MS2}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
         try {
           srv.close();
         } catch {
         }
         if (this.server === srv) this.server = null;
-        this.retryTimer = setTimeout(() => this.listen(), RETRY_MS);
+        this.retryTimer = setTimeout(() => this.listen(), RETRY_MS2);
         this.retryTimer.unref();
       } else {
         log.error(`[web] server error (${label}): ${e.message}`);
@@ -51182,7 +51586,7 @@ function makeDecoder() {
 }
 
 // src/ipc/gateway.ts
-var RETRY_MS2 = 5e3;
+var RETRY_MS3 = 5e3;
 var Gateway = class extends EventEmitter {
   cfg;
   servers = [];
@@ -51263,8 +51667,8 @@ var Gateway = class extends EventEmitter {
             reject(new Error(`[gateway] cannot own ${label}: already in use`));
             return;
           }
-          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 degraded \uBAA8\uB4DC, ${RETRY_MS2}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
-          const t = setTimeout(() => void this.listenPipe(false), RETRY_MS2);
+          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 degraded \uBAA8\uB4DC, ${RETRY_MS3}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+          const t = setTimeout(() => void this.listenPipe(false), RETRY_MS3);
           t.unref();
           this.retryTimers.push(t);
         } else {
@@ -51306,8 +51710,8 @@ var Gateway = class extends EventEmitter {
             reject(new Error(`[gateway] cannot own ${label}: already in use`));
             return;
           }
-          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 ${RETRY_MS2}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
-          const t = setTimeout(() => void this.listenTcp(false), RETRY_MS2);
+          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 ${RETRY_MS3}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+          const t = setTimeout(() => void this.listenTcp(false), RETRY_MS3);
           t.unref();
           this.retryTimers.push(t);
         } else {
@@ -52321,7 +52725,7 @@ var PlayOrchestrator = class {
       launch,
       aborted: wait.aborted || void 0,
       inGame: { ...wait.verdict, confirmed: wait.verdict.inGame, waitedMs: wait.elapsedMs },
-      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : '\uBBF8\uC158\uC774 \uC544\uC9C1 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uB2E4. arma_status(waitFor:"game") \uC640 arma_rpt_read \uB85C \uD655\uC778\uD558\uB77C.'
+      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : wait.blockedBy ? "\uAC8C\uC784 \uD654\uBA74\uC758 \uBA54\uC2DC\uC9C0 \uCC3D\uC740 \uC0AC\uB78C\uC774 \uBC84\uD2BC\uC744 \uACE0\uB974\uAC70\uB098 arma_kill \uB85C \uAC8C\uC784\uC744 \uB048\uB2E4. \uCC3D \uB0B4\uC6A9\uC740 gameDialogs \uC5D0 \uC788\uB2E4." : '\uBBF8\uC158\uC774 \uC544\uC9C1 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uB2E4. arma_status(waitFor:"game") \uC640 arma_rpt_read \uB85C \uD655\uC778\uD558\uB77C.'
     });
   }
   async playMp(opts, missionInfo, steps, warnings, finish2, signal) {
@@ -52459,6 +52863,9 @@ var PlayOrchestrator = class {
   }
   waitError(wait, timeoutMs) {
     if (wait.aborted) return "\uB300\uAE30\uAC00 \uCDE8\uC18C\uB418\uC5C8\uB2E4";
+    if (wait.blockedBy) {
+      return `\uAC8C\uC784\uC774 Windows \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCDB0 \uC778\uAC8C\uC784 \uC9C4\uC785\uC744 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeDialog(wait.blockedBy)}`;
+    }
     return `${timeoutMs}ms \uC548\uC5D0 \uC778\uAC8C\uC784 \uC9C4\uC785\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uB2E4 \u2014 ${wait.verdict.reason ?? "\uC0AC\uC720 \uBBF8\uC0C1"} (world=${wait.verdict.world || "(none)"}, mission=${wait.verdict.mission || "(none)"}, playerCount=${wait.verdict.playerCount})`;
   }
   /**
@@ -52489,6 +52896,10 @@ var PlayOrchestrator = class {
       }
       if (signal?.aborted) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: true };
+      }
+      const blockedBy = blockingDialog(this.stack?.id ?? "default");
+      if (blockedBy) {
+        return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, blockedBy };
       }
       const remaining = timeoutMs - (Date.now() - t0);
       if (remaining <= 0) {
@@ -53084,12 +53495,15 @@ async function startSharedRuntime(cfg, options = {}) {
     throw error62;
   }
   await stacks.loadPersisted();
-  const tiler = (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard) && process.platform === "win32" ? new WindowTilerService({
+  const tiler = (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard || cfg.windowTiler.dismissDialogs) && process.platform === "win32" ? new WindowTilerService({
     stacksRoot: resolveStacksRoot(cfg),
     stacks: cfg.windowTiler.stacks,
     tile: cfg.windowTiler.enabled,
     aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
     focusGuard: cfg.windowTiler.focusGuard,
+    dismissDialogs: cfg.windowTiler.dismissDialogs,
+    // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
+    serverImages: [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))],
     stateFile: path35.join(resolveStateDir(cfg), "window-tiler.json")
   }) : null;
   tiler?.start();

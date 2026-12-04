@@ -538,6 +538,24 @@ processes[{pid,image,role,index}], operation, testMods, overlays }` 다. `proces
 창 4분할과 포커스 가드가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
 포커스 가드만 켜져 있으면 같은 목록이 나오고 `slot` 은 늘 `null` 이다.
 
+`gameDialogs` 는 최근 30분 동안 데몬이 띄운 클라와 전용 서버(모든 스택)에 뜬 Windows 메시지 창이다. 오래된 것이 앞이다.
+서버 창의 `label` 은 `<스택> 서버` 다.
+항목은 `{ stack, label, pid, title, text, buttons, state, pressed?, missingAddon?, seenAt, closedAt }` 이다.
+`state` 는 아래 중 하나다. 열린 창은 30분이 지나도 나온다. 창 헬퍼가 돌지 않으면 `gameDialogs` 가 `null` 이다.
+
+| state | 뜻 |
+|---|---|
+| `dismissing` | 데몬이 누르는 중 |
+| `dismissed` | 데몬이 `pressed` 버튼을 눌러 닫힘 |
+| `closed` | 데몬이 누르지 않았는데 닫힘(사람이 눌렀거나 게임이 꺼짐) |
+| `open` | 데몬이 누르지 않는 창(버튼이 여럿, `windowTiler.dismissDialogs:false`). 게임이 멈춰 있다 |
+| `failed` | 데몬이 4번 눌러도 안 닫힘. 게임이 멈춰 있다 |
+
+`missingAddon` 은 본문이 `Addon 'a' requires addon 'b'` 꼴일 때의 b 다. b 가 든 모드가 모드 목록에 없다.
+이 스택의 창은 `hints` 에도 한 줄씩(최근 5개) 오른다.
+`waitFor` 는 이 스택의 클라나 서버가 `open` 이나 `failed` 창에 멈추면 바로 끝나고 `wait.blockedByDialog` 에 그 창을 싣는다.
+규칙은 [daemon 문서의 게임 메시지 창](daemon.md#게임-메시지-창)에 있다.
+
 출력에는 기존 필드와 함께 `daemonVersion`, `daemonUptimeMs`, `sessions`, `operation`,
 `gameConnectionGeneration`, `rawConnected`, `bridgeReady`가 포함된다.
 
@@ -656,7 +674,9 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
 - `modset='rpt'`(기본): 최신 RPT 헤더의 `-mod=` 재사용(`-noLogs` 제거). 실패 시 `fallbackMods`.
 - `modSwaps`(워크샵→로컬)와 `selfModPath`(@arma_mcp) 자동 적용 — MCP 애드온이 항상 로드.
 - `mission` 지정 시 `-autotest` cfg 로 자동 로드.
-- 출력: `{ ok, launched, pid, modSource, modCount, mods, argString, prevNewestRpt, newRpt?, warning? }`
+- 출력: `{ ok, launched, pid, modSource, modCount, mods, argString, prevNewestRpt, newRpt?, warning?, warnings?, gameDialogs? }`
+- `gameDialogs` 와 `warnings` 는 이 호출 동안 게임에 Windows 메시지 창이 떴을 때만 있다(`arma_status` 의 `gameDialogs` 와 같은 항목).
+  결과는 새 RPT 가 생기면 나가므로 그 뒤 시작 화면에서 뜬 창은 `arma_status` 에서 본다.
 - `dryRun:true` 로 실행 없이 최종 인자 확인 권장(첫 사용 시).
 
 ### arma_launch_mp — 멀티플레이 테스트 (데디 서버 + 클라 자동 접속)
@@ -699,7 +719,9 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
 - 출력: `{ ok, mission:{source,template,deployedPath,deployMethod}, modSource, mods,
   server:{pid,port,argString,cfgPath,profilesDir,rpt,ready,readyLine}, client:{pid,argString,rpt},
   clients?[], lobby?:{reached,line,elapsedMs}, autoSlot?:{entries,cfgLines,userCfgLines?,missionSkipLobby?},
-  testMods?, nextSteps, warning? }`. `clients` 는 클라가 둘 이상일 때만 있다.
+  testMods?, nextSteps, warning?, warnings?, gameDialogs? }`. `clients` 는 클라가 둘 이상일 때만 있다.
+  `gameDialogs` 와 `warnings` 는 이 호출 동안 서버나 클라에 Windows 메시지 창이 떴을 때만 있다.
+  서버나 클라가 데몬이 누르지 않는 창(`open`, `failed`)에 멈추면 서버 부팅이나 클라 접속 대기를 바로 끝내고 `error` 에 그 창을 적는다.
   `autoSlot` 은 서버가 역할을 배정할 때만 있다. 들어간 역할은 판정하지 않는다. 서버 RPT 의
   `[ArmaMCP] autoSelectRole` 줄로 보거나 `arma_play` 를 쓴다.
 - 첫 사용 시 `dryRun:true` 로 서버/클라 인자와 server.cfg 본문 확인 권장.
@@ -803,6 +825,8 @@ arma_kill { "target": "all", "unlockPaths": ["D:\\mods\\@my_mod\\addons"] }   # 
   sp 는 `mission → launched → bridge → in-game`, mp 는
   `mission → server → serverBridge → client → lobby → autoSlot → in-game`.
 - 실패해도 프로세스를 죽이지 않는다. `arma_launch_server` 와 같은 규칙이다.
+- 이 호출 동안 게임에 Windows 메시지 창(시작 화면의 애드온 경고 등)이 뜨면 출력에 `gameDialogs` 가 붙고 `warnings` 에 창마다 한 줄이 들어간다.
+  데몬이 누르지 않는 창(`open`, `failed`)에 게임이 멈추면 인게임 대기를 바로 끝내고 `error` 에 그 창을 적는다.
 - **긴 호출이다.** 기본 대기값이면 실행 자체가 실행 lease 를 최악 8분까지 점유한다.
   `ready` 와 `then` 도 같은 lease 안에서 돌아 각자의 `timeoutMs` 가 더해진다.
   둘 다 상한으로 주면 최악 23분(실행 8분, `ready` 5분, `then` 10분)이다.

@@ -1,6 +1,6 @@
 {
   "name": "arma-mcp-server",
-  "version": "0.5.15",
+  "version": "0.5.16",
   "private": true,
   "description": "Arma 3 MCP server — SQF exec, mission telemetry, RPT tools, launcher",
   "type": "module",

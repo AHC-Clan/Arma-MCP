@@ -36,6 +36,7 @@ import {
   type ServerPlayer,
 } from './autoSlot.js';
 import { log } from '../log.js';
+import { blockingDialog, describeDialog, type GameDialogInfo } from '../tiler/tilerService.js';
 
 export type PlayMode = 'sp' | 'mp';
 
@@ -413,6 +414,8 @@ interface InGameWait {
   elapsedMs: number;
   timedOut: boolean;
   aborted: boolean;
+  /** 게임이 데몬이 누르지 않는 Windows 메시지 창에 멈춰 대기를 끝냈다. */
+  blockedBy?: GameDialogInfo;
 }
 
 function delay(ms: number, signal?: AbortSignal): Promise<boolean> {
@@ -636,7 +639,9 @@ export class PlayOrchestrator {
       inGame: { ...wait.verdict, confirmed: wait.verdict.inGame, waitedMs: wait.elapsedMs },
       nextSteps: wait.verdict.inGame
         ? '인게임 확인됨. arma_exec 와 arma_capture 를 쓸 수 있다.'
-        : '미션이 아직 시작되지 않았다. arma_status(waitFor:"game") 와 arma_rpt_read 로 확인하라.',
+        : wait.blockedBy
+          ? '게임 화면의 메시지 창은 사람이 버튼을 고르거나 arma_kill 로 게임을 끈다. 창 내용은 gameDialogs 에 있다.'
+          : '미션이 아직 시작되지 않았다. arma_status(waitFor:"game") 와 arma_rpt_read 로 확인하라.',
     });
   }
 
@@ -810,6 +815,9 @@ export class PlayOrchestrator {
 
   private waitError(wait: InGameWait, timeoutMs: number): string {
     if (wait.aborted) return '대기가 취소되었다';
+    if (wait.blockedBy) {
+      return `게임이 Windows 메시지 창에 멈춰 인게임 진입을 기다리지 않았다. ${describeDialog(wait.blockedBy)}`;
+    }
     return (
       `${timeoutMs}ms 안에 인게임 진입을 확인하지 못했다 — ${wait.verdict.reason ?? '사유 미상'}` +
       ` (world=${wait.verdict.world || '(none)'}, mission=${wait.verdict.mission || '(none)'},` +
@@ -856,6 +864,11 @@ export class PlayOrchestrator {
       }
       if (signal?.aborted) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: true };
+      }
+      // 데몬이 누르지 않는 메시지 창(버튼이 여럿이거나 누르기를 끔)이 떠 있으면 게임은 거기서 멈춘다.
+      const blockedBy = blockingDialog(this.stack?.id ?? 'default');
+      if (blockedBy) {
+        return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, blockedBy };
       }
       const remaining = timeoutMs - (Date.now() - t0);
       if (remaining <= 0) {

@@ -618,6 +618,43 @@ Zeus 를 쓰는 클라가 받은 curator 가 있어야 한다. 없으면 0번에
   `isGameFocused` 는 `false` 였고, `deact` 를 직접 넣으면 `ok:true` 였으며 데몬 로그에 실패 줄이 없었다.
 - 이 PC 는 화면 보호기 프로그램이 없어 `SPI_GETSCREENSAVEACTIVE` 가 늘 0 이었다. 화면 보호기 되돌리기는 실게임으로 보지 못했다.
 
+## 실게임 E2E: 게임 메시지 창
+
+시작 화면의 애드온 경고 창을 daemon 이 알아보고 누르는지 본다. 공유 데몬을 두고 격리 데몬 하나로 한다.
+격리 데몬 설정의 `windowTiler` 는 `{ "enabled": false, "stacks": ["<시험 스택 패턴>"], "focusGuard": false, "dismissDialogs": true }` 로 둔다.
+
+경고는 없는 애드온을 요구하는 시험 PBO 로 만든다. `config.cpp` 하나만 든 PBO 면 된다(접두어 `arma_mcp_dlgtest`).
+
+```cpp
+class CfgPatches {
+    class arma_mcp_dlgtest {
+        units[] = {}; weapons[] = {}; requiredVersion = 0.1;
+        requiredAddons[] = {"arma_mcp_missing_dep_test"};
+    };
+};
+```
+
+1. `cli play --stack <id> --mode mp --modset none --test-mod <PBO> --kill` 로 띄운다. 서버와 클라가 각자 메시지 창을 띄운다.
+   daemon 로그에 `[tiler] 메시지 창: <id> 서버` 와 `메시지 창 닫힘(데몬이 '확인' 버튼을 누름)` 이 남고, 클라도 같은 두 줄이 남아야 한다.
+   결과는 `ok:true`, `phase:"in-game"` 이고 `gameDialogs` 두 항목이 `dismissed`, `missingAddon:"arma_mcp_missing_dep_test"` 여야 한다.
+2. 같은 실행을 SP(`--mode sp`)로 한다. `-autotest` 클라는 메시지 창 없이 RPT 에 `Warning Message:` 만 남긴다.
+   시작 화면 창(`#32770`, 버튼 10개)을 메시지 창으로 기록하지 않아야 한다.
+3. 설정을 `"focusGuard": true, "dismissDialogs": false` 로 바꿔 데몬을 다시 띄우고 1번을 한다.
+   서버 부팅 대기가 60초를 기다리지 않고 끝나야 하고, `error` 에 그 창의 본문과 버튼이 있고 `gameDialogs` 가 `open` 이어야 한다.
+   그 상태에서 `arma_status { stack, waitFor:"dedicated" }` 는 바로 끝나고 `wait.blockedByDialog` 가 그 창이어야 한다.
+4. 끝나면 `cli kill --stack <id>` 로 끄고 `~/.arma-mcp/stacks/<id>` 를 지운다.
+
+2026-12-04 실측(Arma 3 2.22, 격리 데몬, 스택 `dlgt`, `--modset none` 에 브리지 모드 하나).
+
+- SP(`-autotest`): RPT 에 `Warning Message: Addon 'arma_mcp_dlgtest' requires addon 'arma_mcp_missing_dep_test'` 가 두 번 남았고 메시지 창은 뜨지 않았다.
+  시작 화면 창이 `#32770`(제목 표시줄 없음, 글 없는 버튼 10개)이라 첫 빌드가 이것을 메시지 창으로 잘못 봤다. 모양 검사를 넣어 고쳤다.
+  고친 빌드로는 SP 를 다시 돌리지 않았고, 아래 mp 실행에서 서버와 클라의 시작 화면 창을 기록하지 않은 것으로 확인했다.
+- mp, 누르기 켬: 서버 창을 처음 본 뒤 0.32초, 클라 창을 처음 본 뒤 0.29초에 닫혔다. 서버 부팅부터 인게임까지 72.7초였다.
+  서버 메시지 창은 `Button` id 2, `Static` id 20(아이콘), `Static` id 65535(본문)였다. 버튼 글은 Windows 언어를 따라 `확인` 이었다.
+- mp, 누르기 끔: 서버 부팅 대기가 3.8초에 `게임이 Windows 메시지 창에 멈춰 기다리지 않았다` 로 끝났다(이전에는 60초 뒤 부팅 패턴 미감지).
+  `arma_status(waitFor:"dedicated", timeoutMs:20000)` 는 `elapsedMs:0` 으로 끝나고 `blockedByDialog` 를 실었다.
+- 같은 PC 에 다른 스택 게임 여섯이 떠 있었다. 격리 데몬은 `stacks` 패턴 밖이라 그 창을 보지 않았다.
+
 ## 실게임 E2E: 메인 화면 연결 창
 
 호스트 CLI 설정을 건드리지 않도록 `CLAUDE_CONFIG_DIR` 과 `CODEX_HOME` 을 임시 폴더로 준 환경에서 게임을 직접 띄운다. 그 환경은 DLL 이 실행하는 CLI 까지 이어진다.

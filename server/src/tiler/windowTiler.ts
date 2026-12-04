@@ -3,8 +3,9 @@
 // 창을 보고 옮기는 일은 C# 헬퍼(agentSource.ts)가 하고, 여기서는 헬퍼의 관찰을 받아 무엇을 옮길지만 정한다.
 // 대상은 데몬이 띄운 클라(launch 가 noteLaunched 로 알린 pid)와 -profiles 가 stacks.root 아래인 클라다.
 // 데몬이 다시 떠 알림을 잃은 default 클라 1 은 -mod 의 stacks.root 아래 경로로 가른다.
-// 사람이 직접 띄운 게임과 서버(arma3server_x64)는 보지 않는다.
-// 포커스 가드(focusGuard.ts)도 여기서 고른 게임 창을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
+// 사람이 직접 띄운 게임과 서버는 보지 않는다. 전용 서버는 놓지 않는다. 데몬이 띄운 서버와 -profiles 가 stacks.root 아래인 서버는
+// 메시지 창 처리(dialogTargets)에만 쓴다.
+// 포커스 가드(focusGuard.ts)와 메시지 창 처리(dialogGuard.ts)도 여기서 고른 게임을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
 //
 // 규칙
 //   대상 창이 둘 이상일 때만 놓는다. 하나뿐이면 손대지 않아 그 창은 띄운 크기 그대로다.
@@ -26,6 +27,7 @@
 import path from 'node:path';
 import { splitCommandLine } from '../cmdline.js';
 import { profilesArg, stackOfProfiles } from '../stack/processIndex.js';
+import type { DialogTarget } from './dialogGuard.js';
 import type { FocusTarget } from './focusGuard.js';
 import {
   DEFAULT_ASPECT,
@@ -42,6 +44,20 @@ export { TILE_COLUMNS, TILE_ROWS, TILE_SLOTS, tileWindowRect, type Rect } from '
 
 type RectTuple = [number, number, number, number];
 
+/** Windows 대화 상자 창 클래스. MessageBox 와 Arma 의 시작 화면 창이 이 클래스다. */
+export const DIALOG_CLASS = '#32770';
+
+/**
+ * 헬퍼가 대화 상자 창에서 읽은 모양, 제목, 본문, 버튼([컨트롤 id, 글]). 못 읽은 글은 빈 문자열이다.
+ * mb 는 메시지 창(MessageBox) 모양이다. Arma 의 시작 화면 창도 대화 상자 클래스라 mb 가 false 다.
+ */
+export interface AgentDialog {
+  mb: boolean;
+  title: string;
+  text: string;
+  btns: [number, string][];
+}
+
 /** 헬퍼가 본 창 하나. r 은 바깥 창 사각형이다. */
 export interface AgentWindow {
   h: number;
@@ -55,12 +71,16 @@ export interface AgentWindow {
   mv: boolean;
   /** 클라이언트 영역의 화면 사각형. 이전 헬퍼는 보내지 않는다. */
   c?: RectTuple;
+  /** 대화 상자 창(DIALOG_CLASS)이면 그 내용. */
+  dlg?: AgentDialog;
 }
 
 export interface AgentProc {
   pid: number;
   /** 시작 시각(epoch ms). 못 읽으면 0. */
   start: number;
+  /** 전용 서버 프로세스. 이전 헬퍼는 서버를 보내지 않는다. */
+  srv?: boolean;
   /** 명령줄. 헬퍼는 프로세스마다 처음 한 번만 보낸다. */
   cmd?: string;
   /** 명령줄을 끝내 못 읽었다. */
@@ -101,6 +121,8 @@ export interface LaunchedClient {
   spawnedAt: number;
   /** 처음 맞춰 본 프로세스 시작 시각. 그 뒤로는 이 값과 같은 프로세스만 이 클라다. */
   start?: number;
+  /** 데몬이 띄운 전용 서버. 칸에 놓지 않고 메시지 창만 본다. */
+  role?: 'server';
 }
 
 export const SLOT_NAMES: readonly string[] = ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래'];
@@ -258,6 +280,8 @@ export class WindowTiler {
   private readonly tracked = new Map<number, Tracked>();
   private readonly ignored = new Map<number, { start: number; reason: string }>();
   private readonly launched = new Map<number, LaunchedClient>();
+  /** 대상 전용 서버. 칸에 놓지 않고 메시지 창 처리에만 쓴다. */
+  private readonly servers = new Map<number, { pid: number; start: number; stack: string; label: string }>();
   private readonly cmds = new Map<string, string>();
   private readonly cmdFailed = new Set<string>();
   private saved = new Map<string, SavedWindow>();
@@ -272,8 +296,8 @@ export class WindowTiler {
     this.log = opts.log ?? (() => {});
   }
 
-  /** 데몬이 클라를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
-  noteLaunched(c: { pid: number; stack: string; label: string }): void {
+  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
+  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server' }): void {
     if (!Number.isInteger(c.pid) || c.pid <= 0) return;
     this.launched.set(c.pid, { ...c, spawnedAt: this.now() });
     // 띄운 줄 알기 전에 관찰이 먼저 왔으면 대상이 아니라고 본 판정을 지운다.
@@ -369,6 +393,19 @@ export class WindowTiler {
     }));
   }
 
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. onSnapshot 뒤에 부른다. */
+  dialogTargets(snap: AgentSnapshot): DialogTarget[] {
+    const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
+    const games = [...this.sorted(), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
+    return games.map((t) => ({
+      key: `${t.pid}:${t.start}`,
+      pid: t.pid,
+      stack: t.stack,
+      label: t.label,
+      wins: byPid.get(t.pid)?.wins ?? [],
+    }));
+  }
+
   private sorted(): Tracked[] {
     return [...this.tracked.values()].sort((a, b) => a.start - b.start || a.pid - b.pid);
   }
@@ -393,6 +430,13 @@ export class WindowTiler {
       const p = alive.get(pid);
       if (!p || reused(ig.start, p)) this.ignored.delete(pid);
     }
+    for (const [pid, s] of this.servers) {
+      const p = alive.get(pid);
+      if (!p || reused(s.start, p)) {
+        this.log(`닫힘: ${s.label} pid ${pid}`);
+        this.servers.delete(pid);
+      }
+    }
     for (const [pid, c] of this.launched) {
       const p = alive.get(pid);
       const gone = p ? !this.launchMatches(c, p) : now - c.spawnedAt > LAUNCH_FORGET_MS;
@@ -410,12 +454,18 @@ export class WindowTiler {
       const key = `${p.pid}:${p.start}`;
       if (p.cmd !== undefined) this.cmds.set(key, p.cmd);
       if (p.cmdFail) this.cmdFailed.add(key);
-      if (this.tracked.has(p.pid) || this.ignored.has(p.pid)) continue;
+      if (this.tracked.has(p.pid) || this.ignored.has(p.pid) || this.servers.has(p.pid)) continue;
       const verdict = this.classify(p, this.cmds.get(key), this.cmdFailed.has(key));
       if (verdict === null) continue;
       if ('reason' in verdict) {
         this.ignored.set(p.pid, { start: p.start, reason: verdict.reason });
         this.log(`무시: pid ${p.pid} ${verdict.reason}`);
+        continue;
+      }
+      if (p.srv) {
+        const s = { pid: p.pid, start: p.start, stack: verdict.stack, label: `${verdict.stack} 서버` };
+        this.servers.set(p.pid, s);
+        this.log(`발견: ${s.label} pid ${s.pid} (메시지 창만 본다)`);
         continue;
       }
       const t: Tracked = {
@@ -512,9 +562,9 @@ export class WindowTiler {
     this.log(`이어받음: ${t.label}${t.slot >= 0 ? ` 칸 ${t.slot + 1}` : ' (칸 없음)'}${t.manual ? ' (사람이 옮긴 창)' : ''}`);
   }
 
-  /** 프로세스의 보이는 최상위 창 중 게임 창을 고른다. 고른 창이 살아 있으면 그대로 둔다. */
+  /** 프로세스의 보이는 최상위 창 중 게임 창을 고른다. 고른 창이 살아 있으면 그대로 둔다. 메시지 창은 고르지 않는다. */
   private pickWindow(t: Tracked, p: AgentProc | undefined): void {
-    const wins = p?.wins ?? [];
+    const wins = (p?.wins ?? []).filter((w) => w.dlg?.mb !== true);
     let best: AgentWindow | null = null;
     let bestArea = -1;
     for (const w of wins) {

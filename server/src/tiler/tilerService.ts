@@ -1,4 +1,5 @@
-// tilerService.ts: 데몬 안에서 창 타일러와 포커스 가드를 돌린다. C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts 와 focusGuard.ts 에 넘긴다.
+// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 메시지 창 처리를 돌린다.
+// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, focusGuard.ts, dialogGuard.ts 에 넘긴다.
 //
 // 데몬 하나에 하나만 돈다(runtime.ts 가 게임 파이프를 가진 뒤에 시작한다). 런처는 클라를 띄울 때마다
 // noteLaunchedClient 로 pid 를 알린다. 이 알림과 칸 배정은 상태 파일에 남아 데몬이 다시 떠도 이어받는다.
@@ -11,6 +12,7 @@ import { createInterface } from 'node:readline';
 import { ensureCsHelper } from '../csHelper.js';
 import { log } from '../log.js';
 import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
+import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
 import { FocusGuard, type FocusCommand } from './focusGuard.js';
 import { WindowTiler, type AgentSnapshot, type MoveCommand, type TiledWindowInfo, type TilerState } from './windowTiler.js';
 
@@ -28,6 +30,10 @@ export interface TilerServiceOptions {
   aspect?: { width: number; height: number };
   /** 앞에 없는 게임 창에 비활성 알림을 보낸다(windowTiler.focusGuard). 기본 true. */
   focusGuard?: boolean;
+  /** 게임에 뜬 버튼 하나짜리 메시지 창을 누른다(windowTiler.dismissDialogs). 기본 true. false 면 알리기만 한다. */
+  dismissDialogs?: boolean;
+  /** 헬퍼가 볼 전용 서버 이미지 이름. 없으면 헬퍼가 알려진 이름을 쓴다. */
+  serverImages?: readonly string[];
   /** 칸 배정과 띄운 클라를 남기는 파일. */
   stateFile: string;
   /** 시험에서 헬퍼 대신 쓴다. */
@@ -35,6 +41,12 @@ export interface TilerServiceOptions {
 }
 
 let current: WindowTilerService | null = null;
+
+/** 데몬이 전용 서버를 띄웠다. 칸에 놓지 않고 메시지 창만 본다. 헬퍼가 돌지 않으면 아무것도 하지 않는다. */
+export function noteLaunchedServer(c: { pid: number | undefined; stack: string }): void {
+  if (c.pid === undefined) return;
+  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: `${c.stack} 서버`, role: 'server' });
+}
 
 /** 데몬이 클라를 띄웠다. 타일러가 돌지 않으면 아무것도 하지 않는다. */
 export function noteLaunchedClient(c: { pid: number | undefined; stack: string; label: string }): void {
@@ -52,19 +64,118 @@ export function tiledWindows(): TiledWindowInfo[] | null {
   return current ? current.windows() : null;
 }
 
-async function defaultSpawnAgent(): Promise<ChildProcess | { error: string }> {
+/** 도구가 보이는 메시지 창 하나. 시각은 ISO 문자열이다. */
+export interface GameDialogInfo {
+  stack: string;
+  label: string;
+  pid: number;
+  title: string;
+  text: string;
+  buttons: string[];
+  state: GameDialog['state'];
+  pressed?: string;
+  missingAddon?: string;
+  seenAt: string;
+  closedAt: string | null;
+}
+
+function dialogInfo(d: GameDialog): GameDialogInfo {
+  return {
+    stack: d.stack,
+    label: d.label,
+    pid: d.pid,
+    title: d.title,
+    text: d.text,
+    buttons: d.buttons,
+    state: d.state,
+    ...(d.pressed !== undefined ? { pressed: d.pressed } : {}),
+    ...(d.missingAddon !== undefined ? { missingAddon: d.missingAddon } : {}),
+    seenAt: new Date(d.seenAt).toISOString(),
+    closedAt: d.closedAt === null ? null : new Date(d.closedAt).toISOString(),
+  };
+}
+
+/** 데몬이 띄운 게임에 뜬 메시지 창(오래된 것이 앞). 헬퍼가 돌지 않으면 null. 열린 창은 since 와 상관없이 들어간다. */
+export function gameDialogs(filter: { stack?: string; since?: number } = {}): GameDialogInfo[] | null {
+  return current ? current.dialogs(filter).map(dialogInfo) : null;
+}
+
+/** 그 스택의 게임을 멈춰 세운 채 데몬이 누르지 않는 메시지 창. 없거나 헬퍼가 돌지 않으면 null. */
+export function blockingDialog(stack: string): GameDialogInfo | null {
+  const d = current?.blockingDialog(stack) ?? null;
+  return d ? dialogInfo(d) : null;
+}
+
+/**
+ * 실행 결과에 이 호출 동안 그 스택 게임에 뜬 메시지 창을 붙인다. 창이 없으면 그대로 돌려준다.
+ * gameDialogs 필드에 목록을, warnings 배열(있으면 이어서, 없으면 새로)에 창마다 한 줄을 넣는다.
+ * 게임은 실행 결과가 나간 뒤에도 로딩 중일 수 있다. 그 뒤에 뜬 창은 arma_status 의 gameDialogs 에 나온다.
+ */
+export function attachGameDialogs<T extends object>(out: T, stack: string, since: number): T {
+  const dialogs = gameDialogs({ stack, since });
+  if (!dialogs || dialogs.length === 0) return out;
+  const rec = out as Record<string, unknown>;
+  const prev = Array.isArray(rec.warnings) ? (rec.warnings as unknown[]) : [];
+  rec.warnings = [...prev, ...dialogs.map(describeDialog)];
+  rec.gameDialogs = dialogs;
+  return out;
+}
+
+/**
+ * 그 스택 게임이 데몬이 누르지 않는 메시지 창에 멈추면 signal 을 끊는다. 실행 대기에 묶어 시간 제한까지 기다리지 않게 한다.
+ * dispose 는 감시를 멈추고, 끊었으면 그 창을 돌려준다. 헬퍼가 돌지 않으면 끊지 않는다.
+ */
+export function watchBlockingDialog(stack: string, intervalMs = 500): { signal: AbortSignal; dispose(): GameDialogInfo | null } {
+  const ctrl = new AbortController();
+  let found: GameDialogInfo | null = null;
+  const timer = setInterval(() => {
+    const d = blockingDialog(stack);
+    if (!d) return;
+    found = d;
+    clearInterval(timer);
+    ctrl.abort(new Error(describeDialog(d)));
+  }, intervalMs);
+  timer.unref?.();
+  return {
+    signal: ctrl.signal,
+    dispose: () => {
+      clearInterval(timer);
+      return found;
+    },
+  };
+}
+
+/** 메시지 창 하나를 사람이 읽는 한 줄로. 실행 결과의 warnings 와 대기 실패 오류에 쓴다. */
+export function describeDialog(d: GameDialogInfo): string {
+  const text = d.text.replace(/\s*\r?\n\s*/g, ' ').trim() || '(본문을 못 읽음)';
+  const pressed = d.pressed ? `'${d.pressed}' 버튼` : '버튼';
+  const what =
+    d.state === 'dismissed'
+      ? `데몬이 ${pressed}을 눌러 닫음`
+      : d.state === 'dismissing'
+        ? `데몬이 ${pressed}을 누르는 중`
+        : d.state === 'closed'
+          ? '데몬이 누르지 않았는데 닫힘'
+          : `열려 있어 게임이 멈춤, 버튼: ${d.buttons.length ? d.buttons.join(', ') : '없음'}`;
+  const fix = d.missingAddon ? `. 빠진 애드온: ${d.missingAddon}. 이 애드온이 든 모드를 모드 목록에 넣으면 이 창이 안 뜬다` : '';
+  return `게임 메시지 창(${d.label}, ${what}): ${text}${fix}`;
+}
+
+async function defaultSpawnAgent(serverImages: readonly string[] = []): Promise<ChildProcess | { error: string }> {
   const helper = await ensureCsHelper({
     prefix: 'arma-tiler',
     source: TILER_AGENT_CS_SOURCE,
     references: ['System.Management.dll'],
   });
   if ('error' in helper) return helper;
-  return spawn(helper.exe, [], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  const args = serverImages.flatMap((img) => ['--server', img]);
+  return spawn(helper.exe, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
 }
 
 export class WindowTilerService {
   private readonly tiler: WindowTiler;
   private readonly guard: FocusGuard | null;
+  private readonly dialogGuard: DialogGuard;
   private agent: ChildProcess | null = null;
   private stopped = false;
   private restarts: number[] = [];
@@ -86,6 +197,12 @@ export class WindowTilerService {
       opts.focusGuard === false
         ? null
         : new FocusGuard({ send: (cmd) => this.sendFocus(cmd), log: (msg) => log.info(`[tiler] ${msg}`) });
+    this.dialogGuard = new DialogGuard({
+      dismiss: opts.dismissDialogs !== false,
+      send: (cmd) => this.sendDismiss(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`),
+    });
   }
 
   start(): void {
@@ -118,7 +235,7 @@ export class WindowTilerService {
     }
   }
 
-  noteLaunched(c: { pid: number; stack: string; label: string }): void {
+  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server' }): void {
     this.tiler.noteLaunched(c);
   }
 
@@ -130,11 +247,19 @@ export class WindowTilerService {
     return this.tiler.plannedClientSizes(stack, count);
   }
 
+  dialogs(filter: { stack?: string; since?: number }): GameDialog[] {
+    return this.dialogGuard.list(filter);
+  }
+
+  blockingDialog(stack: string): GameDialog | null {
+    return this.dialogGuard.blocking(stack);
+  }
+
   private async launch(): Promise<void> {
     if (this.stopped) return;
     let child: ChildProcess | { error: string };
     try {
-      child = await (this.opts.spawnAgent ?? defaultSpawnAgent)();
+      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts.serverImages)))();
     } catch (e) {
       child = { error: (e as Error).message };
     }
@@ -186,7 +311,9 @@ export class WindowTilerService {
         const snap = msg as unknown as AgentSnapshot;
         this.tiler.onSnapshot(snap);
         this.guard?.onSnapshot(snap, this.tiler.focusTargets(snap));
+        this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === 'focus') this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === 'dismiss') this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'moved') this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === 'error') log.warn(`[tiler] 창 헬퍼: ${String(msg.msg)}`);
     } catch (e) {
@@ -207,6 +334,12 @@ export class WindowTilerService {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
     stdin.write(`deact ${cmd.hwnd} ${cmd.pid}\n`);
+  }
+
+  private sendDismiss(cmd: DismissCommand): void {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`dismiss ${cmd.hwnd} ${cmd.pid} ${cmd.button}\n`);
   }
 
   private send(cmd: MoveCommand): void {

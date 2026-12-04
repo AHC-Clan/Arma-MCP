@@ -12,6 +12,7 @@ import { combineAbortSignals } from '../abort.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
 import { CLIENTS_INPUT, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import type { PlayResult } from '../../launch/playOrchestrator.js';
+import { attachGameDialogs } from '../../tiler/tilerService.js';
 import { ROLE_ROW_MAX, ROLE_TEXT_MAX } from '../../launch/autoSlot.js';
 import {
   PROFILE_NAME_RE,
@@ -279,6 +280,7 @@ export async function handlePlay(
     deps.session.abortController.signal,
     requestSignal,
   );
+  const callStartedAt = Date.now();
   try {
     const result = await deps.playOrchestrator.play(playOpts, combined.signal);
     const followStartedAt = Date.now();
@@ -325,6 +327,7 @@ export async function handlePlay(
       }
       out.profile = section;
     }
+    if (!result.dryRun) attachGameDialogs(out, deps.stack?.id ?? 'default', callStartedAt);
     return jsonContent(out);
   } finally {
     combined.dispose();

@@ -75,7 +75,13 @@ import type { Gateway, GatewayFrame } from '../ipc/gateway.js';
 import type { MissionSnapshot, TelemetryStore } from '../game/telemetry.js';
 import { combineAbortSignals } from '../mcp/abort.js';
 import { spawnDetached, type DetachedProcess } from './spawn.js';
-import { noteLaunchedClient, plannedTileSizes } from '../tiler/tilerService.js';
+import {
+  describeDialog,
+  noteLaunchedClient,
+  noteLaunchedServer,
+  plannedTileSizes,
+  watchBlockingDialog,
+} from '../tiler/tilerService.js';
 import { TILE_SLOTS, stackAllowed } from '../tiler/windowTiler.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
 
@@ -782,9 +788,16 @@ export class MpLauncher {
     }
     base.server.launched = true;
     log.info(`[launchMp] server pid=${base.server.pid} port=${port} mods=${mods.length}`);
-    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal);
+    noteLaunchedServer({ pid: base.server.pid, stack: ctx?.id ?? DEFAULT_STACK_ID });
+    // 서버나 클라가 데몬이 누르지 않는 Windows 메시지 창에 멈추면 시간 제한까지 기다리지 않고 끝낸다.
+    const dialogBlock = watchBlockingDialog(ctx?.id ?? DEFAULT_STACK_ID);
+    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal);
     const finishServerWait = <T extends MpLaunchResult>(result: T): T => {
       serverWait.dispose();
+      const blocked = dialogBlock.dispose();
+      if (blocked && !result.ok && !result.aborted) {
+        return { ...result, error: `게임이 Windows 메시지 창에 멈춰 기다리지 않았다. ${describeDialog(blocked)}` };
+      }
       return result;
     };
 

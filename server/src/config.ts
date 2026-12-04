@@ -107,13 +107,16 @@ const ConfigSchema = z.object({
   // 게임 창 4분할. 데몬이 띄운 클라 창이 둘 이상이면 주 모니터 작업 영역을 네 칸으로 나눠 놓는다.
   // 하나뿐이면 손대지 않는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
   // focusGuard 는 같은 대상 중 앞에 없는 창 모드 게임에 비활성 알림을 보내 사람이 다른 창에 치는 키를 쓰지 않게 한다.
+  // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
+  // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: z
     .object({
       enabled: z.boolean().default(true),
       stacks: z.array(z.string().min(1)).default([]),
       focusGuard: z.boolean().default(true),
+      dismissDialogs: z.boolean().default(true),
     })
-    .default({ enabled: true, stacks: [], focusGuard: true }),
+    .default({ enabled: true, stacks: [], focusGuard: true, dismissDialogs: true }),
   exec: z
     .object({
       defaultTimeoutMs: z.number().int().positive().default(5000),

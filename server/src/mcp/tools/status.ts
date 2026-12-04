@@ -19,7 +19,7 @@ import { BROADCAST_POLICY_KO } from '../broadcastPolicy.js';
 import { listProfileNames, resolveLaunchProfilesFile } from '../../launch/launchProfiles.js';
 import { withAbortSignals } from '../abort.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
-import { tiledWindows } from '../../tiler/tilerService.js';
+import { blockingDialog, describeDialog, gameDialogs, tiledWindows, type GameDialogInfo } from '../../tiler/tilerService.js';
 
 const DEFAULT_WAIT_MS = 30000;
 const MAX_WAIT_MS = 600000;
@@ -94,18 +94,41 @@ function readinessSatisfied(readiness: Readiness, waitFor: StatusWaitFor): boole
   return readiness.dedicatedReady;
 }
 
+/** status 가 보이는 메시지 창의 기간. */
+const DIALOG_RECENT_MS = 30 * 60_000;
+/** status 힌트로 올리는 메시지 창 수(최근 것부터). */
+const DIALOG_HINT_MAX = 5;
+
 async function waitForReadiness(
   deps: Deps,
   waitFor: StatusWaitFor,
   timeoutMs: number,
   signal: AbortSignal,
-): Promise<{ satisfied: boolean; timedOut: boolean; aborted: boolean; elapsedMs: number }> {
+): Promise<{
+  satisfied: boolean;
+  timedOut: boolean;
+  aborted: boolean;
+  elapsedMs: number;
+  blockedByDialog?: GameDialogInfo;
+}> {
   const startedAt = Date.now();
   let lastTelemetryReq = 0;
+  const stackId = deps.stack?.id ?? 'default';
 
   for (;;) {
     const readiness = statusReadiness(deps);
     if (readinessSatisfied(readiness, waitFor)) break;
+    // 게임이 데몬이 누르지 않는 메시지 창에 멈춰 있으면 기다려도 붙지 않는다. 클라와 전용 서버 모두 그 창을 띄운다.
+    const blocked = waitFor !== 'none' ? blockingDialog(stackId) : null;
+    if (blocked) {
+      return {
+        satisfied: false,
+        timedOut: false,
+        aborted: false,
+        elapsedMs: Date.now() - startedAt,
+        blockedByDialog: blocked,
+      };
+    }
     if (signal.aborted) {
       return {
         satisfied: false,
@@ -241,7 +264,9 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         "waitFor='game'은 raw DLL 연결, 'dedicated'는 활성 데디 미션 브리지까지 기다린다. " +
         'operation.owner 는 실행 lease 를 쥔 세션이다. profiles 는 arma_play 에 쓸 수 있는 저장된 프로필 이름이다. ' +
         'stack 을 주면 그 스택의 게임 연결과 프로세스를 본다. stacks 는 모든 스택의 포트, 파이프, 프로세스, ' +
-        '게임 연결, 실행 lease 요약이다. windowTiler 는 창 4분할이 보는 게임 창과 칸이다.',
+        '게임 연결, 실행 lease 요약이다. windowTiler 는 창 4분할이 보는 게임 창과 칸이다. ' +
+        'gameDialogs 는 데몬이 띄운 게임에 뜬 Windows 메시지 창(시작 화면의 애드온 경고 등)과 데몬이 눌러 닫았는지다. ' +
+        'waitFor 는 그 스택의 클라나 서버가 데몬이 누르지 않는 메시지 창에 멈추면 바로 끝나고 wait.blockedByDialog 에 그 창을 싣는다.',
       inputSchema: {
         stack: STACK_INPUT,
         waitFor: z
@@ -344,6 +369,12 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
       // 훅이 없는 호스트에서는 이것이 유일한 가시 채널이다.
       const updateHint = pendingUpdateHint(readSelfUpdateCache(), ARMA_MCP_VERSION);
       if (updateHint) hints.push(updateHint);
+      // 데몬이 띄운 게임에 뜬 Windows 메시지 창. 이 스택 것만 힌트로 올린다.
+      const dialogs = gameDialogs({ since: Date.now() - DIALOG_RECENT_MS });
+      const stackId = deps.stack?.id ?? 'default';
+      for (const d of (dialogs ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
+        hints.push(describeDialog(d));
+      }
 
       return jsonContent({
         // 아래 게임 쪽 필드가 가리키는 스택. 모든 스택의 요약은 stacks 에 있다.
@@ -351,6 +382,8 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         stacks,
         // 창 4분할이 보는 데몬 게임 창과 칸(0 왼쪽 위부터). 타일러가 꺼져 있으면 null 이다.
         windowTiler: tiledWindows(),
+        // 최근 30분 동안 데몬이 띄운 게임에 뜬 Windows 메시지 창(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
+        gameDialogs: dialogs,
         daemonVersion: ARMA_MCP_VERSION,
         daemonUptimeMs: Date.now() - deps.serverStartMs,
         daemon: {
