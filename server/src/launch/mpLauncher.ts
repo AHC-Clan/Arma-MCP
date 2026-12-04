@@ -960,7 +960,13 @@ export class MpLauncher {
       const baselineClientNames = this.bridgeDeps
         ? new Set(serverClientNames(this.bridgeDeps.telemetry.current()))
         : new Set<string>();
-      if (ctx) await prepareClientProfile(ctx.clientProfilesDir(index), { window: clientWindowOf(index) });
+      if (ctx) {
+        await prepareClientProfile(ctx.clientProfilesDir(index), {
+          window: clientWindowOf(index),
+          name: ctx.clientName(index),
+          aspect: configuredWindow,
+        });
+      }
       let clientProcess: DetachedProcess;
       try {
         clientProcess = await spawnDetached(this.cfg.arma.exePath, [client.argString], {

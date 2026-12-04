@@ -18,6 +18,8 @@ import { Launcher } from '../src/launch/launcher.js';
 import {
   MIN_FITTED_WINDOW_WIDTH,
   WINDOW_FRAME,
+  aspectProfileValues,
+  clientArma3ProfilePath,
   clientArmaCfgPath,
   clientStackArgs,
   clientWindowPositions,
@@ -27,6 +29,7 @@ import {
   stripStackOwned,
   windowPositionArgs,
   withNoPause,
+  withProfileAspect,
   withWindowSize,
   type LaunchStackOptions,
   type ScreenArea,
@@ -293,6 +296,81 @@ test('prepareClientProfile: Users\\<사용자>\\Arma3.cfg 에 사용자 화면 �
   assert.match(text, /ppSharpen=1;/);
   assert.match(text, /winWidth=1600;/);
   await prepareClientProfile(null, { window, userCfg: user, user: 'me' });
+});
+
+test('aspectProfileValues: 16:9 는 새 프로필 실측값과 같다', () => {
+  const near = (a: number, b: number): void => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
+  const v = aspectProfileValues({ width: 16, height: 9 }, 0.85);
+  near(v.fovTop!, 0.75);
+  near(v.fovLeft!, 1.3333334);
+  near(v.uiTopLeftX!, 0.18125);
+  near(v.uiTopLeftY!, 0.075);
+  near(v.uiBottomRightX!, 0.81875);
+  near(v.uiBottomRightY!, 0.925);
+  const full = aspectProfileValues({ width: 1600, height: 900 }, 1);
+  near(full.uiTopLeftX!, 0.125);
+  near(full.uiTopLeftY!, 0);
+  // 실측: 1.5625:1, IGUIScale 0.7 프로필
+  near(aspectProfileValues({ width: 1.5625, height: 1 }, 0.7).uiTopLeftX!, 0.20133334);
+  assert.deepEqual(Object.keys(aspectProfileValues({ width: 16, height: 9 }, null)), ['fovTop', 'fovLeft']);
+  // 4:3 보다 좁으면 상자가 폭에 걸린다.
+  const tall = aspectProfileValues({ width: 1, height: 1 }, 1);
+  near(tall.uiTopLeftX!, 0);
+  near(tall.uiTopLeftY!, 0.125);
+});
+
+test('withProfileAspect: 다른 비율로 만든 프로필을 16:9 로 고치고 다른 줄은 그대로 둔다', () => {
+  // 1264x657 창에서 만들어진 프로필(실측)
+  const text = [
+    'version=2;',
+    'class MainMap',
+    '{',
+    '\tfovLeft=9;',
+    '};',
+    'fovTop=0.75;',
+    'fovLeft=1.4429224;',
+    'uiTopLeftX=0.15348101;',
+    'uiTopLeftY=0;',
+    'uiBottomRightX=0.84651899;',
+    'uiBottomRightY=1;',
+    'IGUIScale=1;',
+    'playerName="\u00ed\u0095\u009c";',
+    '',
+  ].join('\r\n');
+  const out = withProfileAspect(text, { width: 16, height: 9 });
+  assert.match(out, /\r\nfovTop=0\.75;\r\nfovLeft=1\.3333333;\r\nuiTopLeftX=0\.125;\r\nuiTopLeftY=0;\r\nuiBottomRightX=0\.875;\r\nuiBottomRightY=1;\r\nIGUIScale=1;\r\n/);
+  assert.match(out, /\tfovLeft=9;/, '클래스 안 줄은 건드리지 않는다');
+  assert.match(out, /^version=2;\r\n/);
+  assert.ok(out.includes('playerName="\u00ed\u0095\u009c";'));
+  assert.equal(withProfileAspect(out, { width: 16, height: 9 }), out, '두 번 적어도 같다');
+
+  // 비율 줄이 아직 없는 프로필은 비율만 더한다. 인터페이스 크기를 몰라 영역 줄은 적지 않는다.
+  assert.equal(withProfileAspect('version=2;\nblood=1;\n', { width: 16, height: 9 }), 'version=2;\nblood=1;\nfovTop=0.75;\nfovLeft=1.3333333;\n');
+  assert.equal(withProfileAspect('', { width: 16, height: 9 }), 'fovTop=0.75;\r\nfovLeft=1.3333333;\r\n');
+  // IGUIScale 이 없으면 영역 높이로 크기를 본다.
+  const noScale = withProfileAspect('fovTop=0.75;\nfovLeft=1;\nuiTopLeftX=0.075;\nuiTopLeftY=0.075;\nuiBottomRightX=0.925;\nuiBottomRightY=0.925;\n', { width: 16, height: 9 });
+  assert.match(noScale, /uiTopLeftX=0\.18125;/);
+});
+
+test('prepareClientProfile: name 을 주면 Users\\<name>\\<name>.Arma3Profile 의 화면 비율을 맞춘다', async () => {
+  const s = setup();
+  const dir = path.join(s.base, 'stacks', 'b', 'client1');
+  const window = { width: 1168, height: 657 };
+  const profile = clientArma3ProfilePath(dir, 'b_c1');
+  assert.equal(profile, path.join(dir, 'Users', 'b_c1', 'b_c1.Arma3Profile'));
+  // 프로필이 없으면 비율 줄만 담아 만든다.
+  await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1' });
+  assert.equal(readFileSync(profile, 'latin1'), 'fovTop=0.75;\r\nfovLeft=1.3333333;\r\n');
+  writeFileSync(profile, 'version=2;\r\nfovTop=0.75;\r\nfovLeft=1;\r\nIGUIScale=0.85;\r\n', 'latin1');
+  await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1', aspect: { width: 1600, height: 900 } });
+  const text = readFileSync(profile, 'latin1');
+  assert.match(text, /fovLeft=1\.3333333;/);
+  assert.match(text, /uiTopLeftX=0\.18125;/);
+  assert.match(text, /IGUIScale=0\.85;/);
+  // name 이 없으면 프로필을 건드리지 않는다.
+  const other = path.join(s.base, 'stacks', 'c', 'client1');
+  await prepareClientProfile(other, { window, userCfg: null, user: 'me' });
+  assert.equal(existsSync(path.join(other, 'Users', 'c_c1')), false);
 });
 
 test('launchMp dryRun: 스택 b 는 제 포트, profiles, cfg, 접미사 미션, 클라 이름을 쓴다', async () => {

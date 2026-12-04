@@ -202,6 +202,10 @@ export function clientWindowSize(cfg: Config): ClientWindowSize {
 
 export interface ClientProfileOptions {
   window: ClientWindowSize;
+  /** 클라의 -name. 주면 그 프로필의 화면 비율을 aspect 로 맞춘다. */
+  name?: string | null;
+  /** 프로필에 적을 화면 비율(stacks.windowWidth:windowHeight). 주지 않으면 16:9 다. */
+  aspect?: ClientWindowSize;
   /** 화면 설정을 가져올 사용자 Arma3.cfg. 주지 않으면 문서 폴더에서 찾고, null 이면 가져오지 않는다. */
   userCfg?: string | null;
   /** Windows 사용자 이름. Arma 는 -profiles 아래 Users\<이 이름>\Arma3.cfg 를 읽는다. */
@@ -240,13 +244,128 @@ export function withWindowSize(text: string, size: ClientWindowSize): string {
   return lines.join(eol) + eol;
 }
 
+/** -profiles 와 -name 을 받은 Arma 가 화면 비율과 인터페이스 크기를 읽고 쓰는 프로필. */
+export function clientArma3ProfilePath(dir: string, name: string): string {
+  return path.join(dir, 'Users', name, `${name}.Arma3Profile`);
+}
+
+/** 인터페이스 영역의 비율. 화면 비율과 상관없이 4:3 상자를 IGUIScale 만큼 줄여 가운데 둔다. */
+const UI_BOX_ASPECT = 4 / 3;
+
+/** 3D 시야의 세로 값. Arma 는 화면 비율을 fovLeft / fovTop 으로 정하고 fovTop 은 늘 0.75 다. */
+const FOV_TOP = 0.75;
+
+/**
+ * 화면 비율 aspect 에 맞는 프로필 값. uiScale(IGUIScale)을 알면 인터페이스 영역 네 값도 낸다.
+ * 16:9, IGUIScale 0.85 면 fovLeft 1.3333333, uiTopLeftX 0.18125, uiTopLeftY 0.075 다(새 프로필 실측과 같다).
+ */
+export function aspectProfileValues(aspect: ClientWindowSize, uiScale: number | null): Record<string, number> {
+  const ratio = aspect.width / aspect.height;
+  const fov = { fovTop: FOV_TOP, fovLeft: FOV_TOP * ratio };
+  if (uiScale === null) return fov;
+  let w = (uiScale * UI_BOX_ASPECT) / ratio;
+  let h = uiScale;
+  // 4:3 보다 좁은 화면은 상자가 폭에 걸린다.
+  if (w > 1) {
+    h /= w;
+    w = 1;
+  }
+  return {
+    ...fov,
+    uiTopLeftX: (1 - w) / 2,
+    uiTopLeftY: (1 - h) / 2,
+    uiBottomRightX: (1 + w) / 2,
+    uiBottomRightY: (1 + h) / 2,
+  };
+}
+
+/** 1600x900 을 16:9 로 줄여 적는다. */
+function ratioLabel(size: ClientWindowSize): string {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+  const g = gcd(Math.round(size.width), Math.round(size.height)) || 1;
+  return `${Math.round(size.width) / g}:${Math.round(size.height) / g}`;
+}
+
+/** Arma 가 프로필에 적는 꼴의 수. float 정밀도(유효 8자리)로 적는다. */
+function profileNumber(n: number): string {
+  return String(Number(n.toPrecision(8)));
+}
+
+/** 프로필 최상위 줄(들여쓰기 없는 key=값;)의 수. 없거나 수가 아니면 null. */
+function topLevelNumber(text: string, key: string): number | null {
+  const m = new RegExp(`^${key}=([^;\\r\\n]*);`, 'm').exec(text);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+/** 프로필의 인터페이스 크기. IGUIScale 이 없으면 인터페이스 영역 높이로 본다. 둘 다 없으면 null. */
+function profileUiScale(text: string): number | null {
+  const scale = topLevelNumber(text, 'IGUIScale');
+  if (scale !== null && scale > 0 && scale <= 1) return scale;
+  const top = topLevelNumber(text, 'uiTopLeftY');
+  const bottom = topLevelNumber(text, 'uiBottomRightY');
+  const h = top !== null && bottom !== null ? bottom - top : NaN;
+  return h > 0 && h <= 1 ? h : null;
+}
+
+/**
+ * Arma3Profile 본문의 화면 비율 줄(fovTop, fovLeft)과 인터페이스 영역 줄을 aspect 에 맞게 바꾼다.
+ * 없는 줄은 끝에 더하고 IGUIScale 과 다른 줄은 그대로 둔다. 인터페이스 크기를 모르면 영역 줄은 적지 않는다.
+ */
+export function withProfileAspect(text: string, aspect: ClientWindowSize): string {
+  const eol = text.includes('\r\n') ? '\r\n' : text.includes('\n') ? '\n' : '\r\n';
+  const values = aspectProfileValues(aspect, profileUiScale(text));
+  const seen = new Set<string>();
+  const lines = text === '' ? [] : text.split(/\r?\n/).map((line) => {
+    const key = /^(\w+)=/.exec(line)?.[1];
+    if (!key || !(key in values) || seen.has(key)) return line;
+    seen.add(key);
+    return `${key}=${profileNumber(values[key]!)};`;
+  });
+  if (lines.at(-1) === '') lines.pop();
+  for (const [key, value] of Object.entries(values)) {
+    if (!seen.has(key)) lines.push(`${key}=${profileNumber(value)};`);
+  }
+  return lines.join(eol) + eol;
+}
+
+/** 프로필 화면 비율을 aspect 로 맞춘다. 프로필이 없으면 그 값만 담아 만든다. 바꿨으면 이전 비율(fovLeft/fovTop)을 돌려준다. */
+function forceProfileAspect(dir: string, name: string, aspect: ClientWindowSize): { changed: boolean; before: number | null } {
+  const target = clientArma3ProfilePath(dir, name);
+  mkdirSync(path.dirname(target), { recursive: true });
+  // 프로필에는 UTF-8 이름이 들어갈 수 있다. latin1 로 읽고 써서 바이트를 그대로 둔다.
+  const text = existsSync(target) ? readFileSync(target, 'latin1') : '';
+  const next = withProfileAspect(text, aspect);
+  const left = topLevelNumber(text, 'fovLeft');
+  const top = topLevelNumber(text, 'fovTop');
+  const before = left !== null && top ? left / top : null;
+  if (next === text) return { changed: false, before };
+  writeFileSync(target, next, 'latin1');
+  return { changed: true, before };
+}
+
 /**
  * 클라 profiles 폴더의 Arma3.cfg 를 준비한다. 실행마다 사용자 Arma3.cfg 의 화면 설정을 가져오고
  * 창과 렌더 크기만 window 로 바꾼다. 사용자 파일이 없으면 클라가 쓰던 파일에 크기만 적는다.
+ * name 을 주면 그 프로필의 화면 비율도 aspect(기본 16:9)로 맞춘다. Arma 는 새 프로필의 화면 비율을
+ * 그때 창 크기로 정하고 그 뒤로 바꾸지 않아, 창 비율이 다를 때 만든 프로필은 화면이 늘어나 보인다.
  * 실패해도 실행은 막지 않는다. Arma 는 파일이 없으면 기본값 1024x768 로 만든다.
  */
 export async function prepareClientProfile(dir: string | null, opts: ClientProfileOptions): Promise<void> {
   if (!dir) return;
+  if (opts.name) {
+    const aspect = opts.aspect ?? DEFAULT_ASPECT;
+    try {
+      const { changed, before } = forceProfileAspect(dir, opts.name, aspect);
+      if (changed && before !== null) {
+        log.info(
+          `[launch] 프로필 화면 비율 고침: ${opts.name} ${before.toFixed(3)}:1 -> ${ratioLabel(aspect)}`,
+        );
+      }
+    } catch (e) {
+      log.warn(`[launch] 프로필 화면 비율 고치기 실패(${opts.name}): ${(e as Error).message}`);
+    }
+  }
   try {
     const target = clientArmaCfgPath(dir, opts.user);
     mkdirSync(path.dirname(target), { recursive: true });

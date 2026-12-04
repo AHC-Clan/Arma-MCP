@@ -42106,7 +42106,7 @@ import { readdir as readdir3 } from "node:fs/promises";
 import path18 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.16";
+var ARMA_MCP_VERSION = "0.5.17";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -45332,8 +45332,93 @@ function withWindowSize(text, size) {
   }
   return lines.join(eol) + eol;
 }
+function clientArma3ProfilePath(dir, name) {
+  return path21.join(dir, "Users", name, `${name}.Arma3Profile`);
+}
+var UI_BOX_ASPECT = 4 / 3;
+var FOV_TOP = 0.75;
+function aspectProfileValues(aspect, uiScale) {
+  const ratio = aspect.width / aspect.height;
+  const fov = { fovTop: FOV_TOP, fovLeft: FOV_TOP * ratio };
+  if (uiScale === null) return fov;
+  let w = uiScale * UI_BOX_ASPECT / ratio;
+  let h = uiScale;
+  if (w > 1) {
+    h /= w;
+    w = 1;
+  }
+  return {
+    ...fov,
+    uiTopLeftX: (1 - w) / 2,
+    uiTopLeftY: (1 - h) / 2,
+    uiBottomRightX: (1 + w) / 2,
+    uiBottomRightY: (1 + h) / 2
+  };
+}
+function ratioLabel(size) {
+  const gcd2 = (a, b) => b === 0 ? a : gcd2(b, a % b);
+  const g = gcd2(Math.round(size.width), Math.round(size.height)) || 1;
+  return `${Math.round(size.width) / g}:${Math.round(size.height) / g}`;
+}
+function profileNumber(n) {
+  return String(Number(n.toPrecision(8)));
+}
+function topLevelNumber(text, key) {
+  const m = new RegExp(`^${key}=([^;\\r\\n]*);`, "m").exec(text);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+function profileUiScale(text) {
+  const scale = topLevelNumber(text, "IGUIScale");
+  if (scale !== null && scale > 0 && scale <= 1) return scale;
+  const top = topLevelNumber(text, "uiTopLeftY");
+  const bottom = topLevelNumber(text, "uiBottomRightY");
+  const h = top !== null && bottom !== null ? bottom - top : NaN;
+  return h > 0 && h <= 1 ? h : null;
+}
+function withProfileAspect(text, aspect) {
+  const eol = text.includes("\r\n") ? "\r\n" : text.includes("\n") ? "\n" : "\r\n";
+  const values = aspectProfileValues(aspect, profileUiScale(text));
+  const seen = /* @__PURE__ */ new Set();
+  const lines = text === "" ? [] : text.split(/\r?\n/).map((line) => {
+    const key = /^(\w+)=/.exec(line)?.[1];
+    if (!key || !(key in values) || seen.has(key)) return line;
+    seen.add(key);
+    return `${key}=${profileNumber(values[key])};`;
+  });
+  if (lines.at(-1) === "") lines.pop();
+  for (const [key, value] of Object.entries(values)) {
+    if (!seen.has(key)) lines.push(`${key}=${profileNumber(value)};`);
+  }
+  return lines.join(eol) + eol;
+}
+function forceProfileAspect(dir, name, aspect) {
+  const target = clientArma3ProfilePath(dir, name);
+  mkdirSync7(path21.dirname(target), { recursive: true });
+  const text = existsSync8(target) ? readFileSync7(target, "latin1") : "";
+  const next = withProfileAspect(text, aspect);
+  const left = topLevelNumber(text, "fovLeft");
+  const top = topLevelNumber(text, "fovTop");
+  const before = left !== null && top ? left / top : null;
+  if (next === text) return { changed: false, before };
+  writeFileSync6(target, next, "latin1");
+  return { changed: true, before };
+}
 async function prepareClientProfile(dir, opts) {
   if (!dir) return;
+  if (opts.name) {
+    const aspect = opts.aspect ?? DEFAULT_ASPECT;
+    try {
+      const { changed, before } = forceProfileAspect(dir, opts.name, aspect);
+      if (changed && before !== null) {
+        log.info(
+          `[launch] \uD504\uB85C\uD544 \uD654\uBA74 \uBE44\uC728 \uACE0\uCE68: ${opts.name} ${before.toFixed(3)}:1 -> ${ratioLabel(aspect)}`
+        );
+      }
+    } catch (e) {
+      log.warn(`[launch] \uD504\uB85C\uD544 \uD654\uBA74 \uBE44\uC728 \uACE0\uCE58\uAE30 \uC2E4\uD328(${opts.name}): ${e.message}`);
+    }
+  }
   try {
     const target = clientArmaCfgPath(dir, opts.user);
     mkdirSync7(path21.dirname(target), { recursive: true });
@@ -46293,7 +46378,13 @@ var MpLauncher = class {
       const prevClientRpt = newestRpt(rptDir);
       const prevClientRptName = prevClientRpt ? prevClientRpt.name : "";
       const baselineClientNames = this.bridgeDeps ? new Set(serverClientNames(this.bridgeDeps.telemetry.current())) : /* @__PURE__ */ new Set();
-      if (ctx) await prepareClientProfile(ctx.clientProfilesDir(index), { window: clientWindowOf(index) });
+      if (ctx) {
+        await prepareClientProfile(ctx.clientProfilesDir(index), {
+          window: clientWindowOf(index),
+          name: ctx.clientName(index),
+          aspect: configuredWindow
+        });
+      }
       let clientProcess;
       try {
         clientProcess = await spawnDetached(this.cfg.arma.exePath, [client.argString], {
@@ -52301,7 +52392,11 @@ var Launcher = class {
       const userSize = flagsIn([...this.cfg.arma.baseArgs, ...opts.extraArgs ?? []], ["-x", "-y"]).length > 0;
       const tileSize = ownProfile && !userSize && this.cfg.windowTiler.enabled ? (this.stack?.tilePlan ?? plannedTileSizes)(ctx.id, 1)?.[0] ?? null : null;
       if (tileSize) log.info(`[launch] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${tileSize.width}x${tileSize.height} (\uC2A4\uD0DD ${ctx.id})`);
-      await prepareClientProfile(ownProfile, { window: tileSize ?? clientWindowSize(this.cfg) });
+      await prepareClientProfile(ownProfile, {
+        window: tileSize ?? clientWindowSize(this.cfg),
+        name: ctx.clientName(1),
+        aspect: clientWindowSize(this.cfg)
+      });
     }
     if (autotestCfg) {
       try {

@@ -247,7 +247,11 @@ export class Launcher {
           ? (this.stack?.tilePlan ?? plannedTileSizes)(ctx.id, 1)?.[0] ?? null
           : null;
       if (tileSize) log.info(`[launch] 창 타일러 칸 크기로 띄움: ${tileSize.width}x${tileSize.height} (스택 ${ctx.id})`);
-      await prepareClientProfile(ownProfile, { window: tileSize ?? clientWindowSize(this.cfg) });
+      await prepareClientProfile(ownProfile, {
+        window: tileSize ?? clientWindowSize(this.cfg),
+        name: ctx.clientName(1),
+        aspect: clientWindowSize(this.cfg),
+      });
     }
 
     if (autotestCfg) {
