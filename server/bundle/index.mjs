@@ -42106,7 +42106,7 @@ import { readdir as readdir3 } from "node:fs/promises";
 import path18 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.17";
+var ARMA_MCP_VERSION = "0.5.18";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -42959,6 +42959,11 @@ static class TilerAgent {
   const uint DialogTextTimeoutMs = 200;
   const int DialogTextMax = 4096;
   const int MsgBoxTextId = 0xFFFF;
+  const string GameClass = "Arma 3";
+  const uint WM_NULL = 0x0, WM_SIZE = 0x5;
+  const int SIZE_RESTORED = 0;
+  const uint PingTimeoutMs = 1000;
+  const int PingIntervalMs = 200;
 
   static readonly object outLock = new object();
   static readonly object queueLock = new object();
@@ -42981,6 +42986,10 @@ static class TilerAgent {
   static DateTime ssBaseUntil = DateTime.MinValue;
   static readonly Dictionary<string, DateTime> cmdNext = new Dictionary<string, DateTime>();
   static readonly HashSet<string> cmdDone = new HashSet<string>();
+  // 응답 시간을 잴 게임 창(관찰마다 새로 정한다)과 창마다 마지막으로 잰 값(ms, 시간 안에 못 답하면 -1).
+  static readonly object pingLock = new object();
+  static List<IntPtr> pingTargets = new List<IntPtr>();
+  static readonly Dictionary<long, int> pingResult = new Dictionary<long, int>();
   // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
   static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
   static readonly HashSet<long> dialogSeen = new HashSet<long>();
@@ -43008,6 +43017,7 @@ static class TilerAgent {
     Thread sampler = new Thread(SampleInput); sampler.IsBackground = true; sampler.Start();
     Thread reader = new Thread(ReadCommands); reader.IsBackground = true; reader.Start();
     Thread focus = new Thread(FocusWorker); focus.IsBackground = true; focus.Start();
+    Thread ping = new Thread(PingWorker); ping.IsBackground = true; ping.Start();
 
     while (!quit) {
       try { Snap(); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
@@ -43048,7 +43058,48 @@ static class TilerAgent {
       if (p.Length == 7 && p[0] == "move") Move(p);
       if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
+      if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
+  }
+
+  // 게임 창마다 WM_NULL 에 답하는 시간을 잰다. 로딩 중인 게임은 답이 늦어 이 스레드만 기다린다.
+  static void PingWorker() {
+    while (!quit) {
+      List<IntPtr> targets;
+      lock (pingLock) targets = new List<IntPtr>(pingTargets);
+      foreach (IntPtr h in targets) {
+        if (quit) return;
+        IntPtr res;
+        Stopwatch sw = Stopwatch.StartNew();
+        bool ok = IsWindow(h) && SendMessageTimeout(h, WM_NULL, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, PingTimeoutMs, out res) != IntPtr.Zero;
+        int ms = ok ? (int)Math.Min(sw.ElapsedMilliseconds, int.MaxValue) : -1;
+        lock (pingLock) pingResult[h.ToInt64()] = ms;
+      }
+      Thread.Sleep(PingIntervalMs);
+    }
+  }
+
+  // 지금 클라이언트 크기의 WM_SIZE 를 게시한다. 창 크기와 자리, 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 제목 표시줄이 있고 최소화되지 않았을 때만 한다.
+  static void PostSize(string[] p) {
+    long h; int pid;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    RECT c = new RECT();
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if ((GetWindowLong(hwnd, GWL_STYLE) & WS_CAPTION) != WS_CAPTION) why = "fullscreen";
+    else if (IsIconic(hwnd)) why = "minimized";
+    else if (!GetClientRect(hwnd, out c) || c.R <= 0 || c.B <= 0) why = "client";
+    else {
+      ok = PostMessage(hwnd, WM_SIZE, new IntPtr(SIZE_RESTORED), new IntPtr((c.B << 16) | (c.R & 0xFFFF)));
+      if (!ok) why = "post " + Marshal.GetLastWin32Error();
+    }
+    Emit("{\"t\":\"size\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) +
+      ",\"cw\":" + c.R + ",\"ch\":" + c.B + "}");
   }
 
   static uint ForegroundPid(out IntPtr fg) {
@@ -43296,6 +43347,7 @@ static class TilerAgent {
       .Append(",\"btn\":").Append(ButtonDown() ? "true" : "false").Append(",\"procs\":[");
     bool firstProc = true;
     HashSet<string> alive = new HashSet<string>();
+    List<IntPtr> nextPing = new List<IntPtr>();
     foreach (Process p in ps) {
       long start = StartMs(p);
       string key = p.Id + ":" + start;
@@ -43325,7 +43377,7 @@ static class TilerAgent {
         foreach (IntPtr h in hs) {
           if (!firstWin) sb.Append(',');
           firstWin = false;
-          AppendWindow(sb, h);
+          AppendWindow(sb, h, servers.Contains(p.Id) ? null : nextPing);
         }
       }
       sb.Append("]}");
@@ -43339,6 +43391,14 @@ static class TilerAgent {
     List<long> gone = new List<long>();
     foreach (long k in dialogCache.Keys) if (!dialogSeen.Contains(k)) gone.Add(k);
     foreach (long k in gone) dialogCache.Remove(k);
+    lock (pingLock) {
+      pingTargets = nextPing;
+      HashSet<long> keep = new HashSet<long>();
+      foreach (IntPtr h in nextPing) keep.Add(h.ToInt64());
+      List<long> old = new List<long>();
+      foreach (long k in pingResult.Keys) if (!keep.Contains(k)) old.Add(k);
+      foreach (long k in old) pingResult.Remove(k);
+    }
     Emit(sb.ToString());
   }
 
@@ -43348,7 +43408,8 @@ static class TilerAgent {
     foreach (string k in stale) set.Remove(k);
   }
 
-  static void AppendWindow(StringBuilder sb, IntPtr h) {
+  // pings 가 있으면(클라 프로세스) 제목 표시줄 있는 게임 창을 응답 시간 잴 창에 넣고 마지막으로 잰 값을 붙인다.
+  static void AppendWindow(StringBuilder sb, IntPtr h, List<IntPtr> pings) {
     RECT r; GetWindowRect(h, out r);
     int style = GetWindowLong(h, GWL_STYLE);
     StringBuilder cls = new StringBuilder(64); GetClassName(h, cls, 64);
@@ -43368,6 +43429,13 @@ static class TilerAgent {
     RECT c; POINT o; o.X = 0; o.Y = 0;
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
+    }
+    if (pings != null && cls.ToString() == GameClass && (style & WS_CAPTION) == WS_CAPTION && !IsIconic(h)) {
+      pings.Add(h);
+      int ms;
+      bool seen;
+      lock (pingLock) seen = pingResult.TryGetValue(h.ToInt64(), out ms);
+      if (seen) sb.Append(",\"rsp\":").Append(ms);
     }
     if (cls.ToString() == DialogClass) sb.Append(",\"dlg\":").Append(DialogJson(h, (style & WS_CAPTION) == WS_CAPTION));
     sb.Append('}');
@@ -44344,6 +44412,84 @@ var FocusGuard = class {
   }
 };
 
+// src/tiler/resolutionGuard.ts
+var FAST_MS = 200;
+var READY_MS = 3e3;
+var SEND_GRACE_MS = 1e3;
+var CONFIRM_MS = 15e3;
+var SEND_LIMIT = 6;
+var LIMIT_WINDOW_MS = 10 * 6e4;
+var GAME_CLASS3 = "Arma 3";
+function clientSize(w) {
+  if (!w.c) return null;
+  const width = w.c[2] - w.c[0];
+  const height = w.c[3] - w.c[1];
+  return width > 0 && height > 0 ? `${width}x${height}` : null;
+}
+var ResolutionGuard = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.now = opts.now ?? Date.now;
+    this.log = opts.log ?? (() => {
+    });
+  }
+  opts;
+  state = /* @__PURE__ */ new Map();
+  now;
+  log;
+  onSnapshot(snap, targets) {
+    const live = new Set(targets.map((t) => t.key));
+    for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
+    const now = this.now();
+    for (const t of targets) {
+      const w = t.win;
+      if (!w || w.cls !== GAME_CLASS3 || !w.cap || w.min) continue;
+      let s = this.state.get(t.key);
+      if (!s || s.h !== w.h) {
+        s = { h: w.h, size: null, fastSince: null, pending: false, sentAt: null, sends: [], gaveUp: false };
+        this.state.set(t.key, s);
+      }
+      const wasReady = s.fastSince !== null && now - s.fastSince >= READY_MS;
+      const fast = typeof w.rsp === "number" && w.rsp >= 0 && w.rsp < FAST_MS;
+      if (!fast) s.fastSince = null;
+      else if (s.fastSince === null) s.fastSince = now;
+      const size = clientSize(w);
+      if (size !== null) {
+        if (s.size !== null && size !== s.size && !(wasReady && fast) && !s.pending) {
+          s.pending = true;
+          s.sentAt = null;
+          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uCC3D\uC774 \uAC8C\uC784\uC774 \uBC14\uC060 \uB54C ${s.size} \uC5D0\uC11C ${size} \uB85C \uBC14\uB01C, \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uB9DE\uCD98\uB2E4`);
+        }
+        s.size = size;
+      }
+      if (s.sentAt !== null) {
+        const since = now - s.sentAt;
+        if (since >= CONFIRM_MS) {
+          s.sentAt = null;
+        } else if (!fast && since >= SEND_GRACE_MS) {
+          s.sentAt = null;
+          s.pending = true;
+          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uAC00 \uB9DE\uCD98 \uB4A4 \uB2E4\uC2DC \uBC14\uBE60\uC9D0(\uB85C\uB529\uC774 \uC774\uC5B4\uC9D0), \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uD55C \uBC88 \uB354 \uB9DE\uCD98\uB2E4`);
+        }
+      }
+      if (!s.pending || s.gaveUp || size === null) continue;
+      if (s.fastSince === null || now - s.fastSince < READY_MS) continue;
+      if (snap.btn || w.mv) continue;
+      s.sends = s.sends.filter((at) => now - at < LIMIT_WINDOW_MS);
+      if (s.sends.length >= SEND_LIMIT) {
+        s.gaveUp = true;
+        this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 ${LIMIT_WINDOW_MS / 6e4}\uBD84\uC5D0 ${SEND_LIMIT}\uBC88 \uBCF4\uB0B4 \uB354 \uC548 \uBCF4\uB0B8\uB2E4`);
+        continue;
+      }
+      this.opts.send({ hwnd: w.h, pid: t.pid });
+      s.sends.push(now);
+      s.pending = false;
+      s.sentAt = now;
+      this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 \uC9C0\uAE08 \uCC3D \uD06C\uAE30 ${size} \uB97C \uC54C\uB9BC(WM_SIZE)`);
+    }
+  }
+};
+
 // src/tiler/tilerService.ts
 var SAVE_DEBOUNCE_MS = 1e3;
 var RESTART_DELAY_MS = 5e3;
@@ -44451,11 +44597,16 @@ var WindowTilerService = class {
       log: (msg) => log.info(`[tiler] ${msg}`),
       warn: (msg) => log.warn(`[tiler] ${msg}`)
     });
+    this.resolutionGuard = new ResolutionGuard({
+      send: (cmd) => this.sendResize(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`)
+    });
   }
   opts;
   tiler;
   guard;
   dialogGuard;
+  resolutionGuard;
   agent = null;
   stopped = false;
   restarts = [];
@@ -44557,9 +44708,12 @@ var WindowTilerService = class {
       if (msg.t === "snap") {
         const snap = msg;
         this.tiler.onSnapshot(snap);
-        this.guard?.onSnapshot(snap, this.tiler.focusTargets(snap));
+        const targets = this.tiler.focusTargets(snap);
+        this.guard?.onSnapshot(snap, targets);
+        this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === "focus") this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === "size") this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "dismiss") this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "moved") this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === "error") log.warn(`[tiler] \uCC3D \uD5EC\uD37C: ${String(msg.msg)}`);
@@ -44579,6 +44733,17 @@ var WindowTilerService = class {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
     stdin.write(`deact ${cmd.hwnd} ${cmd.pid}
+`);
+  }
+  /** 창이 닫혔거나 그 사이 전체 화면이나 최소화로 바뀌어 알릴 창이 없던 것은 남기지 않는다. 그 밖만 경고한다. */
+  onResizeResult(h, ok, why) {
+    if (ok || why === "owner" || why === "fullscreen" || why === "minimized") return;
+    log.warn(`[tiler] \uB80C\uB354 \uD574\uC0C1\uB3C4 \uB9DE\uCDA4 \uC54C\uB9BC \uC2E4\uD328: \uCC3D ${h} (${String(why)})`);
+  }
+  sendResize(cmd) {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`size ${cmd.hwnd} ${cmd.pid}
 `);
   }
   sendDismiss(cmd) {

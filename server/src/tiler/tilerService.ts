@@ -1,5 +1,5 @@
-// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 메시지 창 처리를 돌린다.
-// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, focusGuard.ts, dialogGuard.ts 에 넘긴다.
+// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 렌더 해상도 맞춤, 메시지 창 처리를 돌린다.
+// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, focusGuard.ts, resolutionGuard.ts, dialogGuard.ts 에 넘긴다.
 //
 // 데몬 하나에 하나만 돈다(runtime.ts 가 게임 파이프를 가진 뒤에 시작한다). 런처는 클라를 띄울 때마다
 // noteLaunchedClient 로 pid 를 알린다. 이 알림과 칸 배정은 상태 파일에 남아 데몬이 다시 떠도 이어받는다.
@@ -14,6 +14,7 @@ import { log } from '../log.js';
 import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
 import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
 import { FocusGuard, type FocusCommand } from './focusGuard.js';
+import { ResolutionGuard, type ResizeCommand } from './resolutionGuard.js';
 import { WindowTiler, type AgentSnapshot, type MoveCommand, type TiledWindowInfo, type TilerState } from './windowTiler.js';
 
 const SAVE_DEBOUNCE_MS = 1000;
@@ -176,6 +177,7 @@ export class WindowTilerService {
   private readonly tiler: WindowTiler;
   private readonly guard: FocusGuard | null;
   private readonly dialogGuard: DialogGuard;
+  private readonly resolutionGuard: ResolutionGuard;
   private agent: ChildProcess | null = null;
   private stopped = false;
   private restarts: number[] = [];
@@ -202,6 +204,10 @@ export class WindowTilerService {
       send: (cmd) => this.sendDismiss(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`),
       warn: (msg) => log.warn(`[tiler] ${msg}`),
+    });
+    this.resolutionGuard = new ResolutionGuard({
+      send: (cmd) => this.sendResize(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`),
     });
   }
 
@@ -310,9 +316,12 @@ export class WindowTilerService {
       if (msg.t === 'snap') {
         const snap = msg as unknown as AgentSnapshot;
         this.tiler.onSnapshot(snap);
-        this.guard?.onSnapshot(snap, this.tiler.focusTargets(snap));
+        const targets = this.tiler.focusTargets(snap);
+        this.guard?.onSnapshot(snap, targets);
+        this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === 'focus') this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === 'size') this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'dismiss') this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'moved') this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === 'error') log.warn(`[tiler] 창 헬퍼: ${String(msg.msg)}`);
@@ -334,6 +343,18 @@ export class WindowTilerService {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
     stdin.write(`deact ${cmd.hwnd} ${cmd.pid}\n`);
+  }
+
+  /** 창이 닫혔거나 그 사이 전체 화면이나 최소화로 바뀌어 알릴 창이 없던 것은 남기지 않는다. 그 밖만 경고한다. */
+  private onResizeResult(h: number, ok: boolean, why: unknown): void {
+    if (ok || why === 'owner' || why === 'fullscreen' || why === 'minimized') return;
+    log.warn(`[tiler] 렌더 해상도 맞춤 알림 실패: 창 ${h} (${String(why)})`);
+  }
+
+  private sendResize(cmd: ResizeCommand): void {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`size ${cmd.hwnd} ${cmd.pid}\n`);
   }
 
   private sendDismiss(cmd: DismissCommand): void {

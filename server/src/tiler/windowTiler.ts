@@ -5,7 +5,7 @@
 // 데몬이 다시 떠 알림을 잃은 default 클라 1 은 -mod 의 stacks.root 아래 경로로 가른다.
 // 사람이 직접 띄운 게임과 서버는 보지 않는다. 전용 서버는 놓지 않는다. 데몬이 띄운 서버와 -profiles 가 stacks.root 아래인 서버는
 // 메시지 창 처리(dialogTargets)에만 쓴다.
-// 포커스 가드(focusGuard.ts)와 메시지 창 처리(dialogGuard.ts)도 여기서 고른 게임을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
+// 포커스 가드(focusGuard.ts), 렌더 해상도 맞춤(resolutionGuard.ts), 메시지 창 처리(dialogGuard.ts)도 여기서 고른 게임을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
 //
 // 규칙
 //   대상 창이 둘 이상일 때만 놓는다. 하나뿐이면 손대지 않아 그 창은 띄운 크기 그대로다.
@@ -71,6 +71,11 @@ export interface AgentWindow {
   mv: boolean;
   /** 클라이언트 영역의 화면 사각형. 이전 헬퍼는 보내지 않는다. */
   c?: RectTuple;
+  /**
+   * 게임 창이 WM_NULL 에 답한 ms(시간 안에 못 답하면 -1). 클라의 제목 표시줄 있는 게임 창에만 붙고,
+   * 아직 못 쟀거나 이전 헬퍼면 없다(resolutionGuard.ts).
+   */
+  rsp?: number;
   /** 대화 상자 창(DIALOG_CLASS)이면 그 내용. */
   dlg?: AgentDialog;
 }

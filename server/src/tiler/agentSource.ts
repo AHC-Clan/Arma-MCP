@@ -1,6 +1,6 @@
 // agentSource.ts: 창 타일러가 쓰는 Win32 관찰 헬퍼의 C# 소스.
 //
-// 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
+// 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
 //   stdout: 한 줄에 JSON 하나.
 //     {"t":"snap","area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
 //      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...]}
@@ -9,7 +9,8 @@
 //       procs 는 클라(arma3_x64)와 전용 서버(--server 로 받은 이미지, 없으면 알려진 서버 이미지)다. srv 는 서버 프로세스다.
 //       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
 //       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
-//                  "dlg"?:{...}}
+//                  "rsp"?:<WM_NULL 에 답한 ms, 시간 안에 못 답하면 -1>,"dlg"?:{...}}
+//       rsp 는 클라 프로세스의 제목 표시줄 있는 게임 창(클래스 Arma 3)에만 붙고, 따로 도는 스레드가 잰 마지막 값이다.
 //       dlg 는 대화 상자 창(#32770)에만 붙는다. {"mb":<메시지 창 모양>,"title","text","btns":[[<컨트롤 id>,<글>],...]}
 //       Arma 의 시작 화면 창도 #32770 이다(제목 표시줄 없음, 글 없는 버튼 10개). 그래서 모양을 본다.
 //       mb 는 제목 표시줄이 있고, 본문 컨트롤(Static, id 0xFFFF)이 있고, 버튼이 1~4개이며 모두 표준 id(1~11)인 창이다.
@@ -18,8 +19,11 @@
 //     {"t":"moved","h","ok","err"}
 //     {"t":"dismiss","h","ok","why":<안 보낸 까닭, 보냈으면 null>}
 //     {"t":"focus","op":"deact","h","ok","why":<안 보냈거나 처리를 못 본 까닭, 처리됐으면 null>}
+//     {"t":"size","h","ok","why":<안 보낸 까닭, 보냈으면 null>,"cw","ch":<게시한 클라이언트 크기>}
 //   stdin: 한 줄에 명령 하나. 창 주인이 pid 일 때만 한다.
 //     "move <hwnd> <pid> <x> <y> <w> <h>" 는 창을 옮긴다.
+//     "size <hwnd> <pid>" 는 제목 표시줄이 있고 최소화되지 않은 창에 지금 클라이언트 크기의 WM_SIZE 를 게시한다. 창은 그대로다.
+//       게임은 이 알림을 받으면 그 크기로 렌더 해상도를 다시 맞춘다(resolutionGuard.ts).
 //     "deact <hwnd> <pid>" 는 앞 창이 그 프로세스 것이 아니고 마우스 단추가 눌려 있지 않을 때 WM_ACTIVATE(WA_INACTIVE) 를 보낸다.
 //     "dismiss <hwnd> <pid> <id>" 는 그 창이 대화 상자이고 id 버튼이 있을 때 그 버튼을 누른 것과 같은 WM_COMMAND 를 게시한다.
 //     stdin 이 닫히면(데몬이 죽으면) 헬퍼도 끝난다.
@@ -39,6 +43,8 @@
 // 모양은 메시지를 보내지 않는 호출(GetClassName, GetDlgCtrlID, GetWindowLong)로만 본다. 로딩 중인 시작 화면에 메시지를 보내면
 // 답을 기다리느라 관찰이 늦어진다.
 // 누르기는 BM_CLICK 이 아니라 WM_COMMAND 게시다. BM_CLICK 은 대화 상자가 활성이 아니면 안 될 수 있고, 활성으로 만들면 포커스를 빼앗는다.
+// 응답 시간은 관찰과 따로 도는 스레드가 WM_NULL 을 SendMessageTimeout(1000 ms)으로 보내 잰다. 시작 화면과 서버 창에는 보내지 않는다.
+// 로딩 중인 게임은 답이 늦어 그 스레드만 기다리고, 관찰과 옮기기는 막지 않는다.
 
 export const TILER_AGENT_CS_SOURCE: string = String.raw`
 using System;
@@ -116,6 +122,11 @@ static class TilerAgent {
   const uint DialogTextTimeoutMs = 200;
   const int DialogTextMax = 4096;
   const int MsgBoxTextId = 0xFFFF;
+  const string GameClass = "Arma 3";
+  const uint WM_NULL = 0x0, WM_SIZE = 0x5;
+  const int SIZE_RESTORED = 0;
+  const uint PingTimeoutMs = 1000;
+  const int PingIntervalMs = 200;
 
   static readonly object outLock = new object();
   static readonly object queueLock = new object();
@@ -138,6 +149,10 @@ static class TilerAgent {
   static DateTime ssBaseUntil = DateTime.MinValue;
   static readonly Dictionary<string, DateTime> cmdNext = new Dictionary<string, DateTime>();
   static readonly HashSet<string> cmdDone = new HashSet<string>();
+  // 응답 시간을 잴 게임 창(관찰마다 새로 정한다)과 창마다 마지막으로 잰 값(ms, 시간 안에 못 답하면 -1).
+  static readonly object pingLock = new object();
+  static List<IntPtr> pingTargets = new List<IntPtr>();
+  static readonly Dictionary<long, int> pingResult = new Dictionary<long, int>();
   // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
   static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
   static readonly HashSet<long> dialogSeen = new HashSet<long>();
@@ -165,6 +180,7 @@ static class TilerAgent {
     Thread sampler = new Thread(SampleInput); sampler.IsBackground = true; sampler.Start();
     Thread reader = new Thread(ReadCommands); reader.IsBackground = true; reader.Start();
     Thread focus = new Thread(FocusWorker); focus.IsBackground = true; focus.Start();
+    Thread ping = new Thread(PingWorker); ping.IsBackground = true; ping.Start();
 
     while (!quit) {
       try { Snap(); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
@@ -205,7 +221,48 @@ static class TilerAgent {
       if (p.Length == 7 && p[0] == "move") Move(p);
       if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
+      if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
+  }
+
+  // 게임 창마다 WM_NULL 에 답하는 시간을 잰다. 로딩 중인 게임은 답이 늦어 이 스레드만 기다린다.
+  static void PingWorker() {
+    while (!quit) {
+      List<IntPtr> targets;
+      lock (pingLock) targets = new List<IntPtr>(pingTargets);
+      foreach (IntPtr h in targets) {
+        if (quit) return;
+        IntPtr res;
+        Stopwatch sw = Stopwatch.StartNew();
+        bool ok = IsWindow(h) && SendMessageTimeout(h, WM_NULL, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, PingTimeoutMs, out res) != IntPtr.Zero;
+        int ms = ok ? (int)Math.Min(sw.ElapsedMilliseconds, int.MaxValue) : -1;
+        lock (pingLock) pingResult[h.ToInt64()] = ms;
+      }
+      Thread.Sleep(PingIntervalMs);
+    }
+  }
+
+  // 지금 클라이언트 크기의 WM_SIZE 를 게시한다. 창 크기와 자리, 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 제목 표시줄이 있고 최소화되지 않았을 때만 한다.
+  static void PostSize(string[] p) {
+    long h; int pid;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    RECT c = new RECT();
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if ((GetWindowLong(hwnd, GWL_STYLE) & WS_CAPTION) != WS_CAPTION) why = "fullscreen";
+    else if (IsIconic(hwnd)) why = "minimized";
+    else if (!GetClientRect(hwnd, out c) || c.R <= 0 || c.B <= 0) why = "client";
+    else {
+      ok = PostMessage(hwnd, WM_SIZE, new IntPtr(SIZE_RESTORED), new IntPtr((c.B << 16) | (c.R & 0xFFFF)));
+      if (!ok) why = "post " + Marshal.GetLastWin32Error();
+    }
+    Emit("{\"t\":\"size\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) +
+      ",\"cw\":" + c.R + ",\"ch\":" + c.B + "}");
   }
 
   static uint ForegroundPid(out IntPtr fg) {
@@ -453,6 +510,7 @@ static class TilerAgent {
       .Append(",\"btn\":").Append(ButtonDown() ? "true" : "false").Append(",\"procs\":[");
     bool firstProc = true;
     HashSet<string> alive = new HashSet<string>();
+    List<IntPtr> nextPing = new List<IntPtr>();
     foreach (Process p in ps) {
       long start = StartMs(p);
       string key = p.Id + ":" + start;
@@ -482,7 +540,7 @@ static class TilerAgent {
         foreach (IntPtr h in hs) {
           if (!firstWin) sb.Append(',');
           firstWin = false;
-          AppendWindow(sb, h);
+          AppendWindow(sb, h, servers.Contains(p.Id) ? null : nextPing);
         }
       }
       sb.Append("]}");
@@ -496,6 +554,14 @@ static class TilerAgent {
     List<long> gone = new List<long>();
     foreach (long k in dialogCache.Keys) if (!dialogSeen.Contains(k)) gone.Add(k);
     foreach (long k in gone) dialogCache.Remove(k);
+    lock (pingLock) {
+      pingTargets = nextPing;
+      HashSet<long> keep = new HashSet<long>();
+      foreach (IntPtr h in nextPing) keep.Add(h.ToInt64());
+      List<long> old = new List<long>();
+      foreach (long k in pingResult.Keys) if (!keep.Contains(k)) old.Add(k);
+      foreach (long k in old) pingResult.Remove(k);
+    }
     Emit(sb.ToString());
   }
 
@@ -505,7 +571,8 @@ static class TilerAgent {
     foreach (string k in stale) set.Remove(k);
   }
 
-  static void AppendWindow(StringBuilder sb, IntPtr h) {
+  // pings 가 있으면(클라 프로세스) 제목 표시줄 있는 게임 창을 응답 시간 잴 창에 넣고 마지막으로 잰 값을 붙인다.
+  static void AppendWindow(StringBuilder sb, IntPtr h, List<IntPtr> pings) {
     RECT r; GetWindowRect(h, out r);
     int style = GetWindowLong(h, GWL_STYLE);
     StringBuilder cls = new StringBuilder(64); GetClassName(h, cls, 64);
@@ -525,6 +592,13 @@ static class TilerAgent {
     RECT c; POINT o; o.X = 0; o.Y = 0;
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
+    }
+    if (pings != null && cls.ToString() == GameClass && (style & WS_CAPTION) == WS_CAPTION && !IsIconic(h)) {
+      pings.Add(h);
+      int ms;
+      bool seen;
+      lock (pingLock) seen = pingResult.TryGetValue(h.ToInt64(), out ms);
+      if (seen) sb.Append(",\"rsp\":").Append(ms);
     }
     if (cls.ToString() == DialogClass) sb.Append(",\"dlg\":").Append(DialogJson(h, (style & WS_CAPTION) == WS_CAPTION));
     sb.Append('}');
