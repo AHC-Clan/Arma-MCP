@@ -44,6 +44,7 @@ import {
   fitClientWindowSize,
   tileClientSize,
   flagsIn,
+  launchContext,
   planLaunchTestMods,
   prepareClientProfile,
   stackOwnedIn,
@@ -428,7 +429,8 @@ export class MpLauncher {
     if (opts.autoSlotRoles?.length && !autoSlotOn) {
       return failBase('roles 는 서버가 역할을 배정할 때만 쓴다. autoInit:true 로 띄우고 autoSlot:false 를 뺀다');
     }
-    const ctx = this.stack?.ctx;
+    // 호출이 -profiles 나 -name 을 준 default 스택 클라 1 은 그 인자대로 띄운다. 아니면 클라는 모두 스택 폴더의 에이전트 프로필이다.
+    const ctx = launchContext(this.stack?.ctx, opts.clientExtraArgs);
     const named = ctx !== undefined && !ctx.isDefault;
     if (named) {
       // 이름 있는 스택의 포트와 profiles 는 스택이 정한다. -profiles 가 곧 스택 소속의 표시다.

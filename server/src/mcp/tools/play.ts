@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
-import { CLIENTS_INPUT, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
+import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import type { PlayResult } from '../../launch/playOrchestrator.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
 import { ROLE_ROW_MAX, ROLE_TEXT_MAX } from '../../launch/autoSlot.js';
@@ -71,7 +71,7 @@ export const PLAY_INPUT = {
   testMods: TEST_MODS_INPUT,
   clients: CLIENTS_INPUT,
   killRunning: z.boolean().optional().describe('이미 실행 중이면 강제 종료 후 실행(기본 false).'),
-  clientExtraArgs: z.array(z.string()).optional().describe('클라이언트 추가 실행 인자.'),
+  clientExtraArgs: z.array(z.string()).optional().describe(PROFILE_ARGS_NOTE('클라이언트 추가 실행 인자.')),
   dryRun: z.boolean().optional().describe('실행하지 않고 인자와 계획만 반환.'),
   inGameTimeoutMs: z
     .number()

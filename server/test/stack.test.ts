@@ -20,10 +20,11 @@ import {
   stackCfg,
   suffixTemplate,
   validateStackId,
+  withCallerProfile,
   type StackContext,
 } from '../src/stack/stackContext.js';
 import { StackRegistry } from '../src/stack/stackRegistry.js';
-import type { StackBundle } from '../src/stack/stackRuntime.js';
+import { createStackBundle, type StackBundle } from '../src/stack/stackRuntime.js';
 import { removeTreeNoFollow, isStrictlyInside } from '../src/stack/fsSafe.js';
 import { resolveStackDeps } from '../src/mcp/stackDeps.js';
 import type { Deps } from '../src/mcp/deps.js';
@@ -52,20 +53,60 @@ test('validateStackId: 빈 값과 default 는 default, 규칙 밖과 장치명�
   }
 });
 
-test('defaultStackContext: 0.4 경로와 포트와 파이프를 그대로 쓴다', () => {
+test('defaultStackContext: 0.4 포트와 파이프를 쓰고 클라 1 도 에이전트 프로필로 뜬다', () => {
   const cfg = cfgWith({ mp: { port: 2402 } });
   const ctx = defaultStackContext(cfg);
   assert.equal(ctx.isDefault, true);
   assert.equal(ctx.port, 2402);
   assert.equal(ctx.pipeName, cfg.pipeName);
   assert.equal(ctx.serverProfilesDir, resolveServerProfilesDir(cfg));
-  assert.equal(ctx.clientRptDir(1), resolveRptDir(cfg));
-  assert.equal(ctx.clientProfilesDir(1), null);
-  assert.equal(ctx.clientName(1), null);
+  assert.equal(ctx.clientProfilesDir(1), path.join(ctx.root, 'client1'));
+  assert.equal(ctx.clientRptDir(1), path.join(ctx.root, 'client1'));
+  assert.equal(ctx.clientName(1), 'default_c1');
+  // 사람이 띄운 게임의 RPT 는 사용자 폴더에 쌓인다.
+  assert.equal(ctx.userRptDir, resolveRptDir(cfg));
   assert.equal(ctx.clientProfilesDir(2), path.join(ctx.root, 'client2'));
   assert.equal(ctx.clientName(2), 'default_c2');
   assert.equal(ctx.templateFor('m.VR'), 'm.VR');
   assert.equal(stackCfg(cfg, ctx), cfg);
+  assert.equal(namedStackContext(cfg, 'b', 2312).userRptDir, null);
+});
+
+test('withCallerProfile: 호출이 프로필을 정한 default 클라 1 은 데몬이 프로필을 정하지 않는다', () => {
+  const cfg = cfgWith();
+  const ctx = defaultStackContext(cfg);
+  const mine = withCallerProfile(ctx, null);
+  assert.equal(mine.clientProfilesDir(1), null);
+  assert.equal(mine.clientName(1), null);
+  assert.equal(mine.clientRptDir(1), resolveRptDir(cfg), '-profiles 가 없으면 사용자 RPT 폴더');
+  assert.equal(mine.clientName(2), 'default_c2', '둘째 클라는 그대로');
+  assert.equal(mine.clientProfilesDir(2), path.join(ctx.root, 'client2'));
+  assert.equal(withCallerProfile(ctx, 'C:\\mine').clientRptDir(1), 'C:\\mine', '-profiles 를 주면 그 폴더');
+});
+
+test('createStackBundle: default 클라 1 RPT 와 modset rpt 는 사용자 폴더와 client1 중 새 RPT 가 있는 쪽이다', async () => {
+  const userRpt = mkdtempSync(path.join(tmpdir(), 'arma-mcp-user-rpt-'));
+  const cfg = cfgWith({ rptDir: userRpt, arma: { exePath: 'C:\\game\\arma3_x64.exe', baseArgs: [] } });
+  const ctx = defaultStackContext(cfg);
+  const agentRpt = ctx.clientRptDir(1);
+  mkdirSync(agentRpt, { recursive: true });
+  const header = (mod: string): string => `== C:\\game\\arma3_x64.exe\n\tparams: -mod="${mod}"\n`;
+  writeFileSync(path.join(userRpt, 'Arma3_x64_2026-12-13_10-00-00.rpt'), header('D:\\mods\\@user'), 'utf8');
+  const bundle = createStackBundle(cfg, ctx);
+  const named = createStackBundle(cfg, namedStackContext(cfg, 'b', 2312));
+  try {
+    assert.equal(bundle.rptSources.resolve('client').dir, userRpt, '사람이 띄운 게임이 마지막이다');
+    const sp = await bundle.launcher.launch({ dryRun: true });
+    assert.match(sp.modSource, /2026-12-13_10-00-00/);
+    writeFileSync(path.join(agentRpt, 'Arma3_x64_2026-12-13_11-00-00.rpt'), header('D:\\mods\\@agent'), 'utf8');
+    assert.equal(bundle.rptSources.resolve('auto').dir, agentRpt, '데몬이 띄운 게임이 마지막이다');
+    assert.match((await bundle.launcher.launch({ dryRun: true })).modSource, /2026-12-13_11-00-00/);
+    assert.match((await named.launcher.launch({ dryRun: true })).modSource, /2026-12-13_11-00-00/, '이름 있는 스택도 같은 곳에서 읽는다');
+    assert.equal(named.rptSources.resolve('client').dir, path.join(named.ctx.root, 'client1'), '이름 있는 스택 RPT 는 제 폴더 그대로');
+  } finally {
+    await bundle.stop();
+    await named.stop();
+  }
 });
 
 test('namedStackContext: 모든 경로가 스택 폴더 아래이고 설정 사본이 스택 값을 쓴다', () => {

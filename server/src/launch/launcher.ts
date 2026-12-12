@@ -29,6 +29,7 @@ import {
   clientStackArgs,
   clientWindowSize,
   flagsIn,
+  launchContext,
   planLaunchTestMods,
   prepareClientProfile,
   stackOwnedIn,
@@ -127,7 +128,8 @@ export class Launcher {
   async launch(opts: LaunchOptions): Promise<LaunchResult> {
     const exeProblem = battlEyeExeProblem(this.cfg.arma.exePath);
     if (exeProblem) return this.fail(exeProblem, '', [], '');
-    const ctx = this.stack?.ctx;
+    // 호출이 -profiles 나 -name 을 준 default 스택 실행은 그 인자대로 띄운다. 아니면 클라 1 도 스택 폴더의 에이전트 프로필이다.
+    const ctx = launchContext(this.stack?.ctx, opts.extraArgs);
     const named = ctx !== undefined && !ctx.isDefault;
     if (named) {
       // -profiles 가 스택 소속의 표시라 호출 인자가 덮으면 그 게임을 스택이 잃는다.
@@ -153,8 +155,9 @@ export class Launcher {
     if (testPlan.plan) mods = testPlan.plan.mods;
     const finalModString = mods.join(';');
 
-    // 인자 조립. 스택 클라는 제 profiles 폴더와 이름을 받는다(default 스택은 0.4 그대로).
-    const baseFlags = named ? stripStackOwned(this.cfg.arma.baseArgs) : [...this.cfg.arma.baseArgs];
+    // 인자 조립. 스택 클라는 제 profiles 폴더와 이름을 받고 설정의 -profiles, -name 은 쓰지 않는다.
+    const ownProfile = ctx?.clientProfilesDir(1) ?? null;
+    const baseFlags = ownProfile ? stripStackOwned(this.cfg.arma.baseArgs) : [...this.cfg.arma.baseArgs];
     if (ctx) baseFlags.push(...clientStackArgs(ctx, 1));
     if (opts.worldEmpty) baseFlags.push('-world=empty');
     if (opts.extraArgs) baseFlags.push(...opts.extraArgs);
@@ -174,7 +177,9 @@ export class Launcher {
     if (finalModString) argParts.push(`-mod="${finalModString}"`);
     const argString = argParts.join(' ');
 
-    const prevNewest = newestRpt(this.rptDir);
+    // 이 실행의 RPT 가 쌓일 폴더. 호출이 프로필을 정했으면 그 자리다.
+    const rptDir = ctx ? ctx.clientRptDir(1) : this.rptDir;
+    const prevNewest = newestRpt(rptDir);
     const prevNewestName = prevNewest ? prevNewest.name : '(none)';
 
     const base: LaunchResult = {
@@ -240,7 +245,6 @@ export class Launcher {
     if (ctx) {
       // 다른 게임 창이 떠 있어 타일러가 이 창을 칸에 놓을 거면 처음부터 칸 크기로 띄운다.
       // 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않아, 설정 크기로 띄우면 그 해상도로 칸에 눌려 그려진다.
-      const ownProfile = ctx.clientProfilesDir(1);
       const userSize = flagsIn([...this.cfg.arma.baseArgs, ...(opts.extraArgs ?? [])], ['-x', '-y']).length > 0;
       const tileSize =
         ownProfile && !userSize && this.cfg.windowTiler.enabled
@@ -291,7 +295,7 @@ export class Launcher {
     if (waitMs > 0) {
       const waitSignal = combineAbortSignals(opts.signal, processRef.exitSignal);
       try {
-        const found = await this.waitForNewRpt(prevNewestName, waitMs, waitSignal.signal);
+        const found = await this.waitForNewRpt(rptDir, prevNewestName, waitMs, waitSignal.signal);
         if (found) {
           result.newRpt = { name: found.name, path: found.path };
         } else if (opts.signal?.aborted) {
@@ -309,16 +313,17 @@ export class Launcher {
   }
 
   private async waitForNewRpt(
+    rptDir: string,
     prevName: string,
     timeoutMs: number,
     signal?: AbortSignal,
   ): Promise<{ name: string; path: string } | null> {
     const deadline = Date.now() + timeoutMs;
     // watch 는 조기 기상 신호일 뿐 — 유실 시 250ms 폴링이 안전망(rptWatch.ts 헤더).
-    const watcher = createDirWatcher(this.rptDir);
+    const watcher = createDirWatcher(rptDir);
     try {
       while (!signal?.aborted && Date.now() < deadline) {
-        const after = rptAfter(this.rptDir, prevName);
+        const after = rptAfter(rptDir, prevName);
         if (after) return { name: after.name, path: after.path };
         await watcher.wait(250, signal);
       }

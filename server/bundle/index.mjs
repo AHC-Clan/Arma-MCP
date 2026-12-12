@@ -40080,7 +40080,7 @@ function stackPipeName(cfg, id) {
 }
 function defaultStackContext(cfg) {
   const root = path5.join(resolveStacksRoot(cfg), DEFAULT_STACK_ID);
-  const clientRptDir = resolveRptDir(cfg);
+  const clientDir = (index) => path5.join(root, `client${Math.max(1, index)}`);
   return {
     id: DEFAULT_STACK_ID,
     isDefault: true,
@@ -40088,9 +40088,10 @@ function defaultStackContext(cfg) {
     port: cfg.mp.port,
     pipeName: cfg.pipeName,
     serverProfilesDir: resolveServerProfilesDir(cfg),
-    clientProfilesDir: (index) => index <= 1 ? null : path5.join(root, `client${index}`),
-    clientRptDir: (index) => index <= 1 ? clientRptDir : path5.join(root, `client${index}`),
-    clientName: (index) => index <= 1 ? null : `${DEFAULT_STACK_ID}_c${index}`,
+    clientProfilesDir: clientDir,
+    clientRptDir: clientDir,
+    clientName: (index) => `${DEFAULT_STACK_ID}_c${Math.max(1, index)}`,
+    userRptDir: resolveRptDir(cfg),
     testModDir: path5.join(root, TEST_MOD_DIR_NAME),
     overlayDir: path5.join(root, "overlay"),
     scaffoldDir: defaultScaffoldDir(cfg.arma.missionsDir || void 0),
@@ -40110,10 +40111,20 @@ function namedStackContext(cfg, id, port) {
     clientProfilesDir: clientDir,
     clientRptDir: clientDir,
     clientName: (index) => `${id}_c${Math.max(1, index)}`,
+    userRptDir: null,
     testModDir: path5.join(root, TEST_MOD_DIR_NAME),
     overlayDir: path5.join(root, "overlay"),
     scaffoldDir: path5.join(root, "missions"),
     templateFor: (template) => suffixTemplate(template, id)
+  };
+}
+function withCallerProfile(ctx, profilesDir) {
+  const rptDir = profilesDir ?? ctx.userRptDir ?? ctx.clientRptDir(1);
+  return {
+    ...ctx,
+    clientProfilesDir: (index) => index <= 1 ? null : ctx.clientProfilesDir(index),
+    clientRptDir: (index) => index <= 1 ? rptDir : ctx.clientRptDir(index),
+    clientName: (index) => index <= 1 ? null : ctx.clientName(index)
   };
 }
 function suffixTemplate(template, id) {
@@ -40139,6 +40150,7 @@ function stackCfg(cfg, ctx) {
 var STACK_INPUT = external_exports.string().optional().describe(
   "\uD14C\uC2A4\uD2B8 \uC2A4\uD0DD \uC774\uB984(\uAE30\uBCF8 'default'). \uC2A4\uD0DD\uB9C8\uB2E4 \uC11C\uBC84, \uD074\uB77C, \uD3EC\uD2B8, RPT, \uAC8C\uC784 \uC5F0\uACB0\uC774 \uB530\uB85C\uB2E4. \uB2E4\uB978 \uC5D0\uC774\uC804\uD2B8\uAC00 \uC4F0\uB294 \uAC8C\uC784\uACFC \uACB9\uCE58\uC9C0 \uC54A\uAC8C \uD558\uB824\uBA74 \uC790\uAE30 \uC2A4\uD0DD \uC774\uB984\uC744 \uC900\uB2E4."
 );
+var PROFILE_ARGS_NOTE = (what) => `${what} \uD074\uB77C\uB294 \uC0AC\uC6A9\uC790 \uD504\uB85C\uD544\uC774 \uC544\uB2C8\uB77C stacks.root\\<\uC2A4\uD0DD>\\client<i> \uC758 \uC5D0\uC774\uC804\uD2B8 \uD504\uB85C\uD544(-name=<\uC2A4\uD0DD>_c<i>)\uB85C \uB72C\uB2E4. default \uC2A4\uD0DD\uC5D0\uC11C\uB9CC -profiles \uB098 -name \uC744 \uC8FC\uBA74 \uD074\uB77C 1 \uC774 \uADF8 \uD504\uB85C\uD544\uB85C \uB72C\uB2E4. \uC0AC\uB78C\uC774 \uC790\uAE30 \uD504\uB85C\uD544\uB85C \uB744\uC6CC \uB2EC\uB77C\uACE0 \uD560 \uB54C\uB9CC \uC900\uB2E4.`;
 var TEST_MODS_INPUT = external_exports.array(external_exports.string()).max(32).optional().describe(
   "\uC0C8\uB85C \uBE4C\uB4DC\uD55C PBO \uD30C\uC77C, addons \uAC00 \uC788\uB294 \uC791\uC740 \uBAA8\uB4DC \uD3F4\uB354, \uB610\uB294 PBO \uAC00 \uB4E0 addons \uD3F4\uB354. \uC2A4\uD0DD \uC804\uC6A9 @arma_mcp_test \uB85C \uBCF5\uC0AC\uD574 -mod \uB9E8 \uB4A4\uC5D0 \uBD99\uC774\uBBC0\uB85C \uAC8C\uC784\uC774 \uC6D0\uBCF8 \uBE4C\uB4DC \uCD9C\uB825\uC744 \uC7A0\uADF8\uC9C0 \uC54A\uB294\uB2E4. \uAE30\uBCF8 \uBAA8\uB4DC\uC5D0 \uAC19\uC740 PBO(\uAC19\uC740 prefix \uB098 \uC774\uB984)\uAC00 \uC788\uC73C\uBA74 \uADF8 \uBAA8\uB4DC\uB97C \uC2A4\uD0DD \uD3F4\uB354\uC5D0 \uD558\uB4DC\uB9C1\uD06C\uB85C \uB2E4\uC2DC \uC5EE\uACE0 \uC6D0\uBCF8 PBO \uB97C \uBE80\uB2E4. \uD070 \uAE30\uBCF8 \uBAA8\uB4DC\uB294 \uC5EC\uAE30\uC5D0 \uB123\uC9C0 \uC54A\uACE0 mods \uB098 \uBAA8\uB4DC\uC14B\uC73C\uB85C \uADF8\uB300\uB85C \uC2E3\uB294\uB2E4."
 );
@@ -40589,6 +40601,24 @@ function newestName(names, re) {
     if (re.test(n) && (best === null || compareRptNames(n, best) > 0)) best = n;
   }
   return best;
+}
+function dirWithNewestRpt(dirs, re = CLIENT_RPT_RE) {
+  let bestDir = dirs[0] ?? "";
+  let bestName = null;
+  for (const dir of dirs) {
+    let names;
+    try {
+      names = readdirSync(dir);
+    } catch {
+      continue;
+    }
+    const name = newestName(names, re);
+    if (name && (bestName === null || rptTimeKey(name) > rptTimeKey(bestName))) {
+      bestName = name;
+      bestDir = dir;
+    }
+  }
+  return bestDir;
 }
 async function newestRptAsync(rptDir, re = CLIENT_RPT_RE) {
   let names;
@@ -41090,7 +41120,7 @@ var ExecManager = class {
     const commentMode = opts.comments ?? "strip";
     const checkRpt = opts.checkRpt ?? false;
     const context = opts.context;
-    const rptDir = context?.rptDir ?? this.rptDir;
+    const rptDir = context?.rptDir ?? (typeof this.rptDir === "function" ? this.rptDir() : this.rptDir);
     const rptRe = context?.rptRe;
     const verifyExpr = opts.verify && opts.verify.trim() !== "" && mode === "server" ? opts.verify : void 0;
     const verifyStepSec = Math.max(1, Math.round((opts.timeoutMs ?? 5e3) / 1e3));
@@ -42106,7 +42136,7 @@ import { readdir as readdir3 } from "node:fs/promises";
 import path18 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.18";
+var ARMA_MCP_VERSION = "0.5.19";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -44949,10 +44979,11 @@ function registerStatusTool(server, shared) {
       );
       const serverProfilesDir = resolveServerProfilesDir(deps.cfg);
       const procs = deps.procs;
+      const clientRptDir = deps.rptSources.resolve("client").dir;
       const [armaProcessRunning, runningServerImage, rpt, serverRpt, launchProfiles, stacks] = await Promise.all([
         procs ? procs.isProcRunningAsync(CLIENT_IMAGE) : isArmaRunningAsync(),
         (procs?.findRunningServerImage ?? findRunningServerImage)(resolveServerImage(deps.cfg)),
-        newestRptAsync(deps.rptDir),
+        newestRptAsync(clientRptDir),
         newestRptAsync(serverProfilesDir, SERVER_RPT_RE),
         statusProfiles(deps.cfg),
         stackSummaries(deps)
@@ -45085,7 +45116,7 @@ function registerStatusTool(server, shared) {
           serverExeExists: serverExePath ? existsSync6(serverExePath) : false,
           selfModPath: deps.cfg.arma.selfModPath,
           selfModSource: deps.selfModSource ?? (deps.cfg.arma.selfModPath ? "config" : "none"),
-          rptDir: deps.rptDir,
+          rptDir: clientRptDir,
           mp: { port: deps.cfg.mp.port, profilesDir: serverProfilesDir }
         }
       });
@@ -45410,6 +45441,12 @@ function stripStackOwned(args) {
 }
 function stackOwnedIn(args) {
   return flagsIn(args, STACK_OWNED_FLAGS);
+}
+function launchContext(ctx, callArgs) {
+  if (!ctx?.isDefault) return ctx;
+  const given = flagsIn(callArgs, CLIENT_PROFILE_FLAGS);
+  if (given.length === 0) return ctx;
+  return withCallerProfile(ctx, profilesArg(given.join(" ")));
 }
 function clientStackArgs(ctx, index) {
   const profiles = ctx.clientProfilesDir(index);
@@ -46123,7 +46160,7 @@ var MpLauncher = class {
     if (opts.autoSlotRoles?.length && !autoSlotOn) {
       return failBase("roles \uB294 \uC11C\uBC84\uAC00 \uC5ED\uD560\uC744 \uBC30\uC815\uD560 \uB54C\uB9CC \uC4F4\uB2E4. autoInit:true \uB85C \uB744\uC6B0\uACE0 autoSlot:false \uB97C \uBE80\uB2E4");
     }
-    const ctx = this.stack?.ctx;
+    const ctx = launchContext(this.stack?.ctx, opts.clientExtraArgs);
     const named = ctx !== void 0 && !ctx.isDefault;
     if (named) {
       if (opts.port !== void 0 && opts.port !== ctx.port) {
@@ -47115,7 +47152,7 @@ var PLAY_INPUT = {
   testMods: TEST_MODS_INPUT,
   clients: CLIENTS_INPUT,
   killRunning: external_exports.boolean().optional().describe("\uC774\uBBF8 \uC2E4\uD589 \uC911\uC774\uBA74 \uAC15\uC81C \uC885\uB8CC \uD6C4 \uC2E4\uD589(\uAE30\uBCF8 false)."),
-  clientExtraArgs: external_exports.array(external_exports.string()).optional().describe("\uD074\uB77C\uC774\uC5B8\uD2B8 \uCD94\uAC00 \uC2E4\uD589 \uC778\uC790."),
+  clientExtraArgs: external_exports.array(external_exports.string()).optional().describe(PROFILE_ARGS_NOTE("\uD074\uB77C\uC774\uC5B8\uD2B8 \uCD94\uAC00 \uC2E4\uD589 \uC778\uC790.")),
   dryRun: external_exports.boolean().optional().describe("\uC2E4\uD589\uD558\uC9C0 \uC54A\uACE0 \uC778\uC790\uC640 \uACC4\uD68D\uB9CC \uBC18\uD658."),
   inGameTimeoutMs: external_exports.number().optional().describe("mp \uC778\uAC8C\uC784 \uC9C4\uC785 \uB300\uAE30(ms, \uAE30\uBCF8 180000). \uC0AC\uB78C\uC774 \uC2AC\uB86F\uC744 \uACE0\uB97C \uC2DC\uAC04\uB3C4 \uC5EC\uAE30 \uD3EC\uD568\uB41C\uB2E4."),
   world: external_exports.string().optional().describe("\uC989\uC11D \uC0DD\uC131 \uC2DC terrain \uD074\uB798\uC2A4\uBA85(\uAE30\uBCF8 VR)."),
@@ -47303,7 +47340,7 @@ function registerLaunchTools(server, shared) {
         mods: external_exports.array(external_exports.string()).optional().describe("modset='explicit' \uC77C \uB54C \uBAA8\uB4DC \uACBD\uB85C \uBC30\uC5F4."),
         worldEmpty: external_exports.boolean().optional().describe("-world=empty \uCD94\uAC00(\uBA54\uC778\uBA54\uB274 \uC815\uC9C0)."),
         killRunning: external_exports.boolean().optional().describe("\uC774\uBBF8 \uC2E4\uD589 \uC911\uC774\uBA74 \uAC15\uC81C \uC885\uB8CC \uD6C4 \uC2E4\uD589."),
-        extraArgs: external_exports.array(external_exports.string()).optional().describe("\uCD94\uAC00 \uC2E4\uD589 \uC778\uC790."),
+        extraArgs: external_exports.array(external_exports.string()).optional().describe(PROFILE_ARGS_NOTE("\uCD94\uAC00 \uC2E4\uD589 \uC778\uC790.")),
         dryRun: external_exports.boolean().optional().describe("\uC2E4\uD589\uD558\uC9C0 \uC54A\uACE0 \uC778\uC790\uB9CC \uBC18\uD658."),
         waitForNewRptMs: external_exports.number().optional().describe("\uC0C8 RPT \uB300\uAE30(ms, \uAE30\uBCF8 30000, 0=\uB300\uAE30 \uC548\uD568)."),
         testMods: TEST_MODS_INPUT
@@ -47347,7 +47384,7 @@ function registerLaunchTools(server, shared) {
         serverOnly: external_exports.boolean().optional().describe("\uC11C\uBC84\uB9CC \uC2E4\uD589(\uD074\uB77C \uC811\uC18D \uC0DD\uB7B5)."),
         killRunning: external_exports.boolean().optional().describe("\uC2E4\uD589 \uC911\uC778 \uC11C\uBC84/\uD074\uB77C\uB97C \uAC15\uC81C \uC885\uB8CC \uD6C4 \uC2E4\uD589."),
         serverExtraArgs: external_exports.array(external_exports.string()).optional().describe("\uC11C\uBC84 \uCD94\uAC00 \uC2E4\uD589 \uC778\uC790."),
-        clientExtraArgs: external_exports.array(external_exports.string()).optional().describe("\uD074\uB77C \uCD94\uAC00 \uC2E4\uD589 \uC778\uC790."),
+        clientExtraArgs: external_exports.array(external_exports.string()).optional().describe(PROFILE_ARGS_NOTE("\uD074\uB77C \uCD94\uAC00 \uC2E4\uD589 \uC778\uC790.")),
         dryRun: external_exports.boolean().optional().describe("\uC2E4\uD589\uD558\uC9C0 \uC54A\uACE0 \uC778\uC790\xB7server.cfg\xB7\uBC30\uCE58 \uACC4\uD68D\uB9CC \uBC18\uD658."),
         serverReadyTimeoutMs: external_exports.number().optional().describe("\uC11C\uBC84 \uBD80\uD305 \uB300\uAE30(ms, \uAE30\uBCF8 60000)."),
         bridgeReadyTimeoutMs: external_exports.number().optional().describe("autoInit \uBBF8\uC158\uC758 \uC0C8 MCP \uBE0C\uB9AC\uC9C0\xB7\uC804\uC6A9 \uC11C\uBC84 \uD154\uB808\uBA54\uD2B8\uB9AC \uB300\uAE30(ms, \uAE30\uBCF8 120000)."),
@@ -52457,7 +52494,7 @@ var Launcher = class {
   async launch(opts) {
     const exeProblem = battlEyeExeProblem(this.cfg.arma.exePath);
     if (exeProblem) return this.fail(exeProblem, "", [], "");
-    const ctx = this.stack?.ctx;
+    const ctx = launchContext(this.stack?.ctx, opts.extraArgs);
     const named = ctx !== void 0 && !ctx.isDefault;
     if (named) {
       const owned = stackOwnedIn(opts.extraArgs);
@@ -52481,7 +52518,8 @@ var Launcher = class {
     if (!testPlan.ok) return this.fail(testPlan.error, modSource, mods, "");
     if (testPlan.plan) mods = testPlan.plan.mods;
     const finalModString = mods.join(";");
-    const baseFlags = named ? stripStackOwned(this.cfg.arma.baseArgs) : [...this.cfg.arma.baseArgs];
+    const ownProfile = ctx?.clientProfilesDir(1) ?? null;
+    const baseFlags = ownProfile ? stripStackOwned(this.cfg.arma.baseArgs) : [...this.cfg.arma.baseArgs];
     if (ctx) baseFlags.push(...clientStackArgs(ctx, 1));
     if (opts.worldEmpty) baseFlags.push("-world=empty");
     if (opts.extraArgs) baseFlags.push(...opts.extraArgs);
@@ -52497,7 +52535,8 @@ var Launcher = class {
     const argParts = withNoPause(baseFlags);
     if (finalModString) argParts.push(`-mod="${finalModString}"`);
     const argString = argParts.join(" ");
-    const prevNewest = newestRpt(this.rptDir);
+    const rptDir = ctx ? ctx.clientRptDir(1) : this.rptDir;
+    const prevNewest = newestRpt(rptDir);
     const prevNewestName = prevNewest ? prevNewest.name : "(none)";
     const base = {
       ok: true,
@@ -52553,7 +52592,6 @@ var Launcher = class {
       if (!staged.ok) return { ...base, ok: false, error: staged.error };
     }
     if (ctx) {
-      const ownProfile = ctx.clientProfilesDir(1);
       const userSize = flagsIn([...this.cfg.arma.baseArgs, ...opts.extraArgs ?? []], ["-x", "-y"]).length > 0;
       const tileSize = ownProfile && !userSize && this.cfg.windowTiler.enabled ? (this.stack?.tilePlan ?? plannedTileSizes)(ctx.id, 1)?.[0] ?? null : null;
       if (tileSize) log.info(`[launch] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${tileSize.width}x${tileSize.height} (\uC2A4\uD0DD ${ctx.id})`);
@@ -52596,7 +52634,7 @@ var Launcher = class {
     if (waitMs > 0) {
       const waitSignal = combineAbortSignals(opts.signal, processRef.exitSignal);
       try {
-        const found = await this.waitForNewRpt(prevNewestName, waitMs, waitSignal.signal);
+        const found = await this.waitForNewRpt(rptDir, prevNewestName, waitMs, waitSignal.signal);
         if (found) {
           result.newRpt = { name: found.name, path: found.path };
         } else if (opts.signal?.aborted) {
@@ -52612,12 +52650,12 @@ var Launcher = class {
     }
     return result;
   }
-  async waitForNewRpt(prevName, timeoutMs, signal) {
+  async waitForNewRpt(rptDir, prevName, timeoutMs, signal) {
     const deadline = Date.now() + timeoutMs;
-    const watcher = createDirWatcher(this.rptDir);
+    const watcher = createDirWatcher(rptDir);
     try {
       while (!signal?.aborted && Date.now() < deadline) {
-        const after = rptAfter(this.rptDir, prevName);
+        const after = rptAfter(rptDir, prevName);
         if (after) return { name: after.name, path: after.path };
         await watcher.wait(250, signal);
       }
@@ -53326,6 +53364,10 @@ var RptSourceResolver = class {
   clientRptDir;
   telemetry;
   clientDirOf;
+  /** 지금 클라 1 RPT 폴더. */
+  clientDir() {
+    return typeof this.clientRptDir === "function" ? this.clientRptDir() : this.clientRptDir;
+  }
   /** client 는 client 소스일 때 클라 순번이다(기본 1). */
   resolve(requested = "auto", client = 1) {
     const source = requested === "auto" ? this.telemetry.current().dedicated ? "server" : "client" : requested;
@@ -53335,7 +53377,7 @@ var RptSourceResolver = class {
       re: SERVER_RPT_RE
     } : {
       source,
-      dir: client > 1 && this.clientDirOf ? this.clientDirOf(client) : this.clientRptDir,
+      dir: client > 1 && this.clientDirOf ? this.clientDirOf(client) : this.clientDir(),
       re: CLIENT_RPT_RE
     };
   }
@@ -53452,7 +53494,9 @@ function createStackBundle(baseCfg, ctx, options = {}) {
   const gateway = new Gateway(cfg);
   const telemetry = new TelemetryStore();
   telemetry.bind(gateway);
-  const rptSources = new RptSourceResolver(cfg, clientRptDir, telemetry, (i) => ctx.clientRptDir(i));
+  const userRptDir = ctx.userRptDir;
+  const liveClientRptDir = userRptDir ? () => dirWithNewestRpt([clientRptDir, userRptDir]) : clientRptDir;
+  const rptSources = new RptSourceResolver(cfg, liveClientRptDir, telemetry, (i) => ctx.clientRptDir(i));
   const expectedMachines = async () => {
     const age0 = telemetry.cacheAgeMs();
     if ((age0 < 0 || age0 > 2500) && gateway.isConnected()) {
@@ -53461,11 +53505,13 @@ function createStackBundle(baseCfg, ctx, options = {}) {
     }
     return deriveExpectedMachines(telemetry.current(), telemetry.cacheAgeMs());
   };
-  const exec = new ExecManager(gateway, clientRptDir, cfg.exec, expectedMachines);
+  const exec = new ExecManager(gateway, liveClientRptDir, cfg.exec, expectedMachines);
+  const modsetDirs = [defaultStackContext(baseCfg).clientRptDir(1), resolveRptDir(baseCfg)];
   const launchStack = {
     ctx,
-    // 이름 있는 스택도 모드셋은 사람이 마지막으로 띄운 default 클라 RPT 헤더에서 읽는다.
-    modsetRptDir: resolveRptDir(baseCfg),
+    get modsetRptDir() {
+      return dirWithNewestRpt(modsetDirs);
+    },
     stacksRoot: resolveStacksRoot(baseCfg),
     bridgeGate: () => stackBridgeProblem(baseCfg.arma.selfModPath)
   };

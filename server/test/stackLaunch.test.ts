@@ -24,6 +24,7 @@ import {
   clientStackArgs,
   clientWindowPositions,
   fitClientWindowSize,
+  launchContext,
   prepareClientProfile,
   stackOwnedIn,
   stripStackOwned,
@@ -104,9 +105,20 @@ test('stackArgs: 스택이 정하는 인자를 빼고 찾는다', () => {
   assert.deepEqual(stackOwnedIn(undefined), []);
 });
 
-test('clientStackArgs: default 클라 1 은 그대로, 그 밖은 profiles 와 이름과 창 모드', () => {
+test('clientStackArgs: 모든 클라가 profiles 와 이름과 창 모드, 호출이 프로필을 정한 default 클라 1 만 그대로', () => {
   const s = setup();
-  assert.deepEqual(clientStackArgs(defaultStackContext(s.cfg), 1), []);
+  const d1 = clientStackArgs(defaultStackContext(s.cfg), 1);
+  assert.ok(d1.some((a) => a.startsWith('-profiles=') && a.includes(path.join('default', 'client1'))));
+  assert.ok(d1.includes('-name=default_c1'));
+  assert.ok(d1.includes('-window'));
+  const mine = launchContext(defaultStackContext(s.cfg), ['-name=Me']);
+  assert.deepEqual(clientStackArgs(mine!, 1), []);
+  assert.equal(mine!.clientRptDir(1), defaultStackContext(s.cfg).userRptDir);
+  const named = namedStackContext(s.cfg, 'b', 2412);
+  assert.equal(launchContext(named, ['-name=Me']), named, '이름 있는 스택은 바꾸지 않는다(미리 거절한다)');
+  assert.equal(launchContext(undefined, ['-name=Me']), undefined);
+  const theirs = launchContext(defaultStackContext(s.cfg), ['-noSound', '-profiles="C:\\their dir"']);
+  assert.equal(theirs!.clientRptDir(1), 'C:\\their dir');
   const d2 = clientStackArgs(defaultStackContext(s.cfg), 2);
   assert.ok(d2.some((a) => a.startsWith('-profiles=') && a.includes(path.join('default', 'client2'))));
   assert.ok(d2.includes('-name=default_c2'));
@@ -417,7 +429,7 @@ test('launchMp: 스택 b 는 다른 port 와 스택이 정하는 추가 인자�
   assert.equal(same.ok, true, '스택 포트와 같으면 받는다');
 });
 
-test('launchMp dryRun: default 스택은 0.4 인자 그대로다', async () => {
+test('launchMp dryRun: default 스택 서버는 0.4 그대로, 클라 1 은 에이전트 프로필로 뜬다', async () => {
   const s = setup();
   const opts = stackOpts(s.cfg, 'default', 0);
   const mp = new MpLauncher(s.cfg, s.rptDir, undefined, {}, opts);
@@ -426,8 +438,33 @@ test('launchMp dryRun: default 스택은 0.4 인자 그대로다', async () => {
   assert.equal(res.mission.template, 'demo.VR');
   assert.ok(res.server.argString.includes('-port=9999'), 'default 는 serverBaseArgs 를 건드리지 않는다');
   const client = res.client?.argString ?? '';
-  assert.ok(client.includes('-profiles=C:\\mine'));
-  assert.ok(!client.includes('-window'));
+  assert.ok(client.includes(path.join('default', 'client1')), client);
+  assert.ok(client.includes('-name=default_c1'));
+  assert.ok(client.includes('-window'));
+  assert.ok(!client.includes('C:\\mine') && !client.includes('-name=Me'), '설정의 -profiles, -name 은 쓰지 않는다');
+  assert.equal(res.client?.name, 'default_c1');
+  // 호출이 프로필을 정하면 클라 1 은 그 인자대로 뜬다.
+  const mine = await mp.launchMp({ mission: s.mission, modset: 'none', clientExtraArgs: ['-name=Me'], dryRun: true });
+  assert.equal(mine.ok, true, mine.error);
+  const mineArgs = mine.client?.argString ?? '';
+  assert.ok(!mineArgs.includes(path.join('default', 'client1')) && !mineArgs.includes('-window'), mineArgs);
+  assert.equal(mine.client?.name, 'Me');
+});
+
+test('launch dryRun: default 스택 SP 클라 1 은 에이전트 프로필로 뜨고, 호출이 프로필을 정하면 그대로다', async () => {
+  const s = setup();
+  const opts = stackOpts(s.cfg, 'default', 0);
+  const launcher = new Launcher(s.cfg, opts.ctx.clientRptDir(1), {}, opts);
+  const res = await launcher.launch({ mission: s.mission, modset: 'none', dryRun: true });
+  assert.equal(res.ok, true, res.error);
+  assert.ok(res.argString.includes(path.join('default', 'client1')), res.argString);
+  assert.ok(res.argString.includes('-name=default_c1'));
+  assert.ok(res.argString.includes('-window'));
+  assert.ok(!res.argString.includes('C:\\mine') && !res.argString.includes('-name=Me'));
+  const mine = await launcher.launch({ modset: 'none', extraArgs: ['-profiles=C:\\mine2'], dryRun: true });
+  assert.equal(mine.ok, true, mine.error);
+  assert.ok(!mine.argString.includes(path.join('default', 'client1')) && !mine.argString.includes('-window'));
+  assert.ok(mine.argString.includes('-profiles=C:\\mine2'));
 });
 
 test('launch dryRun: 스택 b 의 SP 클라는 제 profiles 와 이름을 쓴다', async () => {
@@ -609,11 +646,14 @@ test('launchMp dryRun: default 스택 clients:2 는 클라마다 프로필이 �
   const res = await mp.launchMp({ mission: s.mission, modset: 'none', clients: 2, dryRun: true });
   assert.equal(res.ok, true, res.error);
   const [c1, c2] = res.clients!.map((c) => c.argString);
-  assert.ok(c1!.includes('-profiles=C:\\mine') && c1!.includes('-name=Me'), '클라 1 은 사용자 프로필 그대로');
+  assert.ok(c1!.includes(`-profiles="${path.join(s.cfg.stacks.root, 'default', 'client1')}"`), c1);
+  assert.ok(c1!.includes('-name=default_c1'));
   assert.ok(c2!.includes(`-profiles="${path.join(s.cfg.stacks.root, 'default', 'client2')}"`), c2);
   assert.ok(c2!.includes('-name=default_c2'));
-  assert.ok(!c2!.includes('C:\\mine') && !c2!.includes('-name=Me'), '클라 2 는 설정의 프로필 인자를 받지 않는다');
-  assert.doesNotMatch(c1!, /-posX=/, '창 모드가 아닌 클라 1 은 자리를 받지 않는다');
+  for (const c of [c1!, c2!]) {
+    assert.ok(!c.includes('C:\\mine') && !c.includes('-name=Me'), '클라는 설정의 프로필 인자를 받지 않는다');
+  }
+  assert.match(c1!, /-posX=8 -posY=31/, '클라 1 은 격자의 첫 칸이다');
   assert.match(c2!, /-posX=1624 -posY=31/, '클라 2 는 격자의 두 번째 칸이다');
   assert.equal(noPauseCount(c1!), 1);
   assert.equal(noPauseCount(c2!), 1);

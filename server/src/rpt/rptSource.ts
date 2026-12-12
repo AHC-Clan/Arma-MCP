@@ -21,11 +21,17 @@ export interface RptScope {
 export class RptSourceResolver {
   constructor(
     private cfg: Config,
-    private clientRptDir: string,
+    /** 클라 1 RPT 폴더. 함수면 부를 때마다 묻는다(default 스택은 떠 있는 게임에 따라 바뀐다). */
+    private clientRptDir: string | (() => string),
     private telemetry: TelemetryStore,
     /** 클라 i(1부터)의 RPT 폴더. 없으면 클라 1 폴더만 안다. */
     private clientDirOf?: (index: number) => string,
   ) {}
+
+  /** 지금 클라 1 RPT 폴더. */
+  private clientDir(): string {
+    return typeof this.clientRptDir === 'function' ? this.clientRptDir() : this.clientRptDir;
+  }
 
   /** client 는 client 소스일 때 클라 순번이다(기본 1). */
   resolve(requested: RptSource = 'auto', client = 1): RptScope {
@@ -44,7 +50,7 @@ export class RptSourceResolver {
         }
       : {
           source,
-          dir: client > 1 && this.clientDirOf ? this.clientDirOf(client) : this.clientRptDir,
+          dir: client > 1 && this.clientDirOf ? this.clientDirOf(client) : this.clientDir(),
           re: CLIENT_RPT_RE,
         };
   }

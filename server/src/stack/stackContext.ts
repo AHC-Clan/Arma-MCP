@@ -3,9 +3,10 @@
 // 스택은 전용 서버 1대와 클라이언트 N대를 묶은 단위다. 스택마다 게임 포트,
 // profiles 폴더(RPT 가 여기 쌓인다), 게임 파이프, 테스트 애드온 폴더가 따로다.
 //
-// default 스택은 0.4 의 경로를 그대로 쓴다. mp.port, mp.profilesDir, 클라 RPT 폴더,
-// cfg.pipeName 이 그대로이고 클라 1 은 사용자 프로필로 뜬다. 그래서 스택을 모르는
-// 호출은 전과 똑같이 동작한다.
+// default 스택은 0.4 의 mp.port, mp.profilesDir, cfg.pipeName 을 그대로 쓴다.
+// 클라는 이름 있는 스택처럼 <stacks.root>\default\client<i> 의 에이전트 프로필로 뜬다.
+// 사람이 띄운 게임은 사용자 프로필로 떠서 RPT 가 클라 RPT 폴더(%LOCALAPPDATA%\Arma 3)에 쌓인다.
+// 그래서 default 스택은 클라 1 RPT 를 두 폴더 중 새 RPT 가 있는 쪽에서 읽는다(userRptDir).
 
 import path from 'node:path';
 import type { Config } from '../config.js';
@@ -32,12 +33,17 @@ export interface StackContext {
   pipeName: string;
   /** 서버 -profiles. server.cfg 는 그 부모 폴더에 쓴다(MpLauncher 의 기존 규칙). */
   serverProfilesDir: string;
-  /** 클라 i(1부터)의 -profiles. null 이면 인자를 붙이지 않는다(default 스택 클라 1). */
+  /** 클라 i(1부터)의 -profiles. null 이면 인자를 붙이지 않는다(호출이 프로필을 정한 default 스택 클라 1). */
   clientProfilesDir(index: number): string | null;
   /** 클라 i 의 RPT 가 쌓이는 폴더. */
   clientRptDir(index: number): string;
-  /** 클라 i 의 -name. null 이면 붙이지 않는다(사용자 프로필 그대로). */
+  /** 클라 i 의 -name. null 이면 붙이지 않는다. */
   clientName(index: number): string | null;
+  /**
+   * 사람이 띄운 게임의 클라 RPT 폴더. default 스택에만 있다. 사람이 직접 켜서 메인 메뉴에서 붙인 게임은
+   * 사용자 프로필로 떠서 RPT 가 여기 쌓인다. 이름 있는 스택은 null 이다.
+   */
+  userRptDir: string | null;
   testModDir: string;
   overlayDir: string;
   /** 즉석 스캐폴드 미션을 만드는 폴더. */
@@ -68,10 +74,10 @@ export function stackPipeName(cfg: Config, id: string): string {
   return id === DEFAULT_STACK_ID ? cfg.pipeName : `${cfg.pipeName}_s_${id}`;
 }
 
-/** default 스택. 0.4 의 경로와 포트와 파이프를 그대로 쓴다. */
+/** default 스택. 0.4 의 포트와 파이프와 서버 profiles 를 쓰고, 클라는 스택 폴더의 에이전트 프로필로 뜬다. */
 export function defaultStackContext(cfg: Config): StackContext {
   const root = path.join(resolveStacksRoot(cfg), DEFAULT_STACK_ID);
-  const clientRptDir = resolveRptDir(cfg);
+  const clientDir = (index: number): string => path.join(root, `client${Math.max(1, index)}`);
   return {
     id: DEFAULT_STACK_ID,
     isDefault: true,
@@ -79,9 +85,10 @@ export function defaultStackContext(cfg: Config): StackContext {
     port: cfg.mp.port,
     pipeName: cfg.pipeName,
     serverProfilesDir: resolveServerProfilesDir(cfg),
-    clientProfilesDir: (index) => (index <= 1 ? null : path.join(root, `client${index}`)),
-    clientRptDir: (index) => (index <= 1 ? clientRptDir : path.join(root, `client${index}`)),
-    clientName: (index) => (index <= 1 ? null : `${DEFAULT_STACK_ID}_c${index}`),
+    clientProfilesDir: clientDir,
+    clientRptDir: clientDir,
+    clientName: (index) => `${DEFAULT_STACK_ID}_c${Math.max(1, index)}`,
+    userRptDir: resolveRptDir(cfg),
     testModDir: path.join(root, TEST_MOD_DIR_NAME),
     overlayDir: path.join(root, 'overlay'),
     scaffoldDir: defaultScaffoldDir(cfg.arma.missionsDir || undefined),
@@ -103,10 +110,25 @@ export function namedStackContext(cfg: Config, id: string, port: number): StackC
     clientProfilesDir: clientDir,
     clientRptDir: clientDir,
     clientName: (index) => `${id}_c${Math.max(1, index)}`,
+    userRptDir: null,
     testModDir: path.join(root, TEST_MOD_DIR_NAME),
     overlayDir: path.join(root, 'overlay'),
     scaffoldDir: path.join(root, 'missions'),
     templateFor: (template) => suffixTemplate(template, id),
+  };
+}
+
+/**
+ * 호출 인자로 -profiles 나 -name 을 받은 default 스택 실행. 클라 1 은 그 인자대로 뜨고 데몬은 프로필을 정하지 않는다.
+ * 클라 1 RPT 는 호출이 준 -profiles 폴더에 쌓이고, 없으면 사람이 띄운 게임의 폴더에 쌓인다. 둘째 클라부터는 그대로다.
+ */
+export function withCallerProfile(ctx: StackContext, profilesDir: string | null): StackContext {
+  const rptDir = profilesDir ?? ctx.userRptDir ?? ctx.clientRptDir(1);
+  return {
+    ...ctx,
+    clientProfilesDir: (index) => (index <= 1 ? null : ctx.clientProfilesDir(index)),
+    clientRptDir: (index) => (index <= 1 ? rptDir : ctx.clientRptDir(index)),
+    clientName: (index) => (index <= 1 ? null : ctx.clientName(index)),
   };
 }
 

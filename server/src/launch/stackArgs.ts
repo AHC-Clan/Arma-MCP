@@ -9,7 +9,8 @@ import { homedir, userInfo } from 'node:os';
 import path from 'node:path';
 import type { Config } from '../config.js';
 import { defaultQueryRegistry } from '../game/steamPaths.js';
-import type { StackContext } from '../stack/stackContext.js';
+import { withCallerProfile, type StackContext } from '../stack/stackContext.js';
+import { profilesArg } from '../stack/processIndex.js';
 import { planTestMods, type TestModPlan } from '../stack/testMods.js';
 import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient } from '../tiler/tileGeometry.js';
 import { log } from '../log.js';
@@ -23,8 +24,8 @@ export const STACK_OWNED_FLAGS: readonly string[] = ['-profiles', '-name', '-por
 /** Launcher 와 MpLauncher 가 스택에서 받는 것. 없으면 0.4 와 똑같이 돈다. */
 export interface LaunchStackOptions {
   ctx: StackContext;
-  /** modset='rpt' 가 -mod 를 읽는 클라 RPT 폴더. 이름 있는 스택도 default 클라 폴더를 본다. */
-  modsetRptDir: string;
+  /** modset='rpt' 가 -mod 를 읽는 클라 RPT 폴더. 어느 스택이든 마지막으로 뜬 default 클라 1 의 폴더를 본다. */
+  readonly modsetRptDir: string;
   /** 스택 폴더들의 상위. RPT 헤더에서 읽은 모드 중 이 아래 경로는 다음 실행에 싣지 않는다. */
   stacksRoot: string;
   /** 이름 있는 스택을 띄우기 전 확인. 문제가 있으면 이유를 돌려준다. */
@@ -64,8 +65,22 @@ export function stackOwnedIn(args: readonly string[] | undefined): string[] {
 }
 
 /**
- * 클라 i 에 붙일 인자. default 스택 클라 1 은 0.4 그대로라 아무것도 없다.
- * 그 밖의 클라는 제 profiles 폴더와 이름을 받고, 여러 창이 겹쳐 뜨므로 창 모드로 띄운다.
+ * default 스택 실행에서 호출 인자가 클라 1 의 -profiles 나 -name 을 정했으면 그 실행에 쓸 스택. 아니면 ctx 그대로다.
+ * 사람이 자기 프로필로 띄워 달라고 할 때 쓰는 길이다. 이름 있는 스택은 이 인자를 미리 거절한다.
+ */
+export function launchContext(
+  ctx: StackContext | undefined,
+  callArgs: readonly string[] | undefined,
+): StackContext | undefined {
+  if (!ctx?.isDefault) return ctx;
+  const given = flagsIn(callArgs, CLIENT_PROFILE_FLAGS);
+  if (given.length === 0) return ctx;
+  return withCallerProfile(ctx, profilesArg(given.join(' ')));
+}
+
+/**
+ * 클라 i 에 붙일 인자. 클라는 제 profiles 폴더와 이름을 받고, 여러 창이 겹쳐 뜨므로 창 모드로 띄운다.
+ * 호출이 프로필을 정한 default 스택 클라 1 은 아무것도 붙이지 않는다(launchContext).
  */
 export function clientStackArgs(ctx: StackContext, index: number): string[] {
   const profiles = ctx.clientProfilesDir(index);

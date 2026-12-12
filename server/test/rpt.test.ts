@@ -14,6 +14,7 @@ import {
 import {
   CLIENT_RPT_RE,
   compareRptNames,
+  dirWithNewestRpt,
   listRptFiles,
   newestRpt,
   newestRptAsync,
@@ -26,6 +27,9 @@ import {
   rptPrefixOf,
 } from '../src/armaImages.js';
 import { createDirWatcher } from '../src/rpt/rptWatch.js';
+import { RptSourceResolver } from '../src/rpt/rptSource.js';
+import type { TelemetryStore } from '../src/game/telemetry.js';
+import { loadConfig } from '../src/config.js';
 import type { Deps, ToolHost } from '../src/mcp/deps.js';
 import { createSessionContext } from '../src/mcp/session.js';
 import { FROM_OFFSET_NEEDS_FILE, registerRptTools } from '../src/mcp/tools/rpt.js';
@@ -211,6 +215,32 @@ test('newestRptAsync: 동기판과 동일한 최신 파일 선택', async () => 
   const viaAsync = await newestRptAsync(dir, SERVER_RPT_RE);
   assert.equal(viaAsync!.name, newestRpt(dir, SERVER_RPT_RE)!.name);
   assert.equal(await newestRptAsync(path.join(tmpdir(), 'no-such-dir-xyz')), null);
+});
+
+test('dirWithNewestRpt: 떠 있는 게임의 폴더(가장 새 RPT)를 고르고, 없거나 같으면 앞 폴더다', () => {
+  const agent = mkdtempSync(path.join(tmpdir(), 'arma-mcp-agent-rpt-'));
+  const user = mkdtempSync(path.join(tmpdir(), 'arma-mcp-user-rpt-'));
+  const missing = path.join(tmpdir(), 'no-such-rpt-dir-xyz');
+  assert.equal(dirWithNewestRpt([agent, user]), agent, 'RPT 가 없으면 앞 폴더');
+  writeFileSync(path.join(user, 'Arma3_x64_2026-12-13_10-00-00.rpt'), 'user', 'utf8');
+  assert.equal(dirWithNewestRpt([agent, user]), user);
+  writeFileSync(path.join(agent, 'arma3_x64_2026-12-13_09-00-00.rpt'), 'old agent', 'utf8');
+  assert.equal(dirWithNewestRpt([agent, user]), user, '사람이 나중에 띄운 게임');
+  writeFileSync(path.join(agent, 'Arma3_x64_2026-12-13_11-00-00.rpt'), 'agent', 'utf8');
+  assert.equal(dirWithNewestRpt([agent, user]), agent, '에이전트가 나중에 띄운 게임');
+  writeFileSync(path.join(user, 'arma3profiling_x64_2026-12-13_11-00-00.rpt'), 'same time', 'utf8');
+  assert.equal(dirWithNewestRpt([agent, user]), agent, '시각이 같으면 앞 폴더, 접두어는 보지 않는다');
+  assert.equal(dirWithNewestRpt([missing, user]), user, '없는 폴더는 건너뛴다');
+});
+
+test('RptSourceResolver: 클라 1 폴더가 함수면 부를 때마다 묻는다', () => {
+  let dir = 'C:\\a';
+  const telemetry = { current: () => ({ dedicated: false }) } as unknown as TelemetryStore;
+  const r = new RptSourceResolver(loadConfig(path.join(tmpdir(), 'no-such-cfg-xyz.json'), { quiet: true }), () => dir, telemetry, (i) => `C:\\c${i}`);
+  assert.equal(r.resolve('client').dir, 'C:\\a');
+  dir = 'C:\\b';
+  assert.equal(r.resolve('auto').dir, 'C:\\b');
+  assert.equal(r.resolve('client', 2).dir, 'C:\\c2');
 });
 
 test('createDirWatcher: 없는 디렉터리는 순수 폴링(시간 만기)으로 강등', async () => {

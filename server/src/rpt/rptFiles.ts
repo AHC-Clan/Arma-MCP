@@ -109,6 +109,29 @@ function newestName(names: string[], re: RegExp): string | null {
   return best;
 }
 
+/**
+ * dirs 중 가장 새 RPT 가 있는 폴더. 떠 있는 게임의 RPT 가 가장 새것이라 그 게임의 폴더가 된다.
+ * 어느 폴더에도 RPT 가 없으면 첫 폴더, 시각이 같으면 앞 폴더다.
+ */
+export function dirWithNewestRpt(dirs: readonly string[], re: RegExp = CLIENT_RPT_RE): string {
+  let bestDir = dirs[0] ?? '';
+  let bestName: string | null = null;
+  for (const dir of dirs) {
+    let names: string[];
+    try {
+      names = readdirSync(dir);
+    } catch {
+      continue;
+    }
+    const name = newestName(names, re);
+    if (name && (bestName === null || rptTimeKey(name) > rptTimeKey(bestName))) {
+      bestName = name;
+      bestDir = dir;
+    }
+  }
+  return bestDir;
+}
+
 /** newestRpt 의 비동기판 — 데몬 이벤트 루프를 막지 않아야 하는 경로용. */
 export async function newestRptAsync(
   rptDir: string,

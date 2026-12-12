@@ -14,11 +14,11 @@ import { Launcher } from '../launch/launcher.js';
 import { MpLauncher } from '../launch/mpLauncher.js';
 import { PlayOrchestrator } from '../launch/playOrchestrator.js';
 import { OperationCoordinator } from '../launch/operationCoordinator.js';
-import { newestRpt } from '../rpt/rptFiles.js';
+import { dirWithNewestRpt, newestRpt } from '../rpt/rptFiles.js';
 import { RptSourceResolver } from '../rpt/rptSource.js';
 import type { RptCursor } from '../rpt/rptReader.js';
 import type { MissionMarker } from '../mcp/deps.js';
-import { stackCfg, type StackContext } from './stackContext.js';
+import { defaultStackContext, stackCfg, type StackContext } from './stackContext.js';
 import { createScopedProcs, type ScopedProcs } from './processScope.js';
 
 /**
@@ -40,7 +40,7 @@ export interface StackBundle {
   ctx: StackContext;
   /** 이 스택의 설정 사본(default 는 원본). */
   cfg: Config;
-  /** 이 스택의 기본 클라 RPT 폴더(클라 1). */
+  /** 이 스택이 띄운 클라 1 의 RPT 폴더. 지금 읽을 폴더는 rptSources 에 묻는다. */
   rptDir: string;
   rptSources: RptSourceResolver;
   gateway: Gateway;
@@ -85,7 +85,10 @@ export function createStackBundle(
   const telemetry = new TelemetryStore();
   telemetry.bind(gateway);
 
-  const rptSources = new RptSourceResolver(cfg, clientRptDir, telemetry, (i) => ctx.clientRptDir(i));
+  // default 스택 클라 1 은 에이전트 프로필 폴더와 사람이 띄운 게임의 폴더 중 새 RPT 가 있는 쪽을 읽는다.
+  const userRptDir = ctx.userRptDir;
+  const liveClientRptDir = userRptDir ? () => dirWithNewestRpt([clientRptDir, userRptDir]) : clientRptDir;
+  const rptSources = new RptSourceResolver(cfg, liveClientRptDir, telemetry, (i) => ctx.clientRptDir(i));
 
   // all 모드 exec 의 기대 응답 머신 수 유도. 값이 잡히면 quiet-window(기본 800ms)를
   // 기다리지 않고 expectN 도달 즉시 완료된다. 과대 유도는 quiet 폴백이 흡수하지만
@@ -99,11 +102,15 @@ export function createStackBundle(
     }
     return deriveExpectedMachines(telemetry.current(), telemetry.cacheAgeMs());
   };
-  const exec = new ExecManager(gateway, clientRptDir, cfg.exec, expectedMachines);
+  const exec = new ExecManager(gateway, liveClientRptDir, cfg.exec, expectedMachines);
+  // 모드셋은 어느 스택이든 마지막으로 뜬 default 클라 1 의 RPT 헤더에서 읽는다.
+  // 사람이 띄운 게임(사용자 RPT 폴더)과 데몬이 띄운 게임(default\client1) 중 새 쪽이다.
+  const modsetDirs = [defaultStackContext(baseCfg).clientRptDir(1), resolveRptDir(baseCfg)];
   const launchStack: LaunchStackOptions = {
     ctx,
-    // 이름 있는 스택도 모드셋은 사람이 마지막으로 띄운 default 클라 RPT 헤더에서 읽는다.
-    modsetRptDir: resolveRptDir(baseCfg),
+    get modsetRptDir() {
+      return dirWithNewestRpt(modsetDirs);
+    },
     stacksRoot: resolveStacksRoot(baseCfg),
     bridgeGate: () => stackBridgeProblem(baseCfg.arma.selfModPath),
   };

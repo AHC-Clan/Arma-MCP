@@ -702,6 +702,22 @@ Arma 는 메시지로 보낸 클릭을 받지 않는다. 화면 도구로 누를
 
 `ARMA_MCP_CONNECT_HIDE` 는 시험 전용이다. 쉼표로 나눈 이름을 찾지 못한 것으로 친다.
 
+## 실게임 E2E: default 스택 에이전트 프로필
+
+default 스택 게임을 끄고 켜므로 다른 세션이 default 스택을 쓰는 동안에는 돌리지 않는다(`arma_status.stacks[default].processes`).
+돌리기 전에 사용자 문서 폴더의 `Arma 3\Arma3.cfg` 와 사용자 `.Arma3Profile` 의 수정 시각을 적어 둔다.
+
+| # | 실행 | 기대 |
+|---|---|---|
+| 1 | `arma_play { mode:"sp", modset:"none" }` | 클라 RPT 첫 줄 명령줄에 `-profiles=<stacks.root>\default\client1`, `-name=default_c1`, `-window` 가 있다. RPT 가 `client1\` 에 생기고 `newRpt.path` 가 그 파일이다 |
+| 2 | 1 이 도는 동안 `arma_status`, `arma_exec { code:"profileName" }` | `newestRpt` 와 `config.rptDir` 이 `client1\` 이다. exec 가 `"default_c1"` 을 돌려준다 |
+| 3 | 1 을 `arma_kill` 로 끈다 | 사용자 `Arma3.cfg` 와 사용자 프로필의 수정 시각이 그대로다 |
+| 4 | `arma_play { mode:"mp", clients:1, roles:["<역할 설명>"] }` | 서버 RPT 의 `[ArmaMCP] autoSelectRole` 줄이 `name=default_c1` 로 지정을 찾는다 |
+| 5 | 사람이 런처로 게임을 켜 메인 메뉴에서 붙인다 | `arma_status.newestRpt` 가 `%LOCALAPPDATA%\Arma 3` 의 새 RPT 이고 `arma_rpt_errors` 가 그 파일을 읽는다 |
+| 6 | `arma_launch { extraArgs:["-name=<사용자 프로필 이름>"], dryRun:true }` | `argString` 에 `client1` 과 `-window` 가 없다 |
+
+아직 실게임으로 돌리지 않았다. 처음 돌리면 결과를 이 아래에 적는다.
+
 ## 실게임 E2E: Eden 에디터 브리지와 `arma_eden_*`
 
 전제: 이 기능이 든 PBO(`fn_initEditor`, `fn_stopEditor`, `Cfg3DEN >> EventHandlers`)와 데몬. DLL 은 바뀌지 않았다.

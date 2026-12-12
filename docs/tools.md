@@ -26,8 +26,14 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
 에이전트 A 가 스택 `a` 에서 애드온 X 를, 에이전트 B 가 스택 `b` 에서 애드온 Y 를 같은 때 시험하는 식이다.
 
 - 게임 도구는 모두 `stack` 입력을 받는다. 없으면 `default` 스택이다.
-- `default` 스택은 0.4 의 파이프(`\\.\pipe\arma_mcp`), 포트(`mp.port`), 서버 profiles(`mp.profilesDir`),
-  클라 RPT 폴더(`%LOCALAPPDATA%\Arma 3`)를 그대로 쓰고 클라 1 은 사용자 프로필로 뜬다. 스택을 모르는 호출은 전과 같다.
+- `default` 스택은 0.4 의 파이프(`\\.\pipe\arma_mcp`), 포트(`mp.port`), 서버 profiles(`mp.profilesDir`)를 그대로 쓴다.
+  클라는 사용자 프로필이 아니라 데몬이 만든 에이전트 프로필로 뜬다. 클라 i 는 `stacks.root\default\client<i>\` 가 `-profiles` 이고
+  `-name=default_c<i>`, `-window` 를 받는다. 데몬이 띄운 게임이 사용자 프로필의 설정, 키 배치, 창 크기, 화면 비율을 바꾸지 않게 하려는 것이다.
+- 사람이 직접 켜서 메인 메뉴에서 붙인 게임은 사용자 프로필로 떠서 RPT 가 `%LOCALAPPDATA%\Arma 3` 에 쌓인다.
+  그래서 default 스택은 클라 1 RPT 를 이 폴더와 `client1\` 중 가장 새 RPT 가 있는 쪽에서 읽는다. 떠 있는 게임의 RPT 가 가장 새것이다.
+- default 스택에서 호출이 `extraArgs`, `clientExtraArgs` 로 `-profiles` 나 `-name` 을 주면 클라 1 은 그 인자대로 뜬다.
+  데몬은 그 클라에 프로필, 이름, `-window` 를 붙이지 않는다. 사람이 자기 프로필로 띄워 달라고 할 때만 쓴다.
+  `-profiles` 를 주면 그 폴더에서, 없으면 `%LOCALAPPDATA%\Arma 3` 에서 새 RPT 를 기다린다.
 - 이름 있는 스택은 실행 계열 도구(`arma_launch`, `arma_launch_mp`, `arma_launch_server`, `arma_play`,
   `arma_scaffold_mission`)가 그 이름을 처음 받을 때 만든다. 이름은 소문자, 숫자, `_` 로 1~16자이고 소문자나 숫자로 시작한다.
   그 밖의 도구는 모르는 스택이면 `모르는 스택` 오류와 있는 스택 목록으로 답한다.
@@ -66,7 +72,7 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
 - 클라가 둘 이상이면 `server.cfg` 에 `loopback = true;` 도 들어간다. 이것이 없으면 둘째 클라가
   `Steam ticket check failed: Same Steam user already in game` 으로 킥된다. 서버가 LAN 모드로 열려 이 PC 의 클라만 붙는다.
   클라가 하나거나 서버만 띄우면 넣지 않는다.
-- 클라마다 프로필이 다르다. 제 profiles 폴더를 받는 클라(default 스택은 둘째부터, 이름 있는 스택은 모두)는
+- 클라마다 프로필이 다르다. 제 profiles 폴더를 받는 클라(호출이 프로필을 정한 default 스택 클라 1 말고 모두)는
   `arma.baseArgs` 의 `-profiles`, `-name` 을 쓰지 않는다. 클라가 둘 이상이면 `clientExtraArgs` 의 `-profiles`, `-name` 은
   모든 클라에 붙어 프로필이 겹치므로 실행 전에 거절한다.
 - `arma_play` 는 로비 역할을 서버에 맡긴다. 서버 훅이 클라 이름(`-name`)으로 클라마다 `roles` 의 지정을 찾는다
@@ -79,7 +85,7 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
   Arma 는 새 프로필의 화면 비율을 그때 창 크기로 정하고 그 뒤로 바꾸지 않는다. 다른 비율 창에서 만든 프로필은 화면이 늘어나 보인다.
   `fovTop`, `fovLeft` 와 인터페이스 영역(`uiTopLeftX` 부터 `uiBottomRightY`)을 바꾸고 인터페이스 크기(`IGUIScale`)와 다른 줄은 그대로 둔다.
   프로필이 없으면 `fovTop`, `fovLeft` 만 담아 만든다. 고쳤으면 데몬 로그에 `[launch] 프로필 화면 비율 고침` 이 남는다.
-  사용자 프로필로 뜨는 default 스택 클라 1 은 건드리지 않는다.
+  호출이 프로필을 정한 default 스택 클라 1 은 건드리지 않는다.
 - 클라가 둘 이상이면 창 모드 클라마다 `-posX`, `-posY` 를 붙여 주 모니터 작업 영역(작업 표시줄을 뺀 자리) 안에 창을 겹치지 않는 격자로 놓는다.
   설정 크기로 다 안 들어가면 그 실행의 창을 설정 비율(기본 16:9)대로 들어갈 만큼 줄인다. 다 들어가면 설정 크기 그대로다.
   예: 2560x1440 화면(작업 영역 2560x1392)에 1600x900 둘은 1264x711 로 줄여 `-posX=8`, `-posX=1288` 에 놓는다.
@@ -88,7 +94,7 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
   `-posX`, `-posY` 는 클라이언트 영역의 자리라 바깥 창은 왼쪽 8, 위 31, 오른쪽과 아래 8 만큼 더 크다(Windows 11, 96 DPI 실측). 계산에 이 몫을 넣는다.
   Arma 는 DPI 를 인식하지 않아 배율이 100% 를 넘으면 논리 픽셀로 놓는다.
   `arma.baseArgs`, `clientExtraArgs` 에 `-x`, `-y`, `-posX`, `-posY` 중 하나라도 있으면 창 크기를 줄이지 않고, `-posX`, `-posY` 가 있으면 그 값을 따른다.
-  default 스택 클라 1 은 창 모드가 아니라 크기와 자리를 받지 않는다.
+  호출이 프로필을 정한 default 스택 클라 1 은 창 모드가 아니라 크기와 자리를 받지 않는다.
 - 창 4분할(`windowTiler.enabled`, 기본 켬)이 켜져 있으면 클라 둘에서 넷까지는 위 격자 대신 데몬의 창 타일러가 창을 놓는다.
   그때 클라는 칸 크기로 뜨고 `-posX`, `-posY` 를 받지 않는다. 칸 크기는 칸에 들어가는 가장 큰 설정 비율(기본 16:9) 클라이언트 영역이다.
   2560x1392 작업 영역이면 칸 1280x696, 클라이언트 영역 1168x657 이다. 칸이 다른 모니터면 그 모니터 칸 크기다.
@@ -678,6 +684,7 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
 { stack?, mission?, modset?('rpt'|'explicit'|'none'), mods?, testMods?, worldEmpty?, killRunning?, extraArgs?, dryRun?, waitForNewRptMs? }
 ```
 - `modset='rpt'`(기본): 최신 RPT 헤더의 `-mod=` 재사용(`-noLogs` 제거). 실패 시 `fallbackMods`.
+  어느 스택이든 `%LOCALAPPDATA%\Arma 3`(사람이 띄운 게임)와 `stacks.root\default\client1`(데몬이 띄운 default 게임) 중 가장 새 RPT 를 읽는다.
 - `modSwaps`(워크샵→로컬)와 `selfModPath`(@arma_mcp) 자동 적용 — MCP 애드온이 항상 로드.
 - `mission` 지정 시 `-autotest` cfg 로 자동 로드.
 - 출력: `{ ok, launched, pid, modSource, modCount, mods, argString, prevNewestRpt, newRpt?, warning?, warnings?, gameDialogs? }`
@@ -867,11 +874,10 @@ arma_kill { "target": "all", "unlockPaths": ["D:\\mods\\@my_mod\\addons"] }   # 
 - 다른 진영 역할도 그대로 고른다. 역할 번호가 진영을 가로지르므로 진영 탭이 따로 없다.
 - 지정한 역할이 이미 찼거나 없는 번호면 엔진이 서버 RPT 에 `Error, OnSelectRole ...` 를 남기고 기본 배정으로 보낸다.
   글자 지정은 빈 슬롯만 찾으므로 못 찾으면 기본 배정이다. 이때 `autoSlot.clients[].state` 는 `fallback` 이다.
-- 클라는 이름으로 가린다. 한 PC 의 클라는 Steam ID 가 같기 때문이다. 이름 있는 스택의 클라 i 는 `<스택>_c<i>`,
-  default 스택의 둘째부터는 `default_c<i>` 다. default 스택 클라 1 은 `-name` 이 없어 이름을 모른다.
-  그 클라의 지정은 훅에서 "다른 지정에 없는 이름" 항목이 된다.
+- 클라는 이름으로 가린다. 한 PC 의 클라는 Steam ID 가 같기 때문이다. 클라 i 는 `<스택>_c<i>` 다(default 스택은 `default_c<i>`).
+  호출이 `-name` 없이 `-profiles` 만 준 default 스택 클라 1 은 이름을 모른다. 그 클라의 지정은 훅에서 "다른 지정에 없는 이름" 항목이 된다.
 - 같은 시험 서버에 사람이 직접 들어와도 `skipLobby` 때문에 로비를 건너뛰고 서버가 배정한다. 이름이 지정에 없으면 기본 배정이다.
-  default 스택 클라 1 에 지정을 주면 그 지정은 이름 모르는 사람에게도 적용될 수 있다.
+  이름을 모르는 클라에 지정을 주면 그 지정은 이름 모르는 사람에게도 적용될 수 있다.
 - 미션 `description.ext` 가 `skipLobby` 를 정하면 그 값이 `server.cfg` 보다 앞선다. `skipLobby = 0;` 이면 훅이 불리지 않아
   로비에서 사람이 고른다. 데몬은 실행 전에 그 파일을 읽어 경고하고 `autoSlot.state` 를 `mission-lobby` 로 둔다.
 - 설정의 `mp.extraCfgLines` 가 `skipLobby` 나 `OnAutoSelectRole` 을 이미 정했으면 데몬 줄은 넣지 않고 경고한다.

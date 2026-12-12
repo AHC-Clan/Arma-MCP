@@ -5,7 +5,7 @@ import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
 import { killSucceeded } from '../../launch/mpLauncher.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
-import { CLIENTS_INPUT, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
+import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import { ROLE_INPUT } from './play.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
 
@@ -39,7 +39,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         mods: z.array(z.string()).optional().describe("modset='explicit' 일 때 모드 경로 배열."),
         worldEmpty: z.boolean().optional().describe('-world=empty 추가(메인메뉴 정지).'),
         killRunning: z.boolean().optional().describe('이미 실행 중이면 강제 종료 후 실행.'),
-        extraArgs: z.array(z.string()).optional().describe('추가 실행 인자.'),
+        extraArgs: z.array(z.string()).optional().describe(PROFILE_ARGS_NOTE('추가 실행 인자.')),
         dryRun: z.boolean().optional().describe('실행하지 않고 인자만 반환.'),
         waitForNewRptMs: z.number().optional().describe('새 RPT 대기(ms, 기본 30000, 0=대기 안함).'),
         testMods: TEST_MODS_INPUT,
@@ -98,7 +98,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         serverOnly: z.boolean().optional().describe('서버만 실행(클라 접속 생략).'),
         killRunning: z.boolean().optional().describe('실행 중인 서버/클라를 강제 종료 후 실행.'),
         serverExtraArgs: z.array(z.string()).optional().describe('서버 추가 실행 인자.'),
-        clientExtraArgs: z.array(z.string()).optional().describe('클라 추가 실행 인자.'),
+        clientExtraArgs: z.array(z.string()).optional().describe(PROFILE_ARGS_NOTE('클라 추가 실행 인자.')),
         dryRun: z.boolean().optional().describe('실행하지 않고 인자·server.cfg·배치 계획만 반환.'),
         serverReadyTimeoutMs: z.number().optional().describe('서버 부팅 대기(ms, 기본 60000).'),
         bridgeReadyTimeoutMs: z

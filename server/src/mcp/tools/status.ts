@@ -299,11 +299,13 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
       const serverProfilesDir = resolveServerProfilesDir(deps.cfg);
       // 스택 프로세스 함수가 있으면 이 스택의 게임만 센다. 다른 스택의 게임은 stacks 에 나온다.
       const procs = deps.procs;
+      // default 스택은 떠 있는 게임에 따라 에이전트 프로필 폴더나 사람이 띄운 게임의 폴더다.
+      const clientRptDir = deps.rptSources.resolve('client').dir;
       const [armaProcessRunning, runningServerImage, rpt, serverRpt, launchProfiles, stacks] =
         await Promise.all([
           procs ? procs.isProcRunningAsync(CLIENT_IMAGE) : isArmaRunningAsync(),
           (procs?.findRunningServerImage ?? findRunningServerImage)(resolveServerImage(deps.cfg)),
-          newestRptAsync(deps.rptDir),
+          newestRptAsync(clientRptDir),
           newestRptAsync(serverProfilesDir, SERVER_RPT_RE),
           statusProfiles(deps.cfg),
           stackSummaries(deps),
@@ -471,7 +473,7 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
           selfModPath: deps.cfg.arma.selfModPath,
           selfModSource:
             deps.selfModSource ?? (deps.cfg.arma.selfModPath ? 'config' : 'none'),
-          rptDir: deps.rptDir,
+          rptDir: clientRptDir,
           mp: { port: deps.cfg.mp.port, profilesDir: serverProfilesDir },
         },
       });

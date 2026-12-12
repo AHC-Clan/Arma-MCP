@@ -161,7 +161,8 @@ export class ExecManager {
 
   constructor(
     private gateway: Gateway,
-    private rptDir: string,
+    /** context 에 RPT 폴더가 없을 때 읽는 폴더. 함수면 부를 때마다 묻는다. */
+    private rptDir: string | (() => string),
     private defaults: { defaultTimeoutMs: number; maxCodeBytes: number },
     /**
      * all 모드에서 기대 응답 머신 수를 유도(서버 1 + playerCount + hcCount 등).
@@ -194,7 +195,7 @@ export class ExecManager {
     // "<nil> 는 모호하니 RPT 블록을 진실의 원천으로" 계약은 그대로 유지된다.
     const checkRpt = opts.checkRpt ?? false;
     const context = opts.context;
-    const rptDir = context?.rptDir ?? this.rptDir;
+    const rptDir = context?.rptDir ?? (typeof this.rptDir === 'function' ? this.rptDir() : this.rptDir);
     const rptRe = context?.rptRe;
     // verify 는 server 모드에서만 의미가 있다 — all/client 는 머신마다 결과가 오므로
     // "본문 + 증거" 한 쌍이라는 프레이밍이 성립하지 않는다.

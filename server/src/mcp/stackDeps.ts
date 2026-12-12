@@ -19,6 +19,11 @@ export const STACK_INPUT = z
       '다른 에이전트가 쓰는 게임과 겹치지 않게 하려면 자기 스택 이름을 준다.',
   );
 
+/** 클라 추가 인자 설명 뒤에 붙이는 프로필 안내. 클라는 늘 데몬이 만든 에이전트 프로필로 뜬다. */
+export const PROFILE_ARGS_NOTE = (what: string): string =>
+  `${what} 클라는 사용자 프로필이 아니라 stacks.root\\<스택>\\client<i> 의 에이전트 프로필(-name=<스택>_c<i>)로 뜬다. ` +
+  'default 스택에서만 -profiles 나 -name 을 주면 클라 1 이 그 프로필로 뜬다. 사람이 자기 프로필로 띄워 달라고 할 때만 준다.';
+
 export const TEST_MODS_INPUT = z
   .array(z.string())
   .max(32)
