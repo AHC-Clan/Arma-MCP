@@ -2,10 +2,10 @@
 //
 // 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
 //   stdout: 한 줄에 JSON 하나.
-//     {"t":"snap","area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
+//     {"t":"snap","at":<열거 시작 epoch ms>,"area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
 //      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...]}
 //       area 는 주 모니터 작업 영역이고 mons 는 모든 모니터의 작업 영역이다. 칸을 채울 모니터 순서는 데몬이 정한다.
-//       procs 항목 {"pid","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
+//       procs 항목 {"pid","image","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
 //       procs 는 클라(arma3_x64)와 전용 서버(--server 로 받은 이미지, 없으면 알려진 서버 이미지)다. srv 는 서버 프로세스다.
 //       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
 //       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
@@ -102,8 +102,9 @@ static class TilerAgent {
   static extern IntPtr SendTextMessage(IntPtr h, uint msg, IntPtr w, StringBuilder l, uint flags, uint timeoutMs, out IntPtr result);
 
   const string ExeName = "arma3_x64";
+  static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
   // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
-  static readonly List<string> serverExes = new List<string>();
+  static readonly HashSet<string> serverExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   const int GWL_STYLE = -16;
   const int WS_CAPTION = 0xC00000;
   const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -167,7 +168,7 @@ static class TilerAgent {
         if (s.Length > 0 && !serverExes.Contains(s) && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) serverExes.Add(s);
       }
     }
-    if (serverExes.Count == 0) serverExes.AddRange(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
+    if (serverExes.Count == 0) serverExes.UnionWith(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
     if (tickMs < 50) tickMs = 50;
     // 이 스레드는 DPI 를 인식하지 않게 둔다(매니페스트가 없어 기본도 그렇다). 함수가 없는 옛 Windows 는 넘어간다.
     try { SetThreadDpiAwarenessContext(new IntPtr(-1)); } catch { }
@@ -475,12 +476,16 @@ static class TilerAgent {
 
   static void Snap() {
     dialogSeen.Clear();
-    List<Process> all = new List<Process>(Process.GetProcessesByName(ExeName));
+    long at = (long)(DateTime.UtcNow - Epoch).TotalMilliseconds;
+    // GetProcessesByName 은 부를 때마다 전체 목록을 읽는다. 클라와 모든 서버를 한 번에 가른다.
+    List<Process> ps = new List<Process>();
     HashSet<int> servers = new HashSet<int>();
-    foreach (string name in serverExes) {
-      foreach (Process sp in Process.GetProcessesByName(name)) { servers.Add(sp.Id); all.Add(sp); }
+    foreach (Process p in Process.GetProcesses()) {
+      string name = p.ProcessName;
+      if (serverExes.Contains(name)) servers.Add(p.Id);
+      else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
+      ps.Add(p);
     }
-    Process[] ps = all.ToArray();
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
     HashSet<int> pids = new HashSet<int>();
     foreach (Process p in ps) pids.Add(p.Id);
@@ -500,7 +505,7 @@ static class TilerAgent {
     RECT a = WorkArea();
     long human = Interlocked.Read(ref lastHumanTicks);
     long humanMs = human == 0 ? -1 : (DateTime.UtcNow.Ticks - human) / 10000;
-    sb.Append("{\"t\":\"snap\",\"area\":[").Append(a.L).Append(',').Append(a.T).Append(',').Append(a.R).Append(',').Append(a.B)
+    sb.Append("{\"t\":\"snap\",\"at\":").Append(at).Append(",\"area\":[").Append(a.L).Append(',').Append(a.T).Append(',').Append(a.R).Append(',').Append(a.B)
       .Append("],\"mons\":[");
     AppendMonitors(sb);
     sb.Append("],\"human\":").Append(humanMs);
@@ -517,7 +522,7 @@ static class TilerAgent {
       alive.Add(key);
       if (!firstProc) sb.Append(',');
       firstProc = false;
-      sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start);
+      sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start).Append(",\"image\":").Append(Js(p.ProcessName + ".exe"));
       if (servers.Contains(p.Id)) sb.Append(",\"srv\":true");
       if (!cmdDone.Contains(key)) {
         DateTime next;
@@ -630,7 +635,7 @@ static class TilerAgent {
   }
 
   static long StartMs(Process p) {
-    try { return (long)(p.StartTime.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
+    try { return (long)(p.StartTime.ToUniversalTime() - Epoch).TotalMilliseconds; }
     catch { return 0; }
   }
 

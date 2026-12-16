@@ -9,10 +9,16 @@
 //                  다른 세션의 MCP 서버가 파이프를 쥐고 있으면 EADDRINUSE — 종료 후 실행.
 //
 // 실행: tsx test/bench_latency.ts [--live] [--n 20] [--json out.json] [--server bundle/index.mjs]
+// fake 전용: --stacks 10 (default 포함), --cold 5 (3.1초 간격 status 표본 수), --observe (창 헬퍼 관찰만),
+// --relay (격리된 데몬과 릴레이 사이의 HTTP 비용도 측정).
 // 출력: min/p50/p95/max/avg 표(stdout) + --json 파일(before/after 비교용).
 
 import { spawn, type ChildProcess } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -26,13 +32,17 @@ interface Args {
   launch: boolean;
   killAfter: boolean;
   n: number;
+  stacks: number;
+  cold: number;
+  observe?: boolean;
+  relay?: boolean;
   json?: string;
   server?: string;
 }
 
 function parseArgs(): Args {
   const a = process.argv.slice(2);
-  const out: Args = { live: false, launch: false, killAfter: false, n: 20 };
+  const out: Args = { live: false, launch: false, killAfter: false, n: 20, stacks: 1, cold: 1 };
   for (let i = 0; i < a.length; i++) {
     if (a[i] === '--live') out.live = true;
     else if (a[i] === '--launch') out.launch = true; // live: 미접속이면 VR 씬 스캐폴드 후 게임 기동
@@ -40,8 +50,48 @@ function parseArgs(): Args {
     else if (a[i] === '--n') out.n = Math.max(1, Number(a[++i] ?? 20));
     else if (a[i] === '--json') out.json = a[++i];
     else if (a[i] === '--server') out.server = a[++i];
+    else if (a[i] === '--stacks') out.stacks = Number(a[++i]);
+    else if (a[i] === '--cold') out.cold = Number(a[++i]);
+    else if (a[i] === '--observe') out.observe = true;
+    else if (a[i] === '--relay') out.relay = true;
   }
+  if (out.live && (out.relay || out.observe)) throw new Error('--relay, --observe 는 fake 전용');
+  if (![out.stacks, out.cold, out.n].every((v) => Number.isSafeInteger(v) && v > 0) || out.stacks > 17)
+    throw new Error('양의 정수 필요, --stacks 상한 17');
   return out;
+}
+
+// 실제 스택, 게임 창, 로그와 격리한다. 크기가 일정한 프로필과 두 폴더의 RPT 로 비교한다.
+function fakeConfig(root: string, stacks: number, observe = false): string {
+  const config = path.join(root, 'config.json');
+  const base = path.join(root, 'stacks');
+  const rptDir = path.join(root, 'user');
+  const profilesFile = path.join(root, 'profiles.json');
+  for (let i = 1; i < stacks; i++) {
+    const id = 'bench' + i;
+    const dir = path.join(base, id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, 'stack.json'), JSON.stringify({ v: 1, id, port: 2302 + 10 * i }));
+  }
+  for (const dir of [rptDir, path.join(base, 'default', 'client1')]) {
+    mkdirSync(dir, { recursive: true });
+    for (let i = 0; i < 20; i++) {
+      writeFileSync(path.join(dir, 'Arma3_x64_' + String(i).padStart(2, '0') + '.rpt'), 'bench\n');
+    }
+  }
+  const profiles = Object.fromEntries(Array.from({ length: 100 }, (_, i) =>
+    ['bench' + i, { mode: 'sp', savedAt: '2026-01-01', scaffold: { initSqf: ' '.repeat(1100) } }]));
+  writeFileSync(profilesFile, JSON.stringify({ v: 1, profiles }));
+  writeFileSync(config, JSON.stringify({
+    rptDir,
+    arma: { profilesFile },
+    mp: { profilesDir: path.join(root, 'server') },
+    stacks: { root: base, max: 16 },
+    // 실제 스택 이름이 될 수 없는 패턴이다. 창 이동, 포커스 변경, 대화상자 조작은 모두 막는다.
+    windowTiler: { enabled: observe, stacks: ['!'], focusGuard: false, dismissDialogs: false },
+    web: { enabled: false },
+  }));
+  return config;
 }
 
 interface Stat {
@@ -72,7 +122,7 @@ function stats(name: string, times: number[], note?: string): Stat {
 }
 
 function round(v: number): number {
-  return Math.round(v * 10) / 10;
+  return Math.round(v * 1000) / 1000;
 }
 
 function parseToolResult(res: { content?: unknown }): any {
@@ -90,14 +140,50 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** 기존 데몬에는 연결하지 않는다. 임시 토큰과 기동한 자식의 pid 로 격리를 확인한다. */
+async function startBenchDaemon(entry: string[], env: Record<string, string>): Promise<() => Promise<void>> {
+  const probe = createServer();
+  probe.listen(0, '127.0.0.1');
+  await once(probe, 'listening');
+  const address = probe.address();
+  probe.close();
+  await once(probe, 'close');
+  if (!address || typeof address === 'string') throw new Error('no benchmark port');
+  env.ARMA_MCP_DAEMON_PORT = String(address.port);
+  env.ARMA_MCP_TOKEN = randomBytes(32).toString('hex');
+  env.ARMA_MCP_NO_AUTOSTART = '1';
+  env.ARMA_MCP_NO_AUTOUPDATE = '1';
+  const base = 'http://127.0.0.1:' + address.port;
+  const headers = { authorization: 'Bearer ' + env.ARMA_MCP_TOKEN };
+  const child = spawn(process.execPath, [...entry, 'daemon'], { env, stdio: ['ignore', 'ignore', 'inherit'] });
+  const exited = once(child, 'exit');
+  process.once('exit', () => { if (child.exitCode === null && child.signalCode === null) child.kill(); });
+  const deadline = Date.now() + 15_000;
+  while (child.exitCode === null && Date.now() < deadline) {
+    const res = await fetch(base + '/health', { headers, signal: AbortSignal.timeout(1000) }).catch(() => null);
+    if (res?.ok && (await res.json()).pid === child.pid) {
+      return async () => {
+        const stop = await fetch(base + '/shutdown', { method: 'POST', headers });
+        if (stop.status !== 202) throw new Error('benchmark shutdown failed');
+        await Promise.race([exited, sleep(12_000)]);
+        if (child.exitCode !== 0) throw new Error('benchmark daemon did not exit cleanly');
+      };
+    }
+    await sleep(50);
+  }
+  throw new Error('isolated daemon failed to start');
+}
+
 async function measure(
   name: string,
   n: number,
   fn: () => Promise<string | undefined>,
+  gapMs = 0,
 ): Promise<Stat> {
   const times: number[] = [];
   let note: string | undefined;
   for (let i = 0; i < n; i++) {
+    if (i && gapMs) await sleep(gapMs);
     const t0 = performance.now();
     const extra = await fn();
     times.push(performance.now() - t0);
@@ -124,13 +210,20 @@ async function main(): Promise<void> {
 
   const env: Record<string, string> = { ...(process.env as Record<string, string>) };
   if (!args.live) {
+    const root = mkdtempSync(path.join(tmpdir(), 'arma-mcp-bench-'));
+    process.once('exit', () => rmSync(root, { recursive: true, force: true }));
+    for (const key of Object.keys(env)) if (/^ARMA_MCP_/i.test(key)) delete env[key];
     env.ARMA_MCP_PIPE = testPipe;
-    env.ARMA_MCP_CONFIG = 'nonexistent-use-defaults';
+    env.ARMA_MCP_CONFIG = fakeConfig(root, args.stacks, args.observe);
+    env.ARMA_MCP_TOKEN_FILE = path.join(root, 'daemon.token');
+    env.ARMA_MCP_LOG_LEVEL = 'warn';
   }
 
+  const entry = useTsx ? ['--import', 'tsx', serverEntry] : [serverEntry];
+  const stop = args.relay ? await startBenchDaemon(entry, env) : undefined;
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: useTsx ? ['--import', 'tsx', serverEntry] : [serverEntry],
+    args: [...entry, args.relay ? 'relay' : 'standalone'],
     env,
   });
   const client = new Client({ name: 'bench', version: '0.0.1' });
@@ -142,8 +235,27 @@ async function main(): Promise<void> {
     fake = spawn(
       process.execPath,
       ['--import', 'tsx', path.join(here, 'fake_dll.ts'), '--machines', 'server,Alice'],
-      { env: { ...process.env, ARMA_MCP_PIPE: testPipe }, stdio: ['ignore', 'ignore', 'inherit'] },
+      { env, stdio: 'ignore' },
     );
+    process.once('exit', () => {
+      if (fake?.exitCode === null && fake.signalCode === null) fake.kill();
+    });
+  }
+
+  const results: Stat[] = [];
+  if (!args.live) {
+    const probeStatus = async () => {
+      const st = await callJson(client, 'arma_status', {});
+      if (st?.stacks?.length !== args.stacks || st.profiles?.length !== 100 || st.newestRpt?.sizeBytes !== 6
+        || (process.platform === 'win32' && st.stacks.some((s: any) => !Array.isArray(s.processes))))
+        throw new Error('격리 스택/프로필/RPT 조회 실패');
+      return 'stacks=' + args.stacks + ' processes=' + (st.stacks[0].processes?.length ?? 'unknown');
+    };
+    results.push(await measure('arma_status (first)', 1, probeStatus));
+    if (args.cold > 1) {
+      await sleep(3100);
+      results.push(await measure('arma_status (3.1s gaps)', args.cold - 1, probeStatus, 3100));
+    }
   }
 
   // --launch: 미접속이면 VR 테스트 씬을 만들어 게임을 기동(바닐라+selfMod 만 — 빠른 부팅).
@@ -205,9 +317,8 @@ async function main(): Promise<void> {
   }
   process.stdout.write(`dllConnected=true — 측정 시작 (n=${args.n})\n\n`);
 
-  const results: Stat[] = [];
   const n = args.n;
-  const nAll = Math.min(n, 5); // all 모드는 회당 최대 3s — 반복 축소.
+  const nAll = args.live ? Math.min(n, 5) : n;
 
   results.push(await measure('arma_status', n, async () => {
     await callJson(client, 'arma_status', {});
@@ -224,31 +335,41 @@ async function main(): Promise<void> {
     return undefined;
   }));
 
-  const execDur: number[] = [];
+  let duration = 0;
+  let count = 0;
   results.push(await measure('arma_exec server 1+1', n, async () => {
     const r = await callJson(client, 'arma_exec', { code: '1+1' });
-    if (typeof r?.durationMs === 'number') execDur.push(r.durationMs);
-    return r?.ok ? `server durationMs avg=${round(execDur.reduce((a, v) => a + v, 0) / execDur.length)}` : 'FAIL';
+    if (typeof r?.durationMs === 'number') { duration += r.durationMs; count++; }
+    if (!args.live && !r?.ok) throw new Error('fake exec failed');
+    return r?.ok ? `server durationMs avg=${round(duration / count)}` : 'FAIL';
   }));
 
-  const allBy: string[] = [];
+  const allBy = new Set<string>();
   results.push(await measure('arma_exec all (expectN 미지정)', nAll, async () => {
     const r = await callJson(client, 'arma_exec', { code: '1+1', mode: 'all' });
-    if (typeof r?.completedBy === 'string') allBy.push(r.completedBy);
-    return allBy.length ? `completedBy=${[...new Set(allBy)].join(',')}` : undefined;
+    if (!args.live && r?.results?.length !== 2) throw new Error('missing fake result');
+    if (typeof r?.completedBy === 'string') allBy.add(r.completedBy);
+    return allBy.size ? `completedBy=${[...allBy].join(',')}` : undefined;
   }));
 
   if (!args.live) {
+    results.push(await measure('arma_exec server x8 concurrent', n, async () => {
+      const batch = await Promise.all(Array.from({ length: 8 }, () => callJson(client, 'arma_exec', { code: '1+1' })));
+      if (batch.some((r) => !r?.ok || r.rptCursor?.offset !== 6)) throw new Error('병렬 exec 또는 커서 오류');
+      return undefined;
+    }));
     results.push(await measure('arma_exec all expectN=2', nAll, async () => {
       const r = await callJson(client, 'arma_exec', { code: '1+1', mode: 'all', expectN: 2 });
-      return r?.results?.length === 2 ? undefined : 'FAIL: results!=2';
+      if (r?.results?.length !== 2) throw new Error('missing fake result');
+      return undefined;
     }));
   }
 
   if (args.json) {
     writeFileSync(
       args.json,
-      JSON.stringify({ mode: args.live ? 'live' : 'fake', at: new Date().toISOString(), results }, null, 2),
+      JSON.stringify({ mode: args.live ? 'live' : 'fake', transport: args.relay ? 'relay' : 'standalone',
+        at: new Date().toISOString(), results }, null, 2),
     );
     process.stdout.write(`\nJSON 저장: ${args.json}\n`);
   }
@@ -259,6 +380,7 @@ async function main(): Promise<void> {
   }
 
   await client.close();
+  await stop?.();
   if (fake) {
     try {
       fake.kill('SIGKILL');

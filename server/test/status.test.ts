@@ -117,6 +117,21 @@ test('status profiles: 저장된 프로필 이름을 정렬해 돌려준다', as
   assert.deepEqual(await statusProfiles(cfg), { profiles: ['altis', 'wc_mp'] });
 });
 
+test('status profiles: 반환 목록을 바꾸거나 같은 크기로 덮어써도 낡은 명단이 나오지 않는다', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arma-mcp-status-'));
+  const file = path.join(dir, 'launch-profiles.json');
+  const cfg = profilesConfig(file);
+  const put = (name: string) => writeFileSync(file,
+    JSON.stringify({ v: 1, profiles: { [name]: { mode: 'sp', savedAt: 'now' } } }));
+  put('one');
+  (await statusProfiles(cfg)).profiles.push('unexpected');
+  assert.deepEqual((await statusProfiles(cfg)).profiles, ['one']);
+  put('two');
+  assert.deepEqual((await statusProfiles(cfg)).profiles, ['two']);
+  writeFileSync(file, 'invalid');
+  assert.ok((await statusProfiles(cfg)).profilesError);
+});
+
 test('status profiles: 깨진 파일은 빈 목록과 이유를 돌려준다', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'arma-mcp-status-'));
   const file = path.join(dir, 'launch-profiles.json');

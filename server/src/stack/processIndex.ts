@@ -4,18 +4,20 @@
 // -profiles=<stacks.root>\<id>\... 를 달고 있으므로 그것으로 가른다. 그 밖의 게임
 // (사람이 띄운 게임, default 스택이 띄운 게임)은 default 스택으로 친다.
 //
-// 조회는 PowerShell 로 Get-CimInstance 한 번이다(회당 수백 ms). 3초 동안 캐시하고,
-// 실행 가드와 종료처럼 정확해야 하는 곳은 새로 읽는다.
+// 스택마다 같은 프로세스 목록을 쓰므로 진행 중인 조회와 3초 동안의 결과를 공유한다.
+// 실행 가드, 캡처, 종료 등은 요청이 들어온 뒤에 시작하는 조회만 쓴다.
 
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { ensureCsHelper } from '../csHelper.js';
 import { splitCommandLine } from '../cmdline.js';
 import { DEFAULT_STACK_ID, STACK_ID_RE } from './stackContext.js';
 
 const execFileAsync = promisify(execFile);
 
 const LIST_TTL_MS = 3000;
+const OBSERVATION_TTL_MS = 1000;
 const LIST_TIMEOUT_MS = 8000;
 const IMAGE_NAME_RE = /^[A-Za-z0-9_.-]+\.exe$/i;
 
@@ -29,11 +31,81 @@ export interface ArmaProcessInfo {
 /** 조회 실패면 null 이다. 빈 배열은 "하나도 없음" 이다. */
 export type ProcessLister = (images: readonly string[]) => Promise<ArmaProcessInfo[] | null>;
 
-let cache: { key: string; at: number; list: ArmaProcessInfo[] | null } | null = null;
+interface Listing {
+  result: ReturnType<ProcessLister>;
+  started: boolean;
+  requestedAt: number;
+  expires: number;
+}
+
+function imageNames(images: readonly string[]): string[] {
+  return [...new Set(images.filter((i) => IMAGE_NAME_RE.test(i)).map((i) => i.toLowerCase()))].sort();
+}
+
+export class ProcessIndex {
+  private readonly listings = new Map<string, Listing>();
+  private invalidatedAt = 0;
+
+  constructor(private readonly query: ProcessLister, private readonly now = Date.now) {}
+
+  invalidate(): void {
+    this.listings.clear();
+    this.invalidatedAt = this.now();
+  }
+
+  /** 창 헬퍼가 이미 읽은 전체 목록을 일반 조회에만 쓴다. 시작·종료 직전의 관찰은 버린다. */
+  observe(images: readonly string[], at: number, list: ArmaProcessInfo[]): void {
+    const now = this.now();
+    if (!Number.isFinite(at) || at <= this.invalidatedAt || at > now || now - at >= OBSERVATION_TTL_MS) return;
+    const names = imageNames(images);
+    if (list.some((p) => !names.includes(p.image.toLowerCase()))) return;
+    const key = names.join('|');
+    const previous = this.listings.get(key);
+    if (previous && at <= previous.requestedAt) return;
+    this.listings.set(key, { result: Promise.resolve(list), started: true, requestedAt: at, expires: at + OBSERVATION_TTL_MS });
+  }
+
+  async list(images: readonly string[], force = false): ReturnType<ProcessLister> {
+    const names = imageNames(images);
+    if (names.length === 0) return [];
+    const key = names.join('|');
+    const hit = this.listings.get(key);
+    const now = this.now();
+    if (hit && (!hit.started || (!force && now < hit.expires))) return hit.result;
+    for (const [k, entry] of this.listings) if (now >= entry.expires) this.listings.delete(k);
+
+    // 같은 호출에서 동시에 묻는 클라/서버 가드는 조회를 시작하기 전까지만 합친다.
+    // 만료 시각은 이 항목에만 쓴다. invalidate 나 새 강제 조회 뒤 늦게 끝나도 옛 목록은 돌아오지 않는다.
+    const entry: Listing = {
+      started: false,
+      requestedAt: now,
+      expires: Infinity,
+      result: Promise.resolve().then(async () => {
+        entry.started = true;
+        try {
+          const list = await this.query(names);
+          entry.expires = this.now() + LIST_TTL_MS;
+          return list;
+        } catch (error) {
+          if (this.listings.get(key) === entry) this.listings.delete(key);
+          throw error;
+        }
+      }),
+    };
+    this.listings.set(key, entry);
+    return entry.result;
+  }
+}
+
+const index = new ProcessIndex(queryCim);
+
+export function observeArmaProcesses(images: readonly string[], at: number, list: ArmaProcessInfo[]): void {
+  index.observe(images, at, list);
+}
 
 /** 조회 캐시를 비운다. 프로세스를 띄우거나 끈 직후에 부른다. */
 export function invalidateProcessIndex(): void {
-  cache = null;
+  index.invalidate();
 }
 
 /** 주어진 이미지 이름의 프로세스를 pid 와 명령줄까지 읽는다. */
@@ -41,18 +113,65 @@ export async function listArmaProcesses(
   images: readonly string[],
   force = false,
 ): Promise<ArmaProcessInfo[] | null> {
-  const names = [...new Set(images.filter((i) => IMAGE_NAME_RE.test(i)).map((i) => i.toLowerCase()))].sort();
-  if (names.length === 0) return [];
-  const key = names.join('|');
-  const now = Date.now();
-  if (!force && cache && cache.key === key && now - cache.at < LIST_TTL_MS) return cache.list;
-  const list = await queryCim(names);
-  cache = { key, at: Date.now(), list };
-  return list;
+  return index.list(images, force);
 }
 
-async function queryCim(names: string[]): Promise<ArmaProcessInfo[] | null> {
+// PowerShell 기동 비용을 피하고 같은 Win32_Process 에서 필요한 세 필드만 읽는다.
+// 명령줄 안의 탭, 줄바꿈, 비 ASCII 경로를 보존한다. 성공 표시가 없으면 일부 결과도 쓰지 않는다.
+const PROCESS_SOURCE = String.raw`
+using System;
+using System.Management;
+using System.Text;
+
+static class ArmaProcesses {
+  static int Main(string[] args) {
+    try {
+      using (var search = new ManagementObjectSearcher(
+          "SELECT ProcessId,Name,CommandLine FROM Win32_Process WHERE " + args[0]))
+      using (var rows = search.Get()) {
+        foreach (ManagementBaseObject row in rows) {
+          string cmd = (string)row["CommandLine"] ?? "";
+          Console.WriteLine("{0}\t{1}\t{2}", row["ProcessId"], row["Name"],
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(cmd)));
+        }
+      }
+      Console.WriteLine("OK");
+      return 0;
+    } catch { return 1; }
+  }
+}
+`;
+
+let helper: ReturnType<typeof ensureCsHelper> | undefined;
+
+async function queryCim(names: readonly string[]): Promise<ArmaProcessInfo[] | null> {
   const filter = names.map((n) => `Name='${n}'`).join(' OR ');
+  if (process.platform === 'win32') {
+    helper ??= ensureCsHelper({
+      prefix: 'arma-processes',
+      source: PROCESS_SOURCE,
+      references: ['System.Management.dll'],
+    });
+    const binary = await helper;
+    if ('exe' in binary) {
+      try {
+        const { stdout } = await execFileAsync(binary.exe, [filter], {
+          encoding: 'utf8', timeout: LIST_TIMEOUT_MS, windowsHide: true,
+        });
+        const lines = stdout.trimEnd().split(/\r?\n/);
+        if (lines.pop() !== 'OK') throw new Error('incomplete process list');
+        return lines.map((line) => {
+          const [id, image, cmd] = line.split('\t');
+          const pid = Number(id);
+          if (!Number.isSafeInteger(pid) || pid <= 0 || !image || !names.includes(image.toLowerCase()) || cmd === undefined)
+            throw new Error('invalid process entry');
+          return { pid, image, commandLine: Buffer.from(cmd, 'base64').toString('utf8') };
+        });
+      } catch {
+        // 헬퍼를 실행하지 못하면 기존 조회로 돌아간다.
+      }
+    }
+  }
   const script = [
     "$ErrorActionPreference = 'Stop'",
     '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',

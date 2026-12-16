@@ -25,7 +25,7 @@ export const STACK_OWNED_FLAGS: readonly string[] = ['-profiles', '-name', '-por
 export interface LaunchStackOptions {
   ctx: StackContext;
   /** modset='rpt' 가 -mod 를 읽는 클라 RPT 폴더. 어느 스택이든 마지막으로 뜬 default 클라 1 의 폴더를 본다. */
-  readonly modsetRptDir: string;
+  readonly modsetRptDir: string | readonly string[];
   /** 스택 폴더들의 상위. RPT 헤더에서 읽은 모드 중 이 아래 경로는 다음 실행에 싣지 않는다. */
   stacksRoot: string;
   /** 이름 있는 스택을 띄우기 전 확인. 문제가 있으면 이유를 돌려준다. */

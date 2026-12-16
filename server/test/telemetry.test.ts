@@ -17,6 +17,45 @@ function boundStore(): { store: TelemetryStore; emit: (type: string, m: Frame) =
   return { store, emit: (type, m) => handlers[type]!(m) };
 }
 
+test('준비 상태 대기는 연결과 세션 정보에도 깨고 새 데이터 대기는 텔레메트리까지 남는다', async () => {
+  const { store, emit } = boundStore();
+  const fresh = store.waitForTelemetry(5000);
+  for (const type of ['connected', 'hello', 'sessionInfo', 'telemetry']) {
+    const change = store.waitForChange(5000);
+    emit(type, { world: 'VR', mission: 'test' });
+    assert.equal(await change, true);
+  }
+  assert.equal(await fresh, true);
+  const pending = store.waitForTelemetry(5000);
+  const change = store.waitForChange(5000);
+  emit('disconnected', {});
+  assert.equal(await pending, false);
+  assert.equal(await change, true);
+  assert.equal(store.current().receivedAt, 0);
+});
+
+test('겹치는 갱신은 한 번만 보내고 요청 하나의 취소가 다른 대기를 끊지 않는다', async () => {
+  const { store, emit } = boundStore();
+  let sent = 0;
+  const gateway = { send: () => { sent++; return true; } } as unknown as Gateway;
+  const ctrl = new AbortController();
+  const a = store.waitForTelemetry(5000, ctrl.signal);
+  const b = store.waitForTelemetry(5000);
+  assert.equal(store.requestTelemetry(gateway), true);
+  assert.equal(store.requestTelemetry(gateway), true);
+  assert.equal(sent, 1);
+  ctrl.abort();
+  assert.equal(await a, false);
+  assert.equal(await store.waitForChange(5000, ctrl.signal), false);
+  emit('telemetry', { fps: 45 });
+  assert.equal(await b, true);
+  store.requestTelemetry(gateway);
+  assert.equal(sent, 2);
+  emit('disconnected', {});
+  store.requestTelemetry(gateway);
+  assert.equal(sent, 3);
+});
+
 test('telemetry keeps fpsMin, scripts, paused and focused as null until the addon sends them', () => {
   const { store, emit } = boundStore();
   emit('telemetry', { world: 'Altis', mission: 'm', fps: 50, playerCount: 0 });

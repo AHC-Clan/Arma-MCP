@@ -8,8 +8,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { log } from './log.js';
-// procs.ts 는 node 내장 모듈만 import 하므로 순환 참조가 생기지 않는다.
-import { SERVER_IMAGE } from './procs.js';
+import { SERVER_IMAGE } from './armaImages.js';
 
 const ModSwapSchema = z.object({
   match: z.string(),

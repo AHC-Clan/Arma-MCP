@@ -46,6 +46,22 @@ npm run inspect     # @modelcontextprotocol/inspector 로 툴 직접 호출
 `fake_dll.ts` 플래그: `--tcp <host> <port>`, `--machines server,Alice`(all 모드 다중 결과),
 `--no-telemetry`, `--reconnect`(미션 재시작 시뮬).
 
+### MCP 호출 지연 측정
+
+저장소 루트에서 번들을 만든 뒤 다음 명령을 실행한다. 별도 파이프와 임시 설정에서 모의 DLL 이 즉답한다.
+실제 게임 프레임이나 SQF 실행 시간은 측정에 포함되지 않는다.
+
+```powershell
+cmd /c npm --prefix server run bench -- --server bundle/index.mjs --relay --observe --stacks 10 --cold 5 --n 120
+```
+
+- `--relay` 는 임시 포트와 토큰으로 데몬을 띄워 stdio 릴레이를 거친다. 생략하면 standalone 으로 측정한다.
+- `--observe` 는 Windows 창 헬퍼의 관찰을 켠다. 모든 스택을 창 조작 대상에서 제외한다. 생략하면 헬퍼를 끈다.
+- `--stacks` 는 default 를 포함한 스택 수다. 프로필 100개와 사용자·에이전트 폴더에 RPT 를 20개씩 만든다.
+- `--cold 5` 는 첫 상태 조회와 3.1초 간격의 후속 네 번을 구분한다. 첫 호출에는 필요에 따라 C# 헬퍼 컴파일 비용도 든다.
+  이후 각 도구를 `--n` 회 연속 측정한다. `x8 concurrent` 는 여덟 호출이 모두 끝날 때까지 걸린 시간이다.
+- 이전 번들도 `--server` 로 지정할 수 있다. `--json` 으로 결과를 저장하고 같은 PC와 실행 조건에서 순서를 바꿔 비교한다.
+
 ### C++ 확장
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File build\test-cpp.ps1

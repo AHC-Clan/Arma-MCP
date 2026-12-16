@@ -204,7 +204,9 @@ export class TelemetryStore {
   /** hello 의 pid. 0.5 이전 DLL 은 보내지 않아 0 이다. 연결마다 새로 받는다. */
   private helloPid = 0;
   private helloCba = false;
-  private waiters: Array<(ok: boolean) => void> = [];
+  private readonly waiters = new Set<(ok: boolean) => void>();
+  private readonly changes = new Set<(ok: boolean) => void>();
+  private requestedAt = 0;
 
   bind(gateway: Gateway): void {
     gateway.on('connected', () => this.onConnected());
@@ -215,9 +217,11 @@ export class TelemetryStore {
   }
 
   private onConnected(): void {
+    this.requestedAt = 0;
     this.snap = emptySnapshot();
     this.disconnectedAt = 0;
     this.helloPid = 0;
+    this.notifyChange();
   }
 
   private onDisconnected(): void {
@@ -226,13 +230,16 @@ export class TelemetryStore {
     }
     this.snap = emptySnapshot();
     this.disconnectedAt = Date.now();
+    this.requestedAt = 0;
     this.flushWaiters(false);
+    this.notifyChange();
   }
 
   private onHello(m: GatewayFrame): void {
     this.helloVer = String(m.ver ?? '');
     const pid = Number(m.pid);
     this.helloPid = Number.isInteger(pid) && pid > 0 ? pid : 0;
+    this.notifyChange();
   }
 
   private onSessionInfo(m: GatewayFrame): void {
@@ -256,6 +263,7 @@ export class TelemetryStore {
       this.snap.tacmapZeusTool = Boolean(m.tacmapZeusTool);
     }
     if (typeof m.editor !== 'undefined') this.snap.editor = Boolean(m.editor);
+    this.notifyChange();
   }
 
   private onTelemetry(m: GatewayFrame): void {
@@ -277,31 +285,56 @@ export class TelemetryStore {
     // 구버전 PBO 와 SP 는 이 필드를 보내지 않는다 → 빈 배열로 단정하지 않고 null 유지.
     if (typeof m.clients !== 'undefined') this.snap.clients = parseClients(m.clients);
     this.snap.receivedAt = Date.now();
+    this.requestedAt = 0;
     this.flushWaiters(true);
+    this.notifyChange();
+  }
+
+  /** 같은 스택에서 답을 기다리는 동안 겹친 요청만 합친다. 유실된 요청은 다음 호출이 다시 보낼 수 있다. */
+  requestTelemetry(gateway: Gateway): boolean {
+    const now = Date.now();
+    if (this.requestedAt && now - this.requestedAt < 100) return true;
+    this.requestedAt = now;
+    if (gateway.send({ v: 1, type: 'telemetryRequest', reqId: '' })) return true;
+    this.requestedAt = 0;
+    return false;
   }
 
   /**
    * 다음 telemetry 프레임 도착까지 대기. 도착 시 true, 타임아웃/단절 시 false.
    * 스냅샷 갱신 후 resolve 되므로 대기 직후 current() 는 항상 새 값이다.
    */
-  waitForTelemetry(timeoutMs: number): Promise<boolean> {
+  waitForTelemetry(timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
+    return this.wait(this.waiters, timeoutMs, signal);
+  }
+
+  /** 준비 상태를 다시 볼 시점. 연결, hello, 세션, 텔레메트리, 단절 중 하나면 즉시 깨운다. */
+  waitForChange(timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
+    return this.wait(this.changes, timeoutMs, signal);
+  }
+
+  private wait(group: Set<(ok: boolean) => void>, timeoutMs: number, signal?: AbortSignal): Promise<boolean> {
+    if (signal?.aborted) return Promise.resolve(false);
     return new Promise((resolve) => {
       const waiter = (ok: boolean): void => {
         clearTimeout(timer);
+        group.delete(waiter);
+        signal?.removeEventListener('abort', stop);
         resolve(ok);
       };
-      const timer = setTimeout(() => {
-        this.waiters = this.waiters.filter((w) => w !== waiter);
-        resolve(false);
-      }, timeoutMs);
-      this.waiters.push(waiter);
+      const stop = (): void => waiter(false);
+      const timer = setTimeout(stop, timeoutMs);
+      group.add(waiter);
+      signal?.addEventListener('abort', stop, { once: true });
     });
   }
 
+  private notifyChange(): void {
+    for (const wake of this.changes) wake(true);
+  }
+
   private flushWaiters(ok: boolean): void {
-    const ws = this.waiters;
-    this.waiters = [];
-    for (const w of ws) w(ok);
+    for (const w of this.waiters) w(ok);
   }
 
   /** 현재(라이브) 스냅샷. */

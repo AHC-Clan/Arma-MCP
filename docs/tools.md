@@ -544,10 +544,13 @@ arma_eden_edit { "undo": 1 }
 `stack` 을 주면 아래 게임 쪽 필드(연결, 미션, 프로세스, RPT, `operation`)가 그 스택의 것이다. 출력의 `stack` 이 고른 스택이다.
 `stacks` 는 모든 스택의 요약이다. 항목은 `{ id, port, pipe, root, listener, linkPhase, dllPid, dllVersion, mission,
 processes[{pid,image,role,index}], operation, testMods, overlays }` 다. `processes` 는 목록을 읽지 못했으면 `null` 이다.
+상태 조회는 창 헬퍼가 1초 안에 관찰한 프로세스 목록을 쓴다. 시작 시각, 이미지명, 명령줄을 모두 확인한 목록만 사용한다.
+관찰이 없으면 모든 스택이 Windows 조회 한 번을 공유하고 결과를 3초간 재사용한다.
+실행 전 검사, 창 캡처, 종료는 매번 새 목록으로 대상을 확인한다.
 `dllPid` 는 hello 가 알린 게임 프로세스 pid 이고 0.5.0 이전 DLL 이면 `null` 이다.
 `windowTiler` 는 창 4분할이 보는 게임 창 목록 `[{ pid, stack, label, slot, manual, windowed }]` 이다. `slot` 은 0(주 모니터 왼쪽 위)부터이고
 0 에서 3 이 주 모니터, 4 에서 7 이 다음 모니터(주 모니터 밖에서 가장 왼쪽)다. 칸이 없으면 `null`, `manual` 은 사람이 옮겨 타일러가 손대지 않는 창이다.
-창 4분할과 포커스 가드가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
+창 4분할, 포커스 가드, 메시지 창 처리가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
 포커스 가드만 켜져 있으면 같은 목록이 나오고 `slot` 은 늘 `null` 이다.
 
 `gameDialogs` 는 최근 30분 동안 데몬이 띄운 클라와 전용 서버(모든 스택)에 뜬 Windows 메시지 창이다. 오래된 것이 앞이다.

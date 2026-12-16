@@ -50,3 +50,26 @@ test('empty payload frame', () => {
   const decode = makeDecoder();
   assert.deepEqual(decode(encode('')), ['']);
 });
+
+test('분할 헤더, 빈 프레임, 여러 바이트 문자가 섞여도 경계마다 같은 결과를 얻는다', () => {
+  const payloads = ['', '가🎯', 'a', '', '실행', ''];
+  const stream = Buffer.concat(payloads.map(encode));
+  for (let split = 0; split <= stream.length; split++) {
+    const decode = makeDecoder();
+    assert.deepEqual([...decode(stream.subarray(0, split)), ...decode(stream.subarray(split))], payloads);
+  }
+});
+
+test('최대 프레임의 분할 수신 뒤 다음 헤더의 마지막 한 바이트에서 초과를 거부한다', () => {
+  const payload = 'x'.repeat(MAX_FRAME);
+  const frame = encode(payload);
+  const decode = makeDecoder();
+  for (let i = 0; i < frame.length; i += 127) {
+    const part = frame.subarray(i, i + 127);
+    assert.deepEqual(decode(part), i + 127 >= frame.length ? [payload] : []);
+  }
+  const header = Buffer.alloc(4);
+  header.writeUInt32LE(MAX_FRAME + 1);
+  assert.deepEqual(decode(header.subarray(0, 3)), []);
+  assert.throws(() => decode(header.subarray(3)), /frame too large/);
+});

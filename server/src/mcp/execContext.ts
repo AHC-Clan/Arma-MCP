@@ -20,7 +20,7 @@ export function makeSessionExecContext(
     sessionShortId: deps.session.shortId,
     signal,
     onRptCursor,
-    rptDir: rptScope.dir,
+    rptDir: rptScope.dirs ?? rptScope.dir,
     rptRe: rptScope.re,
     rptSource: rptScope.source,
   };

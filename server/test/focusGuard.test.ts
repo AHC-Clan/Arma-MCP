@@ -155,7 +155,9 @@ test('WindowTiler.focusTargets: 대상 스택 게임만 내고 tile=false 면 �
   );
 });
 
-test('WindowTilerService: 관찰을 받으면 헬퍼에 deact 명령을 쓴다', async () => {
+test('WindowTilerService: deact 명령을 보내고 같은 창의 연속 실패 로그만 모은다', async (t) => {
+  const { log } = await import('../src/log.js');
+  const warn = t.mock.method(log, 'warn', () => {});
   const { EventEmitter } = await import('node:events');
   const { PassThrough } = await import('node:stream');
   const { mkdtempSync, rmSync } = await import('node:fs');
@@ -181,6 +183,14 @@ test('WindowTilerService: 관찰을 받으면 헬퍼에 deact 명령을 쓴다',
     stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 5000, ok: true, why: null }) + '\n');
     await new Promise((r) => setTimeout(r, 20));
     assert.deepEqual(written, ['deact 5000 100']);
+    const report = (why: string | null) =>
+      stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 5000, ok: !why, why }) + '\n');
+    report('send 5');
+    report('send 5');
+    report('send 0');
+    report(null);
+    report('send 0');
+    assert.equal(warn.mock.callCount(), 3);
   } finally {
     stdin.on('finish', () => child.emit('exit', 0));
     await service.stop();

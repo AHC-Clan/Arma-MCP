@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import path from 'node:path';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
-import { listRptFiles, newestRpt } from '../../rpt/rptFiles.js';
+import { listRptFilesAsync, locateNewestRpt } from '../../rpt/rptFiles.js';
 import {
   readRpt,
   searchRpt,
@@ -65,14 +65,13 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
     },
     onStack(shared, {}, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
-      const files = listRptFiles(scope.dir, scope.re);
-      // listRptFiles 는 이름 오름차순 정렬 — 마지막 원소가 곧 최신(재스캔 불필요).
+      const { dir, files } = await listRptFilesAsync(scope.dirs ?? scope.dir, scope.re);
       const newest = files.length ? files[files.length - 1]! : null;
       const limit = args.limit ?? files.length;
       const sliced = files.slice(-limit).reverse();
       return jsonContent({
         resolvedSource: scope.source,
-        rptDir: scope.dir,
+        rptDir: dir,
         count: files.length,
         files: sliced.map((f) => ({
           name: f.name,
@@ -103,7 +102,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
     },
     onStack(shared, {}, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
-      const res = await readRpt(scope.dir, {
+      const res = await readRpt(scope.dirs ?? scope.dir, {
         file: args.file,
         tailLines: args.tailLines ?? (args.fromOffset === undefined ? 80 : undefined),
         fromOffset: args.fromOffset,
@@ -140,7 +139,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
     },
     onStack(shared, {}, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
-      const res = await searchRpt(scope.dir, { ...args, rptRe: scope.re });
+      const res = await searchRpt(scope.dirs ?? scope.dir, { ...args, rptRe: scope.re });
       if (!res) {
         return jsonContent({
           ok: false,
@@ -179,36 +178,29 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
       let offset = 0;
       let cursorFallback: 'fileStart' | undefined;
 
-      if (typeof args.fromOffset === 'number') {
+      const cur = args.fromOffset !== undefined || since === 'fileStart'
+        ? null
+        : since === 'lastExec' ? deps.session.lastExecCursor : deps.missionMarker.cursor();
+      if (args.fromOffset !== undefined && args.file !== undefined) {
         offset = args.fromOffset;
-        const newest = newestRpt(scope.dir, scope.re);
-        filePath = args.file ?? newest?.path;
-      } else if (since === 'lastExec') {
-        const cur = deps.session.lastExecCursor;
-        if (cursorMatchesScope(cur, scope)) {
-          filePath = cur.file;
-          offset = cur.offset;
-        } else {
-          const newest = newestRpt(scope.dir, scope.re);
-          filePath = newest?.path;
-          offset = 0;
-          cursorFallback = 'fileStart';
-        }
-      } else if (since === 'missionStart') {
-        const cur = deps.missionMarker.cursor();
-        const newest = newestRpt(scope.dir, scope.re);
-        if (cursorMatchesScope(cur, scope)) {
-          filePath = cur.file;
-          offset = cur.offset;
-        } else {
-          filePath = newest?.path;
-          offset = 0;
-          cursorFallback = 'fileStart';
-        }
+        filePath = args.file;
+      } else if (!scope.dirs && cursorMatchesScope(cur, scope)) {
+        // 단일 폴더에서 커서가 유효하면 최신 파일을 찾을 필요가 없다.
+        filePath = cur.file;
+        offset = cur.offset;
       } else {
-        const newest = newestRpt(scope.dir, scope.re);
-        filePath = newest?.path;
-        offset = 0;
+        const { dir, file } = await locateNewestRpt(scope.dirs ?? scope.dir, scope.re);
+        filePath = file?.path;
+        if (args.fromOffset !== undefined) {
+          offset = args.fromOffset;
+        } else if (since !== 'fileStart') {
+          if (cursorMatchesScope(cur, { source: scope.source, dir, re: scope.re })) {
+            filePath = cur.file;
+            offset = cur.offset;
+          } else {
+            cursorFallback = 'fileStart';
+          }
+        }
       }
 
       if (!filePath) {
@@ -288,7 +280,8 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
       }
       const res = await withAbortSignals(
         [deps.session.abortController.signal, extra?.signal],
-        (signal) => waitForPattern(scope.dir, { ...args, rptRe: scope.re, signal }),
+        (signal) => waitForPattern(args.file && path.isAbsolute(args.file) ? path.dirname(args.file) : scope.dir,
+          { ...args, rptRe: scope.re, signal }),
       );
       return jsonContent({ ...res, resolvedSource: scope.source });
     }),

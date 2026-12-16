@@ -13,7 +13,7 @@ import {
   waitClientInTelemetry,
   type MpLauncherBridgeDeps,
 } from '../src/launch/mpLauncher.js';
-import type { MissionSnapshot } from '../src/game/telemetry.js';
+import { TelemetryStore, type MissionSnapshot } from '../src/game/telemetry.js';
 import { Launcher } from '../src/launch/launcher.js';
 import {
   MIN_FITTED_WINDOW_WIDTH,
@@ -978,7 +978,9 @@ function fakeBridge(snaps: Array<Partial<MissionSnapshot>>) {
     sent,
     deps: {
       gateway: { isConnected: () => true, send: (f: unknown) => (sent.push(f), true) },
-      telemetry: { current: () => ({ ...base, ...snaps[Math.min(i++, snaps.length - 1)] }) },
+      telemetry: Object.assign(new TelemetryStore(), {
+        current: () => ({ ...base, ...snaps[Math.min(i++, snaps.length - 1)] }),
+      }),
     } as unknown as MpLauncherBridgeDeps,
   };
 }

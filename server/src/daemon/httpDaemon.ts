@@ -159,7 +159,8 @@ async function readJsonBody(req: IncomingMessage, limit: number): Promise<unknow
     chunks.push(chunk);
   }
   if (bytes === 0) throw new Error('request body is empty');
-  return JSON.parse(Buffer.concat(chunks, bytes).toString('utf8')) as unknown;
+  const body = chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks, bytes);
+  return JSON.parse(body.toString('utf8')) as unknown;
 }
 
 /**

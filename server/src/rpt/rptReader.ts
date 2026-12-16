@@ -5,8 +5,8 @@
 
 import { createReadStream } from 'node:fs';
 import { open, stat } from 'node:fs/promises';
-import { createInterface } from 'node:readline';
-import { resolveRptTarget, rptAfter, newestRpt } from './rptFiles.js';
+import path from 'node:path';
+import { resolveRptTarget, resolveRptTargetAsync, rptAfter, newestRpt, type RptDirs } from './rptFiles.js';
 import { createDirWatcher, type DirWatcher } from './rptWatch.js';
 
 /** exec 크로스레퍼런스용 커서: 특정 파일의 특정 오프셋. */
@@ -27,7 +27,7 @@ export interface ReadResult {
 
 /** 오프셋 fromOffset 부터 maxBytes 만큼 읽기. fromOffset 미지정 시 tailLines 기준. */
 export async function readRpt(
-  rptDir: string,
+  rptDir: RptDirs,
   opts: {
     file?: string;
     tailLines?: number;
@@ -36,10 +36,9 @@ export async function readRpt(
     rptRe?: RegExp; // 미지정 시 클라 RPT 패턴(서버 RPT 는 SERVER_RPT_RE 전달)
   },
 ): Promise<ReadResult | null> {
-  const target = resolveRptTarget(rptDir, opts.file, opts.rptRe);
+  const target = await resolveRptTargetAsync(rptDir, opts.file, opts.rptRe);
   if (!target) return null;
-  const st = await stat(target.path);
-  const fileSize = st.size;
+  const fileSize = target.sizeBytes;
   const maxBytes = opts.maxBytes ?? 65536;
 
   let start: number;
@@ -94,9 +93,32 @@ export interface SearchResult {
   truncated: boolean;
 }
 
+/** 로그 한 줄마다 Promise 를 만들지 않는다. 조기 종료 때 같은 청크의 뒤쪽 줄도 무시한다. */
+async function scanLines(file: string, start: number, visit: (line: string) => boolean | void): Promise<void> {
+  const stream = createReadStream(file, { start, encoding: 'utf8', highWaterMark: 256 * 1024 });
+  const newline = /[\r\n]/g;
+  let partial = '';
+  let endedCR = false;
+  // 스트림이 UTF-8 경계를 처리한다. 긴 줄도 이미 읽은 부분은 다시 검색하지 않는다.
+  for await (const chunk of stream) {
+    let pos = endedCR && chunk.startsWith('\n') ? 1 : 0;
+    endedCR = chunk.endsWith('\r');
+    newline.lastIndex = pos;
+    while (newline.test(chunk)) {
+      const end = newline.lastIndex - 1;
+      if (visit(partial + chunk.slice(pos, end)) === false) return;
+      partial = '';
+      if (chunk[end] === '\r' && chunk[end + 1] === '\n') newline.lastIndex++;
+      pos = newline.lastIndex;
+    }
+    partial += chunk.slice(pos);
+  }
+  if (partial) visit(partial);
+}
+
 /** 정규식 검색 (라인 스트리밍). */
 export async function searchRpt(
-  rptDir: string,
+  rptDir: RptDirs,
   opts: {
     pattern: string;
     file?: string;
@@ -107,13 +129,12 @@ export async function searchRpt(
     rptRe?: RegExp;
   },
 ): Promise<SearchResult | null> {
-  const target = resolveRptTarget(rptDir, opts.file, opts.rptRe);
+  const target = await resolveRptTargetAsync(rptDir, opts.file, opts.rptRe);
   if (!target) return null;
   const re = new RegExp(opts.pattern, opts.caseSensitive ? '' : 'i');
   const maxMatches = opts.maxMatches ?? 50;
   const ctx = opts.contextLines ?? 2;
-  const st = await stat(target.path);
-  const start = Math.max(0, Math.min(opts.fromOffset ?? 0, st.size));
+  const start = Math.max(0, Math.min(opts.fromOffset ?? 0, target.sizeBytes));
 
   const matches: SearchMatch[] = [];
   const recent: string[] = []; // 최근 ctx 줄 버퍼
@@ -121,19 +142,16 @@ export async function searchRpt(
   let lineNumber = 0;
   let truncated = false;
 
-  const stream = createReadStream(target.path, { start, encoding: 'utf8' });
-  const rl = createInterface({ input: stream, crlfDelay: Infinity });
-
-  for await (const line of rl) {
+  await scanLines(target.path, start, (line) => {
     lineNumber += 1;
     // 이전 매치의 after-context 채우기.
-    for (const p of pendingAfter) {
-      if (p.need > 0) {
+    if (pendingAfter.length) {
+      for (const p of pendingAfter) {
         p.m.context.push(line);
         p.need -= 1;
       }
+      pendingAfter = pendingAfter.filter((p) => p.need > 0);
     }
-    pendingAfter = pendingAfter.filter((p) => p.need > 0);
 
     if (re.test(line)) {
       const before = recent.slice(Math.max(0, recent.length - ctx));
@@ -147,20 +165,20 @@ export async function searchRpt(
       if (ctx > 0) pendingAfter.push({ m, need: ctx });
       if (matches.length >= maxMatches) {
         truncated = true;
-        break;
+        return false;
       }
     }
-    recent.push(line);
-    if (recent.length > ctx + 1) recent.shift();
-  }
-  rl.close();
-  stream.destroy();
+    if (ctx > 0) {
+      recent.push(line);
+      if (recent.length > ctx + 1) recent.shift();
+    }
+  });
 
   return {
     file: target.name,
     path: target.path,
     matches,
-    scannedToOffset: st.size,
+    scannedToOffset: target.sizeBytes,
     truncated,
   };
 }
@@ -200,10 +218,7 @@ export async function extractErrorBlocks(
   let lineNumber = 0;
   let current: ErrorBlock | null = null;
 
-  const stream = createReadStream(rptPath, { start, encoding: 'utf8' });
-  const rl = createInterface({ input: stream, crlfDelay: Infinity });
-
-  for await (const line of rl) {
+  await scanLines(rptPath, start, (line) => {
     lineNumber += 1;
     if (ERROR_START_RE.test(line)) {
       if (current) errors.push(current);
@@ -219,10 +234,8 @@ export async function extractErrorBlocks(
       errors.push(current);
       current = null;
     }
-  }
+  });
   if (current) errors.push(current);
-  rl.close();
-  stream.destroy();
 
   return { errors, scannedToOffset: st.size };
 }
@@ -238,6 +251,17 @@ export async function waitForTextAfter(
   needle: string,
   timeoutMs = 1500,
   pollMs = 100,
+): Promise<{ found: boolean; elapsedMs: number }> {
+  const watcher = createDirWatcher(path.dirname(file));
+  try {
+    return await waitForText(file, offset, needle, timeoutMs, pollMs, watcher);
+  } finally {
+    watcher.dispose();
+  }
+}
+
+async function waitForText(
+  file: string, offset: number, needle: string, timeoutMs: number, pollMs: number, watcher: DirWatcher,
 ): Promise<{ found: boolean; elapsedMs: number }> {
   const startedAt = Date.now();
   const deadline = startedAt + Math.max(0, timeoutMs);
@@ -272,7 +296,7 @@ export async function waitForTextAfter(
     }
     const remaining = deadline - Date.now();
     if (remaining <= 0) return { found: false, elapsedMs: Date.now() - startedAt };
-    await new Promise((r) => setTimeout(r, Math.min(pollMs, remaining)));
+    await watcher.wait(Math.min(pollMs, remaining));
   }
 }
 
@@ -393,7 +417,7 @@ async function waitForPatternInner(
     const prevName = before ? before.name : '';
     let appeared = rptAfter(rptDir, prevName, opts.rptRe);
     while (!appeared && Date.now() < deadline && !opts.signal?.aborted) {
-      await watcher.wait(pollMs, opts.signal);
+      await watcher.wait(Math.min(pollMs, Math.max(0, deadline - Date.now())), opts.signal);
       appeared = rptAfter(rptDir, prevName, opts.rptRe);
     }
     if (!appeared) {
@@ -484,7 +508,7 @@ async function waitForPatternInner(
         await fh.close();
       }
     }
-    await watcher.wait(pollMs, opts.signal);
+    await watcher.wait(Math.min(pollMs, Math.max(0, deadline - Date.now())), opts.signal);
   }
   // 세션/요청 취소는 마지막 부분 라인의 우연한 매치보다 우선한다.
   if (opts.signal?.aborted) {

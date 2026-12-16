@@ -15,7 +15,7 @@ import type { Gateway, GatewayFrame } from '../ipc/gateway.js';
 import { sanitizeSqf, CommentRejectedError } from './sanitize.js';
 import { buildVerifySqf, parseVerifyAck } from './sqfWrap.js';
 import { ackOf } from '../mcp/sqfLiteral.js';
-import { newestRptAsync } from '../rpt/rptFiles.js';
+import { newestRptAsync, type RptDirs } from '../rpt/rptFiles.js';
 import {
   extractErrorBlocks,
   waitForTextAfter,
@@ -52,7 +52,7 @@ export interface ExecRequestContext {
   sessionShortId: string;
   signal?: AbortSignal;
   onRptCursor?: (cursor: RptCursor | null) => void;
-  rptDir?: string;
+  rptDir?: RptDirs;
   rptRe?: RegExp;
   rptSource?: ResolvedRptSource;
 }
@@ -162,14 +162,14 @@ export class ExecManager {
   constructor(
     private gateway: Gateway,
     /** context 에 RPT 폴더가 없을 때 읽는 폴더. 함수면 부를 때마다 묻는다. */
-    private rptDir: string | (() => string),
+    private rptDir: RptDirs | (() => string),
     private defaults: { defaultTimeoutMs: number; maxCodeBytes: number },
     /**
      * all 모드에서 기대 응답 머신 수를 유도(서버 1 + playerCount + hcCount 등).
      * 확신이 없으면 null — 과소 유도는 조기완료로 결과를 누락시킨다(quiet-window 가 보조).
      * async 유도(stale 시 telemetryRequest 왕복)를 허용한다.
      */
-    private getExpectedMachines?: () => number | null | Promise<number | null>,
+    private getExpectedMachines?: (signal?: AbortSignal) => number | null | Promise<number | null>,
   ) {
     gateway.on('execResult', (m) => this.onResult(m));
     gateway.on('disconnected', () => this.failAll('game link dropped (mission ended?)'));
@@ -195,8 +195,6 @@ export class ExecManager {
     // "<nil> 는 모호하니 RPT 블록을 진실의 원천으로" 계약은 그대로 유지된다.
     const checkRpt = opts.checkRpt ?? false;
     const context = opts.context;
-    const rptDir = context?.rptDir ?? (typeof this.rptDir === 'function' ? this.rptDir() : this.rptDir);
-    const rptRe = context?.rptRe;
     // verify 는 server 모드에서만 의미가 있다 — all/client 는 머신마다 결과가 오므로
     // "본문 + 증거" 한 쌍이라는 프레이밍이 성립하지 않는다.
     const verifyExpr =
@@ -254,14 +252,6 @@ export class ExecManager {
     const randomId = randomBytes(6).toString('hex');
     const sessionTag = safeSessionTag(context?.sessionShortId);
     const reqId = sessionTag ? `${sessionTag}-${randomId}` : randomId;
-    // 동기 스캔은 데몬 이벤트 루프(전 세션 공유)를 막는다 — 비동기판 사용.
-    const cursorFile = await newestRptAsync(rptDir, rptRe);
-    const cursor: RptCursor | null = cursorFile
-      ? { file: cursorFile.path, offset: cursorFile.sizeBytes }
-      : null;
-    if (context?.onRptCursor) context.onRptCursor(cursor);
-    else this.lastCursor = cursor;
-
     const timeoutMs = clamp(
       opts.timeoutMs ?? (mode === 'all' ? 3000 : this.defaults.defaultTimeoutMs),
       TIMEOUT_MIN,
@@ -270,7 +260,8 @@ export class ExecManager {
     let expectN = mode === 'all' ? Math.max(0, opts.expectN ?? 0) : 1;
     // expectN 미지정 시 텔레메트리 기반 유도(있으면 도달 즉시 완료).
     if (mode === 'all' && expectN === 0 && this.getExpectedMachines) {
-      const derived = await this.getExpectedMachines();
+      const derived = await this.getExpectedMachines(context?.signal);
+      if (context?.signal?.aborted) return emptyResult('client session closed');
       if (derived && derived > 0) expectN = derived;
     }
     // quiet-window: 마지막 결과 후 이 시간 무응답이면 조기 완료(0=비활성).
@@ -278,6 +269,16 @@ export class ExecManager {
       mode === 'all' && (opts.allQuietMs ?? 800) > 0
         ? clamp(opts.allQuietMs ?? 800, 100, timeoutMs)
         : 0;
+
+    // 텔레메트리를 기다린 시간 동안의 다른 실행을 섞지 않도록 전송 직전에 커서를 잡는다.
+    const rptDir = context?.rptDir ?? (typeof this.rptDir === 'function' ? this.rptDir() : this.rptDir);
+    const cursorFile = await newestRptAsync(rptDir, context?.rptRe);
+    if (context?.signal?.aborted) return emptyResult('client session closed');
+    const cursor: RptCursor | null = cursorFile
+      ? { file: cursorFile.path, offset: cursorFile.sizeBytes }
+      : null;
+    if (context?.onRptCursor) context.onRptCursor(cursor);
+    else this.lastCursor = cursor;
 
     // 3. pending 등록 (전송 전).
     const done = new Promise<void>((resolve) => {

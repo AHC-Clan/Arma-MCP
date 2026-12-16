@@ -19,7 +19,7 @@ import { waitForPattern } from '../src/rpt/rptReader.js';
 import { SERVER_RPT_RE } from '../src/rpt/rptFiles.js';
 import type { PathUnlockResult } from '../src/procs.js';
 import type { Gateway } from '../src/ipc/gateway.js';
-import type { MissionSnapshot, TelemetryStore } from '../src/game/telemetry.js';
+import { TelemetryStore, type MissionSnapshot } from '../src/game/telemetry.js';
 
 // dryRun 경로만 단위 테스트(부작용 없음). 실제 spawn 은 실기기 E2E 로 검증.
 
@@ -260,7 +260,9 @@ test('bridge readiness rejects stale generation and accepts a complete new dedic
     playerCount: 0,
     receivedAt: Date.now(),
   };
-  const telemetry = { current: () => snapshot } as unknown as TelemetryStore;
+  const telemetry = new TelemetryStore();
+  telemetry.bind(gateway);
+  telemetry.current = () => snapshot;
   const tracker = new BridgeReadinessTracker(gateway, telemetry, 7, Date.now() - 1, 'demo.Altis');
 
   events.emit('hello', { type: 'hello' });

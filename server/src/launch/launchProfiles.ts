@@ -119,13 +119,20 @@ function emptyFile(): LaunchProfilesFile {
  * 깨졌거나 형식이 틀리면 파일 경로를 담아 던진다. 저장하다 남의 프로필을 지우지 않기 위해서다.
  */
 export async function loadLaunchProfiles(file: string): Promise<LaunchProfilesFile> {
-  let text: string;
+  const text = await profileText(file);
+  return text === null ? emptyFile() : parseProfiles(file, text);
+}
+
+async function profileText(file: string): Promise<string | null> {
   try {
-    text = await readFile(file, 'utf8');
+    return await readFile(file, 'utf8');
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return emptyFile();
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw new Error(`프로필 파일을 읽지 못했다: ${file}: ${(e as Error).message}`);
   }
+}
+
+function parseProfiles(file: string, text: string): LaunchProfilesFile {
   let raw: unknown;
   try {
     raw = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
@@ -150,9 +157,16 @@ export function findProfile(data: LaunchProfilesFile, name: string): LaunchProfi
     : undefined;
 }
 
+// 파일 시각이나 크기가 같은 수동 편집도 감지한다. 동일한 내용일 때만 전체 검증과 정렬을 생략한다.
+let lastNames: { text: string; names: string[] } | undefined;
+
 export async function listProfileNames(file: string): Promise<string[]> {
-  const data = await loadLaunchProfiles(file);
-  return Object.keys(data.profiles).sort();
+  const text = await profileText(file);
+  if (text === null) return [];
+  if (text === lastNames?.text) return [...lastNames.names];
+  const names = Object.keys(parseProfiles(file, text).profiles).sort();
+  if (text.length <= 1024 * 1024) lastNames = { text, names: [...names] };
+  return names;
 }
 
 /** 테스트에서 rename 실패를 흉내 내려고 바꿔 끼운다. */

@@ -7,11 +7,11 @@
 import { openSync, readSync, closeSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Config } from '../config.js';
-import { newestRpt } from '../rpt/rptFiles.js';
+import { newestRpt, type RptDirs } from '../rpt/rptFiles.js';
 import { OVERLAY_MARKER } from '../stack/testMods.js';
 
 /** 최신 클라 RPT 헤더(처음 5줄)에서 -mod= 값 추출. */
-export function modsetFromRptHeader(rptDir: string): { mod: string; rpt: string } | null {
+export function modsetFromRptHeader(rptDir: RptDirs): { mod: string; rpt: string } | null {
   const newest = newestRpt(rptDir);
   if (!newest) return null;
   let header: string;
@@ -127,7 +127,7 @@ export function stripStackMods(
 /** modset 모드('rpt'|'explicit'|'none') 분기 + modSwaps 적용까지 한 번에. */
 export function resolveModset(
   cfg: Config,
-  rptDir: string,
+  rptDir: RptDirs,
   opts: { modset?: 'rpt' | 'explicit' | 'none'; mods?: string[] },
   extra: { stacksRoot?: string } = {},
 ): ResolvedModset {

@@ -26,7 +26,7 @@
 
 import path from 'node:path';
 import { splitCommandLine } from '../cmdline.js';
-import { profilesArg, stackOfProfiles } from '../stack/processIndex.js';
+import { profilesArg, stackOfProfiles, type ArmaProcessInfo } from '../stack/processIndex.js';
 import type { DialogTarget } from './dialogGuard.js';
 import type { FocusTarget } from './focusGuard.js';
 import {
@@ -82,6 +82,7 @@ export interface AgentWindow {
 
 export interface AgentProc {
   pid: number;
+  image?: string;
   /** 시작 시각(epoch ms). 못 읽으면 0. */
   start: number;
   /** 전용 서버 프로세스. 이전 헬퍼는 서버를 보내지 않는다. */
@@ -94,6 +95,8 @@ export interface AgentProc {
 }
 
 export interface AgentSnapshot {
+  /** 프로세스 열거를 시작한 시각(epoch ms). */
+  at?: number;
   /** 주 모니터 작업 영역. */
   area: RectTuple;
   /** 모든 모니터의 작업 영역과 주 모니터 표시(1). 이전 헬퍼는 보내지 않는다. */
@@ -385,6 +388,17 @@ export class WindowTiler {
       const win = byPid.get(t.pid)?.wins.find((w) => w.h === t.h);
       this.observe(t, win, humanRecent);
     }
+  }
+
+  /** 창이나 타일 배정이 없는 게임도 포함한다. 식별 정보가 하나라도 부족하면 따로 조회한다. */
+  processes(snap: AgentSnapshot): ArmaProcessInfo[] | null {
+    const list: ArmaProcessInfo[] = [];
+    for (const p of snap.procs) {
+      const commandLine = this.cmds.get(`${p.pid}:${p.start}`);
+      if (!p.start || !p.image || !commandLine) return null;
+      list.push({ pid: p.pid, image: p.image, commandLine });
+    }
+    return list;
   }
 
   /** 지난 관찰에서 고른 대상 게임 창. onSnapshot 뒤에 부른다. */

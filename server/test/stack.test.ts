@@ -109,6 +109,32 @@ test('createStackBundle: default 클라 1 RPT 와 modset rpt 는 사용자 폴�
   }
 });
 
+test('missionStart: 갱신 응답은 시작점을 유지하고 미션 변경, 시간 초기화, 재접속은 다시 잡는다', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'arma-mcp-marker-'));
+  const cfg = cfgWith({ rptDir: dir });
+  const bundle = createStackBundle(cfg, defaultStackContext(cfg));
+  const file = path.join(dir, 'arma3_x64_2026-12-13_09-00-00.rpt');
+  const session = (mission: string, t: number) => {
+    bundle.gateway.emit('sessionInfo', { world: 'VR', mission, t });
+    return bundle.missionMarker.cursor()?.offset;
+  };
+  try {
+    writeFileSync(file, 'a');
+    assert.equal(session('one', 1), 1);
+    writeFileSync(file, 'ab');
+    assert.equal(session('one', 15), 1);
+    assert.equal(session('one', 0), 2);
+    writeFileSync(file, 'abc');
+    assert.equal(session('two', 1), 3);
+    bundle.gateway.emit('connected', { via: 'pipe' });
+    assert.equal(bundle.missionMarker.cursor(), null);
+    writeFileSync(file, 'abcd');
+    assert.equal(session('two', 5), 4);
+  } finally {
+    await bundle.stop();
+  }
+});
+
 test('namedStackContext: 모든 경로가 스택 폴더 아래이고 설정 사본이 스택 값을 쓴다', () => {
   const cfg = cfgWith();
   const ctx = namedStackContext(cfg, 'b', 2312);

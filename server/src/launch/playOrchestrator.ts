@@ -418,24 +418,6 @@ interface InGameWait {
   blockedBy?: GameDialogInfo;
 }
 
-function delay(ms: number, signal?: AbortSignal): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (!signal) {
-      setTimeout(() => resolve(false), ms);
-      return;
-    }
-    const onAbort = (): void => {
-      clearTimeout(timer);
-      resolve(true);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve(false);
-    }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
-}
-
 class StepLog {
   private steps: PlayStep[] = [];
   private mark = Date.now();
@@ -875,11 +857,11 @@ export class PlayOrchestrator {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: true, aborted: false };
       }
       if (this.gateway.isConnected() && Date.now() - lastNudge > TELEMETRY_NUDGE_INTERVAL_MS) {
-        this.gateway.send({ v: 1, type: 'telemetryRequest', reqId: '' });
+        this.telemetry.requestTelemetry(this.gateway);
         lastNudge = Date.now();
       }
-      const aborted = await delay(Math.min(POLL_INTERVAL_MS, remaining), signal);
-      if (aborted) {
+      await this.telemetry.waitForChange(Math.min(POLL_INTERVAL_MS, remaining), signal);
+      if (signal?.aborted) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: true };
       }
     }

@@ -70,11 +70,19 @@ export function watchedImages(cfg: Config): string[] {
   return [CLIENT_IMAGE, resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES];
 }
 
+// 한 번 읽은 목록을 모든 스택이 분류한다. 긴 -mod 인자까지 스택마다 다시 파싱하지 않는다.
+const parsedProfiles = new WeakMap<ArmaProcessInfo, { line: string; profiles: string | null }>();
+
 export function classify(
   info: ArmaProcessInfo,
   stacksRoot: string,
 ): { stack: string; process: StackProcess } {
-  const profiles = profilesArg(info.commandLine);
+  let parsed = parsedProfiles.get(info);
+  if (!parsed || parsed.line !== info.commandLine) {
+    parsed = { line: info.commandLine, profiles: profilesArg(info.commandLine) };
+    parsedProfiles.set(info, parsed);
+  }
+  const { profiles } = parsed;
   const role: StackProcess['role'] =
     info.image.toLowerCase() === CLIENT_IMAGE.toLowerCase() ? 'client' : 'server';
   return {

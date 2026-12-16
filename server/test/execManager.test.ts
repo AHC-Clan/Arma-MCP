@@ -46,6 +46,19 @@ function emitResult(gw: FakeGateway, machine: string): void {
   gw.emit('execResult', { v: 1, type: 'execResult', reqId, machine, result: 'SCALAR: 2' });
 }
 
+test('RPT 커서 조회가 돌아오기 전에 취소된 호출은 전송하지 않는다', async () => {
+  const { mgr, gw } = makeManager();
+  const ctrl = new AbortController();
+  const pending = mgr.run({
+    code: '1+1',
+    context: { sessionId: 'test', sessionShortId: 't', signal: ctrl.signal },
+  });
+  ctrl.abort();
+  assert.equal((await pending).ok, false);
+  assert.equal(gw.sent.length, 0);
+  assert.equal(mgr.pendingCount(), 0);
+});
+
 function emitResultFor(gw: FakeGateway, reqId: string, machine: string): void {
   gw.emit('execResult', { v: 1, type: 'execResult', reqId, machine, result: 'SCALAR: 2' });
 }

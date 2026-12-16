@@ -124,7 +124,7 @@ function requestOnce(
             buildResponse(
               response.statusCode ?? 0,
               response.headers,
-              Buffer.concat(chunks),
+              chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks),
             ),
           );
         });

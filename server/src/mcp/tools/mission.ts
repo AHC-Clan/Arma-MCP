@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
+import { withAbortSignals } from '../abort.js';
 
 export function registerMissionTool(server: ToolHost, shared: Deps): void {
   server.registerTool(
@@ -21,15 +22,16 @@ export function registerMissionTool(server: ToolHost, shared: Deps): void {
           .describe('true 면 telemetryRequest 를 보내 최신값을 받아온 뒤 반환.'),
       },
     },
-    onStack(shared, {}, async (deps, args) => {
-      const connected = deps.gateway.isConnected();
-      if (args.fresh && connected) {
-        deps.gateway.send({ v: 1, type: 'telemetryRequest', reqId: '' });
-        // push 도착 즉시 반환(상한 1200ms — 프레임 프리즈 대비).
-        await deps.telemetry.waitForTelemetry(1200);
+    onStack(shared, {}, async (deps, args, extra) => {
+      if (args.fresh && deps.gateway.isConnected()) {
+        await withAbortSignals([deps.session.abortController.signal, extra?.signal], async (signal) => {
+          if (!signal.aborted && deps.telemetry.requestTelemetry(deps.gateway)) {
+            await deps.telemetry.waitForTelemetry(1200, signal);
+          }
+        });
       }
       const snap = deps.telemetry.current();
-      if (!connected) {
+      if (!deps.gateway.isConnected()) {
         const last = deps.telemetry.lastKnownSnapshot();
         return jsonContent({
           connected: false,

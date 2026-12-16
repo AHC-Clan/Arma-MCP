@@ -12,6 +12,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { loadConfig, type Config } from '../src/config.js';
 import type { SharedDeps } from '../src/mcp/deps.js';
+import { TelemetryStore } from '../src/game/telemetry.js';
 import {
   McpHttpDaemon,
   MCP_VERSION_HEADER,
@@ -1083,17 +1084,7 @@ function waitingShared(probe: ToolProbe): (cfg: Config, sessions: SessionRegistr
       connectedForMs: () => 0,
       lastFrameAgeMs: () => -1,
     } as unknown as SharedDeps['gateway'],
-    telemetry: {
-      current: () => ({ world: '', mission: '', dedicated: false, receivedAt: 0 }),
-      ace: () => false,
-      aceVersion: () => '',
-      aceComponents: () => [],
-      tacmap: () => null,
-      tacmapZeusTool: () => null,
-      dllVersion: () => '',
-      cba: () => false,
-      cacheAgeMs: () => -1,
-    } as unknown as SharedDeps['telemetry'],
+    telemetry: new TelemetryStore(),
     exec: {
       pendingCount: () => 0,
       run: (opts: ExecOptions) =>

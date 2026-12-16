@@ -5,6 +5,7 @@
 // 같은 함수를 써서 같은 파일을 본다.
 
 import { homedir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { closeSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { SelfUpdateCache } from './plan.js';
@@ -27,11 +28,23 @@ export function selfUpdateLockFile(env: NodeJS.ProcessEnv = process.env): string
   return path.join(selfUpdateStateDir(env), 'selfupdate.lock');
 }
 
+function parseCache(text: string): SelfUpdateCache | null {
+  const parsed: unknown = JSON.parse(text);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  return parsed as SelfUpdateCache;
+}
+
+export async function readSelfUpdateCacheAsync(env: NodeJS.ProcessEnv = process.env): Promise<SelfUpdateCache | null> {
+  try {
+    return parseCache(await readFile(selfUpdateCacheFile(env), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 export function readSelfUpdateCache(env: NodeJS.ProcessEnv = process.env): SelfUpdateCache | null {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(selfUpdateCacheFile(env), 'utf8'));
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-    return parsed as SelfUpdateCache;
+    return parseCache(readFileSync(selfUpdateCacheFile(env), 'utf8'));
   } catch {
     return null;
   }

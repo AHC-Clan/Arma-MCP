@@ -18,6 +18,9 @@ export interface RptFileInfo {
   mtimeMs: number;
 }
 
+/** default 클라 1 은 에이전트와 사용자 두 폴더, 나머지는 한 폴더다. */
+export type RptDirs = string | readonly string[];
+
 /** 이미지 목록의 RPT 접두어를 정규식 선택지로. 긴 것이 먼저라 arma3server_x64 가 arma3server 에 먹히지 않는다. */
 function prefixAlternation(images: readonly string[]): string {
   const prefixes = [...new Set(images.map((i) => rptPrefixOf(i).toLowerCase()))];
@@ -90,15 +93,9 @@ function statRpt(rptDir: string, name: string): RptFileInfo | null {
 
 // newestRpt/rptAfter 는 exec 전송 직전·상태 조회·대기 폴링 등 핫패스에서 불리므로
 // 전 파일 stat 대신 이름 비교로 대상 1개만 골라 stat 한다(시각 부분 정렬 = 시간순).
-export function newestRpt(rptDir: string, re: RegExp = CLIENT_RPT_RE): RptFileInfo | null {
-  let names: string[];
-  try {
-    names = readdirSync(rptDir);
-  } catch {
-    return null;
-  }
-  const best = newestName(names, re);
-  return best ? statRpt(rptDir, best) : null;
+export function newestRpt(dirs: RptDirs, re: RegExp = CLIENT_RPT_RE): RptFileInfo | null {
+  const { dir, name } = scanSync(dirs, re);
+  return name ? statRpt(dir, name) : null;
 }
 
 function newestName(names: string[], re: RegExp): string | null {
@@ -114,45 +111,73 @@ function newestName(names: string[], re: RegExp): string | null {
  * 어느 폴더에도 RPT 가 없으면 첫 폴더, 시각이 같으면 앞 폴더다.
  */
 export function dirWithNewestRpt(dirs: readonly string[], re: RegExp = CLIENT_RPT_RE): string {
-  let bestDir = dirs[0] ?? '';
-  let bestName: string | null = null;
-  for (const dir of dirs) {
-    let names: string[];
-    try {
-      names = readdirSync(dir);
-    } catch {
-      continue;
-    }
-    const name = newestName(names, re);
-    if (name && (bestName === null || rptTimeKey(name) > rptTimeKey(bestName))) {
-      bestName = name;
-      bestDir = dir;
-    }
-  }
-  return bestDir;
+  return scanSync(dirs, re).dir;
 }
 
-/** newestRpt 의 비동기판 — 데몬 이벤트 루프를 막지 않아야 하는 경로용. */
-export async function newestRptAsync(
-  rptDir: string,
-  re: RegExp = CLIENT_RPT_RE,
-): Promise<RptFileInfo | null> {
-  let names: string[];
-  try {
-    names = await readdir(rptDir);
-  } catch {
-    return null;
+function choose(dirs: readonly string[], listings: string[][], re: RegExp) {
+  let index = 0;
+  let name: string | null = null;
+  for (const [i, names] of listings.entries()) {
+    const candidate = newestName(names, re);
+    if (candidate && (name === null || rptTimeKey(candidate) > rptTimeKey(name))) {
+      name = candidate;
+      index = i;
+    }
   }
-  const best = newestName(names, re);
-  if (!best) return null;
-  const full = path.join(rptDir, best);
+  return { dir: dirs[index] ?? '', name, names: listings[index] ?? [] };
+}
+
+function scanSync(dirs: RptDirs, re: RegExp) {
+  const paths = typeof dirs === 'string' ? [dirs] : dirs;
+  return choose(paths, paths.map((dir) => {
+    try { return readdirSync(dir); } catch { return []; }
+  }), re);
+}
+
+/** 폴더를 병렬로 한 번씩만 읽고, 고른 폴더의 목록과 최신 이름을 그대로 쓴다. */
+async function scan(dirs: RptDirs, re: RegExp) {
+  const paths = typeof dirs === 'string' ? [dirs] : dirs;
+  return choose(paths, await Promise.all(paths.map((dir) => readdir(dir).catch(() => []))), re);
+}
+
+async function statFile(dir: string, name: string): Promise<RptFileInfo | null> {
+  const full = path.join(dir, name);
   try {
     const st = await stat(full);
     if (!st.isFile()) return null;
-    return { name: best, path: full, sizeBytes: st.size, mtimeMs: st.mtimeMs };
+    return { name, path: full, sizeBytes: st.size, mtimeMs: st.mtimeMs };
   } catch {
     return null;
   }
+}
+
+export async function locateNewestRpt(dirs: RptDirs, re: RegExp = CLIENT_RPT_RE) {
+  const { dir, name } = await scan(dirs, re);
+  return { dir, file: name ? await statFile(dir, name) : null };
+}
+
+export async function newestRptAsync(dirs: RptDirs, re: RegExp = CLIENT_RPT_RE): Promise<RptFileInfo | null> {
+  return (await locateNewestRpt(dirs, re)).file;
+}
+
+export async function listRptFilesAsync(dirs: RptDirs, re: RegExp = CLIENT_RPT_RE) {
+  const { dir, names } = await scan(dirs, re);
+  const files: RptFileInfo[] = [];
+  const matches = names.filter((name) => re.test(name));
+  // 오래 쌓인 폴더 하나가 공유 스레드 풀에 수천 건을 한꺼번에 넣지 않게 한다.
+  for (let i = 0; i < matches.length; i += 16) {
+    const batch = await Promise.all(matches.slice(i, i + 16).map((name) => statFile(dir, name)));
+    for (const file of batch) if (file) files.push(file);
+  }
+  files.sort((a, b) => compareRptNames(a.name, b.name));
+  return { dir, files };
+}
+
+export async function resolveRptTargetAsync(dirs: RptDirs, target?: string, re: RegExp = CLIENT_RPT_RE) {
+  if (!target || target === 'newest') return newestRptAsync(dirs, re);
+  if (path.isAbsolute(target)) return statFile(path.dirname(target), path.basename(target));
+  const dir = typeof dirs === 'string' ? dirs : (await scan(dirs, re)).dir;
+  return statFile(dir, target);
 }
 
 /** prevName 보다 시간순으로 뒤에 오는(더 새로운) 첫 RPT. 없으면 null. */

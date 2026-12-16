@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { appendFileSync, mkdtempSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -15,6 +15,7 @@ import {
   CLIENT_RPT_RE,
   compareRptNames,
   dirWithNewestRpt,
+  listRptFilesAsync,
   listRptFiles,
   newestRpt,
   newestRptAsync,
@@ -90,6 +91,21 @@ test('extractErrorBlocks respects fromOffset (skip first block)', async () => {
   const { errors } = await extractErrorBlocks(fixture, offset);
   assert.equal(errors.length, 1);
   assert.match(errors[0]!.block[0]!, /throw "boom"/);
+});
+
+test('searchRpt: 청크 사이의 CRLF, 한글, 긴 줄과 마지막 개행 없는 줄을 보존한다', async (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rpt-boundary-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'Arma3_x64_test.rpt');
+  const size = 256 * 1024;
+  const first = 'a'.repeat(size - 1);
+  const second = 'b'.repeat(size - 2) + '한글' + 'c'.repeat(size);
+  writeFileSync(file, first + '\r\n' + second + '\r\n\r다음\n끝');
+  const all = await searchRpt(dir, { file, pattern: '.*', contextLines: 0 });
+  assert.deepEqual(all?.matches.map((m) => m.line), [first, second, '', '다음', '끝']);
+  const limited = await searchRpt(dir, { file, pattern: '다음|끝', maxMatches: 1 });
+  assert.deepEqual(limited?.matches.map((m) => m.lineNumber), [4]);
+  assert.equal(limited?.truncated, true);
 });
 
 test('searchRpt finds mod header line with context', async () => {
@@ -231,6 +247,29 @@ test('dirWithNewestRpt: 떠 있는 게임의 폴더(가장 새 RPT)를 고르고
   writeFileSync(path.join(user, 'arma3profiling_x64_2026-12-13_11-00-00.rpt'), 'same time', 'utf8');
   assert.equal(dirWithNewestRpt([agent, user]), agent, '시각이 같으면 앞 폴더, 접두어는 보지 않는다');
   assert.equal(dirWithNewestRpt([missing, user]), user, '없는 폴더는 건너뛴다');
+});
+
+test('비동기 RPT 조회, 목록, 읽기, 검색이 같은 폴더를 고르고 파일이 늘면 최신 크기를 본다', async () => {
+  const agent = mkdtempSync(path.join(tmpdir(), 'arma-mcp-agent-rpt-'));
+  const user = mkdtempSync(path.join(tmpdir(), 'arma-mcp-user-rpt-'));
+  const dirs = [agent, user];
+  const userFile = path.join(user, 'arma3profiling_x64_2026-12-13_11-00-00.rpt');
+  const agentFile = path.join(agent, 'Arma3_x64_2026-12-13_11-00-00.rpt');
+  assert.deepEqual(await listRptFilesAsync(dirs), { dir: agent, files: [] });
+  writeFileSync(userFile, 'user');
+  assert.equal((await newestRptAsync(dirs))?.path, userFile);
+  writeFileSync(agentFile, 'agent');
+  assert.equal((await newestRptAsync(dirs))?.path, agentFile);
+  appendFileSync(agentFile, '\r\n한글\r\nlast');
+  assert.deepEqual(await listRptFilesAsync(dirs), { dir: agent, files: listRptFiles(agent) });
+  assert.equal((await newestRptAsync(dirs))?.sizeBytes, statSync(agentFile).size);
+  assert.equal((await readRpt(dirs, {}))?.path, agentFile);
+  assert.equal((await readRpt(dirs, { file: userFile }))?.text, 'user');
+  const hit = await searchRpt(dirs, { pattern: '한글', contextLines: 1 });
+  assert.deepEqual(hit?.matches[0]?.context, ['agent', '한글', 'last']);
+  const limited = await searchRpt(dirs, { pattern: '.', maxMatches: 1 });
+  assert.deepEqual(limited?.matches.map((m) => m.line), ['agent']);
+  assert.equal(limited?.truncated, true);
 });
 
 test('RptSourceResolver: 클라 1 폴더가 함수면 부를 때마다 묻는다', () => {

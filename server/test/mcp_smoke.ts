@@ -64,6 +64,8 @@ async function main(): Promise<void> {
   writeFileSync(
     smokeConfig,
     JSON.stringify({
+      rptDir: path.join(smokeRoot, 'rpt'),
+      mp: { profilesDir: path.join(smokeRoot, 'server') },
       arma: {
         missionsDir: path.join(smokeRoot, 'missions'),
         profilesFile: path.join(smokeRoot, 'launch-profiles.json'),
@@ -71,7 +73,7 @@ async function main(): Promise<void> {
       stacks: { root: path.join(smokeRoot, 'stacks') },
       web: { enabled: false },
       // 격리 데몬이 사용자 화면의 게임 창을 보지 않게 한다.
-      windowTiler: { enabled: false, focusGuard: false },
+      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
     }),
     'utf8',
   );
@@ -82,7 +84,7 @@ async function main(): Promise<void> {
     args: useTsx
       ? ['--import', 'tsx', serverEntry, 'standalone']
       : [serverEntry, 'standalone'],
-    env: { ...process.env, ARMA_MCP_PIPE: TEST_PIPE, ARMA_MCP_CONFIG: smokeConfig },
+    env: { ...isolatedEnv(smokeConfig), ARMA_MCP_PIPE: TEST_PIPE },
   });
   const client = new Client({ name: 'smoke', version: '0.0.1' });
   await client.connect(transport);
@@ -146,9 +148,10 @@ async function main(): Promise<void> {
       stdio: ['ignore', 'ignore', 'inherit'],
     },
   );
-  await sleep(3000);
-
-  status = await callJson(client, 'arma_status', {});
+  check(await waitFor(async () => {
+    status = await callJson(client, 'arma_status', { waitFor: 'game', timeoutMs: 2000 });
+    return status?.bridgeReady;
+  }, 10000), 'fake_dll 브리지 준비');
   check(status.dllConnected === true, 'fake_dll 접속 후 dllConnected=true');
   // ACE 감지 보고.
   check(status.ace === true, 'status.ace=true');
@@ -358,7 +361,7 @@ async function main(): Promise<void> {
 
   // fake_dll 종료 → 미접속.
   fake.kill();
-  await sleep(1500);
+  check(await waitFor(async () => !(await callJson(client, 'arma_mission_info', {}))?.connected, 5000), 'fake_dll 단절');
   const exec4 = await callJson(client, 'arma_exec', { code: '1+1' });
   check(exec4.ok === false, 'fake_dll 종료 후 exec ok=false');
   check(
@@ -411,7 +414,7 @@ async function stackPhase(client: Client, missionPath: string): Promise<void> {
     ['--import', 'tsx', fakeDllEntry, '--pipe', b?.pipe ?? '', '--pid', '2222', '--tag', 'B'],
     { env: { ...process.env }, stdio: ['ignore', 'ignore', 'inherit'] },
   );
-  await sleep(3000);
+  check(await waitFor(async () => (await callJson(client, 'arma_mission_info', { stack: 'b' }))?.world === 'B', 10000), '스택 b 브리지 준비');
 
   const infoB = await callJson(client, 'arma_mission_info', { stack: 'b' });
   const infoA = await callJson(client, 'arma_mission_info', {});
@@ -438,7 +441,7 @@ async function stackPhase(client: Client, missionPath: string): Promise<void> {
   check(bad?.ok === false, '규칙 밖 스택 이름은 오류');
 
   fakeB.kill();
-  await sleep(1500);
+  check(await waitFor(async () => !(await callJson(client, 'arma_mission_info', { stack: 'b' }))?.connected, 5000), '스택 b 단절');
   const afterB = await callJson(client, 'arma_exec', { code: '1+1' });
   check(afterB?.results?.[0]?.result === 'SCALAR: 2', '스택 b 게임이 끊겨도 default exec 는 돈다');
   const goneB = await callJson(client, 'arma_exec', { stack: 'b', code: '1+1' });
@@ -556,7 +559,7 @@ async function daemonPhase(): Promise<void> {
       },
       stacks: { root: path.join(root, 'stacks') },
       web: { enabled: false },
-      windowTiler: { enabled: false, focusGuard: false },
+      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
       mcp: { port, tokenFile },
     }),
     'utf8',

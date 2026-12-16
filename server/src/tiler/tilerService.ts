@@ -11,6 +11,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { ensureCsHelper } from '../csHelper.js';
 import { log } from '../log.js';
+import type { ArmaProcessInfo } from '../stack/processIndex.js';
 import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
 import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
 import { FocusGuard, type FocusCommand } from './focusGuard.js';
@@ -21,6 +22,7 @@ const SAVE_DEBOUNCE_MS = 1000;
 const RESTART_DELAY_MS = 5000;
 const RESTART_LIMIT = 5;
 const RESTART_WINDOW_MS = 10 * 60_000;
+const FOCUS_WARN_INTERVAL_MS = 60_000;
 
 export interface TilerServiceOptions {
   stacksRoot: string;
@@ -35,6 +37,7 @@ export interface TilerServiceOptions {
   dismissDialogs?: boolean;
   /** 헬퍼가 볼 전용 서버 이미지 이름. 없으면 헬퍼가 알려진 이름을 쓴다. */
   serverImages?: readonly string[];
+  onProcesses?: (at: number, list: ArmaProcessInfo[]) => void;
   /** 칸 배정과 띄운 클라를 남기는 파일. */
   stateFile: string;
   /** 시험에서 헬퍼 대신 쓴다. */
@@ -183,6 +186,7 @@ export class WindowTilerService {
   private restarts: number[] = [];
   private restartTimer: NodeJS.Timeout | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
+  private readonly focusWarnings = new Map<number, { why: string; at: number; repeats: number }>();
 
   constructor(private readonly opts: TilerServiceOptions) {
     this.tiler = new WindowTiler({
@@ -316,7 +320,14 @@ export class WindowTilerService {
       if (msg.t === 'snap') {
         const snap = msg as unknown as AgentSnapshot;
         this.tiler.onSnapshot(snap);
+        if (this.opts.onProcesses && snap.at && !this.stopped) {
+          const list = this.tiler.processes(snap);
+          if (list) this.opts.onProcesses(snap.at, list);
+        }
         const targets = this.tiler.focusTargets(snap);
+        for (const h of this.focusWarnings.keys()) {
+          if (!targets.some((t) => t.win?.h === h)) this.focusWarnings.delete(h);
+        }
         this.guard?.onSnapshot(snap, targets);
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
@@ -335,8 +346,22 @@ export class WindowTilerService {
    * 다음 관찰이 다시 판단한다. 그 밖만 남긴다.
    */
   private onFocusResult(h: number, ok: boolean, why: unknown): void {
-    if (ok || why === 'foreground' || why === 'button' || why === 'timeout' || why === 'queued') return;
-    log.warn(`[tiler] 포커스 가드 비활성 알림 실패: 창 ${h} (${String(why)})`);
+    if (ok) {
+      this.focusWarnings.delete(h);
+      return;
+    }
+    if (why === 'foreground' || why === 'button' || why === 'timeout' || why === 'queued') return;
+    // 재시도는 매초 그대로 하되 같은 창의 같은 오류가 계속될 때 로그만 모은다.
+    const prev = this.focusWarnings.get(h);
+    const reason = String(why);
+    const now = Date.now();
+    if (prev?.why === reason && now - prev.at < FOCUS_WARN_INTERVAL_MS) {
+      prev.repeats++;
+      return;
+    }
+    const repeats = prev?.why === reason && prev.repeats ? ` (같은 오류 ${prev.repeats}건 생략)` : '';
+    this.focusWarnings.set(h, { why: reason, at: now, repeats: 0 });
+    log.warn(`[tiler] 포커스 가드 비활성 알림 실패: 창 ${h} (${reason})${repeats}`);
   }
 
   private sendFocus(cmd: FocusCommand): void {

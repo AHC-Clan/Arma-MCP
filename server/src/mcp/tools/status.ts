@@ -1,11 +1,11 @@
 // status.ts — arma_status 툴 등록.
 
-import { existsSync, type Dirent } from 'node:fs';
-import { readdir } from 'node:fs/promises';
+import type { Dirent } from 'node:fs';
+import { access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
-import { newestRptAsync, SERVER_RPT_RE } from '../../rpt/rptFiles.js';
+import { locateNewestRpt, newestRptAsync, SERVER_RPT_RE } from '../../rpt/rptFiles.js';
 import { CLIENT_IMAGE, isArmaRunningAsync, findRunningServerImage } from '../../procs.js';
 import {
   resolveServerExePath,
@@ -14,7 +14,7 @@ import {
   type Config,
 } from '../../config.js';
 import { ARMA_MCP_VERSION, compareVersions } from '../../version.js';
-import { readSelfUpdateCache } from '../../selfupdate/state.js';
+import { readSelfUpdateCacheAsync } from '../../selfupdate/state.js';
 import { BROADCAST_POLICY_KO } from '../broadcastPolicy.js';
 import { listProfileNames, resolveLaunchProfilesFile } from '../../launch/launchProfiles.js';
 import { withAbortSignals } from '../abort.js';
@@ -154,11 +154,11 @@ async function waitForReadiness(
       !readiness.bridgeReady &&
       Date.now() - lastTelemetryReq > 1000
     ) {
-      deps.gateway.send({ v: 1, type: 'telemetryRequest', reqId: '' });
+      deps.telemetry.requestTelemetry(deps.gateway);
       lastTelemetryReq = Date.now();
     }
-    const aborted = await delay(Math.min(100, remaining), signal);
-    if (aborted) {
+    await deps.telemetry.waitForChange(Math.min(100, remaining), signal);
+    if (signal.aborted) {
       return {
         satisfied: false,
         timedOut: false,
@@ -174,20 +174,6 @@ async function waitForReadiness(
     aborted: false,
     elapsedMs: Date.now() - startedAt,
   };
-}
-
-function delay(ms: number, signal: AbortSignal): Promise<boolean> {
-  return new Promise((resolve) => {
-    const onAbort = (): void => {
-      clearTimeout(timer);
-      resolve(true);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve(false);
-    }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
 }
 
 /** 스택 하나의 요약. 모든 스택을 한눈에 보는 arma_status.stacks 의 항목이다. */
@@ -208,6 +194,11 @@ export interface StackSummary {
   testMods: string[];
   /** 원본 PBO 를 빼고 다시 엮은 기본 모드 폴더 이름. */
   overlays: string[];
+}
+
+async function exists(file: string): Promise<boolean> {
+  if (!file) return false;
+  try { await access(file); return true; } catch { return false; }
 }
 
 async function dirNames(dir: string, pick: (e: Dirent) => boolean): Promise<string[]> {
@@ -293,28 +284,32 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         [deps.session.abortController.signal, extra?.signal],
         (signal) => waitForReadiness(deps, waitFor, timeoutMs, signal),
       );
-      // tasklist 스폰과 RPT 디렉토리 조회는 회당 수백 ms 까지 걸린다 — 전부 병렬로.
-      // newestRpt(동기)는 공유 데몬 이벤트 루프를 막으므로 비동기판을 쓴다.
+      // 파일과 프로세스 조회는 모두 비동기로 함께 시작한다.
       // 서버 프로세스는 설정된 exe 이름 + 알려진 대체 이미지까지 본다(프로파일링 빌드 등).
       const serverProfilesDir = resolveServerProfilesDir(deps.cfg);
       // 스택 프로세스 함수가 있으면 이 스택의 게임만 센다. 다른 스택의 게임은 stacks 에 나온다.
       const procs = deps.procs;
       // default 스택은 떠 있는 게임에 따라 에이전트 프로필 폴더나 사람이 띄운 게임의 폴더다.
-      const clientRptDir = deps.rptSources.resolve('client').dir;
-      const [armaProcessRunning, runningServerImage, rpt, serverRpt, launchProfiles, stacks] =
+      const client = deps.rptSources.resolve('client');
+      const serverExePath = resolveServerExePath(deps.cfg);
+      const [armaProcessRunning, runningServerImage, clientRpt, serverRpt, launchProfiles, stacks,
+        updateCache, exeExists, serverExeExists] =
         await Promise.all([
           procs ? procs.isProcRunningAsync(CLIENT_IMAGE) : isArmaRunningAsync(),
           (procs?.findRunningServerImage ?? findRunningServerImage)(resolveServerImage(deps.cfg)),
-          newestRptAsync(clientRptDir),
+          locateNewestRpt(client.dirs ?? client.dir, client.re),
           newestRptAsync(serverProfilesDir, SERVER_RPT_RE),
           statusProfiles(deps.cfg),
           stackSummaries(deps),
+          readSelfUpdateCacheAsync(),
+          exists(deps.cfg.arma.exePath),
+          exists(serverExePath),
         ]);
+      const { dir: clientRptDir, file: rpt } = clientRpt;
       const serverProcessRunning = runningServerImage !== null;
       const snap = deps.telemetry.current();
       const readiness = statusReadiness(deps);
       const connected = readiness.rawConnected;
-      const serverExePath = resolveServerExePath(deps.cfg);
       const ace = deps.telemetry.ace();
       const aceVersion = deps.telemetry.aceVersion();
       const aceComponents = deps.telemetry.aceComponents();
@@ -369,7 +364,7 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
       }
       // 자동 업데이트가 받아둔 새 버전이 아직 이 프로세스에 적용되지 않았을 때만 알린다.
       // 훅이 없는 호스트에서는 이것이 유일한 가시 채널이다.
-      const updateHint = pendingUpdateHint(readSelfUpdateCache(), ARMA_MCP_VERSION);
+      const updateHint = pendingUpdateHint(updateCache, ARMA_MCP_VERSION);
       if (updateHint) hints.push(updateHint);
       // 데몬이 띄운 게임에 뜬 Windows 메시지 창. 이 스택 것만 힌트로 올린다.
       const dialogs = gameDialogs({ since: Date.now() - DIALOG_RECENT_MS });
@@ -465,11 +460,11 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
           pipeName: deps.cfg.pipeName,
           tcp: deps.cfg.tcp,
           exePath: deps.cfg.arma.exePath,
-          exeExists: deps.cfg.arma.exePath ? existsSync(deps.cfg.arma.exePath) : false,
+          exeExists,
           exeSource:
             deps.armaPathSource ?? (deps.cfg.arma.exePath ? 'config' : 'none'),
           serverExePath,
-          serverExeExists: serverExePath ? existsSync(serverExePath) : false,
+          serverExeExists,
           selfModPath: deps.cfg.arma.selfModPath,
           selfModSource:
             deps.selfModSource ?? (deps.cfg.arma.selfModPath ? 'config' : 'none'),

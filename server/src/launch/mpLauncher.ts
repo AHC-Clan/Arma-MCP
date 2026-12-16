@@ -1128,7 +1128,7 @@ export class BridgeReadinessTracker {
       if (this.isReady()) return this.result(true, startedAt);
       const remaining = deadline - Date.now();
       if (remaining <= 0) break;
-      await sleepAbortable(Math.min(50, remaining), signal);
+      await this.telemetry.waitForChange(remaining, signal);
     }
     return this.result(false, startedAt);
   }
@@ -1241,11 +1241,12 @@ export async function waitClientInTelemetry(
     }
     const remaining = timeoutMs - (Date.now() - startedAt);
     if (remaining <= 0) return { found: false, file: '', elapsedMs: Date.now() - startedAt };
-    if (Date.now() - lastNudge > 1000 && deps.gateway.isConnected()) {
-      deps.gateway.send({ v: 1, type: 'telemetryRequest', reqId: '' });
+    if (Date.now() - lastNudge >= 1000 && deps.gateway.isConnected()) {
+      deps.telemetry.requestTelemetry(deps.gateway);
       lastNudge = Date.now();
     }
-    await sleepAbortable(Math.min(250, remaining), signal);
+    const nextNudge = lastNudge + 1000 - Date.now();
+    await deps.telemetry.waitForChange(Math.min(nextNudge > 0 ? nextNudge : 1000, remaining), signal);
   }
   return { found: false, file: '', elapsedMs: Date.now() - startedAt, aborted: true };
 }
@@ -1404,19 +1405,4 @@ function joinWarnings(...warnings: Array<string | undefined>): string | undefine
 
 function sameWorld(actual: string, expected: string): boolean {
   return expected.length === 0 || actual.trim().toLowerCase() === expected.trim().toLowerCase();
-}
-
-function sleepAbortable(ms: number, signal?: AbortSignal): Promise<void> {
-  if (!signal) return new Promise((resolve) => setTimeout(resolve, ms));
-  if (signal.aborted) return Promise.resolve();
-  return new Promise((resolve) => {
-    const timer = setTimeout(done, ms);
-    const onAbort = (): void => done();
-    function done(): void {
-      clearTimeout(timer);
-      signal?.removeEventListener('abort', onAbort);
-      resolve();
-    }
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
 }

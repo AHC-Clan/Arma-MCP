@@ -61,10 +61,9 @@ async function reserveUnusedPort(): Promise<number> {
 function relayEnv(configPath: string, extra: Record<string, string> = {}): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined) env[key] = value;
+    if (value !== undefined && !/^ARMA_MCP_/i.test(key)) env[key] = value;
   }
-  delete env.ARMA_MCP_TOKEN;
-  delete env.ARMA_MCP_NO_AUTOSTART;
+  env.ARMA_MCP_NO_AUTOUPDATE = '1';
   env.ARMA_MCP_CONFIG = configPath;
   return { ...env, ...extra };
 }
@@ -225,6 +224,8 @@ test('relay 가 daemon 없는 컴퓨터에서 daemon 을 띄우고 툴을 제공
     JSON.stringify({
       // 실제 게임 파이프와 5303 을 건드리지 않는 격리 설정.
       pipeName: `\\\\.\\pipe\\arma_mcp_autostart_${process.pid}_${port}`,
+      stacks: { root: path.join(dir, 'stacks') },
+      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
       web: { enabled: false },
       mcp: { port, tokenFile: path.join(dir, 'daemon.token') },
     }),
@@ -278,6 +279,8 @@ test('구버전 daemon 은 종료시키고 현재 번들로 다시 띄운다', a
     configPath,
     JSON.stringify({
       pipeName: `\\\\.\\pipe\\arma_mcp_upgrade_${process.pid}_${port}`,
+      stacks: { root: path.join(dir, 'stacks') },
+      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
       web: { enabled: false },
       mcp: { port, tokenFile },
     }),
@@ -369,7 +372,7 @@ test('pre-0.3 가 파이프를 쥐고 있으면 spawn 없이 조치 사유를 �
     const failure = await Promise.race([
       response,
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('relay did not fail within 20 seconds')), 20_000),
+        setTimeout(() => reject(new Error('relay did not fail within 20 seconds')), 20_000).unref(),
       ),
     ]);
     const message = String((failure.error as { message?: unknown } | undefined)?.message);
@@ -425,7 +428,7 @@ test('ARMA_MCP_NO_AUTOSTART=1 이면 daemon 을 띄우지 않고 사유를 회�
   const failure = await Promise.race([
     response,
     new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('relay did not fail within 5 seconds')), 5000),
+      setTimeout(() => reject(new Error('relay did not fail within 5 seconds')), 5000).unref(),
     ),
   ]);
   assert.match(

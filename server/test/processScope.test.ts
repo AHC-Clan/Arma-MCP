@@ -10,6 +10,7 @@ import { loadConfig, type Config } from '../src/config.js';
 import {
   clientIndexOf,
   profilesArg,
+  ProcessIndex,
   stackOfProfiles,
   type ArmaProcessInfo,
 } from '../src/stack/processIndex.js';
@@ -35,6 +36,62 @@ function cfg(): Config {
   );
   return loadConfig(file, { quiet: true });
 }
+
+test('ProcessIndex: 스택과 세션이 같은 조회만 공유하고 만료 뒤 다시 읽는다', async () => {
+  const calls: string[][] = [];
+  let now = 10000;
+  const index = new ProcessIndex(async (names) => { calls.push([...names]); return []; }, () => now);
+  const names = ['Arma3_X64.exe', 'arma3server.exe', 'arma3_x64.exe', 'invalid name'];
+  await Promise.all(Array.from({ length: 40 }, (_, i) => index.list(i % 2 ? names : [...names].reverse())));
+  assert.deepEqual(calls, [['arma3_x64.exe', 'arma3server.exe']]);
+  await index.list(['arma3_x64.exe']);
+  await index.list(names);
+  assert.equal(calls.length, 2);
+  now += 3000;
+  await index.list(names);
+  assert.equal(calls.length, 3);
+  await Promise.all([index.list(names, true), index.list(names, true)]);
+  assert.equal(calls.length, 4, '동시에 요청한 두 실행 가드는 한 번 새로 읽는다');
+});
+
+test('ProcessIndex: 강제 조회와 무효화 뒤 늦게 끝난 옛 조회가 다음 결과를 덮지 않는다', async () => {
+  const pending: ((list: ArmaProcessInfo[]) => void)[] = [];
+  const index = new ProcessIndex(() => new Promise((resolve) => pending.push(resolve)));
+  const names = ['arma3_x64.exe'];
+  const first = index.list(names);
+  await Promise.resolve();
+  const joined = index.list(names);
+  const forced = index.list(names, true);
+  await Promise.resolve();
+  assert.equal(pending.length, 2);
+  index.invalidate();
+  const latest = index.list(names);
+  await Promise.resolve();
+  pending[2]!([]);
+  assert.deepEqual(await latest, []);
+  pending[1]!(PROCESSES.slice(0, 1));
+  pending[0]!(PROCESSES);
+  assert.equal((await forced)?.length, 1);
+  assert.equal(await first, await joined);
+  assert.deepEqual(await index.list(names), []);
+});
+
+test('ProcessIndex: 관찰은 일반 조회에만 쓰고 만료, 무효화, 강제 조회를 지킨다', async () => {
+  let now = 10000;
+  const index = new ProcessIndex(async () => [], () => now);
+  const names = ['arma3_x64.exe'];
+  const list = PROCESSES.slice(0, 1);
+  index.observe(names, now, list);
+  assert.equal(await index.list(names), list);
+  assert.deepEqual(await index.list(names, true), []);
+  index.invalidate();
+  index.observe(names, now - 1, list);
+  assert.deepEqual(await index.list(names), []);
+  index.observe(names, ++now, list);
+  assert.equal(await index.list(names), list);
+  now += 1000;
+  assert.deepEqual(await index.list(names), []);
+});
 
 test('profilesArg: 따옴표 모양과 대소문자를 가리지 않는다', () => {
   assert.equal(profilesArg(`"${EXE}" -skipIntro -profiles="C:\\a b\\c" -mod="x"`), 'C:\\a b\\c');

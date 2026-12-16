@@ -78,6 +78,21 @@ function later(procs: AgentProc[]): AgentProc[] {
 
 const R = (c: { l: number; t: number; r: number; b: number }): [number, number, number, number] => [c.l, c.t, c.r, c.b];
 
+test('창이 없거나 타일 대상 밖인 게임도 목록에 포함하고 재사용된 pid 의 명령줄은 넘기지 않는다', () => {
+  const { tiler } = harness(['other']);
+  const game = { ...stackProc(11, 3000, 'a', 1, null), image: 'Arma3_x64.exe' };
+  const server = { ...stackProc(12, 4000, 'b', 1, null), image: 'arma3server.exe', srv: true };
+  const procs = [game, server];
+  tiler.onSnapshot(snap(procs));
+  const next = snap(later(procs));
+  tiler.onSnapshot(next);
+  assert.deepEqual(tiler.windows(), []);
+  assert.deepEqual(tiler.processes(next), procs.map((p) => ({ pid: p.pid, image: p.image, commandLine: p.cmd })));
+  const reused = snap([{ ...next.procs[0]!, start: 5000 }]);
+  tiler.onSnapshot(reused);
+  assert.equal(tiler.processes(reused), null);
+});
+
 test('fitAspect: 들어가는 가장 큰 크기를 비율 그대로 고른다', () => {
   // 1280x696 칸에서 테두리 16x39 를 뺀 1264x657 에는 16:9 가 1168x657 로 들어간다(높이에 걸린다).
   assert.deepEqual(fitAspect(1264, 657), { width: 1168, height: 657 });

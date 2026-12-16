@@ -6,67 +6,56 @@
 export const MAX_FRAME = 1 * 1024 * 1024; // kMaxFrameBytes 미러
 
 export function encode(payloadStr: string): Buffer {
-  const payload = Buffer.from(payloadStr, 'utf8');
-  const header = Buffer.alloc(4);
-  header.writeUInt32LE(payload.length, 0);
-  return Buffer.concat([header, payload]);
+  const length = Buffer.byteLength(payloadStr, 'utf8');
+  const frame = Buffer.allocUnsafe(4 + length);
+  frame.writeUInt32LE(length, 0);
+  frame.write(payloadStr, 4, length, 'utf8');
+  return frame;
 }
 
 /**
- * 상태를 가진 디코더 생성. feed(Buffer) -> payload 문자열 배열.
- * 손상된(과대) 길이 프리픽스면 throw — 호출자가 peer 를 끊어야 함.
+ * 한 덩어리로 온 프레임은 원본 버퍼에서 곧바로 디코딩한다. 나뉜 프레임만
+ * 조립하고, 헤더가 완성되자마자 크기를 검증한다. UTF-8 변환은 본문 전체에 한 번이다.
  */
 export function makeDecoder(): (chunk: Buffer) => string[] {
-  let chunks: Buffer[] = [];
-  let total = 0;
-
-  function push(chunk: Buffer): void {
-    if (!chunk || chunk.length === 0) return;
-    chunks.push(chunk);
-    total += chunk.length;
-  }
-
-  function peek(n: number): Buffer | null {
-    if (chunks.length === 0 || total < n) return null;
-    const first = chunks[0]!;
-    if (first.length >= n) return first.subarray(0, n);
-    const out = Buffer.allocUnsafe(n);
-    let off = 0;
-    for (const c of chunks) {
-      const take = Math.min(c.length, n - off);
-      c.copy(out, off, 0, take);
-      off += take;
-      if (off === n) break;
-    }
-    return out;
-  }
-
-  function take(n: number): Buffer {
-    const out = Buffer.allocUnsafe(n);
-    let off = 0;
-    while (off < n) {
-      const c = chunks[0]!;
-      const want = Math.min(c.length, n - off);
-      c.copy(out, off, 0, want);
-      off += want;
-      if (want === c.length) chunks.shift();
-      else chunks[0] = c.subarray(want);
-    }
-    total -= n;
-    return out;
-  }
+  const header = Buffer.allocUnsafe(4);
+  let headerBytes = 0;
+  let body: Buffer | null = null;
+  let bodyBytes = 0;
 
   return function feed(chunk: Buffer): string[] {
-    push(chunk);
     const out: string[] = [];
-    for (;;) {
-      if (total < 4) break;
-      const header = peek(4)!;
-      const n = header.readUInt32LE(0);
-      if (n > MAX_FRAME) throw new Error('frame too large: ' + n);
-      if (total < 4 + n) break;
-      take(4);
-      out.push(take(n).toString('utf8'));
+    let pos = 0;
+    while (pos < chunk.length) {
+      if (!body) {
+        let length: number;
+        if (headerBytes === 0 && chunk.length - pos >= 4) {
+          length = chunk.readUInt32LE(pos);
+          pos += 4;
+        } else {
+          const n = chunk.copy(header, headerBytes, pos, pos + 4 - headerBytes);
+          headerBytes += n;
+          pos += n;
+          if (headerBytes < 4) break;
+          length = header.readUInt32LE(0);
+          headerBytes = 0;
+        }
+        if (length > MAX_FRAME) throw new Error('frame too large: ' + length);
+        if (chunk.length - pos >= length) {
+          out.push(chunk.toString('utf8', pos, pos + length));
+          pos += length;
+          continue;
+        }
+        body = Buffer.allocUnsafe(length);
+        bodyBytes = 0;
+      }
+      const copied = chunk.copy(body, bodyBytes, pos, pos + body.length - bodyBytes);
+      pos += copied;
+      bodyBytes += copied;
+      if (bodyBytes === body.length) {
+        out.push(body.toString('utf8'));
+        body = null;
+      }
     }
     return out;
   };

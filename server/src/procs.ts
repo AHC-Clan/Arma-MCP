@@ -11,6 +11,7 @@ import { execFile } from 'node:child_process';
 import { promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { invalidateProcessIndex } from './stack/processIndex.js';
 import { CLIENT_IMAGE, SERVER_IMAGE, SERVER_IMAGE_CANDIDATES } from './armaImages.js';
 
 const execFileAsync = promisify(execFile);
@@ -31,6 +32,7 @@ const cache = new Map<string, { running: boolean; at: number }>();
 /** 캐시 무효화 — 프로세스 상태를 우리가 바꿨을 때(kill/launch) 호출. */
 export function invalidateProcCache(): void {
   cache.clear();
+  invalidateProcessIndex();
 }
 
 /** 이미지명으로 실행 여부 조회. force=true 면 캐시 무시(launch 전 검사 등 정확성이 필요한 곳). */
