@@ -16,6 +16,7 @@ import { registerCaptureTool } from './tools/capture.js';
 import { registerTacMapTools } from './tools/tacmap.js';
 import { registerZeusTools } from './tools/zeus.js';
 import { registerEdenTools } from './tools/eden.js';
+import { registerRecompileTool } from './tools/recompile.js';
 import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
@@ -29,6 +30,7 @@ export const SERVER_INSTRUCTIONS =
 /** 이 빌드가 등록할 수 있는 전체 툴 이름 — disableTools 오타 검증용. */
 export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_exec',
+  'arma_recompile',
   'arma_watch',
   'arma_mission_info',
   'arma_status',
@@ -95,6 +97,7 @@ export function buildMcpServer(deps: Deps): McpServer {
   const host = gatedHost(server, disabled);
 
   registerExecTool(host, deps);
+  registerRecompileTool(host, deps);
   registerWatchTool(host, deps);
   registerMissionTool(host, deps);
   registerStatusTool(host, deps);

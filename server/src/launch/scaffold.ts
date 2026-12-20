@@ -19,6 +19,7 @@ import {
   type SafeSpawnMode,
 } from './safeSpawn.js';
 import { sqfNumber } from '../mcp/sqfLiteral.js';
+import { RECOMPILE_COMMENT, RECOMPILE_LINE } from './missionRecompile.js';
 
 export interface ScaffoldOptions {
   world?: string; // terrain 클래스명(폴더 확장자). 기본 'VR'. 어떤 terrain 도 허용.
@@ -175,6 +176,9 @@ debriefing = 0;
 respawn = 2;
 respawnDelay = 3;
 respawnOnStart = -1;
+
+${RECOMPILE_COMMENT}
+${RECOMPILE_LINE}
 
 // 브리핑 화면을 건너뛰어 미션이 바로 시작되도록.
 class Params {};

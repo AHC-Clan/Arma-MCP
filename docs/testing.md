@@ -817,6 +817,28 @@ default 스택 게임을 끄고 켜므로 다른 세션이 default 스택을 쓰
 - 유닛(`B_Soldier_F`)은 모델 상자 바닥이 원점보다 0.1 m 아래라 `ground` 가 `sunk -0.1` 로 나온다. 깊이를 음수로 적는 표기다.
 - 못 본 것: 8(경사면 건물), 15(다른 미션 열기), 20(원점이 치우친 모델).
 
+## 실게임 E2E: 게임을 끄지 않는 함수 재컴파일 (`arma_recompile`)
+
+이름 있는 스택에서 돌린다. 브리지 모드만 싣고 띄우면 빠르다(`modset:"explicit", mods:[]`).
+고친 함수는 저장소 밖에 복사본을 만들어 쓴다. `$PBOPREFIX$` 를 `ahc\addons\arma_mcp` 로 둔 폴더에 `functions\fn_hasAce.sqf` 와 `script_component.hpp` 를 넣는다.
+
+| # | 실행 | 기대 |
+|---|---|---|
+| 1 | `arma_scaffold_mission { launch:false }` 뒤 `arma_launch` | description.ext 에 `allowFunctionsRecompile = 1;` 이 있고 결과의 `functionsRecompile` 이 `on` 이다 |
+| 2 | 복사본 `fn_hasAce.sqf` 를 `[4242, _fnc_scriptName]` 으로 고쳐 `arma_recompile { files:[그 파일] }` | `how:"path"`, `function:"AHC_ArmaMCP_fnc_hasAce"`. `arma_exec` 의 `call AHC_ArmaMCP_fnc_hasAce` 가 `[4242,"AHC_ArmaMCP_fnc_hasAce"]` 다 |
+| 3 | 문법 오류 파일과 정상 파일을 함께 준다 | `ok:false`, `applied:0`. 오류 파일의 `errors` 에 원래 줄 번호가 있고 정상 파일의 함수도 바뀌지 않았다 |
+| 4 | `#include "\z\없는\경로.hpp"` 가 든 파일 | 컴파일 전에 거절하고 게임이 꺼지지 않는다 |
+| 5 | 저장소의 원래 `fn_hasAce.sqf` 로 다시 부른다 | `call AHC_ArmaMCP_fnc_hasAce` 가 원래 값이다. 폴더(`addon\addons\arma_mcp\functions`)를 주면 31개가 모두 `path` 로 바뀌고 브리지가 계속 답한다 |
+| 6 | 같은 미션을 `arma_launch_mp { autoInit:true }` 로 띄워 2 를 다시 한다 | `machines` 에 server 와 클라가 모두 `matched:1` 이다. `mode:"all"` exec 가 두 기계에서 4242 를 돌려준다 |
+| 7 | 줄을 지운 시험 미션을 띄운다 | `functionsRecompile:"added"` 이고 줄이 끝에 들어간다 |
+| 8 | 시험 미션 폴더 밖에 표시 없는 미션을 띄워 2 를 한다 | `functionsRecompile:"not-test-mission"`, description.ext 는 그대로이고 `arma_recompile` 은 `hint` 와 함께 거절한다 |
+
+2026-12-20 Arma 3 2.22 에서 격리 데몬과 이름 있는 스택으로 1~8 을 돌려 모두 기대대로였다.
+SP 는 파일 하나에 0.3~0.9초, 31개 폴더에 15초 걸렸다. 미션이 도는 동안 게임이 복사본을 잠가 `leftover` 가 남았고 다음 실행이 지웠다.
+같은 날 Codex 리뷰를 반영한 뒤 다시 돌렸다. `\ahc\addons\arma_mcp\script_component.hpp` 와 `\a3\ui_f\hpp\defineDIKCodes.inc` 를 include 한 파일은 게임 안 헤더를 따라가 통과했고,
+없는 헤더는 거절했다. 남은 복사본에 표시 파일이 남았고 `arma_launch { killRunning:true }` 가 지웠다. MP 확인은 `expectN` 으로 끝났다.
+게임은 미션이 도는 동안 `description.ext` 도 지우지 못하게 잡는다. 그래서 도는 미션과 같은 이름으로 다시 스캐폴드하면 실패한다(이번 변경 전부터 그렇다).
+
 ## 알려진 한계
 
 - `<nil>` 은 정상 nil 과 엔진이 삼킨 soft error 를 인밴드로 구분할 수 없다 — RPT 가 유일한 진실(`rptErrors` 자동 첨부로 대응).

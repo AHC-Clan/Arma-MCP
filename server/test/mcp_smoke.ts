@@ -12,7 +12,7 @@
 
 import { spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -96,6 +96,7 @@ async function main(): Promise<void> {
   check(names.includes('arma_exec'), 'arma_exec 등록됨');
   check(names.includes('arma_mission_info'), 'arma_mission_info 등록됨');
   check(names.includes('arma_scaffold_mission'), 'arma_scaffold_mission 등록됨');
+  check(names.includes('arma_recompile'), 'arma_recompile 등록됨');
   check(names.includes('arma_launch_mp'), 'arma_launch_mp 등록됨');
   check(names.includes('arma_launch_server'), 'arma_launch_server 등록됨');
   check(names.includes('arma_capture'), 'arma_capture 등록됨');
@@ -107,7 +108,7 @@ async function main(): Promise<void> {
   check(names.includes('arma_zeus_find'), 'arma_zeus_find 등록됨');
   check(names.includes('arma_zeus_module'), 'arma_zeus_module 등록됨');
   check(names.includes('arma_eden_find'), 'arma_eden_find 등록됨');
-  check(names.length === 28, `툴 28개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
+  check(names.length === 29, `툴 29개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
 
   // 플레이어 눈에 보이는 툴은 전부 "요청받았을 때만" 규칙을 달고 나가야 한다.
   const BROADCAST_TOOLS = [
@@ -317,6 +318,11 @@ async function main(): Promise<void> {
     `scaffold missionPath (실제 ${scaf.missionPath})`,
   );
   check(Array.isArray(scaf.files) && scaf.files.length === 3, 'scaffold files 3개');
+  check(
+    typeof scaf.missionPath === 'string' &&
+      /^allowFunctionsRecompile = 1;$/m.test(readFileSync(path.join(scaf.missionPath, 'description.ext'), 'utf8')),
+    'scaffold description.ext 에 allowFunctionsRecompile = 1',
+  );
 
   // dryRun 런치: 스캐폴드 → -autotest cfg 가 스캐폴드된 미션을 가리키는지.
   const scafDry = await callJson(client, 'arma_scaffold_mission', {

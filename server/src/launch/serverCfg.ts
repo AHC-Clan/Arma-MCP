@@ -19,6 +19,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { splitBattlEyeLines } from './battlEye.js';
 import { autoSlotCfgLines, type AutoSlotEntry } from './autoSlot.js';
+import { RECOMPILE_STAGE_DIR } from './missionRecompile.js';
 
 export interface ServerCfgOptions {
   hostname: string;
@@ -137,7 +138,16 @@ export function deployMissionToMpMissions(
     `.${template}.arma-mcp-tmp-${process.pid}-${Date.now()}-${nextDeployId++}`,
   );
   try {
-    cpSync(source, staging, { recursive: true, force: true });
+    // arma_recompile 이 남긴 복사본은 싣지 않는다. 다른 게임이 잠가 못 지운 채 남았을 수 있다.
+    const stage = path.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
+    cpSync(source, staging, {
+      recursive: true,
+      force: true,
+      filter: (src) => {
+        const s = path.resolve(src).toLowerCase();
+        return s !== stage && !s.startsWith(stage + path.sep);
+      },
+    });
     if (existsSync(dest)) rmSync(dest, { recursive: true, force: true });
     renameSync(staging, dest);
     return { ok: true, template, deployedPath: dest, method: 'copy' };

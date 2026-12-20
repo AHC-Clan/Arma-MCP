@@ -400,6 +400,18 @@ arma-mcp kill --unlock D:/Mods/@my_mod && ./build.sh && arma-mcp play dev --setu
 - 이 줄은 종료 대기, 빌드, 부팅, 준비 마커까지 2분을 넘기기 쉽다. 셸 도구에 시간 한도가 있으면 백그라운드 실행으로 돌리고, 끝난 뒤 출력과 종료 코드를 읽는다.
 - 시간 상한이 꼭 필요하면 `play --deadline` 을 준다.
 
+### 재빌드 없이 함수만 바꾸기
+
+CfgFunctions 함수의 SQF 만 고쳤으면 게임을 끄지 않고 바꿔 끼운다. 미션은 `allowFunctionsRecompile = 1` 로 떠 있어야 한다.
+데몬이 띄우는 시험 미션은 늘 그렇다([`arma_recompile`](tools.md#arma_recompile-게임을-끄지-않고-함수-바꿔-끼우기)).
+
+```sh
+arma-mcp call arma_recompile --stack a 'files=["E:/src/my_addon/addons/main/functions/fn_doThing.sqf"]' && arma-mcp exec --stack a "[] call TAG_fnc_doThing" --raw
+```
+
+- 하나라도 컴파일 오류가 나면 아무 함수도 바꾸지 않고 종료 코드 1 로 끝난다. 오류 줄은 결과 JSON 의 `functions[].errors` 에 있다.
+- config.cpp, 문자열표, CBA `PREP` 함수는 이 방법으로 못 바꾼다. 위의 재빌드 한 줄을 쓴다.
+
 ### 다른 스택이 도는 동안 시험하기
 
 다른 에이전트가 default 스택의 게임을 쓰고 있으면 자기 스택 이름으로 띄운다. 공유 기본 모드는 다시 빌드하지 않고

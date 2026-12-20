@@ -27,9 +27,10 @@ test('MCP 공통 지침은 짧고 라이브 런타임 작업을 올바르게 라
   assert.match(SERVER_INSTRUCTIONS, /never for reports/);
 });
 
-test('MCP 도구 카탈로그는 28개 공개 도구를 그대로 유지한다', () => {
+test('MCP 도구 카탈로그는 29개 공개 도구를 그대로 유지한다', () => {
   assert.deepEqual(ALL_TOOL_NAMES, [
     'arma_exec',
+    'arma_recompile',
     'arma_watch',
     'arma_mission_info',
     'arma_status',

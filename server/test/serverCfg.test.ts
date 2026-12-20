@@ -146,3 +146,16 @@ test('deployMissionToMpMissions: mpMissionsDir 미지정이면 명시 에러', (
   assert.equal(r.ok, false);
   assert.match(r.error!, /mpMissionsDir/);
 });
+
+test('deployMissionToMpMissions: arma_recompile 복사본 폴더는 싣지 않는다', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'arma-mcp-deploy-stage-'));
+  const src = path.join(base, 'src', 'm.VR');
+  mkdirSync(path.join(src, 'arma_mcp_recompile', 'abc'), { recursive: true });
+  writeFileSync(path.join(src, 'mission.sqm'), 'sqm', 'utf8');
+  writeFileSync(path.join(src, 'arma_mcp_recompile', 'abc', 'fn_x.sqf'), '1', 'utf8');
+  const mp = path.join(base, 'MPMissions');
+  const r = deployMissionToMpMissions(src, mp);
+  assert.equal(r.ok, true);
+  assert.equal(existsSync(path.join(mp, 'm.VR', 'mission.sqm')), true);
+  assert.equal(existsSync(path.join(mp, 'm.VR', 'arma_mcp_recompile')), false);
+});

@@ -85,6 +85,11 @@ import {
 } from '../tiler/tilerService.js';
 import { TILE_SLOTS, stackAllowed } from '../tiler/windowTiler.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
+import {
+  clearRecompileStage,
+  ensureTestMissionRecompile,
+  type FunctionsRecompileState,
+} from './missionRecompile.js';
 
 // 데디 서버 부팅 완료 줄. waitForPattern 이 대소문자 무시 정규식으로 컴파일한다.
 // Steam 서버 초기화 줄이다. "Host identity created" 는 서버 콘솔에만 찍혀 RPT 에 없다.
@@ -272,6 +277,8 @@ export interface MpLaunchResult {
   warning?: string;
   /** 테스트 애드온. dryRun 은 계획, 실제 실행은 만든 결과다. */
   testMods?: StageResult;
+  /** 미션의 allowFunctionsRecompile. 시험 미션이면 배치 전에 넣는다. dryRun 에는 없다. */
+  functionsRecompile?: FunctionsRecompileState;
 }
 
 export interface MpLauncherBridgeDeps {
@@ -750,6 +757,12 @@ export class MpLauncher {
       base.testMods = staged;
       if (!staged.ok) return { ...base, ok: false, error: staged.error };
     }
+
+    // 시험 미션은 함수를 다시 컴파일할 수 있게 띄운다(arma_recompile). 배치 전에 넣어야 사본에도 들어간다.
+    const recompile = ensureTestMissionRecompile(this.cfg, missionPath);
+    base.functionsRecompile = recompile.state;
+    clearRecompileStage(missionPath);
+    if (recompile.error) base.warning = base.warning ? `${base.warning} / ${recompile.error}` : recompile.error;
 
     // 미션 배치 + server.cfg + profiles 디렉토리.
     const deploy = deployMissionToMpMissions(missionPath, mpMissionsDir, template);

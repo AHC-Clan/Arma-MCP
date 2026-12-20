@@ -212,6 +212,67 @@ arma_exec { "code": "missionNamespace setVariable [\"g\", createGroup west]; tru
             "verify": "count units (missionNamespace getVariable \"g\")" }
 ```
 
+## arma_recompile: 게임을 끄지 않고 함수 바꿔 끼우기
+
+고친 SQF 함수 파일을 실행 중인 미션에 다시 컴파일해 넣는다. PBO 를 다시 빌드하거나 게임을 다시 켜지 않는다.
+
+```
+{ stack?, files: string[], functions?: string[], timeoutMs?(5000) }
+```
+- **files**: 이 PC 의 `.sqf` 절대 경로. 폴더를 주면 바로 아래의 `fn_*.sqf` 를 모두 쓴다.
+- **functions**: `files` 와 같은 순서의 함수 이름. 경로로 찾지 못하는 함수나 미션에 없던 새 함수에 준다. 주면 `files` 에 폴더를 넣지 않는다.
+- **timeoutMs**: 게임 안 실행 한 번의 결과 대기. 파일마다 한 번 돈다. 이 PC 에서 파일 하나는 0.3~0.9초, 31개 폴더는 15초 걸렸다.
+- 출력: `{ ok, error?, hint?, warning?, mission:{path, multiplayer}, functions:[{file, function, how, status, created?, candidates?, errors?}], applied, appliedUnknown?, machines?, leftover?, durationMs }`
+
+미션이 description.ext 에 `allowFunctionsRecompile = 1;` 을 두고 시작해야 한다.
+이 줄이 있으면 함수 라이브러리가 CfgFunctions 함수(애드온 함수 포함)를 미션 안에서 final 이 아닌 복사본으로 둔다.
+값은 미션을 불러올 때 읽힌다. 데몬이 띄우는 시험 미션은 이 줄을 늘 갖는다([시험 미션의 함수 재컴파일](#시험-미션의-함수-재컴파일)).
+꺼진 미션에 부르면 아무것도 바꾸지 않고 `hint` 로 미션을 다시 띄우라고 알린다. SP 시험 미션이면 그때 description.ext 에 줄을 넣어 둔다.
+
+함수 이름은 이렇게 찾는다(`how`).
+
+- `given`: `functions` 로 준 이름이다.
+- `path`: 파일에서 위로 올라가며 `$PBOPREFIX$` 를 읽는다. 없으면 HEMTT `.hemtt/project.toml` 의 `mainprefix` 와 `prefix` 로 `\<mainprefix>\<prefix>\addons\...` 를 만든다. CfgFunctions 파일 경로가 이 게임 안 경로와 같은 함수다.
+- `suffix`: 접두어를 모르면 경로 끝 조각이 가장 많이 같은 함수다. 같은 수의 후보가 둘 이상이면 `ambiguous` 와 `candidates` 를 준다.
+
+순서는 이렇다.
+
+1. 고친 파일과 그 파일이 상대 경로로 `#include` 하는 헤더를 같은 배치로 미션 폴더의 `arma_mcp_recompile\<id>\` 에 복사한다.
+   게임은 디스크의 아무 경로나 읽지 못한다. 미션 폴더에 새로 넣은 파일은 미션이 도는 중에도 읽는다.
+   SP 는 그 미션 폴더, MP 는 데디 서버가 읽는 MPMissions 사본이다.
+2. `\` 로 시작하는 include 는 로드된 PBO 에서 읽는다. 게임에서 그 헤더가 다시 include 하는 것까지 따라가 하나라도 없으면 복사 전에 거절한다.
+   디스크에 없는 상대 include 와 따옴표나 꺾쇠로 감싸지 않은 include(매크로 경로 등)도 거절한다. 없는 include 를 게임이 읽으면 게임이 꺼진다(0xDEAD).
+   복사본은 include 를 검사할 때 읽은 그 바이트다.
+3. 파일마다 서버(SP 는 그 게임)에서 함수 라이브러리와 같은 머리말(`_fnc_scriptName`)을 달아 `compileScript` 한다.
+   문법 오류는 반환값에 드러나지 않고 RPT 에만 찍힌다. 이 실행의 결과 감사 줄까지 RPT 를 읽은 뒤, 복사본 경로가 든 오류 줄을 원래 파일과 줄 번호로 되돌려 `errors` 에 싣는다.
+   결과 줄을 못 찾으면(`-noLogs`, 늦게 써진 RPT) 오류를 확인하지 못한 것이라 `unchecked` 로 바꾸지 않는다.
+4. 하나라도 실패하면 아무 함수도 바꾸지 않는다(`applied: 0`). 함수끼리 서로 부르면 일부만 바뀐 상태가 더 헷갈리기 때문이다.
+   두 파일이 같은 함수를 바꾸려 해도 `duplicate` 로 거절한다. 실패하면 게임 안 임시 변수를 비운다. 호출이 취소돼도 비운다.
+5. 모두 통과하면 임시 코드가 그대로인지 본 뒤 함수 변수를 public 으로 바꾼다. 미션이 다시 시작돼 임시 코드가 사라졌으면 아무것도 쓰지 않는다.
+   바꾼 답을 놓치면 서버의 함수 해시로 다시 센다. 그래도 모르면 `appliedUnknown:true` 다.
+   MP 클라는 받아 둔 미션 사본만 읽어 새 파일을 못 읽는다. 그래서 서버가 컴파일한 코드를 보내고, `machines` 에 기계마다 같은 코드가 된 함수 수를 싣는다.
+   모자란 기계가 있거나 확인이 시간 초과면 `ok:false` 다. 기대 기계 수를 몰라 답한 기계만 봤으면 `warning` 에 적는다. 확인은 그때 미션에 있던 기계만 본다.
+6. 미션이 도는 동안 게임은 읽은 파일을 잠가 복사본을 지우지 못한다. 그 폴더는 `leftover` 에 남고,
+   다음 실행(`arma_play`, `arma_launch*`)이 게임을 띄우기 전에 지운다. 같은 경로를 다시 쓰지 못해 호출마다 새 `<id>` 를 쓴다.
+   데몬은 표시 파일(`.arma-mcp-stage`)이 있는 폴더만 지운다. MP 배치는 이 폴더를 싣지 않는다.
+   보냈는데 끝난 것을 확인하지 못한 컴파일이 있으면 게임이 나중에 그 파일을 읽을 수 있어 복사본을 남긴다.
+
+`status`: `ok` | `compile-error` | `unchecked` | `not-found` | `ambiguous` | `duplicate` | `final` | `no-file` | `skipped`(앞 파일이 실패해 보지 않았다).
+
+바꾸지 못하는 것이 있다.
+
+- config.cpp, 문자열표, 그림, 소리. PBO 를 다시 빌드하고 게임을 다시 띄운다.
+- CBA `PREP` 처럼 `compileFinal` 로 넣은 함수(`final`). CBA_fnc_compileFunction 은 미션 안에도 final 로 넣는다.
+- `preInit`, `postInit` 은 다시 돌지 않는다. 다시 돌릴 일이 있으면 `arma_exec` 로 부른다.
+- uiNamespace 의 함수를 부르는 코드(메인 화면 UI 등)는 옛 함수를 계속 쓴다.
+
+```
+arma_recompile { "stack": "a", "files": ["E:\\src\\my_addon\\addons\\main\\functions\\fn_doThing.sqf"] }
+arma_recompile { "stack": "a", "files": ["E:\\src\\my_addon\\addons\\main\\functions"] }    # 폴더의 fn_*.sqf 모두
+arma_recompile { "stack": "a", "files": ["E:\\tmp\\fn_new.sqf"], "functions": ["TAG_fnc_new"] }  # 새 함수
+arma_exec { "stack": "a", "code": "[] call TAG_fnc_doThing" }
+```
+
 ## arma_watch — 인게임 조건 대기
 
 조건이 참이 될 때까지 **게임 안에서** 폴링하고 충족 즉시(또는 타임아웃/정지에) 한 번만 반환한다.
@@ -682,6 +743,30 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
 프레임을 약 20 FPS 로 늦춘다. `-noPause` 는 창 모드 인게임(클라 상태 10)에서 이것을 풀고 60 FPS 로 묶는다.
 로비와 브리핑의 배경 창은 `-noPause` 가 있어도 20 FPS 다. `-noPauseAudio` 는 넣지 않으니 필요하면 `arma.baseArgs` 에 둔다.
 
+### 시험 미션의 함수 재컴파일
+
+`arma_launch`, `arma_launch_mp`, `arma_launch_server`, `arma_play` 는 미션을 띄우기 전에 description.ext 에
+`allowFunctionsRecompile = 1;` 이 있는지 본다. 데몬의 시험 미션이면 없을 때 끝에 넣는다. description.ext 가 없으면 만든다.
+그래서 [`arma_recompile`](#arma_recompile-게임을-끄지-않고-함수-바꿔-끼우기) 로 게임을 다시 켜지 않고 함수를 바꿔 끼울 수 있다.
+MP 는 MPMissions 로 배치하기 전에 넣는다.
+
+시험 미션은 데몬의 미션 폴더(`~/.arma-mcp/missions`, `stacks.root\<스택>\missions`) 아래 미션과,
+스캐폴드가 쓴 `author = "arma-mcp";` 표시가 description.ext 나 mission.sqm 에 있는 미션이다. 정션은 풀어 실제 자리로 보고,
+`<스택>` 은 스택 이름 규칙(영소문자, 숫자, `_`)에 맞는 폴더만 친다. 주석 속 표시는 치지 않는다.
+미션 안에서 include 한 파일(여러 단)이 값을 정했으면 그 값을 따른다.
+사람이 만든 미션은 고치지 않는다. 그대로 서버에 올라가면 누구나 함수를 덮어쓸 수 있기 때문이다.
+미션이 값을 0 으로 정해 두었으면 그대로 둔다.
+
+결과의 `functionsRecompile` 은 이 중 하나다. `dryRun` 은 파일을 고치지 않아 이 값이 없다.
+
+- `on`: 이미 켜져 있다.
+- `added`: 이번에 넣었다.
+- `off`: 미션이 0 으로 정해 두었다.
+- `not-test-mission`: 꺼져 있고 시험 미션이 아니라 고치지 않았다.
+- `error`: 넣으려다 쓰지 못했다. 이유는 `warning` 에 있다.
+
+같은 때에 앞선 `arma_recompile` 이 미션 폴더에 남긴 복사본(`arma_mcp_recompile` 아래 표시 파일이 있는 폴더)을 지운다.
+
 ### arma_launch
 ```
 { stack?, mission?, modset?('rpt'|'explicit'|'none'), mods?, testMods?, worldEmpty?, killRunning?, extraArgs?, dryRun?, waitForNewRptMs? }
@@ -690,7 +775,7 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
   어느 스택이든 `%LOCALAPPDATA%\Arma 3`(사람이 띄운 게임)와 `stacks.root\default\client1`(데몬이 띄운 default 게임) 중 가장 새 RPT 를 읽는다.
 - `modSwaps`(워크샵→로컬)와 `selfModPath`(@arma_mcp) 자동 적용 — MCP 애드온이 항상 로드.
 - `mission` 지정 시 `-autotest` cfg 로 자동 로드.
-- 출력: `{ ok, launched, pid, modSource, modCount, mods, argString, prevNewestRpt, newRpt?, warning?, warnings?, gameDialogs? }`
+- 출력: `{ ok, launched, pid, modSource, modCount, mods, argString, prevNewestRpt, newRpt?, warning?, warnings?, gameDialogs?, functionsRecompile? }`
 - `gameDialogs` 와 `warnings` 는 이 호출 동안 게임에 Windows 메시지 창이 떴을 때만 있다(`arma_status` 의 `gameDialogs` 와 같은 항목).
   결과는 새 RPT 가 생기면 나가므로 그 뒤 시작 화면에서 뜬 창은 `arma_status` 에서 본다.
 - `dryRun:true` 로 실행 없이 최종 인자 확인 권장(첫 사용 시).
@@ -993,6 +1078,7 @@ arma_play { "profile": "wc", "dryRun": true }                            # 합�
 - **initSqf**: 미션 init.sqf 내용(엔진이 preprocess 하므로 주석 OK). "특정 미션" 은 여기에 셋업 SQF 를 넣어 만든다.
 - **launch=true**: 생성 후 `arma_launch` 로 바로 로드(`-autotest`). `dryRun` 으로 인자만 확인 가능.
 - 생성 미션에는 playable 슬롯과 `respawn=2`가 포함되어 플레이어 0명인 전용 서버에서도 미션이 유지된다.
+- 생성 미션 description.ext 에는 `allowFunctionsRecompile = 1;` 이 있다. 게임을 다시 켜지 않고 `arma_recompile` 로 함수를 바꿔 끼울 수 있다.
 - 출력: `{ ok, missionPath, world, name, files, safeSpawn,
   position:{requested,sqm}, warnings, launch?: <arma_launch 결과> }`
 

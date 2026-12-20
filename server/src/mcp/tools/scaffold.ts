@@ -19,7 +19,8 @@ export function registerScaffoldTool(server: ToolHost, shared: Deps): void {
         '최소 테스트 미션(빈 씬 또는 initSqf 로 셋업된 씬)을 즉석에서 생성하고, 기본으로 바로 실행한다. ' +
         '월드는 폴더 확장자로 결정되며 자유롭게 지정(예: VR, Altis, Stratis, Malden, Tanoa, Enoch(Livonia), 모드 맵). ' +
         'VR 은 편의 기본값일 뿐 강제가 아니다. launch=true(기본)면 스캐폴드 후 arma_launch 로 로드해 결과를 첨부한다. ' +
-        'position 은 SQF getPos 순서 [동, 북, 높이] 이고, safeSpawn 이 미션 시작 시 바다와 공중 스폰을 보정한다.',
+        'position 은 SQF getPos 순서 [동, 북, 높이] 이고, safeSpawn 이 미션 시작 시 바다와 공중 스폰을 보정한다. ' +
+        '생성 미션은 allowFunctionsRecompile = 1 이라 arma_recompile 로 게임을 끄지 않고 함수를 바꿔 끼울 수 있다.',
       inputSchema: {
         stack: STACK_INPUT,
         world: z

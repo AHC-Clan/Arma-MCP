@@ -44,6 +44,11 @@ import { spawnDetached } from './spawn.js';
 import { noteLaunchedClient, plannedTileSizes } from '../tiler/tilerService.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
 import { combineAbortSignals } from '../mcp/abort.js';
+import {
+  clearRecompileStage,
+  ensureTestMissionRecompile,
+  type FunctionsRecompileState,
+} from './missionRecompile.js';
 
 export interface LaunchOptions {
   mission?: string;
@@ -75,6 +80,8 @@ export interface LaunchResult {
   warning?: string;
   /** 테스트 애드온. dryRun 은 계획, 실제 실행은 만든 결과다. */
   testMods?: StageResult;
+  /** 미션의 allowFunctionsRecompile. 시험 미션이면 실행 전에 넣는다. dryRun 에는 없다. */
+  functionsRecompile?: FunctionsRecompileState;
 }
 
 /** 실행 가드가 쓰는 프로세스 함수. 스택 런타임은 그 스택 프로세스만 보는 판을 넣는다. */
@@ -163,8 +170,9 @@ export class Launcher {
     if (opts.extraArgs) baseFlags.push(...opts.extraArgs);
 
     let autotestCfg: { path: string; text: string } | null = null;
+    let missionPath: string | null = null;
     if (opts.mission) {
-      const missionPath = this.resolveMissionPath(opts.mission);
+      missionPath = this.resolveMissionPath(opts.mission);
       if (!missionPath) {
         return this.fail(`mission not found: ${opts.mission}`, modSource, mods, '');
       }
@@ -256,6 +264,14 @@ export class Launcher {
         name: ctx.clientName(1),
         aspect: clientWindowSize(this.cfg),
       });
+    }
+
+    if (missionPath) {
+      // 시험 미션은 함수를 다시 컴파일할 수 있게 띄운다(arma_recompile).
+      const recompile = ensureTestMissionRecompile(this.cfg, missionPath);
+      base.functionsRecompile = recompile.state;
+      clearRecompileStage(missionPath);
+      if (recompile.error) base.warning = base.warning ? `${base.warning} / ${recompile.error}` : recompile.error;
     }
 
     if (autotestCfg) {

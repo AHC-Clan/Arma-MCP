@@ -39,6 +39,8 @@ test('mission.sqm carries sourceName, player type, position', () => {
   assert.match(description, /respawn = 2;/);
   assert.match(description, /respawnDelay = 3;/);
   assert.match(description, /respawnOnStart = -1;/);
+  // 게임을 다시 켜지 않고 함수를 바꿔 끼울 수 있게 한다(arma_recompile).
+  assert.match(description, /^allowFunctionsRecompile = 1;$/m);
 });
 
 test('world is arbitrary (folder extension), VR is only a default', () => {
