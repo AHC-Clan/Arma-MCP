@@ -28870,15 +28870,15 @@ var ConfigSchema = external_exports.object({
   }),
   // 게임 창 4분할. 데몬이 띄운 클라 창이 둘 이상이면 주 모니터 작업 영역을 네 칸으로 나눠 놓는다.
   // 하나뿐이면 손대지 않는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
-  // focusGuard 는 같은 대상 중 앞에 없는 창 모드 게임에 비활성 알림을 보내 사람이 다른 창에 치는 키를 쓰지 않게 한다.
+  // 비활성 알림을 처리하던 게임이 SendInput 에서 멈춘 사례가 있어 focusGuard 는 직접 켤 때만 쓴다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
   // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: external_exports.object({
     enabled: external_exports.boolean().default(true),
     stacks: external_exports.array(external_exports.string().min(1)).default([]),
-    focusGuard: external_exports.boolean().default(true),
+    focusGuard: external_exports.boolean().default(false),
     dismissDialogs: external_exports.boolean().default(true)
-  }).default({ enabled: true, stacks: [], focusGuard: true, dismissDialogs: true }),
+  }).default({ enabled: true, stacks: [], focusGuard: false, dismissDialogs: true }),
   exec: external_exports.object({
     defaultTimeoutMs: external_exports.number().int().positive().default(5e3),
     maxCodeBytes: external_exports.number().int().positive().default(131072)
@@ -42534,7 +42534,7 @@ import { access, readdir as readdir3 } from "node:fs/promises";
 import path20 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.21";
+var ARMA_MCP_VERSION = "0.5.22";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -43610,16 +43610,17 @@ static class TilerAgent {
     IntPtr fg0;
     uint fgPid = ForegroundPid(out fg0);
     if (owner == 0 || (int)owner != pid) why = "owner";
-    else if ((int)fgPid == pid) why = "foreground";
+    else if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
     else if (ButtonDown()) why = "button";
     else {
       HoldScreenSaver(fg0);
       IntPtr res;
       // 앞 창을 본 바로 뒤에 보낸다. 그 사이에 다른 일을 넣지 않는다.
-      if ((int)ForegroundPid(out fg0) == pid) why = "foreground";
+      fgPid = ForegroundPid(out fg0);
+      if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
       else {
         ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, FocusTimeoutMs, out res) != IntPtr.Zero;
-        // 게임이 아직 꺼내지 않은 알림은 취소되고, 처리하던 알림은 끝까지 간다. 다음 관찰이 다시 보낸다.
+        // 시간이 지나도 게임이 알림을 처리 중일 수 있다. 데몬이 결과를 보고 추가 전송을 멈춘다.
         if (!ok) { int err = Marshal.GetLastWin32Error(); why = err == 1460 ? "timeout" : "send " + err; }
       }
     }
@@ -44705,44 +44706,54 @@ var DialogGuard = class {
 };
 
 // src/tiler/focusGuard.ts
-var FOCUS_REASSERT_MS = 1e3;
+var FOCUS_SETTLE_MS = 1e3;
+var FOCUS_TIMEOUT_MS = 100;
 var GAME_CLASS2 = "Arma 3";
 var FocusGuard = class {
   constructor(opts) {
     this.opts = opts;
-    this.now = opts.now ?? Date.now;
-    this.log = opts.log ?? (() => {
-    });
   }
   opts;
   state = /* @__PURE__ */ new Map();
-  now;
-  log;
+  // 시간 초과 뒤에도 게임이 SendInput 안에 있을 수 있다. 다른 게임에도 알리지 않는다.
+  pending = null;
   onSnapshot(snap, targets) {
     const live = new Set(targets.map((t) => t.key));
     for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
-    if (typeof snap.fgPid !== "number") return;
-    const now = this.now();
+    if (this.pending && !live.has(this.pending.key)) this.pending = null;
+    const now = (this.opts.now ?? Date.now)();
     for (const t of targets) {
       const w = t.win;
-      if (!w || w.cls !== GAME_CLASS2 || !w.cap || w.min) continue;
-      let s = this.state.get(t.key);
-      if (!s) {
-        s = { wasFg: false, lastDeact: 0 };
-        this.state.set(t.key, s);
-      }
       if (snap.fgPid === t.pid) {
-        s.wasFg = true;
+        this.state.delete(t.key);
         continue;
       }
-      if (snap.btn) continue;
-      const first = s.lastDeact === 0;
-      if (!first && !s.wasFg && now - s.lastDeact < FOCUS_REASSERT_MS) continue;
-      if (first) this.log(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC: ${t.label} \uAC00 \uC55E\uC5D0 \uC5C6\uC5B4 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uBCF4\uB0C4(\uADF8 \uB4A4\uB85C ${FOCUS_REASSERT_MS / 1e3}\uCD08\uB9C8\uB2E4)`);
+      let s = this.state.get(t.key);
+      if (!w || w.cls !== GAME_CLASS2 || !w.cap || w.min || w.mv || !snap.fgPid || snap.btn || w.rsp === void 0 || w.rsp < 0 || w.rsp >= FOCUS_TIMEOUT_MS) {
+        if (s) s.readySince = null;
+        continue;
+      }
+      if (!s || s.hwnd !== w.h) {
+        s = { hwnd: w.h, readySince: now, sent: false };
+        this.state.set(t.key, s);
+      }
+      s.readySince ??= now;
+      if (s.sent || this.pending || now - s.readySince < FOCUS_SETTLE_MS) continue;
+      s.sent = true;
+      this.pending = { key: t.key, hwnd: w.h, label: t.label };
+      this.opts.log?.(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC\uAC00 \uB4A4\uC5D0 \uC788\uB294 ${t.label} \uCC3D\uC5D0 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uC694\uCCAD\uD568`);
       this.opts.send({ hwnd: w.h, pid: t.pid });
-      s.lastDeact = now;
-      s.wasFg = false;
     }
+  }
+  onResult(hwnd, ok, why) {
+    const p = this.pending;
+    if (!p || p.hwnd !== hwnd) return;
+    if (!ok && why !== "foreground" && why !== "button" && why !== "owner") {
+      this.opts.warn?.(`${p.label} \uCC3D\uC774 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uB9C8\uCCE4\uB294\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC74C(${String(why)}). \uC774 \uAC8C\uC784\uC774 \uC885\uB8CC\uB420 \uB54C\uAE4C\uC9C0 \uD3EC\uCEE4\uC2A4 \uAC00\uB4DC\uB97C \uBA48\uCDA4`);
+      return;
+    }
+    this.pending = null;
+    if (!ok) this.state.delete(p.key);
   }
 };
 
@@ -44829,7 +44840,6 @@ var SAVE_DEBOUNCE_MS = 1e3;
 var RESTART_DELAY_MS = 5e3;
 var RESTART_LIMIT = 5;
 var RESTART_WINDOW_MS = 10 * 6e4;
-var FOCUS_WARN_INTERVAL_MS = 6e4;
 var current = null;
 function noteLaunchedServer(c) {
   if (c.pid === void 0) return;
@@ -44925,7 +44935,11 @@ var WindowTilerService = class {
       onChange: () => this.scheduleSave()
     });
     this.tiler.importState(this.load());
-    this.guard = opts.focusGuard === false ? null : new FocusGuard({ send: (cmd) => this.sendFocus(cmd), log: (msg) => log.info(`[tiler] ${msg}`) });
+    this.guard = opts.focusGuard === true ? new FocusGuard({
+      send: (cmd) => this.sendFocus(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`)
+    }) : null;
     this.dialogGuard = new DialogGuard({
       dismiss: opts.dismissDialogs !== false,
       send: (cmd) => this.sendDismiss(cmd),
@@ -44947,7 +44961,6 @@ var WindowTilerService = class {
   restarts = [];
   restartTimer = null;
   saveTimer = null;
-  focusWarnings = /* @__PURE__ */ new Map();
   start() {
     current = this;
     void this.launch();
@@ -45049,13 +45062,10 @@ var WindowTilerService = class {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        for (const h of this.focusWarnings.keys()) {
-          if (!targets.some((t) => t.win?.h === h)) this.focusWarnings.delete(h);
-        }
         this.guard?.onSnapshot(snap, targets);
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
-      } else if (msg.t === "focus") this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      } else if (msg.t === "focus") this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "size") this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "dismiss") this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "moved") this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
@@ -45063,27 +45073,6 @@ var WindowTilerService = class {
     } catch (e) {
       log.warn(`[tiler] \uAD00\uCC30 \uCC98\uB9AC \uC2E4\uD328: ${e.message}`);
     }
-  }
-  /**
-   * 헬퍼가 알리지 않았거나 처리를 못 본 까닭 중 앞 창이 바뀌었거나, 단추가 눌렸거나, 게임이 바빠 늦게 처리하는 것은
-   * 다음 관찰이 다시 판단한다. 그 밖만 남긴다.
-   */
-  onFocusResult(h, ok, why) {
-    if (ok) {
-      this.focusWarnings.delete(h);
-      return;
-    }
-    if (why === "foreground" || why === "button" || why === "timeout" || why === "queued") return;
-    const prev = this.focusWarnings.get(h);
-    const reason = String(why);
-    const now = Date.now();
-    if (prev?.why === reason && now - prev.at < FOCUS_WARN_INTERVAL_MS) {
-      prev.repeats++;
-      return;
-    }
-    const repeats = prev?.why === reason && prev.repeats ? ` (\uAC19\uC740 \uC624\uB958 ${prev.repeats}\uAC74 \uC0DD\uB7B5)` : "";
-    this.focusWarnings.set(h, { why: reason, at: now, repeats: 0 });
-    log.warn(`[tiler] \uD3EC\uCEE4\uC2A4 \uAC00\uB4DC \uBE44\uD65C\uC131 \uC54C\uB9BC \uC2E4\uD328: \uCC3D ${h} (${reason})${repeats}`);
   }
   sendFocus(cmd) {
     const stdin = this.agent?.stdin;

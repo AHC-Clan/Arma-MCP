@@ -324,16 +324,17 @@ static class TilerAgent {
     IntPtr fg0;
     uint fgPid = ForegroundPid(out fg0);
     if (owner == 0 || (int)owner != pid) why = "owner";
-    else if ((int)fgPid == pid) why = "foreground";
+    else if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
     else if (ButtonDown()) why = "button";
     else {
       HoldScreenSaver(fg0);
       IntPtr res;
       // 앞 창을 본 바로 뒤에 보낸다. 그 사이에 다른 일을 넣지 않는다.
-      if ((int)ForegroundPid(out fg0) == pid) why = "foreground";
+      fgPid = ForegroundPid(out fg0);
+      if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
       else {
         ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, FocusTimeoutMs, out res) != IntPtr.Zero;
-        // 게임이 아직 꺼내지 않은 알림은 취소되고, 처리하던 알림은 끝까지 간다. 다음 관찰이 다시 보낸다.
+        // 시간이 지나도 게임이 알림을 처리 중일 수 있다. 데몬이 결과를 보고 추가 전송을 멈춘다.
         if (!ok) { int err = Marshal.GetLastWin32Error(); why = err == 1460 ? "timeout" : "send " + err; }
       }
     }

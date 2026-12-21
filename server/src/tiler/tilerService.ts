@@ -22,7 +22,6 @@ const SAVE_DEBOUNCE_MS = 1000;
 const RESTART_DELAY_MS = 5000;
 const RESTART_LIMIT = 5;
 const RESTART_WINDOW_MS = 10 * 60_000;
-const FOCUS_WARN_INTERVAL_MS = 60_000;
 
 export interface TilerServiceOptions {
   stacksRoot: string;
@@ -31,7 +30,7 @@ export interface TilerServiceOptions {
   tile?: boolean;
   /** 칸 안 창 클라이언트 영역의 비율(stacks.windowWidth:windowHeight). 기본 16:9. */
   aspect?: { width: number; height: number };
-  /** 앞에 없는 게임 창에 비활성 알림을 보낸다(windowTiler.focusGuard). 기본 true. */
+  /** 앞에 없는 게임 창에 비활성 알림을 보낸다(windowTiler.focusGuard). 기본 false. */
   focusGuard?: boolean;
   /** 게임에 뜬 버튼 하나짜리 메시지 창을 누른다(windowTiler.dismissDialogs). 기본 true. false 면 알리기만 한다. */
   dismissDialogs?: boolean;
@@ -186,7 +185,6 @@ export class WindowTilerService {
   private restarts: number[] = [];
   private restartTimer: NodeJS.Timeout | null = null;
   private saveTimer: NodeJS.Timeout | null = null;
-  private readonly focusWarnings = new Map<number, { why: string; at: number; repeats: number }>();
 
   constructor(private readonly opts: TilerServiceOptions) {
     this.tiler = new WindowTiler({
@@ -199,10 +197,13 @@ export class WindowTilerService {
       onChange: () => this.scheduleSave(),
     });
     this.tiler.importState(this.load());
-    this.guard =
-      opts.focusGuard === false
-        ? null
-        : new FocusGuard({ send: (cmd) => this.sendFocus(cmd), log: (msg) => log.info(`[tiler] ${msg}`) });
+    this.guard = opts.focusGuard === true
+      ? new FocusGuard({
+          send: (cmd) => this.sendFocus(cmd),
+          log: (msg) => log.info(`[tiler] ${msg}`),
+          warn: (msg) => log.warn(`[tiler] ${msg}`),
+        })
+      : null;
     this.dialogGuard = new DialogGuard({
       dismiss: opts.dismissDialogs !== false,
       send: (cmd) => this.sendDismiss(cmd),
@@ -325,13 +326,10 @@ export class WindowTilerService {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        for (const h of this.focusWarnings.keys()) {
-          if (!targets.some((t) => t.win?.h === h)) this.focusWarnings.delete(h);
-        }
         this.guard?.onSnapshot(snap, targets);
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
-      } else if (msg.t === 'focus') this.onFocusResult(Number(msg.h), msg.ok === true, msg.why);
+      } else if (msg.t === 'focus') this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'size') this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'dismiss') this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'moved') this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
@@ -339,29 +337,6 @@ export class WindowTilerService {
     } catch (e) {
       log.warn(`[tiler] 관찰 처리 실패: ${(e as Error).message}`);
     }
-  }
-
-  /**
-   * 헬퍼가 알리지 않았거나 처리를 못 본 까닭 중 앞 창이 바뀌었거나, 단추가 눌렸거나, 게임이 바빠 늦게 처리하는 것은
-   * 다음 관찰이 다시 판단한다. 그 밖만 남긴다.
-   */
-  private onFocusResult(h: number, ok: boolean, why: unknown): void {
-    if (ok) {
-      this.focusWarnings.delete(h);
-      return;
-    }
-    if (why === 'foreground' || why === 'button' || why === 'timeout' || why === 'queued') return;
-    // 재시도는 매초 그대로 하되 같은 창의 같은 오류가 계속될 때 로그만 모은다.
-    const prev = this.focusWarnings.get(h);
-    const reason = String(why);
-    const now = Date.now();
-    if (prev?.why === reason && now - prev.at < FOCUS_WARN_INTERVAL_MS) {
-      prev.repeats++;
-      return;
-    }
-    const repeats = prev?.why === reason && prev.repeats ? ` (같은 오류 ${prev.repeats}건 생략)` : '';
-    this.focusWarnings.set(h, { why: reason, at: now, repeats: 0 });
-    log.warn(`[tiler] 포커스 가드 비활성 알림 실패: 창 ${h} (${reason})${repeats}`);
   }
 
   private sendFocus(cmd: FocusCommand): void {

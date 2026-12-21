@@ -623,25 +623,35 @@ Zeus 를 쓰는 클라가 받은 curator 가 있어야 한다. 없으면 0번에
 
 ## 실게임 E2E: 포커스 가드
 
-뒤에 있는 창 모드 게임이 다른 창에 친 키를 쓰지 않는지 본다. 공유 데몬을 두고 격리 데몬 하나로 한다.
-격리 데몬 설정은 `windowTiler` 를 `{ "enabled": false, "stacks": ["<시험 스택 패턴>"], "focusGuard": true }` 로 둔다.
-공유 데몬의 타일러와 같은 창을 다투지 않게 시험 스택 이름은 공유 데몬의 `windowTiler.stacks` 밖으로 고른다.
-키는 사람이 쓰는 창에 절대 보내지 않는다. 자기가 만든 빈 창을 앞에 두고, 보내기 직전에 앞 창 pid 가 그 창인지 확인한다.
-사람의 입력이 20초 넘게 없을 때만 그 창을 앞으로 가져오고, 끝나면 앞 창과 커서 자리를 되돌린다.
+공유 데몬과 스택 폴더가 다른 격리 데몬에서 확인한다.
+시험 스택은 공유 데몬의 창 배치 대상에서 뺀다.
+키는 시험용으로 만든 빈 창에만 보낸다.
+사람의 입력이 20초 넘게 없을 때만 시험 창을 앞으로 가져온다.
+키를 보내기 직전에 앞 창의 pid 를 확인한다.
+끝나면 앞 창과 커서 자리를 되돌린다.
+이미 게임이 멈췄다면 추가 실행을 멈추고 해당 클라의 RPT 와 같은 이름의 `FROZEN*.mdmp` 를 확인한다.
+같은 실행의 두 덤프에서 `rvMain` 이 모두 `win32u!NtUserSendInput` 에 있는지 본다.
+`No alive` 만으로는 어떤 호출에서 멈췄는지 알 수 없다.
 
-1. `cli play --stack <id> --mode mp --clients 2 --modset none` 으로 클라 창 둘을 띄운다. 데몬 로그에 클라마다
-   `[tiler] 포커스 가드: <이름> 가 앞에 없어 비활성 알림을 보냄` 이 한 번 남아야 한다.
-2. 클라마다 `(findDisplay 46) displayAddEventHandler ["KeyDown", ...]` 로 키와 `isGameFocused` 를, `EachFrame` 으로
-   `isGameFocused` 가 바뀌는 때를 `systemTimeUTC` 와 함께 `diag_log` 하게 둔다(`exec --mode client --target <이름>`).
-3. 두 창 다 뒤에 있을 때 `isGameFocused` 가 `false` 여야 한다.
-4. 두 창에 `WM_ACTIVATE(WA_ACTIVE)` 를 `PostMessage` 로 넣어 표시가 켜진 채 뒤에 있는 상태를 만든다. 바로 RPT 에 `isGameFocused` 가 `true` 로 남는다.
-   1.25초 안에 `false` 로 돌아와야 한다.
-5. 4번 뒤 0.1초와 1.6초에 자기 빈 창으로 F13(VK 0x7C, DIK 100)을 보낸다. 0.1초 것은 받을 수 있고 1.6초 것은 두 클라 모두 받지 않아야 한다.
-6. 창 하나를 앞으로 가져와 키를 누른다. 그 창이 `isGameFocused:true` 로 키를 받아야 한다. 다른 창으로 Alt+Tab 하면 눌린 채 남은 Alt 가 1초 안에 풀려야 한다.
+1. `windowTiler.enabled` 를 켜고 `focusGuard` 는 생략한다.
+   `cli play --stack <id> --mode mp --clients 2 --modset none` 으로 창 둘을 띄운다.
+   창을 뒤에 두고 30초 동안 데몬 로그에 비활성 알림 요청이 없는지 본다.
+2. 클라마다 `EachFrame` 에서 `isGameFocused` 가 바뀐 시각과 5초 간격의 `diag_frameNo` 를 RPT 에 남긴다.
+   `findDisplay 46` 에 `KeyDown` 이벤트 처리기를 붙여 키 번호와 포커스도 기록한다.
+   두 창 모두 프레임 번호가 계속 늘어나는지 확인한다.
+3. 직접 켠 경우를 확인하려면 `focusGuard: true` 로 격리 데몬을 다시 시작한다.
+   뒤에 있고 응답이 빠른 두 창에 각각 비활성 알림 요청이 한 번만 남아야 한다.
+   두 창이 뒤에 있는 30초 동안 추가 요청이 없어야 한다.
+   처리 완료를 확인하지 못했다는 경고가 나오면 그 게임이 종료될 때까지 두 창 모두에 요청이 없어야 한다.
+4. 한 게임을 앞으로 가져왔다가 다른 창으로 전환한다.
+   RPT 에서 해당 게임의 `isGameFocused` 변화를 확인한다.
+   뒤로 간 창에만 응답 확인 뒤 한 번 더 요청해야 한다.
+   두 창의 프레임 번호가 계속 늘어나는지 확인한다.
+5. 뒤에 있는 두 게임의 `isGameFocused` 가 `false` 인지 확인한다.
+   시험용 빈 창에 F13 을 보낸다.
+   두 게임 모두 RPT 에 `KeyDown 100` 이 남지 않아야 한다.
 
-포커스 가드가 없는 데몬(0.5.6)에서 같은 4번과 5번을 하면, 뒤에 있는 창이 F13 을 받고 `WM_ACTIVATE(WA_INACTIVE)` 를 넣기 전까지 계속 받는다.
-
-2026-10-18 실측(Arma 3 2.22, 주 모니터 2560x1440, `--modset none`).
+이전 버전의 실측(2026-10-18, Arma 3 2.22, 주 모니터 2560x1440, `--modset none`).
 
 - 가드 없는 공유 데몬 0.5.6, 스택 `llm4` SP: 뒤에 있는 창에 `WA_ACTIVE` 를 넣자 20 ms 안에 `isGameFocused` 가 `true` 가 됐고,
   자기 빈 창에 보낸 F13 을 그 창이 `KeyDown 100` 으로 받았다. `WA_INACTIVE` 를 넣자 14 ms 안에 `false` 가 됐고 다음 F13 은 받지 않았다.

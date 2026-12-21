@@ -27,6 +27,13 @@ test('defaults applied when file missing', () => {
   assert.equal(cfg.pipeName, '\\\\.\\pipe\\arma_mcp');
   assert.equal(cfg.exec.defaultTimeoutMs, 5000);
   assert.equal(cfg.tcp.enabled, false);
+  assert.deepEqual(cfg.windowTiler, { enabled: true, stacks: [], focusGuard: false, dismissDialogs: true });
+});
+
+test('포커스 가드는 기존 창 배치 설정에 명시한 경우에만 켠다', () => {
+  const windowTiler = { enabled: true, stacks: ['demo'] };
+  assert.equal(loadConfig(tmpConfig({ windowTiler })).windowTiler.focusGuard, false);
+  assert.equal(loadConfig(tmpConfig({ windowTiler: { ...windowTiler, focusGuard: true } })).windowTiler.focusGuard, true);
 });
 
 test('file values parsed', () => {

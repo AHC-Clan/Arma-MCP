@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { FOCUS_REASSERT_MS, FocusGuard, type FocusCommand, type FocusTarget } from '../src/tiler/focusGuard.js';
+import { FOCUS_SETTLE_MS, FocusGuard, type FocusCommand, type FocusTarget } from '../src/tiler/focusGuard.js';
 import { WindowTiler, type AgentProc, type AgentSnapshot, type AgentWindow, type MoveCommand } from '../src/tiler/windowTiler.js';
 
 const ROOT = path.resolve('C:\\Users\\me\\.arma-mcp\\stacks');
@@ -16,11 +16,18 @@ function harness() {
   let now = 1_000_000;
   const sent: FocusCommand[] = [];
   const logs: string[] = [];
-  const guard = new FocusGuard({ send: (c) => sent.push(c), log: (m) => logs.push(m), now: () => now });
+  const warnings: string[] = [];
+  const guard = new FocusGuard({
+    send: (c) => sent.push(c),
+    log: (m) => logs.push(m),
+    warn: (m) => warnings.push(m),
+    now: () => now,
+  });
   return {
     guard,
     sent,
     logs,
+    warnings,
     advance(ms: number) {
       now += ms;
     },
@@ -28,7 +35,7 @@ function harness() {
 }
 
 function gameWin(h: number, extra: Partial<AgentWindow> = {}): AgentWindow {
-  return { h, cls: 'Arma 3', r: [0, 0, 1280, 696], cap: true, min: false, max: false, mv: false, ...extra };
+  return { h, cls: 'Arma 3', r: [0, 0, 1280, 696], cap: true, min: false, max: false, mv: false, rsp: 10, ...extra };
 }
 
 function target(pid: number, win: AgentWindow | undefined, label = `game${pid}`): FocusTarget {
@@ -39,85 +46,110 @@ function snap(fgPid: number | undefined, btn = false): AgentSnapshot {
   return { area: AREA, human: -1, fg: 1, fgPid, btn, procs: [] };
 }
 
-test('FocusGuard: 앞에 없는 창 모드 게임에 처음 보자마자 비활성 알림을 보낸다', () => {
-  const h = harness();
-  h.guard.onSnapshot(snap(TERMINAL_PID), [target(100, gameWin(5000))]);
-  assert.deepEqual(h.sent, [{ hwnd: 5000, pid: 100 }]);
-  assert.match(h.logs[0]!, /game100 가 앞에 없어 비활성 알림/);
-});
-
-test('FocusGuard: 앞에 있는 게임에는 보내지 않는다', () => {
-  const h = harness();
-  h.guard.onSnapshot(snap(100), [target(100, gameWin(5000))]);
-  h.advance(FOCUS_REASSERT_MS * 3);
-  h.guard.onSnapshot(snap(100), [target(100, gameWin(5000))]);
-  assert.deepEqual(h.sent, []);
-});
-
-test('FocusGuard: 뒤에 있으면 간격마다 다시 보내고 그 사이에는 보내지 않는다', () => {
+test('FocusGuard: 뒤에서 응답하는 창에는 한 번만 알린다', () => {
   const h = harness();
   const t = [target(100, gameWin(5000))];
   h.guard.onSnapshot(snap(TERMINAL_PID), t);
-  h.advance(FOCUS_REASSERT_MS - 1);
+  h.advance(FOCUS_SETTLE_MS - 1);
   h.guard.onSnapshot(snap(TERMINAL_PID), t);
-  assert.equal(h.sent.length, 1);
+  assert.deepEqual(h.sent, []);
   h.advance(1);
   h.guard.onSnapshot(snap(TERMINAL_PID), t);
-  assert.equal(h.sent.length, 2);
-  // 처음 한 번만 로그를 남긴다.
+  assert.deepEqual(h.sent, [{ hwnd: 5000, pid: 100 }]);
+  h.guard.onResult(5000, true, null);
+  for (let i = 0; i < 100; i++) {
+    h.advance(1000);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  }
+  assert.equal(h.sent.length, 1);
   assert.equal(h.logs.length, 1);
 });
 
-test('FocusGuard: 앞에서 뒤로 가면 간격을 기다리지 않고 바로 보낸다', () => {
+test('FocusGuard: 앞에 왔다가 뒤로 간 창은 다시 응답을 확인한다', () => {
   const h = harness();
   const t = [target(100, gameWin(5000))];
-  h.guard.onSnapshot(snap(TERMINAL_PID), t);
-  h.advance(250);
-  h.guard.onSnapshot(snap(100), t);
-  h.advance(250);
-  h.guard.onSnapshot(snap(TERMINAL_PID), t);
-  // 앞에 있는 동안에는 보내지 않고, 활성 알림도 보내지 않는다.
-  assert.equal(h.sent.length, 2);
-  assert.ok(h.sent.every((c) => c.hwnd === 5000));
+  for (let i = 0; i < 2; i++) {
+    h.guard.onSnapshot(snap(100), t);
+    h.advance(FOCUS_SETTLE_MS * 2);
+    h.guard.onSnapshot(snap(100), t);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    assert.equal(h.sent.length, i);
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    assert.equal(h.sent.length, i + 1);
+    h.guard.onResult(5000, true, null);
+  }
 });
 
-test('FocusGuard: 마우스 단추가 눌려 있으면 미루고 떼면 보낸다', () => {
+test('FocusGuard: 알릴 수 없는 동안은 대기 시간에 넣지 않는다', () => {
   const h = harness();
   const t = [target(100, gameWin(5000))];
-  h.guard.onSnapshot(snap(TERMINAL_PID, true), t);
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  for (const block of [snap(undefined), snap(0), snap(TERMINAL_PID, true)]) {
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(block, t);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  }
+  for (const win of [
+    undefined, gameWin(5000, { cap: false }), gameWin(5000, { min: true }), gameWin(5000, { mv: true }),
+    gameWin(5000, { cls: '#32770' }), gameWin(5000, { rsp: undefined }), gameWin(5000, { rsp: -1 }), gameWin(5000, { rsp: 100 }),
+  ]) {
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(TERMINAL_PID), [target(100, win)]);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  }
   assert.deepEqual(h.sent, []);
-  h.advance(30);
-  h.guard.onSnapshot(snap(TERMINAL_PID, false), t);
+  h.advance(FOCUS_SETTLE_MS);
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
   assert.deepEqual(h.sent, [{ hwnd: 5000, pid: 100 }]);
 });
 
-test('FocusGuard: 전체 화면, 최소화, 시작 화면, 창 없음은 보지 않는다', () => {
+test('FocusGuard: 전송 직전에 건너뛴 경우에만 같은 창을 다시 확인한다', () => {
   const h = harness();
-  h.guard.onSnapshot(snap(TERMINAL_PID), [
-    target(100, gameWin(5000, { cap: false })),
-    target(101, gameWin(5001, { min: true })),
-    target(102, gameWin(5002, { cls: '#32770' })),
-    target(103, undefined),
-  ]);
-  assert.deepEqual(h.sent, []);
+  const t = [target(100, gameWin(5000))];
+  for (const why of ['button', 'foreground', 'owner']) {
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.guard.onResult(5000, false, why);
+  }
+  assert.equal(h.sent.length, 3);
+  assert.deepEqual(h.warnings, []);
 });
 
-test('FocusGuard: 앞 창을 모르는 이전 헬퍼의 관찰에는 아무것도 하지 않는다', () => {
+test('FocusGuard: 첫 창이 끝났다고 답하기 전에는 둘째 창에도 보내지 않는다', () => {
   const h = harness();
-  h.guard.onSnapshot(snap(undefined), [target(100, gameWin(5000))]);
-  assert.deepEqual(h.sent, []);
+  const t = [target(100, gameWin(5000)), target(200, gameWin(6000))];
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  h.advance(FOCUS_SETTLE_MS);
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  h.guard.onResult(6000, true, null);
+  h.advance(60_000);
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  assert.deepEqual(h.sent, [{ hwnd: 5000, pid: 100 }]);
+  h.guard.onResult(5000, true, null);
+  h.guard.onSnapshot(snap(TERMINAL_PID), t);
+  assert.deepEqual(h.sent[1], { hwnd: 6000, pid: 200 });
 });
 
-test('FocusGuard: 게임마다 따로 판단하고 닫힌 게임은 잊는다', () => {
-  const h = harness();
-  h.guard.onSnapshot(snap(100), [target(100, gameWin(5000)), target(200, gameWin(6000))]);
-  assert.deepEqual(h.sent, [{ hwnd: 6000, pid: 200 }]);
-  // 200 이 닫혔다가 같은 key 로 다시 보이면 처음 본 게임으로 다룬다.
-  h.guard.onSnapshot(snap(100), [target(100, gameWin(5000))]);
-  h.advance(100);
-  h.guard.onSnapshot(snap(100), [target(100, gameWin(5000)), target(200, gameWin(6000))]);
-  assert.equal(h.sent.length, 2);
-  assert.equal(h.logs.length, 2);
+test('FocusGuard: 시간 초과나 전송 실패 뒤에는 해당 프로세스가 사라질 때까지 멈춘다', () => {
+  for (const why of ['timeout', 'send 0', 'send 5']) {
+    const h = harness();
+    const t = [target(100, gameWin(5000)), target(200, gameWin(6000))];
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.guard.onResult(5000, false, why);
+    h.guard.onSnapshot(snap(100), t);
+    h.guard.onSnapshot(snap(TERMINAL_PID), [target(100, undefined), t[1]!]);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.advance(60_000);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    assert.equal(h.sent.length, 1);
+    assert.equal(h.warnings.length, 1);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t.slice(1));
+    assert.deepEqual(h.sent[1], { hwnd: 6000, pid: 200 });
+  }
 });
 
 function stackProc(pid: number, start: number, stack: string, w: AgentWindow): AgentProc {
@@ -155,45 +187,53 @@ test('WindowTiler.focusTargets: 대상 스택 게임만 내고 tile=false 면 �
   );
 });
 
-test('WindowTilerService: deact 명령을 보내고 같은 창의 연속 실패 로그만 모은다', async (t) => {
+test('WindowTilerService: 직접 켠 경우만 비활성 알림을 보내고 시간 초과 뒤 멈춘다', async (t) => {
   const { log } = await import('../src/log.js');
   const warn = t.mock.method(log, 'warn', () => {});
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
   const { EventEmitter } = await import('node:events');
   const { PassThrough } = await import('node:stream');
   const { mkdtempSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { WindowTilerService } = await import('../src/tiler/tilerService.js');
-  const dir = mkdtempSync(path.join(tmpdir(), 'focusguard-'));
-  const stdin = new PassThrough();
-  const stdout = new PassThrough();
-  const written: string[] = [];
-  stdin.on('data', (b: Buffer) => written.push(...b.toString('utf8').split('\n').filter(Boolean)));
-  const child = Object.assign(new EventEmitter(), { stdin, stdout, pid: 4242, exitCode: null, kill: () => true });
-  const service = new WindowTilerService({
-    stacksRoot: ROOT,
-    stacks: [],
-    stateFile: path.join(dir, 'window-tiler.json'),
-    spawnAgent: async () => child as never,
-  });
-  try {
-    service.start();
-    await new Promise((r) => setImmediate(r));
-    const s = { t: 'snap', area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false, procs: [stackProc(100, 1, 'llm4', gameWin(5000))] };
-    stdout.write(JSON.stringify(s) + '\n');
-    stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 5000, ok: true, why: null }) + '\n');
-    await new Promise((r) => setTimeout(r, 20));
-    assert.deepEqual(written, ['deact 5000 100']);
-    const report = (why: string | null) =>
-      stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 5000, ok: !why, why }) + '\n');
-    report('send 5');
-    report('send 5');
-    report('send 0');
-    report(null);
-    report('send 0');
-    assert.equal(warn.mock.callCount(), 3);
-  } finally {
-    stdin.on('finish', () => child.emit('exit', 0));
-    await service.stop();
-    rmSync(dir, { recursive: true, force: true });
+  for (const focusGuard of [undefined, false, true]) {
+    const dir = mkdtempSync(path.join(tmpdir(), 'focusguard-'));
+    const stdin = new PassThrough();
+    const stdout = new PassThrough();
+    const written: string[] = [];
+    stdin.on('data', (b: Buffer) => written.push(...b.toString('utf8').split('\n').filter(Boolean)));
+    const child = Object.assign(new EventEmitter(), { stdin, stdout, pid: 4242, exitCode: null, kill: () => true });
+    const service = new WindowTilerService({
+      stacksRoot: ROOT,
+      stacks: [],
+      focusGuard,
+      tile: false,
+      stateFile: path.join(dir, 'window-tiler.json'),
+      spawnAgent: async () => child as never,
+    });
+    try {
+      service.start();
+      await new Promise((r) => setImmediate(r));
+      const s = { t: 'snap', area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false, procs: [stackProc(100, 1, 'llm4', gameWin(5000))] };
+      const observe = () => stdout.write(JSON.stringify(s) + '\n');
+      observe();
+      now += FOCUS_SETTLE_MS;
+      observe();
+      assert.deepEqual(written, focusGuard ? ['deact 5000 100'] : []);
+      if (focusGuard) {
+        stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 5000, ok: false, why: 'timeout' }) + '\n');
+        s.procs.push(stackProc(200, 2, 'llm2', gameWin(6000)));
+        observe();
+        now += 60_000;
+        observe();
+        assert.deepEqual(written, ['deact 5000 100']);
+        assert.equal(warn.mock.callCount(), 1);
+      }
+    } finally {
+      stdin.on('finish', () => child.emit('exit', 0));
+      await service.stop();
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });

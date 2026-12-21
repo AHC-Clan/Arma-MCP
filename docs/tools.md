@@ -322,7 +322,9 @@ SP 는 일시정지 메뉴가 열리면 `missionTime` 이 멈춘다. 이때 `sle
 `focused:false` 는 창이 비활성이라는 뜻이다. `arma_play` 로 띄운 SP(`-autotest`)는 비활성이어도
 게임 시간이 흐르고 FPS 가 60 아래로 묶였다(2026-10-15 실측).
 `focused` 는 Windows 의 앞 창이 아니라 게임 창이 받은 활성 알림을 따른다. `focused:true` 인 창 모드 게임은 뒤에 있어도
-사람이 다른 창에 치는 키를 쓴다. daemon 의 포커스 가드가 뒤에 있는 창을 1초 안에 `focused:false` 로 되돌린다([daemon 문서](daemon.md#포커스-가드)).
+사람이 다른 창에 치는 키를 받을 수 있다.
+[포커스 가드](daemon.md#포커스-가드)는 기본으로 꺼져 있다.
+켠 경우에도 뒤에 있는 동안 비활성 알림을 반복해서 보내지 않는다.
 
 ## arma_zeus_find: Zeus 이름으로 대상 찾기
 
