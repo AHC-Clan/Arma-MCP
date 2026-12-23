@@ -10,6 +10,8 @@
 //
 // Commands (function string):
 //   RVExtension       "version"|"poll"|"status"|"ping"|"shutdown"|"start"
+//                     "inputGuard" — local-only: state of the keyboard guard for
+//                                     test games (see InputGuard.hpp).
 //   RVExtensionArgs   "config"        [pipeName, useTcp("0"/"1"), tcpHost, tcpPort]
 //                     "pushSession"   [bodyJson]
 //                     "pushResult"    [bodyJson]
@@ -50,6 +52,7 @@
 
 #include "Bridge.hpp"
 #include "HostConnect.hpp"
+#include "InputGuard.hpp"
 #include "Json.hpp"
 #include "OpenUrl.hpp"
 
@@ -59,7 +62,7 @@ ahc::Bridge g_bridge;
 
 // Set by the engine on the calling thread right before each RVExtension* call.
 thread_local ahc::connect::CallContext t_callContext;
-const char* const kVersion = "ArmaMCP 0.5.22";
+const char* const kVersion = "ArmaMCP 0.5.23";
 
 void WriteOutput(char* output, int outputSize, const std::string& s) {
     if (output == nullptr || outputSize <= 0) return;
@@ -154,7 +157,9 @@ AHC_EXPORT void AHC_CALL RVExtensionContext(const char** argv, int argc) {
     t_callContext = std::move(ctx);
 }
 
+// The engine calls this once when it loads the DLL, so the guard needs no SQF.
 AHC_EXPORT void AHC_CALL RVExtensionVersion(char* output, int outputSize) {
+    ahc::inputguard::Start();
     WriteOutput(output, outputSize, kVersion);
 }
 
@@ -182,6 +187,11 @@ AHC_EXPORT void AHC_CALL RVExtension(char* output, int outputSize, const char* f
     }
     if (fn == "version") {
         WriteOutput(output, outputSize, kVersion);
+        return;
+    }
+    if (fn == "inputGuard") {
+        ahc::inputguard::Start();
+        WriteOutput(output, outputSize, ahc::inputguard::StatusJson());
         return;
     }
     if (fn == "ping") {

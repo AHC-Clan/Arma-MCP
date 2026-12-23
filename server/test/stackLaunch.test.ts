@@ -21,6 +21,7 @@ import {
   aspectProfileValues,
   clientArma3ProfilePath,
   clientArmaCfgPath,
+  clientProfileVarsPath,
   clientStackArgs,
   clientWindowPositions,
   fitClientWindowSize,
@@ -373,6 +374,10 @@ test('prepareClientProfile: name 을 주면 Users\\<name>\\<name>.Arma3Profile �
   // 프로필이 없으면 비율 줄만 담아 만든다.
   await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1' });
   assert.equal(readFileSync(profile, 'latin1'), 'fovTop=0.75;\r\nfovLeft=1.3333333;\r\n');
+  // 새 프로필에 환영 창이 뜨지 않게 이미 본 것으로 적는다.
+  const vars = clientProfileVarsPath(dir, 'b_c1');
+  assert.equal(vars, path.join(dir, 'Users', 'b_c1', 'b_c1.vars.Arma3Profile'));
+  assert.ok(readFileSync(vars, 'latin1').includes('bis_welcomescreenshown'));
   writeFileSync(profile, 'version=2;\r\nfovTop=0.75;\r\nfovLeft=1;\r\nIGUIScale=0.85;\r\n', 'latin1');
   await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1', aspect: { width: 1600, height: 900 } });
   const text = readFileSync(profile, 'latin1');

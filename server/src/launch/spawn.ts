@@ -18,6 +18,10 @@ export interface DetachedProcess {
  *
  * `child_process.spawn()` reports missing executables and similar startup failures
  * asynchronously, so a surrounding try/catch alone is not sufficient.
+ *
+ * Node does not quote the executable path when `windowsVerbatimArguments` is set. Arma then reads the part
+ * after a space ("...\Arma 3\arma3_x64.exe" -> "3\arma3_x64.exe") as a mission to open and shows a
+ * "Mission not found" window on the main menu, so the path is quoted here.
  */
 export function spawnDetached(
   executable: string,
@@ -33,6 +37,7 @@ export function spawnDetached(
     const child = spawn(executable, args, {
       detached: true,
       stdio: 'ignore',
+      ...(options.windowsVerbatimArguments ? { argv0: `"${executable}"` } : {}),
       ...options,
     });
 

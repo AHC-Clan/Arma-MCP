@@ -39,7 +39,7 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 
 $sources = @(
     "$src\Utf8.cpp","$src\SafeArray.cpp","$src\Json.cpp",
-    "$src\FrameCodec.cpp","$src\IpcClient.cpp","$src\Bridge.cpp","$src\OpenUrl.cpp","$src\HostConnect.cpp","$src\dllmain.cpp"
+    "$src\FrameCodec.cpp","$src\IpcClient.cpp","$src\Bridge.cpp","$src\OpenUrl.cpp","$src\HostConnect.cpp","$src\InputGuard.cpp","$src\dllmain.cpp"
 ) -join ' '
 
 function Build-Dll([string]$vcvarsName, [string]$dllName, [string]$objSubdir) {

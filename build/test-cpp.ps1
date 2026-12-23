@@ -29,10 +29,10 @@ $vcvars = Find-VcVars
 $ext = Join-Path $root 'extension'
 $out = Join-Path $env:TEMP 'arma_mcp_cpptests'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-$core = 'src\Utf8.cpp src\SafeArray.cpp src\Json.cpp src\FrameCodec.cpp src\IpcClient.cpp src\Bridge.cpp src\OpenUrl.cpp src\HostConnect.cpp'
+$core = 'src\Utf8.cpp src\SafeArray.cpp src\Json.cpp src\FrameCodec.cpp src\IpcClient.cpp src\Bridge.cpp src\OpenUrl.cpp src\HostConnect.cpp src\InputGuard.cpp'
 
 $fail = 0
-foreach ($t in @('test_utf8','test_safearray','test_json','test_queue','test_wrapbody','test_openurl','test_pipeoverride','test_connect')) {
+foreach ($t in @('test_utf8','test_safearray','test_json','test_queue','test_wrapbody','test_openurl','test_pipeoverride','test_connect','test_inputguard')) {
     Write-Host "=== $t ===" -ForegroundColor Cyan
     $cmd = "call `"$vcvars`" >nul 2>nul && cl /nologo /utf-8 /W4 /std:c++17 /EHsc /MT tests\$t.cpp $core ws2_32.lib shell32.lib advapi32.lib user32.lib /Fe`"$out\$t.exe`" /Fo`"$out\\`" >`"$out\$t.log`" 2>&1"
     Push-Location $ext

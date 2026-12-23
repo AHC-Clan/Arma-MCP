@@ -38,7 +38,7 @@ MCP 서버(Node/TS) ↔ `arma_mcp_x64.dll`(인게임 확장) 간 계약 문서. 
 
 ### hello
 ```json
-{"v":1,"type":"hello","role":"arma-ext","ver":"ArmaMCP 0.5.22","pid":4242}
+{"v":1,"type":"hello","role":"arma-ext","ver":"ArmaMCP 0.5.23","pid":4242}
 ```
 - `pid`: 게임 프로세스 id(0.5.0 부터). 라우팅에는 쓰지 않고 `arma_status` 의 `dllPid` 진단에만 쓴다.
   이전 DLL 은 보내지 않는다.
@@ -150,6 +150,20 @@ MCP 서버(Node/TS) ↔ `arma_mcp_x64.dll`(인게임 확장) 간 계약 문서. 
   스킴 검증(http/https, 공백·제어문자·따옴표·백슬래시 금지, ≤2048B) 후 분리 스레드에서
   기본 브라우저를 연다. Bridge/IPC 와 완전 무관하므로 MCP 서버가 없는 플레이어 머신에서도 동작한다.
 - 모든 export는 즉시 반환. 소켓 I/O는 워커 스레드 전담. 예외는 절대 C ABI를 넘지 않는다.
+
+### 뒤에 있는 시험 게임의 키 입력 막기
+
+DLL 은 시험 게임이 다른 창에 친 키를 쓰지 못하게 한다. 프로토콜 프레임과 무관하고 데몬 설정도 없다.
+
+- 까닭: Arma 3(2.22)는 키보드 Raw Input 을 `RIDEV_INPUTSINK` 로 등록해 창이 뒤에 있어도 모든 키를 받는다.
+  창 모드에서는 자기 활성 표시(`isGameFocused`)가 꺼졌을 때만 그 키를 버린다. 시작 중에 다른 창으로 넘어가면 이 표시가 켜진 채 남는다.
+- DLL 은 0.1초마다 이 프로세스의 키보드 등록을 보고 `RIDEV_INPUTSINK` 만 뗀다. 게임은 활성이 바뀔 때 다시 등록하므로 계속 본다.
+  그러면 Windows 는 게임이 앞에 있을 때만 키를 준다. `isGameFocused` 값은 바꾸지 않는다.
+- 게임에 창 메시지를 보내지 않는다. [포커스 가드](daemon.md#포커스-가드)가 보내는 비활성 알림과 달리 게임이 `SendInput` 을 부르게 하지 않는다.
+- 시험 게임에서만 켠다. 데몬이 띄운 게임(`ARMA_MCP_GAME_PIPE` 가 있는 게임)과, `-window` 가 있고 `-profiles` 가 Windows 임시 폴더 아래인 게임이다.
+  사람이 즐기려고 켠 게임은 그대로 둔다.
+- DLL 이 로드될 때 켠다. `fn_guardInput`(preStart)이 게임 시작 중에 DLL 을 로드한다. 서버 브리지가 없는 멀티플레이 클라도 이때 켜진다.
+- `"arma_mcp" callExtension "inputGuard"` 는 `{"on":"1","stripped":"2"}` 를 돌려준다. `stripped` 는 옵션을 뗀 횟수다. 시험 게임이 아니면 `on` 이 `0` 이다.
 
 ## 메인 화면 연결 명령
 

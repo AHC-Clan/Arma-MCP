@@ -15,6 +15,7 @@ set(CORE_SOURCES
     src/Bridge.cpp
     src/OpenUrl.cpp
     src/HostConnect.cpp
+    src/InputGuard.cpp
 )
 
 # ---- the extension DLL ----------------------------------------------------
@@ -38,14 +39,14 @@ if(MSVC)
     set_property(TARGET arma_mcp PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
 endif()
 if(WIN32)
-    # shell32: ShellExecuteW (OpenUrl.cpp). advapi32 and user32: HostConnect.cpp.
+    # shell32: ShellExecuteW (OpenUrl.cpp). advapi32 and user32: HostConnect.cpp, InputGuard.cpp.
     target_link_libraries(arma_mcp PRIVATE shell32 advapi32 user32)
 endif()
 
 # ---- unit tests (console exes; build on any platform) ---------------------
 enable_testing()
 
-foreach(t test_utf8 test_safearray test_json test_queue test_wrapbody test_openurl test_pipeoverride test_connect)
+foreach(t test_utf8 test_safearray test_json test_queue test_wrapbody test_openurl test_pipeoverride test_connect test_inputguard)
     add_executable(${t} tests/${t}.cpp ${CORE_SOURCES})
     if(MSVC)
         target_compile_options(${t} PRIVATE /utf-8)

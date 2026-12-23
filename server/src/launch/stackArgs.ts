@@ -12,6 +12,7 @@ import { defaultQueryRegistry } from '../game/steamPaths.js';
 import { withCallerProfile, type StackContext } from '../stack/stackContext.js';
 import { profilesArg } from '../stack/processIndex.js';
 import { planTestMods, type TestModPlan } from '../stack/testMods.js';
+import { markWelcomeSeen } from './profileVars.js';
 import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient } from '../tiler/tileGeometry.js';
 import { log } from '../log.js';
 
@@ -264,6 +265,11 @@ export function clientArma3ProfilePath(dir: string, name: string): string {
   return path.join(dir, 'Users', name, `${name}.Arma3Profile`);
 }
 
+/** 같은 프로필의 profileNamespace 를 게임이 읽고 쓰는 파일. */
+export function clientProfileVarsPath(dir: string, name: string): string {
+  return path.join(dir, 'Users', name, `${name}.vars.Arma3Profile`);
+}
+
 /** 인터페이스 영역의 비율. 화면 비율과 상관없이 4:3 상자를 IGUIScale 만큼 줄여 가운데 둔다. */
 const UI_BOX_ASPECT = 4 / 3;
 
@@ -364,6 +370,7 @@ function forceProfileAspect(dir: string, name: string, aspect: ClientWindowSize)
  * 창과 렌더 크기만 window 로 바꾼다. 사용자 파일이 없으면 클라가 쓰던 파일에 크기만 적는다.
  * name 을 주면 그 프로필의 화면 비율도 aspect(기본 16:9)로 맞춘다. Arma 는 새 프로필의 화면 비율을
  * 그때 창 크기로 정하고 그 뒤로 바꾸지 않아, 창 비율이 다를 때 만든 프로필은 화면이 늘어나 보인다.
+ * 그 프로필에 환영 창도 이미 본 것으로 적는다(profileVars.ts). 새 프로필은 메인 메뉴에 환영 창이 먼저 뜬다.
  * 실패해도 실행은 막지 않는다. Arma 는 파일이 없으면 기본값 1024x768 로 만든다.
  */
 export async function prepareClientProfile(dir: string | null, opts: ClientProfileOptions): Promise<void> {
@@ -379,6 +386,13 @@ export async function prepareClientProfile(dir: string | null, opts: ClientProfi
       }
     } catch (e) {
       log.warn(`[launch] 프로필 화면 비율 고치기 실패(${opts.name}): ${(e as Error).message}`);
+    }
+    try {
+      if (markWelcomeSeen(clientProfileVarsPath(dir, opts.name))) {
+        log.info(`[launch] 환영 창이 뜨지 않게 프로필에 적음: ${opts.name}`);
+      }
+    } catch (e) {
+      log.warn(`[launch] 환영 창 막기 실패(${opts.name}): ${(e as Error).message}`);
     }
   }
   try {

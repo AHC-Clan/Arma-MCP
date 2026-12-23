@@ -13,7 +13,7 @@ class CfgPatches {
         requiredAddons[] = {"A3_Ui_F", "A3_3DEN"};
         // hashValue (fn_onExec) needs Arma 2.10+ (2022).
         requiredVersion = 2.10;
-        version = "0.5.22";
+        version = "0.5.23";
     };
 };
 
@@ -26,6 +26,9 @@ class CfgFunctions {
             // postInit=1 runs on every machine at mission start WITH OR WITHOUT CBA
             // (vanilla Functions Library feature; not a CBA Extended EH).
             class init { postInit = 1; };
+
+            // Runs once while the game starts, before the main menu.
+            class guardInput { preStart = 1; };
 
             // The MP lobby slot is not the addon's job: the daemon's server.cfg
             // assigns roles server-side (skipLobby + OnAutoSelectRole). Client SQF

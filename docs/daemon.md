@@ -296,7 +296,8 @@ daemon 이 띄운 게임 창이 둘 이상이면 daemon 이 모니터마다 작�
 
 Arma 3(2.22)는 시작 중 다른 창으로 전환하면 뒤에서 다른 창에 친 키를 받을 때가 있다.
 이때 `isGameFocused` 가 계속 `true` 로 남는다.
-게임 창을 앞으로 가져왔다가 다른 창으로 전환하면 Windows 가 게임에 비활성 알림을 보낸다.
+0.5.23 부터 브리지 모드의 DLL 이 시험 게임에서 이 키를 막는다([프로토콜 문서](protocol.md#뒤에-있는-시험-게임의-키-입력-막기)). 브리지 모드도 0.5.23 이상이어야 한다.
+이전 브리지 모드라면 게임 창을 앞으로 가져왔다가 다른 창으로 전환하면 Windows 가 게임에 비활성 알림을 보낸다.
 
 포커스 가드를 켜면 데몬도 뒤에 있는 게임에 [비활성 알림](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-activate)(`WM_ACTIVATE`, `WA_INACTIVE`)을 보낸다.
 게임은 이 알림을 처리할 때 [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput)을 호출할 수 있다.
