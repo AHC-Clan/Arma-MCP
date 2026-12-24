@@ -19,10 +19,13 @@
 //   주 모니터 네 칸이 먼저이고, 그다음은 나머지 모니터를 왼쪽부터(같으면 위부터) 네 칸씩 채운다.
 //   창이 닫히면 그 칸이 빈다. 같은 창은 같은 칸에 둔다. 모든 모니터의 칸이 차면 그 뒤 창은 칸 없이 둔다.
 //   모니터가 빠져 칸이 없어진 창은 다음에 맞출 때 빈 칸을 다시 받는다.
-//   창이 처음 창 모드로 보이거나 게임이 스스로 자리나 크기를 바꾸면 칸에 한 번 맞춘다(120초에 6번을 넘기면 포기).
+//   창이 처음 창 모드로 보이거나 게임이나 스크립트가 자리나 크기를 바꾸면 칸에 맞춘다.
+//   120초에 6번을 넘기거나 끝내 칸에 못 맞추면 30초 쉬었다가 다시 맞춘다. 쉰 뒤에 또 바뀌면 쉬는 시간을 두 배로 늘린다(최대 10분).
+//   제 칸에 60초 머물면 처음으로 돌아간다.
 //   사람이 끌거나 크기를 바꾸거나 최대화한 창은 다시 끌어오지 않는다(칸은 계속 그 창 몫이다).
-//   사람이 했는지는 끄는 중 표시와 직전 1초 안의 마우스 왼쪽 버튼이나 Win 키로 본다.
-//   게임 안에서 마우스 왼쪽 버튼을 누르는 중에 게임이 바꾼 것도 사람이 한 것으로 본다(안 끌어오는 쪽이 안전하다).
+//   사람이 했는지는 끄는 중 표시와, 직전 1초 안에 그 창의 테두리나 제목 표시줄을 눌렀거나 그 창에서 Win 키를 눌렀는지로 본다(hu).
+//   게임 화면 안이나 다른 창을 누르는 사이에 바뀐 것은 사람이 한 것이 아니다.
+//   특정 해상도가 필요한 시험은 holdSize 로 정한 시간만 그 크기로 둔다(arma_window). 시간이 되면 칸으로 되돌린다.
 //   전체 화면(제목 표시줄 없음) 창은 옮기지 않는다. 창 모드로 바뀌면 그때 맞춘다.
 //   새로 뜨는 게임은 시작 중에 창 메시지를 늦게 처리한다. 옮긴 뒤 목표에 닿을 때까지 8초 기다리고,
 //   그때도 게임이 WM_NULL 에 바로 답하지 못하면(로딩 중) 최대 3분까지 더 기다린다.
@@ -39,6 +42,7 @@ import {
   DEFAULT_ASPECT,
   TILE_SLOTS,
   WINDOW_FRAME,
+  cornerWindowRect,
   tileClient,
   tileWindowRect,
   type Rect,
@@ -78,6 +82,8 @@ export interface AgentWindow {
   mv: boolean;
   /** 클라이언트 영역의 화면 사각형. 이전 헬퍼는 보내지 않는다. */
   c?: RectTuple;
+  /** 사람이 이 창의 테두리나 제목 표시줄을 누르거나 이 창에서 Win 키를 누른 뒤 ms. 만진 적이 없으면 없다. */
+  hu?: number;
   /**
    * 게임 창이 WM_NULL 에 답한 ms(시간 안에 못 답하면 -1). 클라의 제목 표시줄 있는 게임 창에만 붙고,
    * 아직 못 쟀거나 이전 헬퍼면 없다(resolutionGuard.ts).
@@ -108,8 +114,6 @@ export interface AgentSnapshot {
   area: RectTuple;
   /** 모든 모니터의 작업 영역과 주 모니터 표시(1). 이전 헬퍼는 보내지 않는다. */
   mons?: [number, number, number, number, number][];
-  /** 마지막 사람 입력 뒤 ms. 없으면 -1. */
-  human: number;
   /** 앞 창과 그 pid(없으면 0). 이전 헬퍼는 보내지 않는다. */
   fg?: number;
   fgPid?: number;
@@ -174,6 +178,11 @@ const SETTLE_BUSY_MS = 180_000;
 const SETTLE_GRACE_MS = 2000;
 const REAPPLY_LIMIT = 6;
 const REAPPLY_WINDOW_MS = 120_000;
+/** 자꾸 밀려나거나 못 맞춘 창을 다시 맞추기 전에 쉬는 시간. 되풀이되면 두 배씩 늘린다. */
+const REST_MIN_MS = 30_000;
+const REST_MAX_MS = 10 * 60_000;
+/** 제 자리에 이만큼 머물면 쉬는 시간을 처음으로 되돌린다. */
+const STEADY_MS = 60_000;
 const HUMAN_RECENT_MS = 1000;
 const MIN_W = 320;
 const MIN_H = 240;
@@ -197,6 +206,37 @@ function rectOf(r: RectTuple): Rect {
 function sameRect(a: Rect | null, b: Rect | null): boolean {
   return !!a && !!b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
 }
+
+/** 바깥 창 사각형 r 에서 테두리 몫을 뺀 클라이언트 영역 크기. */
+function clientOf(r: Rect, frame: WindowFrame): Size {
+  return { width: r.r - r.l - frame.left - frame.right, height: r.b - r.t - frame.top - frame.bottom };
+}
+
+/** 잠깐 정한 크기로 두는 요청 하나. */
+interface SizeHold extends Size {
+  ms: number;
+  /** 이 시각이 지나면 칸으로 되돌린다. 그 크기에 처음 닿은 때부터 ms 를 센다. */
+  until: number;
+  reached: boolean;
+  /** 요청 전 창 자리. 놓기를 쉬는 중(게임 하나)이면 끝난 뒤 여기로 되돌린다. */
+  before: Rect | null;
+}
+
+/** 창 크기 요청의 상태(도구가 기다리며 본다). */
+export interface HeldWindow {
+  pid: number;
+  label: string;
+  /** 지금 클라이언트 영역 크기. 아직 창을 못 봤으면 null. */
+  client: Size | null;
+  /** 요청한 크기나 칸에 닿았고 더 옮길 일이 없다. */
+  settled: boolean;
+  /** 게임이 로딩 중이라 창 메시지를 늦게 처리한다. */
+  busy: boolean;
+  manual: boolean;
+  hold: (Size & { until: number }) | null;
+}
+
+export type HoldResult = { ok: true } | { ok: false; error: string };
 
 function showRect(r: Rect | null): string {
   return r ? `(${r.l},${r.t} ${r.r - r.l}x${r.b - r.t})` : '(없음)';
@@ -271,7 +311,20 @@ interface Tracked {
   settling: boolean;
   settleUntil: number;
   applies: number[];
-  gaveUp: boolean;
+  /** 이 시각까지 다시 맞추지 않고 쉰다. 쉬지 않으면 0. */
+  restUntil: number;
+  /** 마지막으로 쉰 길이. 제 자리에 STEADY_MS 머물면 0 으로 되돌린다. */
+  restMs: number;
+  /** 제 자리에 머물기 시작한 시각. 밀려나면 null. */
+  steadySince: number | null;
+  /** 옮기기를 기다렸지만 목표에 못 닿았다. 쉰 뒤 다시 맞춘다. */
+  missed: boolean;
+  /** 잠깐 정한 크기로 두는 중. */
+  hold: SizeHold | null;
+  /** 놓기를 쉬는 중에 크기 요청이 끝난 창이 되돌아갈 자리. */
+  back: Rect | null;
+  /** 게임이 창 메시지를 늦게 처리하는 중(지난 관찰). */
+  busy: boolean;
   notedFull: boolean;
   notedNoSlot: boolean;
   /** 지난 관찰의 바깥 창 사각형. */
@@ -300,6 +353,8 @@ export interface SavedWindow {
   applied: Rect | null;
   /** 마지막으로 맞추려던 칸 사각형. 이전 데몬은 남기지 않는다. */
   aimed?: Rect | null;
+  /** 목표에 못 닿은 채 쉬던 창. 이어받은 데몬이 다시 맞춘다. */
+  missed?: boolean;
 }
 
 export interface TilerState {
@@ -337,6 +392,10 @@ export interface TiledWindowInfo {
   windowed: boolean;
   /** 데몬을 거치지 않고 띄운 시험 게임이면 true. */
   external?: true;
+  /** arma_window 로 잠깐 정한 크기로 두는 중. until 은 끝나는 시각(ISO)이다. */
+  hold?: { width: number; height: number; until: string };
+  /** 창이 자꾸 밀려나거나 못 맞춰 쉬는 중. 이 시각(ISO)에 다시 맞춘다. */
+  retryAt?: string;
 }
 
 export class WindowTiler {
@@ -399,6 +458,7 @@ export class WindowTiler {
         hasApplied: t.hasApplied,
         applied: t.applied,
         aimed: t.aimed,
+        ...(t.missed ? { missed: true } : {}),
       }))],
     };
   }
@@ -412,6 +472,8 @@ export class WindowTiler {
       manual: t.manual,
       windowed: t.wasWindowed,
       ...(t.external ? { external: true as const } : {}),
+      ...(t.hold ? { hold: { width: t.hold.width, height: t.hold.height, until: new Date(t.hold.until).toISOString() } } : {}),
+      ...(t.restUntil > this.now() ? { retryAt: new Date(t.restUntil).toISOString() } : {}),
     }));
   }
 
@@ -439,11 +501,87 @@ export class WindowTiler {
       this.active = active;
       this.log(active ? `게임 창 ${count}개, 네 칸으로 놓기 시작` : `게임 창 ${count}개, 놓기 쉼${count > 0 ? '(하나뿐인 창은 손대지 않음)' : ''}`);
     }
-    const humanRecent = snap.human >= 0 && snap.human < HUMAN_RECENT_MS;
-    for (const t of this.sorted()) {
-      const win = byPid.get(t.pid)?.wins.find((w) => w.h === t.h);
-      this.observe(t, win, humanRecent);
+    for (const t of this.sorted()) this.observe(t, byPid.get(t.pid)?.wins.find((w) => w.h === t.h));
+  }
+
+  /**
+   * pid 창의 클라이언트 영역을 ms 동안 size 로 둔다. 그 크기에 닿은 때부터 시간을 세고, 끝나면 칸으로 되돌린다.
+   * 옮기기는 다음 관찰에서 한다. 사람이 옮긴 창과 어느 모니터에도 안 들어가는 크기는 거절한다.
+   */
+  holdSize(pid: number, size: Size, ms: number): HoldResult {
+    const found = this.sizable(pid);
+    if ('error' in found) return { ok: false, error: found.error };
+    const t = found.t;
+    if (t.slot < 0) {
+      const s = this.freeSlot();
+      if (s >= 0) t.slot = s;
     }
+    if (!this.holdRect(t, size)) {
+      const most = this.areas.map((a) => `${a.r - a.l}x${a.b - a.t - (t.frame ?? WINDOW_FRAME).top}`);
+      return { ok: false, error: `${size.width}x${size.height} 창은 어느 모니터에도 안 들어간다. 모니터마다 들어가는 최대 크기: ${most.join(', ')}` };
+    }
+    const now = this.now();
+    t.hold = { ...size, ms, until: now + SETTLE_BUSY_MS + ms, reached: false, before: t.hold ? t.hold.before : t.frame ? t.lastRect : null };
+    this.freshStart(t);
+    this.log(`크기 요청: ${t.label} ${size.width}x${size.height}, ${Math.round(ms / 1000)}초 동안`);
+    this.changed();
+    return { ok: true };
+  }
+
+  /** 정한 크기로 두기를 지금 끝낸다. 다음 관찰에서 칸으로 되돌린다. */
+  releaseSize(pid: number): HoldResult {
+    const found = this.sizable(pid);
+    if ('error' in found) return { ok: false, error: found.error };
+    if (found.t.hold) this.endHold(found.t, '요청으로 끝냄');
+    return { ok: true };
+  }
+
+  /** pid 창이 요청한 크기나 칸에 닿았는지. 보고 있는 창이 아니면 null. */
+  held(pid: number): HeldWindow | null {
+    const t = this.tracked.get(pid);
+    if (!t) return null;
+    const target = this.targetOf(t);
+    return {
+      pid,
+      label: t.label,
+      client: t.lastRect ? clientOf(t.lastRect, t.frame ?? WINDOW_FRAME) : null,
+      settled: !t.settling && !t.back && (t.hold || this.active ? sameRect(t.lastRect, target) : true),
+      busy: t.busy,
+      manual: t.manual,
+      hold: t.hold ? { width: t.hold.width, height: t.hold.height, until: t.hold.until } : null,
+    };
+  }
+
+  private sizable(pid: number): { t: Tracked } | { error: string } {
+    if (this.opts.tile === false) return { error: '창 4분할(windowTiler.enabled)이 꺼져 있어 크기를 정하지 못한다' };
+    const t = this.tracked.get(pid);
+    if (!t) {
+      const ig = this.ignored.get(pid);
+      return { error: ig ? `pid ${pid} 는 창 4분할이 보지 않는 게임이다(${ig.reason})` : `pid ${pid} 게임을 못 찾았다. arma_status 의 windowTiler 에 나온 pid 를 준다` };
+    }
+    if (t.manual) return { error: `${t.label} 창은 사람이 옮긴 창이라 크기를 바꾸지 않는다(${t.manualWhy ?? ''})` };
+    return { t };
+  }
+
+  /** 쉬던 것과 기다리던 것을 지우고 다음 관찰에서 바로 맞추게 한다. */
+  private freshStart(t: Tracked): void {
+    t.settling = false;
+    t.restUntil = 0;
+    t.restMs = 0;
+    t.applies = [];
+    t.steadySince = null;
+    t.back = null;
+  }
+
+  private endHold(t: Tracked, why: string): void {
+    const hold = t.hold;
+    if (!hold) return;
+    t.hold = null;
+    this.freshStart(t);
+    // 게임이 하나뿐이라 칸에 놓지 않는 중이면 요청 전 자리로 되돌린다.
+    if (!this.active) t.back = hold.before;
+    this.log(`크기 요청 끝: ${t.label} ${hold.width}x${hold.height}, ${why}`);
+    this.changed();
   }
 
   /** 창이나 타일 배정이 없는 게임도 포함한다. 식별 정보가 하나라도 부족하면 따로 조회한다. */
@@ -566,7 +704,13 @@ export class WindowTiler {
         settling: false,
         settleUntil: 0,
         applies: [],
-        gaveUp: false,
+        restUntil: 0,
+        restMs: 0,
+        steadySince: null,
+        missed: false,
+        hold: null,
+        back: null,
+        busy: false,
         notedFull: false,
         notedNoSlot: false,
         lastRect: null,
@@ -655,6 +799,7 @@ export class WindowTiler {
     t.hasApplied = s.hasApplied;
     t.applied = s.applied;
     t.aimed = s.aimed ?? null;
+    t.missed = s.missed === true;
     t.restored = true;
     this.log(`이어받음: ${t.label}${t.slot >= 0 ? ` 칸 ${t.slot + 1}` : ' (칸 없음)'}${t.manual ? ' (사람이 옮긴 창)' : ''}`);
   }
@@ -681,8 +826,9 @@ export class WindowTiler {
     }
   }
 
-  private observe(t: Tracked, win: AgentWindow | undefined, humanRecent: boolean): void {
+  private observe(t: Tracked, win: AgentWindow | undefined): void {
     const now = this.now();
+    if (t.hold && now >= t.hold.until) this.endHold(t, t.hold.reached ? '시간이 다 됨' : '끝내 그 크기로 못 바꿈');
     if (!win || win.min) {
       // 창이 숨거나 작아져 확인을 못 끝낸 경우
       if (t.settling && now > t.settleUntil + SETTLE_GRACE_MS) t.settling = false;
@@ -711,6 +857,10 @@ export class WindowTiler {
     t.notedFull = false;
     const frame = measuredFrame(win);
     if (frame) t.frame = frame;
+    // 게임이 시작 중이면 창 메시지를 늦게 처리한다.
+    t.busy = win.rsp !== undefined && (win.rsp < 0 || win.rsp >= FAST_MS);
+    const touched = win.hu !== undefined && win.hu >= 0 && win.hu < HUMAN_RECENT_MS;
+    if (this.active) t.back = null;
 
     if (win.max) {
       this.markManual(t, '최대화');
@@ -735,37 +885,47 @@ export class WindowTiler {
 
     if (t.settling) {
       // 옮기기를 기다리는 사이 사람이 옮겼으면 기다림을 멈추고 손대지 않는다.
-      if (humanRecent && prev && !sameRect(cur, prev) && !sameRect(cur, t.target)) {
+      if (touched && prev && !sameRect(cur, prev) && !sameRect(cur, t.target)) {
         this.markManual(t, `옮기기를 기다리는 사이 사람이 자리나 크기를 바꿈 ${showRect(prev)} -> ${showRect(cur)}`);
         return;
       }
-      // 게임이 시작 중이면 창 메시지를 늦게 처리한다. 목표에 닿거나 시간이 다 될 때까지 기다린다.
+      // 목표에 닿거나 시간이 다 될 때까지 기다린다.
       const reached = sameRect(cur, t.target);
       if (!reached && now < t.settleUntil) return;
       // 로딩 중인 게임은 옮기라는 요청을 큐에 두고 로딩이 풀린 뒤에 처리한다. 30초 넘게 걸리기도 한다.
-      const busy = win.rsp !== undefined && (win.rsp < 0 || win.rsp >= FAST_MS);
-      if (!reached && busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
+      if (!reached && t.busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
       t.settling = false;
+      if (reached) {
+        this.arrived(t, cur);
+        this.log(`맞춤: ${this.placeOf(t)} ${showRect(cur)}`);
+        return;
+      }
       t.applied = cur;
       t.hasApplied = true;
-      this.changed();
-      if (reached) this.log(`맞춤: ${t.label} 칸 ${t.slot + 1} ${showRect(cur)}`);
-      else this.log(`칸에 다 안 맞음: ${t.label} 칸 ${t.slot + 1} 목표 ${showRect(t.target)} 실제 ${showRect(cur)} (게임이 크기를 따로 정함)`);
+      t.missed = true;
+      this.rest(t, `칸에 다 안 맞음: ${this.placeOf(t)} 목표 ${showRect(t.target)} 실제 ${showRect(cur)} (다른 프로그램이 옮겼거나 게임이 크기를 따로 정함)`);
       return;
     }
 
     // 기다림이 끝난 뒤에 데몬이 보낸 옮기기가 처리됐다. 다른 창을 누른 사람 입력과 겹쳐도 사람이 옮긴 것이 아니다.
-    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && sameRect(cur, this.targetOf(t))) {
-      t.applied = cur;
-      t.aimed = cur;
-      this.changed();
-      this.log(`맞춤(늦게 처리됨): ${t.label} 칸 ${t.slot + 1} ${showRect(cur)}`);
+    const inPlace = sameRect(cur, this.targetOf(t));
+    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && inPlace) {
+      this.arrived(t, cur);
+      this.log(`맞춤(늦게 처리됨): ${this.placeOf(t)} ${showRect(cur)}`);
       return;
     }
+    if (!inPlace) t.steadySince = null;
+    else {
+      if (t.steadySince === null) t.steadySince = now;
+      if (t.restMs > 0 && now - t.steadySince >= STEADY_MS) {
+        t.restMs = 0;
+        t.applies = [];
+      }
+    }
 
-    if (!this.active) {
+    if (!this.active && !t.hold && !t.back) {
       // 창이 하나뿐이면 옮기지 않는다. 전에 놓았던 창을 사람이 옮기면 그 표시만 남긴다.
-      if (t.hasApplied && !t.manual && !sameRect(cur, t.applied) && humanRecent) {
+      if (t.hasApplied && !t.manual && !sameRect(cur, t.applied) && touched) {
         this.markManual(t, `사람이 자리나 크기를 바꿈 ${showRect(t.applied)} -> ${showRect(cur)}`);
       }
       return;
@@ -782,8 +942,13 @@ export class WindowTiler {
       return;
     }
 
-    if (t.manual || t.gaveUp) return;
-    if (t.slot < 0 || t.slot >= this.slotCount()) {
+    if (t.manual) return;
+    // 놓을 자리가 바뀌었으면(모니터, 작업 표시줄, 크기 요청) 쉬지 않고 새 자리에 맞춘다.
+    if (now < t.restUntil && sameRect(this.targetOf(t), t.aimed)) {
+      if (touched && prev && !sameRect(cur, prev)) this.markManual(t, `쉬는 사이 사람이 자리나 크기를 바꿈 ${showRect(prev)} -> ${showRect(cur)}`);
+      return;
+    }
+    if (this.usesSlot(t) && (t.slot < 0 || t.slot >= this.slotCount())) {
       this.apply(t, cur, t.slot < 0 ? '칸이 비어 다시 시도' : '모니터가 빠짐');
       return;
     }
@@ -795,16 +960,53 @@ export class WindowTiler {
       // 놓은 그대로인 창. 칸 사각형이 바뀌었으면(모니터, 작업 표시줄, 비율, 이전 데몬의 칸) 한 번 다시 맞춘다.
       const target = this.targetOf(t);
       const before = t.aimed ?? t.applied;
-      if (target && !sameRect(target, before)) this.apply(t, cur, `칸이 ${showRect(before)} 에서 ${showRect(target)} 로 바뀜`);
+      if (t.missed) this.apply(t, cur, '쉰 뒤 다시 맞춤');
+      else if (target && !sameRect(target, before)) this.apply(t, cur, `놓을 자리가 ${showRect(before)} 에서 ${showRect(target)} 로 바뀜`);
+      else if (inPlace && t.hold && !t.hold.reached) this.arrived(t, cur);
       return;
     }
 
-    // 자리나 크기가 달라졌다. 방금 마우스나 Win 키가 눌렸으면 사람이, 아니면 게임이 한 것으로 본다.
-    if (humanRecent) {
+    // 자리나 크기가 달라졌다. 방금 사람이 이 창을 만졌으면 사람이, 아니면 게임이나 스크립트가 한 것으로 본다.
+    if (touched) {
       this.markManual(t, `사람이 자리나 크기를 바꿈 ${showRect(t.applied)} -> ${showRect(cur)}`);
       return;
     }
-    this.apply(t, cur, `게임이 자리나 크기를 ${showRect(t.applied)} -> ${showRect(cur)} 로 바꿈`);
+    this.apply(t, cur, `게임이나 스크립트가 자리나 크기를 ${showRect(t.applied)} -> ${showRect(cur)} 로 바꿈`);
+  }
+
+  /** 창이 목표 자리에 닿았다. */
+  private arrived(t: Tracked, cur: Rect): void {
+    t.applied = cur;
+    t.aimed = cur;
+    t.hasApplied = true;
+    t.missed = false;
+    t.restUntil = 0;
+    t.back = null;
+    if (t.hold && !t.hold.reached) {
+      t.hold.reached = true;
+      t.hold.until = this.now() + t.hold.ms;
+    }
+    this.changed();
+  }
+
+  /** 다시 맞추기를 쉰다. 되풀이될수록 오래 쉰다. */
+  private rest(t: Tracked, why: string): void {
+    t.restMs = t.restMs > 0 ? Math.min(t.restMs * 2, REST_MAX_MS) : REST_MIN_MS;
+    t.restUntil = this.now() + t.restMs;
+    t.applies = [];
+    this.changed();
+    this.log(`${why}. ${t.restMs / 1000}초 뒤 다시 맞춘다`);
+  }
+
+  /** 칸에 놓을 창인가. 정한 크기로 두거나 요청 전 자리로 되돌릴 창은 칸이 없어도 옮긴다. */
+  private usesSlot(t: Tracked): boolean {
+    return !t.hold && !t.back;
+  }
+
+  /** 로그에 쓰는 창 이름과 자리. */
+  private placeOf(t: Tracked): string {
+    if (t.hold) return `${t.label} ${t.hold.width}x${t.hold.height} 요청`;
+    return t.slot >= 0 ? `${t.label} 칸 ${t.slot + 1}` : t.label;
   }
 
   private slotCount(): number {
@@ -856,8 +1058,23 @@ export class WindowTiler {
     return plans;
   }
 
-  /** 창 t 를 놓을 바깥 창 사각형. 칸이 없으면 null. */
+  /** 정한 크기의 바깥 창 사각형. 제 칸이 있는 모니터에서 그 칸 쪽 모서리에 붙이고, 안 들어가면 다음 모니터에 놓는다. */
+  private holdRect(t: Tracked, size: Size): Rect | null {
+    const frame = t.frame ?? WINDOW_FRAME;
+    const placed = t.slot >= 0 && t.slot < this.slotCount();
+    const own = placed ? Math.floor(t.slot / TILE_SLOTS) : 0;
+    const order = [own, ...this.areas.keys()].filter((v, i, all) => all.indexOf(v) === i && v < this.areas.length);
+    for (const i of order) {
+      const r = cornerWindowRect(this.areas[i]!, placed && i === own ? t.slot % TILE_SLOTS : 0, frame, size);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  /** 창 t 를 놓을 바깥 창 사각형. 정한 크기, 되돌아갈 자리, 칸 순서로 본다. 놓을 곳이 없으면 null. */
   private targetOf(t: Tracked): Rect | null {
+    if (t.hold) return this.holdRect(t, t.hold);
+    if (t.back) return t.back;
     if (t.slot < 0 || t.slot >= this.slotCount()) return null;
     const area = this.areas[Math.floor(t.slot / TILE_SLOTS)]!;
     return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, t.aspect ?? this.opts.aspect ?? DEFAULT_ASPECT);
@@ -884,6 +1101,11 @@ export class WindowTiler {
       }
     }
     if (t.manual) return;
+    if (t.hold) this.log(`크기 요청 끝: ${t.label} ${t.hold.width}x${t.hold.height}, 사람이 창을 만짐`);
+    t.hold = null;
+    t.back = null;
+    t.restUntil = 0;
+    t.missed = false;
     t.manual = true;
     t.manualWhy = why;
     t.settling = false;
@@ -893,12 +1115,12 @@ export class WindowTiler {
 
   private apply(t: Tracked, cur: Rect, why: string): void {
     if (this.areas.length === 0 || t.h === null) return;
-    if (t.slot >= this.slotCount()) {
+    if (this.usesSlot(t) && t.slot >= this.slotCount()) {
       this.log(`모니터가 빠져 칸 ${t.slot + 1} 이 없어짐: ${t.label}, 빈 칸을 다시 찾는다`);
       t.slot = -1;
       this.changed();
     }
-    if (t.slot < 0) {
+    if (this.usesSlot(t) && t.slot < 0) {
       const s = this.freeSlot();
       if (s < 0) {
         if (!t.notedNoSlot) {
@@ -914,23 +1136,23 @@ export class WindowTiler {
     }
     const now = this.now();
     t.applies = t.applies.filter((at) => now - at <= REAPPLY_WINDOW_MS);
-    if (t.applies.length >= REAPPLY_LIMIT) {
-      if (!t.gaveUp) {
-        t.gaveUp = true;
-        this.log(`포기: ${t.label} 가 ${REAPPLY_WINDOW_MS / 1000}초에 ${REAPPLY_LIMIT}번 넘게 크기를 바꿔 더 안 맞춘다`);
-      }
+    // 쉰 뒤에는 한 번만 맞춰 본다. 또 밀려나면 옮기는 쪽이 아직 돌고 있는 것이다.
+    if (t.applies.length >= (t.restMs > 0 ? 1 : REAPPLY_LIMIT)) {
+      this.rest(t, `밀려남: ${this.placeOf(t)} 창을 게임이나 스크립트가 자꾸 옮겨 쉰다. 지금 ${showRect(cur)}`);
       return;
     }
-    const target = this.targetOf(t)!;
+    const target = this.targetOf(t);
+    if (!target) {
+      if (t.hold) this.endHold(t, '들어갈 모니터가 없어짐');
+      return;
+    }
     t.target = target;
     t.aimed = target;
     if (sameRect(cur, target)) {
-      t.applied = cur;
-      t.hasApplied = true;
-      this.changed();
+      this.arrived(t, cur);
       return;
     }
-    this.log(`옮김(${why}): ${t.label} 칸 ${t.slot + 1} ${showRect(cur)} -> ${showRect(target)}`);
+    this.log(`옮김(${why}): ${this.placeOf(t)} ${showRect(cur)} -> ${showRect(target)}`);
     this.opts.move({ hwnd: t.h, pid: t.pid, x: target.l, y: target.t, width: target.r - target.l, height: target.b - target.t });
     t.applies.push(now);
     t.settling = true;

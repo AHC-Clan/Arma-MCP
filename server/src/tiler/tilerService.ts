@@ -18,8 +18,16 @@ import { FocusGuard, type FocusCommand, type FocusTarget } from './focusGuard.js
 import { ResolutionGuard, type ResizeCommand } from './resolutionGuard.js';
 import { StartupFocus, type QuietCommand } from './startupFocus.js';
 import { TestGames, type TestGame } from './testGames.js';
-import type { TilePlan } from './tileGeometry.js';
-import { WindowTiler, type AgentSnapshot, type MoveCommand, type TiledWindowInfo, type TilerState } from './windowTiler.js';
+import type { Size, TilePlan } from './tileGeometry.js';
+import {
+  WindowTiler,
+  type AgentSnapshot,
+  type HeldWindow,
+  type HoldResult,
+  type MoveCommand,
+  type TiledWindowInfo,
+  type TilerState,
+} from './windowTiler.js';
 
 const SAVE_DEBOUNCE_MS = 1000;
 const RESTART_DELAY_MS = 5000;
@@ -80,6 +88,23 @@ export function plannedTiles(stack: string, count: number): (TilePlan | null)[] 
 /** 돌고 있는 타일러의 창 목록. 돌지 않으면 null. */
 export function tiledWindows(): TiledWindowInfo[] | null {
   return current ? current.windows() : null;
+}
+
+const TILER_OFF: HoldResult = { ok: false, error: '창 타일러가 돌지 않아 크기를 정하지 못한다' };
+
+/** pid 게임 창을 ms 동안 정한 크기로 둔다(WindowTiler.holdSize). */
+export function holdWindowSize(pid: number, size: Size, ms: number): HoldResult {
+  return current ? current.holdSize(pid, size, ms) : TILER_OFF;
+}
+
+/** 정한 크기로 두기를 끝내고 칸으로 되돌린다. */
+export function releaseWindowSize(pid: number): HoldResult {
+  return current ? current.releaseSize(pid) : TILER_OFF;
+}
+
+/** pid 게임 창의 지금 크기와 요청 상태. 보고 있는 창이 아니거나 타일러가 돌지 않으면 null. */
+export function heldWindow(pid: number): HeldWindow | null {
+  return current ? current.held(pid) : null;
 }
 
 /** 도구가 보이는 메시지 창 하나. 시각은 ISO 문자열이다. */
@@ -287,6 +312,18 @@ export class WindowTilerService {
 
   plannedTiles(stack: string, count: number): (TilePlan | null)[] | null {
     return this.tiler.plannedTiles(stack, count);
+  }
+
+  holdSize(pid: number, size: Size, ms: number): HoldResult {
+    return this.tiler.holdSize(pid, size, ms);
+  }
+
+  releaseSize(pid: number): HoldResult {
+    return this.tiler.releaseSize(pid);
+  }
+
+  held(pid: number): HeldWindow | null {
+    return this.tiler.held(pid);
   }
 
   dialogs(filter: { stack?: string; since?: number }): GameDialog[] {

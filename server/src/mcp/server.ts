@@ -13,6 +13,7 @@ import { registerScaffoldTool } from './tools/scaffold.js';
 import { registerPlayTool } from './tools/play.js';
 import { registerWebTools } from './tools/web.js';
 import { registerCaptureTool } from './tools/capture.js';
+import { registerWindowTool } from './tools/window.js';
 import { registerTacMapTools } from './tools/tacmap.js';
 import { registerZeusTools } from './tools/zeus.js';
 import { registerEdenTools } from './tools/eden.js';
@@ -21,9 +22,9 @@ import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
 export const SERVER_INSTRUCTIONS =
-  "Arma-MCP runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless it is fresh. " +
-  'Use arma_play/arma_launch* to start a requested runtime, arma_mission_info for state, arma_zeus_find for Zeus names, ' +
-  'arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. SQF needs an active mission bridge; ' +
+  "Runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless fresh. " +
+  'Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, ' +
+  'arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. Size windows only with arma_window. SQF needs an active mission bridge; ' +
   'do not launch or mutate for source-only work. ' +
   BROADCAST_POLICY_EN;
 
@@ -48,6 +49,7 @@ export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_web_open',
   'arma_web_publish',
   'arma_capture',
+  'arma_window',
   'arma_tacmap_subtitle',
   'arma_tacmap_mark',
   'arma_tacmap_open',
@@ -107,6 +109,7 @@ export function buildMcpServer(deps: Deps): McpServer {
   registerPlayTool(host, deps);
   registerWebTools(host, deps);
   registerCaptureTool(host, deps);
+  registerWindowTool(host, deps);
   registerTacMapTools(host, deps);
   registerZeusTools(host, deps);
   registerEdenTools(host, deps);

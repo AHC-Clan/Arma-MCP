@@ -3,7 +3,7 @@
 // 헬퍼는 어느 게임을 다룰지 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
 // 앞 창 되돌리기만은 헬퍼가 바로 한다. 데몬에 물어보고 오는 사이에 사람이 친 키가 게임으로 들어가기 때문이다. 대상 게임은 데몬이 quiet 로 알려 준다.
 //   stdout: 한 줄에 JSON 하나.
-//     {"t":"snap","at":<열거 시작 epoch ms>,"area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
+//     {"t":"snap","at":<열거 시작 epoch ms>,"area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],
 //      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...],"aux":[...]}
 //       area 는 주 모니터 작업 영역이고 mons 는 모든 모니터의 작업 영역이다. 칸을 채울 모니터 순서는 데몬이 정한다.
 //       procs 항목 {"pid","image","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
@@ -11,7 +11,9 @@
 //       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
 //       aux 는 --aux 로 받은 다른 클라 이미지(프로파일링 exe)이고 항목 모양은 procs 와 같다. 칸에 놓지 않고 키 입력을 막는 데만 쓴다.
 //       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
-//                  "rsp"?:<WM_NULL 에 답한 ms, 시간 안에 못 답하면 -1>,"dlg"?:{...}}
+//                  "hu"?:<사람이 이 창의 자리나 크기를 만진 뒤 ms>,"rsp"?:<WM_NULL 에 답한 ms, 시간 안에 못 답하면 -1>,"dlg"?:{...}}
+//       hu 는 이 창의 제목 표시줄이나 테두리에서 누른 마우스 왼쪽 단추, 이 창이 앞에 있을 때 누른 Win 키, Windows 스냅 화면을 누른 것만 센다.
+//       게임 화면 안이나 다른 창을 누른 것은 세지 않는다. 그 사이 스크립트가 창을 옮겨도 사람이 옮긴 것으로 보지 않게 하려는 것이다.
 //       rsp 는 클라 프로세스의 제목 표시줄 있는 게임 창(클래스 Arma 3)에만 붙고, 따로 도는 스레드가 잰 마지막 값이다.
 //       dlg 는 대화 상자 창(#32770)에만 붙는다. {"mb":<메시지 창 모양>,"title","text","btns":[[<컨트롤 id>,<글>],...]}
 //       Arma 의 시작 화면 창도 #32770 이다(제목 표시줄 없음, 글 없는 버튼 10개). 그래서 모양을 본다.
@@ -51,7 +53,7 @@
 // 앞 창이 아님을 본 바로 뒤에 보내므로 그 뒤에 온 활성 알림은 이 알림 다음에 처리된다. 남는 틈은 확인과 보내기 사이의 짧은 순간뿐이다.
 // 활성 알림은 보내지 않는다. Arma 는 활성 알림마다 화면 보호기 값을 새로 저장해, 겹쳐 보내면 사람이 정한 값을 잃는다.
 // 보내기는 따로 도는 스레드가 한다. 시간 안에 처리되지 않는 창이 관찰과 옮기기를 막지 않는다.
-// 사람 입력은 마우스 왼쪽 버튼과 Win 키를 30 ms 마다 본다. 관찰 사이에 끝나는 짧은 끌기와 Win+방향키 스냅도 잡는다.
+// 사람이 창을 만졌는지는 마우스 왼쪽 버튼과 Win 키를 30 ms 마다 본다. 관찰 사이에 끝나는 짧은 끌기와 Win+방향키 스냅도 잡는다.
 // 다른 프로세스 컨트롤의 글은 GetWindowText 로 못 읽어 WM_GETTEXT 를 SendMessageTimeout(200 ms)으로 보낸다.
 // 메시지 창이 떠 있는 동안 게임 스레드는 그 창의 메시지 루프를 돌아 바로 답한다. 본문을 읽은 창은 다시 묻지 않는다.
 // 모양은 메시지를 보내지 않는 호출(GetClassName, GetDlgCtrlID, GetWindowLong)로만 본다. 로딩 중인 시작 화면에 메시지를 보내면
@@ -182,7 +184,11 @@ static class TilerAgent {
   static volatile bool quit = false;
   // 누구 게임인지 모르는 게임 창이 앞으로 나왔다. 다음 관찰을 기다리지 않고 바로 보내 데몬이 가르게 한다.
   static volatile bool snapNow = false;
-  static long lastHumanTicks = 0;
+  // 사람이 창의 자리나 크기를 만진 때. 마우스로 잡은 창, Win 키를 누를 때 앞에 있던 창, 스냅 화면 클릭을 따로 남긴다.
+  static readonly object touchLock = new object();
+  static long gripH = 0, gripTicks = 0, winKeyH = 0, winKeyTicks = 0, snapUiTicks = 0;
+  // 창 자리를 고르는 Windows 스냅 화면. 여기서 누르면 어느 창이 옮겨질지 모르므로 모든 게임 창을 만진 것으로 본다.
+  static readonly HashSet<string> snapUiClasses = new HashSet<string>(new string[] { "XamlExplorerHostIslandWindow", "MultitaskingViewFrame" });
   static TextWriter output;
 
   // 명령줄은 pid 와 시작 시각마다 한 번만 읽어 보낸다.
@@ -733,10 +739,49 @@ static class TilerAgent {
   }
 
   static void SampleInput() {
+    bool was = false, snapUi = false;
+    long grip = 0;
     while (true) {
-      if (Down(0x01) || Down(0x5B) || Down(0x5C)) Interlocked.Exchange(ref lastHumanTicks, DateTime.UtcNow.Ticks);
+      bool down = Down(0x01);
+      if (down && !was) {
+        POINT pt;
+        snapUi = false;
+        grip = GetCursorPos(out pt) ? GripAt(pt, out snapUi) : 0;
+      }
+      was = down;
+      bool winKey = Down(0x5B) || Down(0x5C);
+      IntPtr fg = winKey ? GetForegroundWindow() : IntPtr.Zero;
+      long now = DateTime.UtcNow.Ticks;
+      lock (touchLock) {
+        if (down && grip != 0) { gripH = grip; gripTicks = now; }
+        if (down && snapUi) snapUiTicks = now;
+        if (fg != IntPtr.Zero) { winKeyH = fg.ToInt64(); winKeyTicks = now; }
+      }
       Thread.Sleep(30);
     }
+  }
+
+  // 그 점이 어느 최상위 창의 제목 표시줄이나 테두리 위면 그 창, 클라이언트 영역이나 창 밖이면 0.
+  static long GripAt(POINT pt, out bool snapUi) {
+    snapUi = false;
+    IntPtr root = GetAncestor(WindowFromPoint(pt), GA_ROOT);
+    if (root == IntPtr.Zero) return 0;
+    snapUi = snapUiClasses.Contains(ClassOf(root));
+    RECT c; POINT o = new POINT();
+    if (!GetClientRect(root, out c) || !ClientToScreen(root, ref o)) return 0;
+    bool inside = pt.X >= o.X && pt.Y >= o.Y && pt.X < o.X + c.R && pt.Y < o.Y + c.B;
+    return inside ? 0 : root.ToInt64();
+  }
+
+  // 사람이 이 창의 자리나 크기를 만진 뒤 ms. 만진 적이 없으면 -1.
+  static long TouchedMs(long h) {
+    long last;
+    lock (touchLock) {
+      last = snapUiTicks;
+      if (gripH == h && gripTicks > last) last = gripTicks;
+      if (winKeyH == h && winKeyTicks > last) last = winKeyTicks;
+    }
+    return last == 0 ? -1 : (DateTime.UtcNow.Ticks - last) / 10000;
   }
 
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
@@ -773,12 +818,10 @@ static class TilerAgent {
     StringBuilder top = new StringBuilder();
     StringBuilder sb = top;
     RECT a = WorkArea();
-    long human = Interlocked.Read(ref lastHumanTicks);
-    long humanMs = human == 0 ? -1 : (DateTime.UtcNow.Ticks - human) / 10000;
     sb.Append("{\"t\":\"snap\",\"at\":").Append(at).Append(",\"area\":[").Append(a.L).Append(',').Append(a.T).Append(',').Append(a.R).Append(',').Append(a.B)
       .Append("],\"mons\":[");
     AppendMonitors(sb);
-    sb.Append("],\"human\":").Append(humanMs);
+    sb.Append("]");
     IntPtr fgWin;
     uint fgPid = ForegroundPid(out fgWin);
     sb.Append(",\"fg\":").Append(fgWin.ToInt64()).Append(",\"fgPid\":").Append(fgPid)
@@ -868,6 +911,8 @@ static class TilerAgent {
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
     }
+    long touched = TouchedMs(h.ToInt64());
+    if (touched >= 0) sb.Append(",\"hu\":").Append(touched);
     if (pings != null && cls.ToString() == GameClass && (style & WS_CAPTION) == WS_CAPTION && !IsIconic(h)) {
       pings.Add(h);
       int ms;

@@ -43,7 +43,7 @@ function target(pid: number, win: AgentWindow | undefined, label = `game${pid}`)
 }
 
 function snap(fgPid: number | undefined, btn = false): AgentSnapshot {
-  return { area: AREA, human: -1, fg: 1, fgPid, btn, procs: [] };
+  return { area: AREA, fg: 1, fgPid, btn, procs: [] };
 }
 
 test('FocusGuard: 뒤에서 응답하는 창에는 한 번만 알린다', () => {
@@ -166,7 +166,7 @@ test('WindowTiler.focusTargets: 대상 스택 게임만 내고 tile=false 면 �
     stackProc(300, 3, 'fov', gameWin(7000)),
     { pid: 400, start: 4, cmd: 'arma3_x64.exe -mod=@CBA_A3', wins: [gameWin(8000)] },
   ];
-  const s: AgentSnapshot = { area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false, procs };
+  const s: AgentSnapshot = { area: AREA, fg: 1, fgPid: TERMINAL_PID, btn: false, procs };
   tiler.onSnapshot(s);
   const targets = tiler.focusTargets(s);
   assert.deepEqual(
@@ -264,7 +264,7 @@ test('WindowTilerService: 직접 띄운 게임, 프로파일링 exe, 서버를 �
     await new Promise((r) => setImmediate(r));
     const p = (pid: number, cmd: string, extra: object = {}) => ({ pid, start: now - pid, image: 'arma3_x64.exe', cmd, wins: [gameWin(pid * 10)], ...extra });
     const s = {
-      t: 'snap', area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false,
+      t: 'snap', area: AREA, fg: 1, fgPid: TERMINAL_PID, btn: false,
       procs: [
         p(1, `arma3_x64.exe -window -profiles=${temp}\\c1`),
         p(2, 'arma3_x64.exe -window'),
@@ -317,7 +317,7 @@ test('WindowTilerService: 직접 켠 경우만 비활성 알림을 보내고 시
     try {
       service.start();
       await new Promise((r) => setImmediate(r));
-      const s = { t: 'snap', area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false, procs: [stackProc(100, 1, 'llm4', gameWin(5000))] };
+      const s = { t: 'snap', area: AREA, fg: 1, fgPid: TERMINAL_PID, btn: false, procs: [stackProc(100, 1, 'llm4', gameWin(5000))] };
       const observe = () => stdout.write(JSON.stringify(s) + '\n');
       observe();
       now += FOCUS_SETTLE_MS;

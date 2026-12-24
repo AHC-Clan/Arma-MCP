@@ -107,3 +107,20 @@ export function tileWindowRect(
   const t = row === 0 ? midY - h : midY;
   return { l, t, r: l + w, b: t + h };
 }
+
+/**
+ * 클라이언트 영역이 client 인 바깥 창을 작업 영역의 칸 slot 쪽 모서리에 붙인 사각형. 안 들어가면 null.
+ * 테두리는 눈에 안 보이므로 클라이언트 영역과 제목 표시줄만 들어가면 된다. 그때는 클라이언트 영역을 작업 영역 끝에 맞춘다.
+ */
+export function cornerWindowRect(area: Rect, slot: number, frame: WindowFrame, client: Size): Rect | null {
+  const areaW = area.r - area.l;
+  const areaH = area.b - area.t;
+  if (client.width > areaW || client.height + frame.top > areaH) return null;
+  const w = client.width + frame.left + frame.right;
+  const h = client.height + frame.top + frame.bottom;
+  const right = slot % TILE_COLUMNS === 1;
+  const bottom = Math.floor(slot / TILE_COLUMNS) % TILE_ROWS === 1;
+  const l = w > areaW ? area.l - frame.left : right ? area.r - w : area.l;
+  const t = h > areaH || !bottom ? area.t : area.b - h;
+  return { l, t, r: l + w, b: t + h };
+}

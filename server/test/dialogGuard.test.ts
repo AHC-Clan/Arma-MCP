@@ -204,7 +204,7 @@ test('WindowTiler: 메시지 창은 게임 창으로 고르지 않는다. 시작
   tiler.noteLaunched({ pid: 100, stack: 'default', label: 'c1' });
   const splash = dialogWin(1, SPLASH);
   splash.cap = false;
-  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], human: -1, procs: [{ pid: 100, start: 0, wins: [splash] }] };
+  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], procs: [{ pid: 100, start: 0, wins: [splash] }] };
   tiler.onSnapshot(s);
   assert.equal(tiler.focusTargets(s)[0]!.win?.h, 1);
 });
@@ -217,7 +217,7 @@ test('WindowTiler: 메시지 창은 게임 창으로 고르지 않고 dialogTarg
   const splash: AgentWindow = { h: 1, cls: 'Arma 3 Splash', r: [0, 0, 400, 200], cap: false, min: false, max: false, mv: false };
   const box = dialogWin(50, OK_BOX);
   box.r = [0, 0, 600, 300];
-  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], human: -1, procs: [{ pid: 100, start: 0, wins: [box, splash] }] };
+  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], procs: [{ pid: 100, start: 0, wins: [box, splash] }] };
   tiler.onSnapshot(s);
   assert.equal(tiler.focusTargets(s)[0]!.win?.h, 1);
   const [t] = tiler.dialogTargets(s);
@@ -237,7 +237,7 @@ test('WindowTiler: 전용 서버는 칸에 놓지 않고 메시지 창 대상에
     { pid: 301, start: 0, srv: true, cmd: `arma3server_x64.exe -profiles="${path.join(root, 'dlgt', 'server', 'profiles')}"`, wins: [] },
     { pid: 302, start: 0, srv: true, cmd: 'arma3server_x64.exe -profiles="D:\\prod\\profiles"', wins: [dialogWin(52, OK_BOX)] },
   ];
-  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], human: -1, procs };
+  const s = { area: [0, 0, 2560, 1392] as [number, number, number, number], procs };
   tiler.onSnapshot(s);
   assert.deepEqual(tiler.windows(), []);
   const targets = tiler.dialogTargets(s);

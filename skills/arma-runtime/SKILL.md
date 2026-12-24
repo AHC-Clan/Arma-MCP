@@ -23,6 +23,7 @@ If the MCP client loads tool schemas on demand, load the arma tool schemas you e
 7. Use `arma_exec` with `verify` for SQF changes or queries. SQF requires an active mission bridge. When the result must be seen on screen, pass `capture` to get the screenshot in the same call instead of a separate `arma_capture`.
 8. Use `arma_watch` for conditions that must become true in game instead of repeatedly polling by hand.
 9. Use `arma_rpt_*` and `arma_capture` to gather runtime evidence appropriate to the claim being verified.
+10. Leave game windows where the daemon tiles them, and never move or resize them from a script: the daemon puts them back, so the window keeps jumping. Check, capture, and test at the tile size. Only when a test depends on an exact resolution, call `arma_window` with `width`, `height`, and the shortest `seconds` that covers it, then `release` it when that check is done. Use `pid` for a test game started outside the daemon.
 
 When a launch, play, kill, or scaffold call returns `busy`, another operation holds the runtime. `busy.owner` names the session that holds it. `busy.mine` is true when that is an earlier call from your own session.
 

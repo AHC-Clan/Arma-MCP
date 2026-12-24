@@ -618,8 +618,9 @@ processes[{pid,image,role,index}], operation, testMods, overlays }` 다. `proces
 관찰이 없으면 모든 스택이 Windows 조회 한 번을 공유하고 결과를 3초간 재사용한다.
 실행 전 검사, 창 캡처, 종료는 매번 새 목록으로 대상을 확인한다.
 `dllPid` 는 hello 가 알린 게임 프로세스 pid 이고 0.5.0 이전 DLL 이면 `null` 이다.
-`windowTiler` 는 창 4분할이 보는 게임 창 목록 `[{ pid, stack, label, slot, manual, windowed, external? }]` 이다. 데몬을 거치지 않고 직접 띄운 시험 게임은 `external` 이 `true` 이고 `stack` 이 `~external` 이다. `slot` 은 0(주 모니터 왼쪽 위)부터이고
+`windowTiler` 는 창 4분할이 보는 게임 창 목록 `[{ pid, stack, label, slot, manual, windowed, external?, hold?, retryAt? }]` 이다. 데몬을 거치지 않고 직접 띄운 시험 게임은 `external` 이 `true` 이고 `stack` 이 `~external` 이다. `slot` 은 0(주 모니터 왼쪽 위)부터이고
 0 에서 3 이 주 모니터, 4 에서 7 이 다음 모니터(주 모니터 밖에서 가장 왼쪽)다. 칸이 없으면 `null`, `manual` 은 사람이 옮겨 타일러가 손대지 않는 창이다.
+`hold` 는 [`arma_window`](#arma_window-게임-창-크기-잠깐-바꾸기) 로 잠깐 정한 크기 `{ width, height, until }` 이다. `retryAt` 은 자꾸 밀려나는 창을 다시 칸에 맞출 시각이다.
 창 4분할, 포커스 가드, 앞 창 되돌리기, 키 놓기, 메시지 창 처리가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
 포커스 가드만 켜져 있으면 같은 목록이 나오고 `slot` 은 늘 `null` 이다.
 
@@ -1302,3 +1303,37 @@ arma_capture { "scope": "screen" }                           # 주 모니터 전
 arma_capture { "delayMs": 500, "format": "png" }             # 0.5s 대기 후 png
 arma_capture { "target": "server", "scope": "screen" }       # 데디 서버 화면
 ```
+
+## arma_window: 게임 창 크기 잠깐 바꾸기
+
+시험에 특정 해상도가 꼭 필요할 때만 게임 창을 정한 시간 동안 그 크기로 둔다. 시간이 되면 [4분할 칸](daemon.md#창-4분할)으로 돌아간다.
+화면 확인, 캡처, 기능 시험은 칸 크기(2560x1392 작업 영역이면 1168x657) 그대로 한다.
+
+스크립트(`SetWindowPos`, `MoveWindow`)로 게임 창을 직접 옮기거나 키우지 않는다. 데몬이 칸으로 되돌려 창 크기가 계속 바뀐다.
+
+| 입력 | 설명 |
+|---|---|
+| `stack`, `client` | 창을 고를 스택(기본 `default`)과 클라 순번(기본 1) |
+| `pid` | 데몬 없이 직접 띄운 시험 게임의 pid. `arma_status` 의 `windowTiler` 에 나온다. 주면 `stack` 과 `client` 는 보지 않는다 |
+| `width`, `height` | 게임 화면(클라이언트 영역) 크기. 함께 준다. 640x480 부터 |
+| `seconds` | 그 크기로 둘 시간. 그 크기에 닿은 때부터 센다. 기본 300. [5,3600] |
+| `release` | `true` 면 지금 끝내고 칸으로 되돌린다 |
+| `waitMs` | 그 크기나 칸에 닿기를 기다리는 시간. 기본 20000. [0,180000] |
+
+출력: `{ ok, pid, label, client:{width,height}, hold:{width,height,until}|null, manual?, settled?, error? }`
+
+- 크기도 `release` 도 주지 않으면 지금 상태만 본다. 이때 `settled` 는 창이 요청한 크기나 칸에 닿았는지다.
+- 창은 제 칸 쪽 모서리에 붙어 커진다. 다른 창 위로 올라오거나 포커스를 빼앗지 않는다. 다른 칸을 덮을 수 있으니 시험이 끝나면 `release` 로 바로 돌려놓는다.
+- 그 모니터에 안 들어가는 크기면 다른 모니터에 놓는다. 어디에도 안 들어가면 거절하고 모니터마다 들어가는 최대 크기를 알린다.
+- 사람이 옮긴 창은 바꾸지 않는다. 요청한 동안 사람이 창을 만지면 요청이 끝나고 그 자리에 둔다.
+- 로딩 중인 게임은 창 메시지를 늦게 처리한다. `waitMs` 안에 못 바뀌면 `ok:false` 지만 요청은 남아 있어 로딩이 끝나면 바뀐다.
+- 렌더 해상도가 바뀌었는지는 인게임 `getResolution` 앞 두 값으로 본다.
+- 3D 화면 비율은 프로필의 비율(기본 16:9) 그대로다. 21:9 처럼 비율이 다른 크기는 3D 화면이 늘어나 보인다.
+
+```
+arma_window { "stack": "a", "width": 1920, "height": 1080, "seconds": 120 }   # 2분 동안 1920x1080
+arma_window { "stack": "a", "release": true }                                 # 시험이 끝나 칸으로
+arma_window { "pid": 44288, "width": 1280, "height": 720 }                    # 직접 띄운 시험 게임, 5분
+```
+
+셸에서는 `arma-mcp call arma_window pid=44288 width=1920 height=1080 seconds=120` 처럼 부른다. 스택은 `--stack` 으로 준다.

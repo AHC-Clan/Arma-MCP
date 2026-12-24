@@ -20,7 +20,7 @@ import {
   type TilerState,
   type WindowTilerOptions,
 } from '../src/tiler/windowTiler.js';
-import { fitAspect, tileClient, tileWindowRect, type Size } from '../src/tiler/tileGeometry.js';
+import { cornerWindowRect, fitAspect, tileClient, tileWindowRect, type Size } from '../src/tiler/tileGeometry.js';
 
 const ROOT = path.resolve('C:\\Users\\me\\.arma-mcp\\stacks');
 const AREA: [number, number, number, number] = [0, 0, 2560, 1392];
@@ -60,8 +60,9 @@ function stackProc(pid: number, start: number, stack: string, client: number, w:
   return { pid, start, cmd, wins: w ? [w] : [] };
 }
 
-function snap(procs: AgentProc[], human = -1): AgentSnapshot {
-  return { area: AREA, human, procs };
+/** touched 는 사람이 창을 만진 뒤 ms 다. 주면 모든 창에 붙인다. */
+function snap(procs: AgentProc[], touched = -1): AgentSnapshot {
+  return { area: AREA, procs: touched < 0 ? procs : procs.map((p) => ({ ...p, wins: p.wins.map((w) => ({ ...w, hu: touched })) })) };
 }
 
 // 이 PC 와 같은 배치: 가운데 주 모니터, 오른쪽 같은 크기, 왼쪽 작고 조금 위로 올라간 모니터. 헬퍼가 보낸 순서 그대로다.
@@ -71,8 +72,8 @@ const MONS: [number, number, number, number, number][] = [
   [-2560, -87, -512, 1145, 0],
 ];
 
-function snapMons(procs: AgentProc[], mons = MONS, human = -1): AgentSnapshot {
-  return { area: AREA, mons, human, procs };
+function snapMons(procs: AgentProc[], mons = MONS): AgentSnapshot {
+  return { area: AREA, mons, procs };
 }
 
 /** 헬퍼는 명령줄을 처음 한 번만 보낸다. 다음 관찰에서는 뺀다. */
@@ -387,7 +388,7 @@ test('전체 화면 창은 옮기지 않고 창 모드가 되면 맞춘다', () 
   );
 });
 
-test('목표에 끝내 안 닿으면 8초 뒤 그 자리를 받아들인다', () => {
+test('목표에 끝내 안 닿으면 8초 뒤 쉬었다가 다시 맞추고, 되풀이되면 더 오래 쉰다', () => {
   const h = harness();
   const procs = [
     stackProc(10, 1, 'llm2', 1, win(100, [0, 0, 1600, 900])),
@@ -404,7 +405,193 @@ test('목표에 끝내 안 닿으면 8초 뒤 그 자리를 받아들인다', ()
   assert.ok(h.logs.some((l) => l.startsWith('칸에 다 안 맞음: llm2_c1')), h.logs.join('\n'));
   h.advance(1000);
   h.tiler.onSnapshot(snap(stuck));
-  assert.equal(h.moves.length, 1, '받아들인 자리는 다시 옮기지 않는다');
+  assert.equal(h.moves.length, 1, '쉬는 동안에는 옮기지 않는다');
+  h.advance(29_500);
+  h.tiler.onSnapshot(snap(stuck));
+  assert.equal(h.moves.length, 2, '30초 쉰 뒤 다시 맞춘다');
+  h.advance(8500);
+  h.tiler.onSnapshot(snap(stuck));
+  h.advance(31_000);
+  h.tiler.onSnapshot(snap(stuck));
+  assert.equal(h.moves.length, 2, '두 번째는 60초를 쉰다');
+  h.advance(30_000);
+  h.tiler.onSnapshot(snap(stuck));
+  assert.equal(h.moves.length, 3);
+});
+
+test('스크립트가 창을 옮기는 사이 사람이 다른 곳을 눌러도 칸으로 되돌린다', () => {
+  const h = harness([], undefined, { single: true });
+  const procs = [stackProc(10, 1, 'llm2', 1, win(100, R(CELLS[0]!)))];
+  h.tiler.onSnapshot(snap(procs));
+  h.advance(3000);
+  // 헬퍼는 그 창의 테두리나 제목 표시줄을 만졌을 때만 hu 를 붙인다. 다른 곳을 누른 것은 오지 않는다.
+  h.tiler.onSnapshot(snap([{ ...later(procs)[0]!, wins: [win(100, [2560, 0, 3744, 696])] }]));
+  assert.equal(h.tiler.windows()[0]!.manual, false);
+  assert.deepEqual(h.moves.map((m) => [m.x, m.y]), [[96, 0]]);
+});
+
+test('자꾸 밀려나는 창은 포기하지 않고 쉬었다가 다시 맞추며, 제 칸에 머물면 처음으로 돌아간다', () => {
+  const h = harness([], undefined, { single: true });
+  const base = stackProc(10, 1, 'llm2', 1, win(100, R(CELLS[0]!)));
+  const at = (r: [number, number, number, number]) => snap([{ ...later([base])[0]!, wins: [win(100, r)] }]);
+  h.tiler.onSnapshot(snap([base]));
+  const pushed: [number, number, number, number] = [2560, 0, 4496, 1119];
+  const push = () => {
+    h.advance(1000);
+    h.tiler.onSnapshot(at(pushed));
+    h.advance(1000);
+    h.tiler.onSnapshot(at(R(CELLS[0]!)));
+  };
+  for (let i = 0; i < 6; i++) push();
+  assert.equal(h.moves.length, 6);
+  h.advance(1000);
+  h.tiler.onSnapshot(at(pushed));
+  assert.equal(h.moves.length, 6, '6번 뒤에는 쉰다');
+  assert.ok(h.tiler.windows()[0]!.retryAt);
+  assert.ok(h.logs.some((l) => l.startsWith('밀려남: llm2_c1 칸 1') && l.includes('30초 뒤')), h.logs.join('\n'));
+  // 쉰 뒤에는 한 번만 맞춰 본다. 또 밀려나면 바로 두 배로 쉰다.
+  h.advance(30_000);
+  h.tiler.onSnapshot(at(pushed));
+  assert.equal(h.moves.length, 7);
+  h.advance(500);
+  h.tiler.onSnapshot(at(R(CELLS[0]!)));
+  h.advance(500);
+  h.tiler.onSnapshot(at(pushed));
+  assert.equal(h.moves.length, 7);
+  assert.ok(h.logs.at(-1)!.includes('60초 뒤'), h.logs.at(-1));
+  // 옮기던 스크립트가 끝났다. 칸으로 돌아가 60초 머물면 다시 6번까지 바로 되돌린다.
+  h.advance(60_000);
+  h.tiler.onSnapshot(at(pushed));
+  assert.equal(h.moves.length, 8);
+  h.advance(1000);
+  h.tiler.onSnapshot(at(R(CELLS[0]!)));
+  h.advance(1000);
+  h.tiler.onSnapshot(at(R(CELLS[0]!)));
+  h.advance(60_000);
+  h.tiler.onSnapshot(at(R(CELLS[0]!)));
+  push();
+  push();
+  assert.equal(h.moves.length, 10);
+});
+
+test('쉬는 사이 사람이 옮긴 창은 다시 끌어오지 않는다', () => {
+  const h = harness([], undefined, { single: true });
+  const procs = [stackProc(10, 1, 'llm2', 1, win(100, [0, 0, 1600, 900]))];
+  h.tiler.onSnapshot(snap(procs));
+  h.advance(9000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.ok(h.tiler.windows()[0]!.retryAt, h.logs.join('\n'));
+  h.advance(1000);
+  h.tiler.onSnapshot(snap([{ ...later(procs)[0]!, wins: [win(100, [300, 300, 1900, 1200])] }], 100));
+  assert.equal(h.tiler.windows()[0]!.manual, true);
+  h.advance(60_000);
+  h.tiler.onSnapshot(snap([{ ...later(procs)[0]!, wins: [win(100, [300, 300, 1900, 1200])] }]));
+  assert.equal(h.moves.length, 1);
+});
+
+/** 테두리 몫이 잡힌 창. */
+const framed = (h: number, r: [number, number, number, number], extra: Partial<AgentWindow> = {}): AgentWindow =>
+  win(h, r, { c: [r[0] + 8, r[1] + 31, r[2] - 8, r[3] - 8], ...extra });
+
+test('holdSize: 정한 시간만 그 크기로 두고 칸으로 되돌린다', () => {
+  const h = harness();
+  const procs = [
+    stackProc(10, 1, 'llm2', 1, framed(100, R(CELLS[0]!))),
+    stackProc(20, h.now(), 'llm3', 1, framed(200, R(CELLS[3]!))),
+  ];
+  // llm3 는 띄울 때 칸 4 를 받았다.
+  h.tiler.noteLaunched({ pid: 20, stack: 'llm3', label: 'llm3_c1', slot: 3 });
+  const at = (r: [number, number, number, number]) => snap([later(procs)[0]!, { ...later(procs)[1]!, wins: [framed(200, r)] }]);
+  h.tiler.onSnapshot(snap(procs));
+  assert.equal(h.moves.length, 0, h.logs.join('\n'));
+  assert.deepEqual(h.tiler.holdSize(20, { width: 1920, height: 1080 }, 60_000), { ok: true });
+  assert.equal(h.tiler.held(20)!.settled, false);
+  h.tiler.onSnapshot(at(R(CELLS[3]!)));
+  // 칸 4 는 오른쪽 아래라 작업 영역 오른쪽 아래 모서리에 붙인다.
+  assert.deepEqual(h.moves, [{ hwnd: 200, pid: 20, x: 2560 - 1936, y: 1392 - 1119, width: 1936, height: 1119 }]);
+  const big: [number, number, number, number] = [624, 273, 2560, 1392];
+  h.advance(20_000);
+  h.tiler.onSnapshot(at(big));
+  assert.deepEqual(h.tiler.held(20), {
+    pid: 20, label: 'llm3_c1', client: { width: 1920, height: 1080 }, settled: true, busy: false, manual: false,
+    hold: { width: 1920, height: 1080, until: h.now() + 60_000 },
+  });
+  // 그 사이에는 그 크기를 지킨다. 시간은 그 크기에 닿은 때부터 센다.
+  h.advance(59_000);
+  h.tiler.onSnapshot(at(big));
+  assert.equal(h.moves.length, 1);
+  h.advance(1000);
+  h.tiler.onSnapshot(at(big));
+  assert.deepEqual([h.moves.length, h.moves.at(-1)!.x, h.moves.at(-1)!.y, h.moves.at(-1)!.width], [2, 1280, 696, 1184]);
+  h.advance(500);
+  h.tiler.onSnapshot(at(R(CELLS[3]!)));
+  assert.equal(h.tiler.held(20)!.settled, true);
+  assert.equal(h.tiler.held(20)!.hold, null);
+  assert.equal(h.moves.length, 2);
+});
+
+test('releaseSize: 시간이 남아도 바로 칸으로 되돌린다', () => {
+  const h = harness([], undefined, { single: true });
+  const procs = [stackProc(10, 1, 'llm2', 1, framed(100, R(CELLS[0]!)))];
+  h.tiler.onSnapshot(snap(procs));
+  h.tiler.holdSize(10, { width: 1600, height: 900 }, 600_000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.deepEqual([h.moves[0]!.x, h.moves[0]!.y, h.moves[0]!.width, h.moves[0]!.height], [0, 0, 1616, 939]);
+  h.advance(300);
+  h.tiler.onSnapshot(snap([{ ...later(procs)[0]!, wins: [framed(100, [0, 0, 1616, 939])] }]));
+  assert.deepEqual(h.tiler.releaseSize(10), { ok: true });
+  h.tiler.onSnapshot(snap([{ ...later(procs)[0]!, wins: [framed(100, [0, 0, 1616, 939])] }]));
+  assert.deepEqual([h.moves.at(-1)!.x, h.moves.at(-1)!.width], [96, 1184]);
+});
+
+test('holdSize: 놓기를 쉬는 중(게임 하나)이면 끝난 뒤 요청 전 자리로 되돌린다', () => {
+  const h = harness();
+  const home: [number, number, number, number] = [300, 200, 1916, 1139];
+  const procs = [stackProc(10, 1, 'llm2', 1, framed(100, home))];
+  h.tiler.onSnapshot(snap(procs));
+  h.tiler.holdSize(10, { width: 1280, height: 720 }, 5000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.equal(h.moves.length, 1);
+  const small = { ...later(procs)[0]!, wins: [framed(100, [0, 0, 1296, 759])] };
+  h.tiler.onSnapshot(snap([small]));
+  h.advance(5000);
+  h.tiler.onSnapshot(snap([small]));
+  assert.deepEqual(h.moves.at(-1), { hwnd: 100, pid: 10, x: 300, y: 200, width: 1616, height: 939 });
+  h.advance(300);
+  h.tiler.onSnapshot(snap(later(procs)));
+  h.advance(60_000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.equal(h.moves.length, 2);
+  assert.equal(h.tiler.held(10)!.settled, true);
+});
+
+test('holdSize: 제 모니터에 안 들어가면 다른 모니터에 놓고, 어디에도 안 들어가거나 사람이 옮긴 창이면 거절한다', () => {
+  const h = harness([], undefined, { single: true });
+  const mons: [number, number, number, number, number][] = [
+    [0, 0, 2560, 1392, 1],
+    [-2560, -87, 0, 1453, 0],
+  ];
+  const procs = [stackProc(10, 1, 'llm2', 1, framed(100, R(CELLS[0]!)))];
+  h.tiler.onSnapshot(snapMons(procs, mons));
+  // 2560x1440 은 작업 영역 높이 1392 에 안 들어가고 왼쪽 모니터(1540)에는 들어간다. 안 보이는 테두리는 밖으로 나간다.
+  assert.deepEqual(h.tiler.holdSize(10, { width: 2560, height: 1440 }, 5000), { ok: true });
+  h.tiler.onSnapshot(snapMons(later(procs), mons));
+  assert.deepEqual([h.moves[0]!.x, h.moves[0]!.y, h.moves[0]!.width, h.moves[0]!.height], [-2568, -87, 2576, 1479]);
+  const tooBig = h.tiler.holdSize(10, { width: 3840, height: 2160 }, 5000);
+  assert.ok(!tooBig.ok && tooBig.error.includes('2560x1509'), JSON.stringify(tooBig));
+  h.tiler.onSnapshot(snapMons([{ ...later(procs)[0]!, wins: [framed(100, [500, 300, 1684, 996], { mv: true })] }], mons));
+  assert.equal(h.tiler.held(10)!.hold, null, '사람이 끌면 요청을 끝낸다');
+  const manual = h.tiler.holdSize(10, { width: 1280, height: 720 }, 5000);
+  assert.ok(!manual.ok && manual.error.includes('사람이 옮긴 창'), JSON.stringify(manual));
+  assert.ok(!h.tiler.holdSize(99, { width: 1280, height: 720 }, 5000).ok);
+});
+
+test('cornerWindowRect: 칸 쪽 모서리에 붙이고 테두리만 넘치면 클라이언트 영역을 끝에 맞춘다', () => {
+  const area = { l: 0, t: 0, r: 2560, b: 1392 };
+  const frame = { left: 8, top: 31, right: 8, bottom: 8 };
+  assert.deepEqual(cornerWindowRect(area, 1, frame, { width: 1920, height: 1080 }), { l: 624, t: 0, r: 2560, b: 1119 });
+  assert.deepEqual(cornerWindowRect(area, 2, frame, { width: 2560, height: 1080 }), { l: -8, t: 273, r: 2568, b: 1392 });
+  assert.equal(cornerWindowRect(area, 0, frame, { width: 2560, height: 1440 }), null);
 });
 
 test('둘에서 하나로 줄면 남은 창을 그대로 두고, 그 사이 사람이 옮긴 것은 기억한다', () => {
@@ -630,7 +817,7 @@ test('이전 데몬이 1280x696 칸에 놓은 창은 이어받은 뒤 16:9 칸�
       [20, 1280, 0, 1184, 696],
     ],
   );
-  assert.ok(h.logs.some((l) => l.startsWith('옮김(칸이 (0,0 1280x696) 에서 (96,0 1184x696) 로 바뀜): llm2_c1')), h.logs.join('\n'));
+  assert.ok(h.logs.some((l) => l.startsWith('옮김(놓을 자리가 (0,0 1280x696) 에서 (96,0 1184x696) 로 바뀜): llm2_c1')), h.logs.join('\n'));
   // 맞춘 뒤에는 그대로 둔다.
   h.advance(1000);
   const placed = [0, 1].map((i) => ({ ...later(procs)[i]!, wins: [win((i + 1) * 100, R(CELLS[i]!))] }));
@@ -670,7 +857,7 @@ test('작업 영역이 바뀌면 데몬이 놓은 그대로인 창을 새 칸으
   h.tiler.onSnapshot(snap(procs));
   assert.equal(h.moves.length, 0);
   // 작업 표시줄이 사라져 작업 영역이 2560x1440 이 됐다. 칸 1280x720 에 16:9 클라이언트 1200x675, 바깥 창 1216x714 가 들어간다.
-  const tall = (procsNow: AgentProc[]): AgentSnapshot => ({ area: [0, 0, 2560, 1440], human: -1, procs: procsNow });
+  const tall = (procsNow: AgentProc[]): AgentSnapshot => ({ area: [0, 0, 2560, 1440], procs: procsNow });
   h.tiler.onSnapshot(tall(later(procs)));
   assert.deepEqual(
     h.moves.map((m) => [m.pid, m.x, m.y, m.width, m.height]),

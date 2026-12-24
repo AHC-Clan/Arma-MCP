@@ -33,9 +33,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// node_modules/content-type/index.js
+// ../../Arma-MCP/server/node_modules/content-type/index.js
 var require_content_type = __commonJS({
-  "node_modules/content-type/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/content-type/index.js"(exports) {
     "use strict";
     var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
     var TEXT_REGEXP = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
@@ -137,9 +137,9 @@ var require_content_type = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/codegen/code.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -291,9 +291,9 @@ var require_code = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/codegen/scope.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -436,9 +436,9 @@ var require_scope = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/codegen/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1156,9 +1156,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/util.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "node_modules/ajv/dist/compile/util.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1323,9 +1323,9 @@ var require_util = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/names.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "node_modules/ajv/dist/compile/names.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1362,9 +1362,9 @@ var require_names = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/errors.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "node_modules/ajv/dist/compile/errors.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1484,9 +1484,9 @@ var require_errors = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/boolSchema.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1535,9 +1535,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/rules.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "node_modules/ajv/dist/compile/rules.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1566,9 +1566,9 @@ var require_rules = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/applicability.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1589,9 +1589,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/dataType.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1773,9 +1773,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/defaults.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1810,9 +1810,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/code.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1943,9 +1943,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/keyword.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -2061,9 +2061,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/subschema.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2144,9 +2144,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// node_modules/fast-deep-equal/index.js
+// ../../Arma-MCP/server/node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "node_modules/fast-deep-equal/index.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2179,9 +2179,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// node_modules/json-schema-traverse/index.js
+// ../../Arma-MCP/server/node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "node_modules/json-schema-traverse/index.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2267,9 +2267,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/resolve.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2423,9 +2423,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/validate/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2931,9 +2931,9 @@ var require_validate = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/validation_error.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2947,9 +2947,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/ref_error.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2964,9 +2964,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/compile/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "node_modules/ajv/dist/compile/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3188,9 +3188,9 @@ var require_compile = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/refs/data.json
+// ../../Arma-MCP/server/node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3207,9 +3207,9 @@ var require_data = __commonJS({
   }
 });
 
-// node_modules/fast-uri/lib/utils.js
+// ../../Arma-MCP/server/node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3741,9 +3741,9 @@ var require_utils = __commonJS({
   }
 });
 
-// node_modules/fast-uri/lib/schemes.js
+// ../../Arma-MCP/server/node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3952,9 +3952,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// node_modules/fast-uri/index.js
+// ../../Arma-MCP/server/node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "node_modules/fast-uri/index.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4382,9 +4382,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/uri.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4393,9 +4393,9 @@ var require_uri = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/core.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "node_modules/ajv/dist/core.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -5004,9 +5004,9 @@ var require_core = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/id.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -5019,9 +5019,9 @@ var require_id = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/ref.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5141,9 +5141,9 @@ var require_ref = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/core/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5162,9 +5162,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5194,9 +5194,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5222,9 +5222,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/ucs2length.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str3) {
@@ -5248,9 +5248,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5280,9 +5280,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/pattern.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5317,9 +5317,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5346,9 +5346,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/required.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5428,9 +5428,9 @@ var require_required = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5457,9 +5457,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/runtime/equal.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5468,9 +5468,9 @@ var require_equal = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5535,9 +5535,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/const.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5564,9 +5564,9 @@ var require_const = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/enum.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5613,9 +5613,9 @@ var require_enum = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/validation/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5651,9 +5651,9 @@ var require_validation = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5704,9 +5704,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/items.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5761,9 +5761,9 @@ var require_items = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5778,9 +5778,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5813,9 +5813,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/contains.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5907,9 +5907,9 @@ var require_contains = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -6001,9 +6001,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6044,9 +6044,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6150,9 +6150,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/properties.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6208,9 +6208,9 @@ var require_properties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6282,9 +6282,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/not.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6313,9 +6313,9 @@ var require_not = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6330,9 +6330,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6388,9 +6388,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6415,9 +6415,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/if.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6484,9 +6484,9 @@ var require_if = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6502,9 +6502,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/applicator/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6550,9 +6550,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/format/format.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6640,9 +6640,9 @@ var require_format = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/format/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6651,9 +6651,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/metadata.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6674,9 +6674,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/draft7.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6696,9 +6696,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/discriminator/types.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6710,9 +6710,9 @@ var require_types = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/vocabularies/discriminator/index.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6815,9 +6815,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/refs/json-schema-draft-07.json
+// ../../Arma-MCP/server/node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6972,9 +6972,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// node_modules/ajv/dist/ajv.js
+// ../../Arma-MCP/server/node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "node_modules/ajv/dist/ajv.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -7042,9 +7042,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/formats.js
+// ../../Arma-MCP/server/node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "node_modules/ajv-formats/dist/formats.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7245,9 +7245,9 @@ var require_formats = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/limit.js
+// ../../Arma-MCP/server/node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "node_modules/ajv-formats/dist/limit.js"(exports) {
+  "../../Arma-MCP/server/node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7317,9 +7317,9 @@ var require_limit = __commonJS({
   }
 });
 
-// node_modules/ajv-formats/dist/index.js
+// ../../Arma-MCP/server/node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "../../Arma-MCP/server/node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7362,10 +7362,10 @@ var require_dist = __commonJS({
 // src/index.ts
 import path50 from "node:path";
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// node_modules/zod/v4/classic/external.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -7628,7 +7628,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/core/index.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -7945,7 +7945,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// node_modules/zod/v4/core/util.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -8801,7 +8801,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// node_modules/zod/v4/core/core.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -8923,7 +8923,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// node_modules/zod/v4/core/errors.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -9115,7 +9115,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// node_modules/zod/v4/core/parse.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -9275,7 +9275,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// node_modules/zod/v4/core/regexes.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -9447,7 +9447,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// node_modules/zod/v4/core/checks.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -9923,7 +9923,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// node_modules/zod/v4/core/doc.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -9964,14 +9964,14 @@ ${content.join("\n")}
   }
 };
 
-// node_modules/zod/v4/core/versions.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// node_modules/zod/v4/core/schemas.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -12413,7 +12413,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// node_modules/zod/v4/core/memoizer.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -12690,7 +12690,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// node_modules/zod/v4/locales/index.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -12758,7 +12758,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// node_modules/zod/v4/locales/ar.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -12870,7 +12870,7 @@ function ar_default() {
   };
 }
 
-// node_modules/zod/v4/locales/az.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -12981,7 +12981,7 @@ function az_default() {
   };
 }
 
-// node_modules/zod/v4/locales/be.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -13150,7 +13150,7 @@ function be_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bg.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -13276,7 +13276,7 @@ function bg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/bn.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -13390,7 +13390,7 @@ function bn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ca.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -13504,7 +13504,7 @@ function ca_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ckb.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -13637,7 +13637,7 @@ function ckb_default() {
   };
 }
 
-// node_modules/zod/v4/locales/cs.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -13754,7 +13754,7 @@ function cs_default() {
   };
 }
 
-// node_modules/zod/v4/locales/da.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -13875,7 +13875,7 @@ function da_default() {
   };
 }
 
-// node_modules/zod/v4/locales/de.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -13989,7 +13989,7 @@ function de_default() {
   };
 }
 
-// node_modules/zod/v4/locales/el.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -14102,7 +14102,7 @@ function el_default() {
   };
 }
 
-// node_modules/zod/v4/locales/en.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -14227,7 +14227,7 @@ function en_default() {
   };
 }
 
-// node_modules/zod/v4/locales/eo.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -14342,7 +14342,7 @@ function eo_default() {
   };
 }
 
-// node_modules/zod/v4/locales/es.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -14479,7 +14479,7 @@ function es_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fa.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -14599,7 +14599,7 @@ function fa_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fi.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -14717,7 +14717,7 @@ function fi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14847,7 +14847,7 @@ function fr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/fr-CA.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14960,7 +14960,7 @@ function fr_CA_default() {
   };
 }
 
-// node_modules/zod/v4/locales/gu.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -15074,7 +15074,7 @@ function gu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/he.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -15276,7 +15276,7 @@ function he_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hi.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -15388,7 +15388,7 @@ function hi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hr.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -15515,7 +15515,7 @@ function hr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hu.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -15629,7 +15629,7 @@ function hu_default() {
   };
 }
 
-// node_modules/zod/v4/locales/hy.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count2, one, many) {
   return Math.abs(count2) === 1 ? one : many;
 }
@@ -15788,7 +15788,7 @@ function hy_default() {
   };
 }
 
-// node_modules/zod/v4/locales/id.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -15900,7 +15900,7 @@ function id_default() {
   };
 }
 
-// node_modules/zod/v4/locales/is.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -16015,7 +16015,7 @@ function is_default() {
   };
 }
 
-// node_modules/zod/v4/locales/it.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -16129,7 +16129,7 @@ function it_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ja.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -16242,7 +16242,7 @@ function ja_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ka.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -16360,7 +16360,7 @@ function ka_default() {
   };
 }
 
-// node_modules/zod/v4/locales/km.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -16476,12 +16476,12 @@ function km_default() {
   };
 }
 
-// node_modules/zod/v4/locales/kh.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// node_modules/zod/v4/locales/kn.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -16597,7 +16597,7 @@ function kn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ko.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -16714,7 +16714,7 @@ function ko_default() {
   };
 }
 
-// node_modules/zod/v4/locales/lt.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -16922,7 +16922,7 @@ function lt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/mk.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -17037,7 +17037,7 @@ function mk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ms.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -17150,7 +17150,7 @@ function ms_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ne.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -17262,7 +17262,7 @@ function ne_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nl.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -17378,7 +17378,7 @@ function nl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/nn.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -17492,7 +17492,7 @@ function nn_default() {
   };
 }
 
-// node_modules/zod/v4/locales/no.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -17606,7 +17606,7 @@ function no_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ota.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -17721,7 +17721,7 @@ function ota_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ps.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -17841,7 +17841,7 @@ function ps_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pl.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -17956,7 +17956,7 @@ function pl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -18100,7 +18100,7 @@ function pt_default() {
   };
 }
 
-// node_modules/zod/v4/locales/pt-BR.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -18245,7 +18245,7 @@ function pt_BR_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ro.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -18368,7 +18368,7 @@ function ro_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ru.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -18537,7 +18537,7 @@ function ru_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sk.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -18654,7 +18654,7 @@ function sk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sl.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -18769,7 +18769,7 @@ function sl_default() {
   };
 }
 
-// node_modules/zod/v4/locales/sv.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -18885,7 +18885,7 @@ function sv_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ta.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -19001,7 +19001,7 @@ function ta_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tg.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -19118,7 +19118,7 @@ function tg_default() {
   };
 }
 
-// node_modules/zod/v4/locales/th.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -19234,7 +19234,7 @@ function th_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tk.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -19342,7 +19342,7 @@ function tk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/tr.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -19453,7 +19453,7 @@ function tr_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uk.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -19567,12 +19567,12 @@ function uk_default() {
   };
 }
 
-// node_modules/zod/v4/locales/ua.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// node_modules/zod/v4/locales/ur.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -19688,7 +19688,7 @@ function ur_default() {
   };
 }
 
-// node_modules/zod/v4/locales/uz.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -19802,7 +19802,7 @@ function uz_default() {
   };
 }
 
-// node_modules/zod/v4/locales/vi.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -19916,7 +19916,7 @@ function vi_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-CN.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -20031,7 +20031,7 @@ function zh_CN_default() {
   };
 }
 
-// node_modules/zod/v4/locales/zh-TW.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -20144,7 +20144,7 @@ function zh_TW_default() {
   };
 }
 
-// node_modules/zod/v4/locales/yo.js
+// ../../Arma-MCP/server/node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -20257,7 +20257,7 @@ function yo_default() {
   };
 }
 
-// node_modules/zod/v4/core/registries.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -20307,7 +20307,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// node_modules/zod/v4/core/compile.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -21917,7 +21917,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// node_modules/zod/v4/core/api.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -22976,7 +22976,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// node_modules/zod/v4/core/to-json-schema.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -23506,7 +23506,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// node_modules/zod/v4/core/json-schema-processors.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -24254,7 +24254,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// node_modules/zod/v4/core/json-schema-generator.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -24332,10 +24332,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// node_modules/zod/v4/core/json-schema.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -24516,7 +24516,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// node_modules/zod/v4/classic/checks.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -24551,7 +24551,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// node_modules/zod/v4/classic/errors.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -24597,7 +24597,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// node_modules/zod/v4/classic/parse.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -24611,7 +24611,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// node_modules/zod/v4/classic/schemas.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -26076,7 +26076,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// node_modules/zod/v4/classic/compat.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -26102,7 +26102,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// node_modules/zod/v4/classic/iso.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -26127,7 +26127,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// node_modules/zod/v4/classic/from-json-schema.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -26860,7 +26860,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// node_modules/zod/v4/core/visit.js
+// ../../Arma-MCP/server/node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -27015,7 +27015,7 @@ function visit(schema, fnOrHandlers) {
   return run7(schema);
 }
 
-// node_modules/zod/v4/classic/deep-partial.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -27027,7 +27027,7 @@ function deepPartial(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/in-out.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -27057,7 +27057,7 @@ function output(schema) {
   });
 }
 
-// node_modules/zod/v4/classic/coerce.js
+// ../../Arma-MCP/server/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -27082,7 +27082,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
@@ -28616,7 +28616,7 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -28653,7 +28653,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -29227,15 +29227,15 @@ function ensureMcpToken(cfg) {
 import http2 from "node:http";
 import { randomUUID as randomUUID2, timingSafeEqual } from "node:crypto";
 
-// node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
+// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
 var X_ALREADY_SENT = "x-hono-already-sent";
 
-// node_modules/@hono/node-server/dist/index.mjs
+// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/index.mjs
 import { STATUS_CODES, ServerResponse, createServer } from "node:http";
 import { Http2ServerRequest, constants } from "node:http2";
 import { Readable } from "node:stream";
 
-// node_modules/hono/dist/helper/websocket/index.js
+// ../../Arma-MCP/server/node_modules/hono/dist/helper/websocket/index.js
 var defineWebSocketHelper = (handler) => {
   return ((...args) => {
     if (typeof args[0] === "function") {
@@ -29256,7 +29256,7 @@ var defineWebSocketHelper = (handler) => {
   });
 };
 
-// node_modules/@hono/node-server/dist/index.mjs
+// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/index.mjs
 var RequestError = class extends Error {
   constructor(message, options) {
     super(message, options);
@@ -30442,7 +30442,7 @@ var upgradeWebSocket = defineWebSocketHelper(async (c, events, options) => {
   return new Response();
 });
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/mediaType.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/mediaType.js
 var import_content_type = __toESM(require_content_type(), 1);
 function mediaTypeEssence(header) {
   if (!header) {
@@ -30465,7 +30465,7 @@ function isJsonContentType(header) {
   return mediaTypeEssence(header) === "application/json";
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/requestBody.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/requestBody.js
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 var MAX_BATCH_SIZE = 100;
 function requestBodyTooLargeMessage(maxBytes) {
@@ -30509,7 +30509,7 @@ async function readRequestBody(request, maxBytes = DEFAULT_MAX_REQUEST_BODY_SIZE
   return { tooLarge: false, text: text + decoder.decode() };
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/sseKeepAlive.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/sseKeepAlive.js
 var DEFAULT_SSE_KEEP_ALIVE_MS = 15e3;
 var MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 function armSseKeepAlive(intervalMs, onTick) {
@@ -30521,7 +30521,7 @@ function armSseKeepAlive(intervalMs, onTick) {
   return timer;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.js
 var WebStandardStreamableHTTPServerTransport = class {
   constructor(options = {}) {
     this._started = false;
@@ -31264,7 +31264,7 @@ data:
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/streamableHttp.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/streamableHttp.js
 var StreamableHTTPServerTransport = class {
   constructor(options = {}) {
     this._requestContext = /* @__PURE__ */ new WeakMap();
@@ -31383,7 +31383,7 @@ function imageContent(base643, mimeType, meta3) {
   };
 }
 
-// node_modules/zod/v3/helpers/util.js
+// ../../Arma-MCP/server/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -31517,7 +31517,7 @@ var getParsedType2 = (data) => {
   }
 };
 
-// node_modules/zod/v3/ZodError.js
+// ../../Arma-MCP/server/node_modules/zod/v3/ZodError.js
 var ZodIssueCode2 = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -31646,7 +31646,7 @@ ZodError2.create = (issues) => {
   return error62;
 };
 
-// node_modules/zod/v3/locales/en.js
+// ../../Arma-MCP/server/node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -31749,13 +31749,13 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default2 = errorMap;
 
-// node_modules/zod/v3/errors.js
+// ../../Arma-MCP/server/node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default2;
 function getErrorMap2() {
   return overrideErrorMap;
 }
 
-// node_modules/zod/v3/helpers/parseUtil.js
+// ../../Arma-MCP/server/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path51, errorMaps, issueData } = params;
   const fullPath = [...path51, ...issueData.path || []];
@@ -31864,14 +31864,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// node_modules/zod/v3/helpers/errorUtil.js
+// ../../Arma-MCP/server/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// node_modules/zod/v3/types.js
+// ../../Arma-MCP/server/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path51, key) {
     this._cachedPath = [];
@@ -35278,7 +35278,7 @@ var nullableType = ZodNullable2.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
 
-// node_modules/zod/v4/mini/schemas.js
+// ../../Arma-MCP/server/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -35344,7 +35344,7 @@ function object2(shape, params) {
   return new ZodMiniObject(def);
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -35504,12 +35504,12 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// node_modules/zod-to-json-schema/dist/esm/Options.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -35543,7 +35543,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// node_modules/zod-to-json-schema/dist/esm/Refs.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -35564,7 +35564,7 @@ var getRefs = (options) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -35580,7 +35580,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -35590,7 +35590,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -35606,7 +35606,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -35630,7 +35630,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -35676,24 +35676,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -35752,7 +35752,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -35760,12 +35760,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -35773,7 +35773,7 @@ function parseEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -35815,7 +35815,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -35835,7 +35835,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -36160,7 +36160,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -36212,7 +36212,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -36237,7 +36237,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -36251,7 +36251,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -36261,7 +36261,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -36271,7 +36271,7 @@ function parseNullDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -36339,7 +36339,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -36371,7 +36371,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -36420,7 +36420,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -36490,7 +36490,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -36509,7 +36509,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -36529,12 +36529,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -36554,7 +36554,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -36582,24 +36582,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind2.ZodString:
@@ -36675,7 +36675,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -36731,7 +36731,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -36793,7 +36793,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -36835,7 +36835,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -37812,7 +37812,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -37880,7 +37880,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -38093,7 +38093,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -38128,7 +38128,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -38499,7 +38499,7 @@ var Server = class extends Protocol {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -38513,7 +38513,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -38571,7 +38571,7 @@ function validateAndWarnToolName(name) {
   return result.isValid;
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -38586,7 +38586,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count2 = 0;
   const stack = [value];
@@ -42568,7 +42568,7 @@ import { access, readdir as readdir3 } from "node:fs/promises";
 import path21 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.25";
+var ARMA_MCP_VERSION = "0.5.26";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -43488,7 +43488,11 @@ static class TilerAgent {
   static volatile bool quit = false;
   // 누구 게임인지 모르는 게임 창이 앞으로 나왔다. 다음 관찰을 기다리지 않고 바로 보내 데몬이 가르게 한다.
   static volatile bool snapNow = false;
-  static long lastHumanTicks = 0;
+  // 사람이 창의 자리나 크기를 만진 때. 마우스로 잡은 창, Win 키를 누를 때 앞에 있던 창, 스냅 화면 클릭을 따로 남긴다.
+  static readonly object touchLock = new object();
+  static long gripH = 0, gripTicks = 0, winKeyH = 0, winKeyTicks = 0, snapUiTicks = 0;
+  // 창 자리를 고르는 Windows 스냅 화면. 여기서 누르면 어느 창이 옮겨질지 모르므로 모든 게임 창을 만진 것으로 본다.
+  static readonly HashSet<string> snapUiClasses = new HashSet<string>(new string[] { "XamlExplorerHostIslandWindow", "MultitaskingViewFrame" });
   static TextWriter output;
 
   // 명령줄은 pid 와 시작 시각마다 한 번만 읽어 보낸다.
@@ -44039,10 +44043,49 @@ static class TilerAgent {
   }
 
   static void SampleInput() {
+    bool was = false, snapUi = false;
+    long grip = 0;
     while (true) {
-      if (Down(0x01) || Down(0x5B) || Down(0x5C)) Interlocked.Exchange(ref lastHumanTicks, DateTime.UtcNow.Ticks);
+      bool down = Down(0x01);
+      if (down && !was) {
+        POINT pt;
+        snapUi = false;
+        grip = GetCursorPos(out pt) ? GripAt(pt, out snapUi) : 0;
+      }
+      was = down;
+      bool winKey = Down(0x5B) || Down(0x5C);
+      IntPtr fg = winKey ? GetForegroundWindow() : IntPtr.Zero;
+      long now = DateTime.UtcNow.Ticks;
+      lock (touchLock) {
+        if (down && grip != 0) { gripH = grip; gripTicks = now; }
+        if (down && snapUi) snapUiTicks = now;
+        if (fg != IntPtr.Zero) { winKeyH = fg.ToInt64(); winKeyTicks = now; }
+      }
       Thread.Sleep(30);
     }
+  }
+
+  // 그 점이 어느 최상위 창의 제목 표시줄이나 테두리 위면 그 창, 클라이언트 영역이나 창 밖이면 0.
+  static long GripAt(POINT pt, out bool snapUi) {
+    snapUi = false;
+    IntPtr root = GetAncestor(WindowFromPoint(pt), GA_ROOT);
+    if (root == IntPtr.Zero) return 0;
+    snapUi = snapUiClasses.Contains(ClassOf(root));
+    RECT c; POINT o = new POINT();
+    if (!GetClientRect(root, out c) || !ClientToScreen(root, ref o)) return 0;
+    bool inside = pt.X >= o.X && pt.Y >= o.Y && pt.X < o.X + c.R && pt.Y < o.Y + c.B;
+    return inside ? 0 : root.ToInt64();
+  }
+
+  // 사람이 이 창의 자리나 크기를 만진 뒤 ms. 만진 적이 없으면 -1.
+  static long TouchedMs(long h) {
+    long last;
+    lock (touchLock) {
+      last = snapUiTicks;
+      if (gripH == h && gripTicks > last) last = gripTicks;
+      if (winKeyH == h && winKeyTicks > last) last = winKeyTicks;
+    }
+    return last == 0 ? -1 : (DateTime.UtcNow.Ticks - last) / 10000;
   }
 
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
@@ -44079,12 +44122,10 @@ static class TilerAgent {
     StringBuilder top = new StringBuilder();
     StringBuilder sb = top;
     RECT a = WorkArea();
-    long human = Interlocked.Read(ref lastHumanTicks);
-    long humanMs = human == 0 ? -1 : (DateTime.UtcNow.Ticks - human) / 10000;
     sb.Append("{\"t\":\"snap\",\"at\":").Append(at).Append(",\"area\":[").Append(a.L).Append(',').Append(a.T).Append(',').Append(a.R).Append(',').Append(a.B)
       .Append("],\"mons\":[");
     AppendMonitors(sb);
-    sb.Append("],\"human\":").Append(humanMs);
+    sb.Append("]");
     IntPtr fgWin;
     uint fgPid = ForegroundPid(out fgWin);
     sb.Append(",\"fg\":").Append(fgWin.ToInt64()).Append(",\"fgPid\":").Append(fgPid)
@@ -44174,6 +44215,8 @@ static class TilerAgent {
     if (GetClientRect(h, out c) && ClientToScreen(h, ref o)) {
       sb.Append(",\"c\":[").Append(o.X).Append(',').Append(o.Y).Append(',').Append(o.X + c.R).Append(',').Append(o.Y + c.B).Append(']');
     }
+    long touched = TouchedMs(h.ToInt64());
+    if (touched >= 0) sb.Append(",\"hu\":").Append(touched);
     if (pings != null && cls.ToString() == GameClass && (style & WS_CAPTION) == WS_CAPTION && !IsIconic(h)) {
       pings.Add(h);
       int ms;
@@ -44398,6 +44441,18 @@ function tileWindowRect(area, slot, frame = WINDOW_FRAME, aspect = DEFAULT_ASPEC
   const t = row === 0 ? midY - h : midY;
   return { l, t, r: l + w, b: t + h };
 }
+function cornerWindowRect(area, slot, frame, client) {
+  const areaW = area.r - area.l;
+  const areaH = area.b - area.t;
+  if (client.width > areaW || client.height + frame.top > areaH) return null;
+  const w = client.width + frame.left + frame.right;
+  const h = client.height + frame.top + frame.bottom;
+  const right = slot % TILE_COLUMNS === 1;
+  const bottom = Math.floor(slot / TILE_COLUMNS) % TILE_ROWS === 1;
+  const l = w > areaW ? area.l - frame.left : right ? area.r - w : area.l;
+  const t = h > areaH || !bottom ? area.t : area.b - h;
+  return { l, t, r: l + w, b: t + h };
+}
 
 // src/tiler/windowTiler.ts
 var DIALOG_CLASS = "#32770";
@@ -44418,6 +44473,9 @@ var SETTLE_BUSY_MS = 18e4;
 var SETTLE_GRACE_MS = 2e3;
 var REAPPLY_LIMIT = 6;
 var REAPPLY_WINDOW_MS = 12e4;
+var REST_MIN_MS = 3e4;
+var REST_MAX_MS = 10 * 6e4;
+var STEADY_MS = 6e4;
 var HUMAN_RECENT_MS = 1e3;
 var MIN_W = 320;
 var MIN_H = 240;
@@ -44434,6 +44492,9 @@ function rectOf(r) {
 }
 function sameRect(a, b) {
   return !!a && !!b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
+}
+function clientOf(r, frame) {
+  return { width: r.r - r.l - frame.left - frame.right, height: r.b - r.t - frame.top - frame.bottom };
 }
 function showRect(r) {
   return r ? `(${r.l},${r.t} ${r.r - r.l}x${r.b - r.t})` : "(\uC5C6\uC74C)";
@@ -44534,7 +44595,8 @@ var WindowTiler = class {
         wasWindowed: t.wasWindowed,
         hasApplied: t.hasApplied,
         applied: t.applied,
-        aimed: t.aimed
+        aimed: t.aimed,
+        ...t.missed ? { missed: true } : {}
       }))]
     };
   }
@@ -44546,7 +44608,9 @@ var WindowTiler = class {
       slot: this.opts.tile !== false && t.slot >= 0 ? t.slot : null,
       manual: t.manual,
       windowed: t.wasWindowed,
-      ...t.external ? { external: true } : {}
+      ...t.external ? { external: true } : {},
+      ...t.hold ? { hold: { width: t.hold.width, height: t.hold.height, until: new Date(t.hold.until).toISOString() } } : {},
+      ...t.restUntil > this.now() ? { retryAt: new Date(t.restUntil).toISOString() } : {}
     }));
   }
   /** 헬퍼의 관찰 하나를 받아 판단한다. */
@@ -44571,11 +44635,80 @@ var WindowTiler = class {
       this.active = active;
       this.log(active ? `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB124 \uCE78\uC73C\uB85C \uB193\uAE30 \uC2DC\uC791` : `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB193\uAE30 \uC27C${count2 > 0 ? "(\uD558\uB098\uBFD0\uC778 \uCC3D\uC740 \uC190\uB300\uC9C0 \uC54A\uC74C)" : ""}`);
     }
-    const humanRecent = snap.human >= 0 && snap.human < HUMAN_RECENT_MS;
-    for (const t of this.sorted()) {
-      const win = byPid.get(t.pid)?.wins.find((w) => w.h === t.h);
-      this.observe(t, win, humanRecent);
+    for (const t of this.sorted()) this.observe(t, byPid.get(t.pid)?.wins.find((w) => w.h === t.h));
+  }
+  /**
+   * pid 창의 클라이언트 영역을 ms 동안 size 로 둔다. 그 크기에 닿은 때부터 시간을 세고, 끝나면 칸으로 되돌린다.
+   * 옮기기는 다음 관찰에서 한다. 사람이 옮긴 창과 어느 모니터에도 안 들어가는 크기는 거절한다.
+   */
+  holdSize(pid, size, ms) {
+    const found = this.sizable(pid);
+    if ("error" in found) return { ok: false, error: found.error };
+    const t = found.t;
+    if (t.slot < 0) {
+      const s = this.freeSlot();
+      if (s >= 0) t.slot = s;
     }
+    if (!this.holdRect(t, size)) {
+      const most = this.areas.map((a) => `${a.r - a.l}x${a.b - a.t - (t.frame ?? WINDOW_FRAME).top}`);
+      return { ok: false, error: `${size.width}x${size.height} \uCC3D\uC740 \uC5B4\uB290 \uBAA8\uB2C8\uD130\uC5D0\uB3C4 \uC548 \uB4E4\uC5B4\uAC04\uB2E4. \uBAA8\uB2C8\uD130\uB9C8\uB2E4 \uB4E4\uC5B4\uAC00\uB294 \uCD5C\uB300 \uD06C\uAE30: ${most.join(", ")}` };
+    }
+    const now = this.now();
+    t.hold = { ...size, ms, until: now + SETTLE_BUSY_MS + ms, reached: false, before: t.hold ? t.hold.before : t.frame ? t.lastRect : null };
+    this.freshStart(t);
+    this.log(`\uD06C\uAE30 \uC694\uCCAD: ${t.label} ${size.width}x${size.height}, ${Math.round(ms / 1e3)}\uCD08 \uB3D9\uC548`);
+    this.changed();
+    return { ok: true };
+  }
+  /** 정한 크기로 두기를 지금 끝낸다. 다음 관찰에서 칸으로 되돌린다. */
+  releaseSize(pid) {
+    const found = this.sizable(pid);
+    if ("error" in found) return { ok: false, error: found.error };
+    if (found.t.hold) this.endHold(found.t, "\uC694\uCCAD\uC73C\uB85C \uB05D\uB0C4");
+    return { ok: true };
+  }
+  /** pid 창이 요청한 크기나 칸에 닿았는지. 보고 있는 창이 아니면 null. */
+  held(pid) {
+    const t = this.tracked.get(pid);
+    if (!t) return null;
+    const target = this.targetOf(t);
+    return {
+      pid,
+      label: t.label,
+      client: t.lastRect ? clientOf(t.lastRect, t.frame ?? WINDOW_FRAME) : null,
+      settled: !t.settling && !t.back && (t.hold || this.active ? sameRect(t.lastRect, target) : true),
+      busy: t.busy,
+      manual: t.manual,
+      hold: t.hold ? { width: t.hold.width, height: t.hold.height, until: t.hold.until } : null
+    };
+  }
+  sizable(pid) {
+    if (this.opts.tile === false) return { error: "\uCC3D 4\uBD84\uD560(windowTiler.enabled)\uC774 \uAEBC\uC838 \uC788\uC5B4 \uD06C\uAE30\uB97C \uC815\uD558\uC9C0 \uBABB\uD55C\uB2E4" };
+    const t = this.tracked.get(pid);
+    if (!t) {
+      const ig = this.ignored.get(pid);
+      return { error: ig ? `pid ${pid} \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uC9C0 \uC54A\uB294 \uAC8C\uC784\uC774\uB2E4(${ig.reason})` : `pid ${pid} \uAC8C\uC784\uC744 \uBABB \uCC3E\uC558\uB2E4. arma_status \uC758 windowTiler \uC5D0 \uB098\uC628 pid \uB97C \uC900\uB2E4` };
+    }
+    if (t.manual) return { error: `${t.label} \uCC3D\uC740 \uC0AC\uB78C\uC774 \uC62E\uAE34 \uCC3D\uC774\uB77C \uD06C\uAE30\uB97C \uBC14\uAFB8\uC9C0 \uC54A\uB294\uB2E4(${t.manualWhy ?? ""})` };
+    return { t };
+  }
+  /** 쉬던 것과 기다리던 것을 지우고 다음 관찰에서 바로 맞추게 한다. */
+  freshStart(t) {
+    t.settling = false;
+    t.restUntil = 0;
+    t.restMs = 0;
+    t.applies = [];
+    t.steadySince = null;
+    t.back = null;
+  }
+  endHold(t, why) {
+    const hold = t.hold;
+    if (!hold) return;
+    t.hold = null;
+    this.freshStart(t);
+    if (!this.active) t.back = hold.before;
+    this.log(`\uD06C\uAE30 \uC694\uCCAD \uB05D: ${t.label} ${hold.width}x${hold.height}, ${why}`);
+    this.changed();
   }
   /** 창이나 타일 배정이 없는 게임도 포함한다. 식별 정보가 하나라도 부족하면 따로 조회한다. */
   processes(snap) {
@@ -44690,7 +44823,13 @@ var WindowTiler = class {
         settling: false,
         settleUntil: 0,
         applies: [],
-        gaveUp: false,
+        restUntil: 0,
+        restMs: 0,
+        steadySince: null,
+        missed: false,
+        hold: null,
+        back: null,
+        busy: false,
         notedFull: false,
         notedNoSlot: false,
         lastRect: null,
@@ -44770,6 +44909,7 @@ var WindowTiler = class {
     t.hasApplied = s.hasApplied;
     t.applied = s.applied;
     t.aimed = s.aimed ?? null;
+    t.missed = s.missed === true;
     t.restored = true;
     this.log(`\uC774\uC5B4\uBC1B\uC74C: ${t.label}${t.slot >= 0 ? ` \uCE78 ${t.slot + 1}` : " (\uCE78 \uC5C6\uC74C)"}${t.manual ? " (\uC0AC\uB78C\uC774 \uC62E\uAE34 \uCC3D)" : ""}`);
   }
@@ -44793,8 +44933,9 @@ var WindowTiler = class {
       this.changed();
     }
   }
-  observe(t, win, humanRecent) {
+  observe(t, win) {
     const now = this.now();
+    if (t.hold && now >= t.hold.until) this.endHold(t, t.hold.reached ? "\uC2DC\uAC04\uC774 \uB2E4 \uB428" : "\uB05D\uB0B4 \uADF8 \uD06C\uAE30\uB85C \uBABB \uBC14\uAFC8");
     if (!win || win.min) {
       if (t.settling && now > t.settleUntil + SETTLE_GRACE_MS) t.settling = false;
       return;
@@ -44821,6 +44962,9 @@ var WindowTiler = class {
     t.notedFull = false;
     const frame = measuredFrame(win);
     if (frame) t.frame = frame;
+    t.busy = win.rsp !== void 0 && (win.rsp < 0 || win.rsp >= FAST_MS);
+    const touched = win.hu !== void 0 && win.hu >= 0 && win.hu < HUMAN_RECENT_MS;
+    if (this.active) t.back = null;
     if (win.max) {
       this.markManual(t, "\uCD5C\uB300\uD654");
       return;
@@ -44839,31 +44983,41 @@ var WindowTiler = class {
       }
     }
     if (t.settling) {
-      if (humanRecent && prev && !sameRect(cur, prev) && !sameRect(cur, t.target)) {
+      if (touched && prev && !sameRect(cur, prev) && !sameRect(cur, t.target)) {
         this.markManual(t, `\uC62E\uAE30\uAE30\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC0AC\uC774 \uC0AC\uB78C\uC774 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C \uBC14\uAFC8 ${showRect(prev)} -> ${showRect(cur)}`);
         return;
       }
       const reached = sameRect(cur, t.target);
       if (!reached && now < t.settleUntil) return;
-      const busy = win.rsp !== void 0 && (win.rsp < 0 || win.rsp >= FAST_MS);
-      if (!reached && busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
+      if (!reached && t.busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
       t.settling = false;
+      if (reached) {
+        this.arrived(t, cur);
+        this.log(`\uB9DE\uCDA4: ${this.placeOf(t)} ${showRect(cur)}`);
+        return;
+      }
       t.applied = cur;
       t.hasApplied = true;
-      this.changed();
-      if (reached) this.log(`\uB9DE\uCDA4: ${t.label} \uCE78 ${t.slot + 1} ${showRect(cur)}`);
-      else this.log(`\uCE78\uC5D0 \uB2E4 \uC548 \uB9DE\uC74C: ${t.label} \uCE78 ${t.slot + 1} \uBAA9\uD45C ${showRect(t.target)} \uC2E4\uC81C ${showRect(cur)} (\uAC8C\uC784\uC774 \uD06C\uAE30\uB97C \uB530\uB85C \uC815\uD568)`);
+      t.missed = true;
+      this.rest(t, `\uCE78\uC5D0 \uB2E4 \uC548 \uB9DE\uC74C: ${this.placeOf(t)} \uBAA9\uD45C ${showRect(t.target)} \uC2E4\uC81C ${showRect(cur)} (\uB2E4\uB978 \uD504\uB85C\uADF8\uB7A8\uC774 \uC62E\uACBC\uAC70\uB098 \uAC8C\uC784\uC774 \uD06C\uAE30\uB97C \uB530\uB85C \uC815\uD568)`);
       return;
     }
-    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && sameRect(cur, this.targetOf(t))) {
-      t.applied = cur;
-      t.aimed = cur;
-      this.changed();
-      this.log(`\uB9DE\uCDA4(\uB2A6\uAC8C \uCC98\uB9AC\uB428): ${t.label} \uCE78 ${t.slot + 1} ${showRect(cur)}`);
+    const inPlace = sameRect(cur, this.targetOf(t));
+    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && inPlace) {
+      this.arrived(t, cur);
+      this.log(`\uB9DE\uCDA4(\uB2A6\uAC8C \uCC98\uB9AC\uB428): ${this.placeOf(t)} ${showRect(cur)}`);
       return;
     }
-    if (!this.active) {
-      if (t.hasApplied && !t.manual && !sameRect(cur, t.applied) && humanRecent) {
+    if (!inPlace) t.steadySince = null;
+    else {
+      if (t.steadySince === null) t.steadySince = now;
+      if (t.restMs > 0 && now - t.steadySince >= STEADY_MS) {
+        t.restMs = 0;
+        t.applies = [];
+      }
+    }
+    if (!this.active && !t.hold && !t.back) {
+      if (t.hasApplied && !t.manual && !sameRect(cur, t.applied) && touched) {
         this.markManual(t, `\uC0AC\uB78C\uC774 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C \uBC14\uAFC8 ${showRect(t.applied)} -> ${showRect(cur)}`);
       }
       return;
@@ -44877,8 +45031,12 @@ var WindowTiler = class {
       this.apply(t, cur, first ? "\uCC98\uC74C \uBCF4\uC784" : "\uCC3D \uBAA8\uB4DC\uB85C \uBC14\uB01C");
       return;
     }
-    if (t.manual || t.gaveUp) return;
-    if (t.slot < 0 || t.slot >= this.slotCount()) {
+    if (t.manual) return;
+    if (now < t.restUntil && sameRect(this.targetOf(t), t.aimed)) {
+      if (touched && prev && !sameRect(cur, prev)) this.markManual(t, `\uC26C\uB294 \uC0AC\uC774 \uC0AC\uB78C\uC774 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C \uBC14\uAFC8 ${showRect(prev)} -> ${showRect(cur)}`);
+      return;
+    }
+    if (this.usesSlot(t) && (t.slot < 0 || t.slot >= this.slotCount())) {
       this.apply(t, cur, t.slot < 0 ? "\uCE78\uC774 \uBE44\uC5B4 \uB2E4\uC2DC \uC2DC\uB3C4" : "\uBAA8\uB2C8\uD130\uAC00 \uBE60\uC9D0");
       return;
     }
@@ -44889,14 +45047,47 @@ var WindowTiler = class {
     if (sameRect(cur, t.applied)) {
       const target = this.targetOf(t);
       const before = t.aimed ?? t.applied;
-      if (target && !sameRect(target, before)) this.apply(t, cur, `\uCE78\uC774 ${showRect(before)} \uC5D0\uC11C ${showRect(target)} \uB85C \uBC14\uB01C`);
+      if (t.missed) this.apply(t, cur, "\uC270 \uB4A4 \uB2E4\uC2DC \uB9DE\uCDA4");
+      else if (target && !sameRect(target, before)) this.apply(t, cur, `\uB193\uC744 \uC790\uB9AC\uAC00 ${showRect(before)} \uC5D0\uC11C ${showRect(target)} \uB85C \uBC14\uB01C`);
+      else if (inPlace && t.hold && !t.hold.reached) this.arrived(t, cur);
       return;
     }
-    if (humanRecent) {
+    if (touched) {
       this.markManual(t, `\uC0AC\uB78C\uC774 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C \uBC14\uAFC8 ${showRect(t.applied)} -> ${showRect(cur)}`);
       return;
     }
-    this.apply(t, cur, `\uAC8C\uC784\uC774 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C ${showRect(t.applied)} -> ${showRect(cur)} \uB85C \uBC14\uAFC8`);
+    this.apply(t, cur, `\uAC8C\uC784\uC774\uB098 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uC790\uB9AC\uB098 \uD06C\uAE30\uB97C ${showRect(t.applied)} -> ${showRect(cur)} \uB85C \uBC14\uAFC8`);
+  }
+  /** 창이 목표 자리에 닿았다. */
+  arrived(t, cur) {
+    t.applied = cur;
+    t.aimed = cur;
+    t.hasApplied = true;
+    t.missed = false;
+    t.restUntil = 0;
+    t.back = null;
+    if (t.hold && !t.hold.reached) {
+      t.hold.reached = true;
+      t.hold.until = this.now() + t.hold.ms;
+    }
+    this.changed();
+  }
+  /** 다시 맞추기를 쉰다. 되풀이될수록 오래 쉰다. */
+  rest(t, why) {
+    t.restMs = t.restMs > 0 ? Math.min(t.restMs * 2, REST_MAX_MS) : REST_MIN_MS;
+    t.restUntil = this.now() + t.restMs;
+    t.applies = [];
+    this.changed();
+    this.log(`${why}. ${t.restMs / 1e3}\uCD08 \uB4A4 \uB2E4\uC2DC \uB9DE\uCD98\uB2E4`);
+  }
+  /** 칸에 놓을 창인가. 정한 크기로 두거나 요청 전 자리로 되돌릴 창은 칸이 없어도 옮긴다. */
+  usesSlot(t) {
+    return !t.hold && !t.back;
+  }
+  /** 로그에 쓰는 창 이름과 자리. */
+  placeOf(t) {
+    if (t.hold) return `${t.label} ${t.hold.width}x${t.hold.height} \uC694\uCCAD`;
+    return t.slot >= 0 ? `${t.label} \uCE78 ${t.slot + 1}` : t.label;
   }
   slotCount() {
     return this.areas.length * TILE_SLOTS;
@@ -44941,8 +45132,22 @@ var WindowTiler = class {
     while (plans.length < count2) plans.push(null);
     return plans;
   }
-  /** 창 t 를 놓을 바깥 창 사각형. 칸이 없으면 null. */
+  /** 정한 크기의 바깥 창 사각형. 제 칸이 있는 모니터에서 그 칸 쪽 모서리에 붙이고, 안 들어가면 다음 모니터에 놓는다. */
+  holdRect(t, size) {
+    const frame = t.frame ?? WINDOW_FRAME;
+    const placed = t.slot >= 0 && t.slot < this.slotCount();
+    const own2 = placed ? Math.floor(t.slot / TILE_SLOTS) : 0;
+    const order = [own2, ...this.areas.keys()].filter((v, i, all) => all.indexOf(v) === i && v < this.areas.length);
+    for (const i of order) {
+      const r = cornerWindowRect(this.areas[i], placed && i === own2 ? t.slot % TILE_SLOTS : 0, frame, size);
+      if (r) return r;
+    }
+    return null;
+  }
+  /** 창 t 를 놓을 바깥 창 사각형. 정한 크기, 되돌아갈 자리, 칸 순서로 본다. 놓을 곳이 없으면 null. */
   targetOf(t) {
+    if (t.hold) return this.holdRect(t, t.hold);
+    if (t.back) return t.back;
     if (t.slot < 0 || t.slot >= this.slotCount()) return null;
     const area = this.areas[Math.floor(t.slot / TILE_SLOTS)];
     return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, t.aspect ?? this.opts.aspect ?? DEFAULT_ASPECT);
@@ -44966,6 +45171,11 @@ var WindowTiler = class {
       }
     }
     if (t.manual) return;
+    if (t.hold) this.log(`\uD06C\uAE30 \uC694\uCCAD \uB05D: ${t.label} ${t.hold.width}x${t.hold.height}, \uC0AC\uB78C\uC774 \uCC3D\uC744 \uB9CC\uC9D0`);
+    t.hold = null;
+    t.back = null;
+    t.restUntil = 0;
+    t.missed = false;
     t.manual = true;
     t.manualWhy = why;
     t.settling = false;
@@ -44974,12 +45184,12 @@ var WindowTiler = class {
   }
   apply(t, cur, why) {
     if (this.areas.length === 0 || t.h === null) return;
-    if (t.slot >= this.slotCount()) {
+    if (this.usesSlot(t) && t.slot >= this.slotCount()) {
       this.log(`\uBAA8\uB2C8\uD130\uAC00 \uBE60\uC838 \uCE78 ${t.slot + 1} \uC774 \uC5C6\uC5B4\uC9D0: ${t.label}, \uBE48 \uCE78\uC744 \uB2E4\uC2DC \uCC3E\uB294\uB2E4`);
       t.slot = -1;
       this.changed();
     }
-    if (t.slot < 0) {
+    if (this.usesSlot(t) && t.slot < 0) {
       const s = this.freeSlot();
       if (s < 0) {
         if (!t.notedNoSlot) {
@@ -44995,23 +45205,22 @@ var WindowTiler = class {
     }
     const now = this.now();
     t.applies = t.applies.filter((at) => now - at <= REAPPLY_WINDOW_MS);
-    if (t.applies.length >= REAPPLY_LIMIT) {
-      if (!t.gaveUp) {
-        t.gaveUp = true;
-        this.log(`\uD3EC\uAE30: ${t.label} \uAC00 ${REAPPLY_WINDOW_MS / 1e3}\uCD08\uC5D0 ${REAPPLY_LIMIT}\uBC88 \uB118\uAC8C \uD06C\uAE30\uB97C \uBC14\uAFD4 \uB354 \uC548 \uB9DE\uCD98\uB2E4`);
-      }
+    if (t.applies.length >= (t.restMs > 0 ? 1 : REAPPLY_LIMIT)) {
+      this.rest(t, `\uBC00\uB824\uB0A8: ${this.placeOf(t)} \uCC3D\uC744 \uAC8C\uC784\uC774\uB098 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uC790\uAFB8 \uC62E\uACA8 \uC270\uB2E4. \uC9C0\uAE08 ${showRect(cur)}`);
       return;
     }
     const target = this.targetOf(t);
+    if (!target) {
+      if (t.hold) this.endHold(t, "\uB4E4\uC5B4\uAC08 \uBAA8\uB2C8\uD130\uAC00 \uC5C6\uC5B4\uC9D0");
+      return;
+    }
     t.target = target;
     t.aimed = target;
     if (sameRect(cur, target)) {
-      t.applied = cur;
-      t.hasApplied = true;
-      this.changed();
+      this.arrived(t, cur);
       return;
     }
-    this.log(`\uC62E\uAE40(${why}): ${t.label} \uCE78 ${t.slot + 1} ${showRect(cur)} -> ${showRect(target)}`);
+    this.log(`\uC62E\uAE40(${why}): ${this.placeOf(t)} ${showRect(cur)} -> ${showRect(target)}`);
     this.opts.move({ hwnd: t.h, pid: t.pid, x: target.l, y: target.t, width: target.r - target.l, height: target.b - target.t });
     t.applies.push(now);
     t.settling = true;
@@ -45335,6 +45544,16 @@ function plannedTiles(stack, count2) {
 function tiledWindows() {
   return current ? current.windows() : null;
 }
+var TILER_OFF = { ok: false, error: "\uCC3D \uD0C0\uC77C\uB7EC\uAC00 \uB3CC\uC9C0 \uC54A\uC544 \uD06C\uAE30\uB97C \uC815\uD558\uC9C0 \uBABB\uD55C\uB2E4" };
+function holdWindowSize(pid, size, ms) {
+  return current ? current.holdSize(pid, size, ms) : TILER_OFF;
+}
+function releaseWindowSize(pid) {
+  return current ? current.releaseSize(pid) : TILER_OFF;
+}
+function heldWindow(pid) {
+  return current ? current.held(pid) : null;
+}
 function dialogInfo(d) {
   return {
     stack: d.stack,
@@ -45490,6 +45709,15 @@ var WindowTilerService = class {
   }
   plannedTiles(stack, count2) {
     return this.tiler.plannedTiles(stack, count2);
+  }
+  holdSize(pid, size, ms) {
+    return this.tiler.holdSize(pid, size, ms);
+  }
+  releaseSize(pid) {
+    return this.tiler.releaseSize(pid);
+  }
+  held(pid) {
+    return this.tiler.held(pid);
   }
   dialogs(filter) {
     return this.dialogGuard.list(filter);
@@ -48784,6 +49012,81 @@ function registerWebTools(server, shared) {
       const opened = await openOnMachines(deps, url2, mode, args.target);
       return jsonContent({ ok: opened.execOk, url: url2, mode, opened, note });
     })
+  );
+}
+
+// src/mcp/tools/window.ts
+var DEFAULT_SECONDS = 300;
+var DEFAULT_WAIT_MS2 = 2e4;
+var POLL_MS = 100;
+var WINDOW_INPUT = {
+  client: external_exports.number().int().min(1).max(16).optional().describe("\uADF8 \uC2A4\uD0DD\uC758 \uD074\uB77C \uC21C\uBC88(\uAE30\uBCF8 1)."),
+  pid: external_exports.number().int().positive().optional().describe("\uB370\uBAAC \uC5C6\uC774 \uC9C1\uC811 \uB744\uC6B4 \uC2DC\uD5D8 \uAC8C\uC784\uC758 pid. arma_status \uC758 windowTiler \uC5D0 \uB098\uC628\uB2E4. \uC8FC\uBA74 stack \uACFC client \uB294 \uBCF4\uC9C0 \uC54A\uB294\uB2E4."),
+  width: external_exports.number().int().min(640).max(7680).optional().describe("\uAC8C\uC784 \uD654\uBA74(\uD074\uB77C\uC774\uC5B8\uD2B8 \uC601\uC5ED) \uD3ED. height \uC640 \uD568\uAED8 \uC900\uB2E4."),
+  height: external_exports.number().int().min(480).max(4320).optional().describe("\uAC8C\uC784 \uD654\uBA74(\uD074\uB77C\uC774\uC5B8\uD2B8 \uC601\uC5ED) \uB192\uC774."),
+  seconds: external_exports.number().int().min(5).max(3600).optional().describe(`\uADF8 \uD06C\uAE30\uB85C \uB458 \uC2DC\uAC04(\uCD08). \uADF8 \uD06C\uAE30\uC5D0 \uB2FF\uC740 \uB54C\uBD80\uD130 \uC13C\uB2E4. \uAE30\uBCF8 ${DEFAULT_SECONDS}. \uC2DC\uD5D8\uC774 \uBA3C\uC800 \uB05D\uB098\uBA74 release \uB85C \uBC14\uB85C \uB05D\uB0B8\uB2E4.`),
+  release: external_exports.boolean().optional().describe("true \uBA74 \uC815\uD55C \uD06C\uAE30\uB85C \uB450\uAE30\uB97C \uC9C0\uAE08 \uB05D\uB0B4\uACE0 \uCE78\uC73C\uB85C \uB418\uB3CC\uB9B0\uB2E4."),
+  waitMs: external_exports.number().int().min(0).max(18e4).optional().describe(`\uADF8 \uD06C\uAE30\uB098 \uCE78\uC5D0 \uB2FF\uAE30\uB97C \uAE30\uB2E4\uB9AC\uB294 \uC2DC\uAC04(ms). \uAE30\uBCF8 ${DEFAULT_WAIT_MS2}. \uB85C\uB529 \uC911\uC778 \uAC8C\uC784\uC740 1\uBD84 \uB118\uAC8C \uAC78\uB9AC\uAE30\uB3C4 \uD55C\uB2E4.`)
+};
+var REAL_IO = {
+  hold: holdWindowSize,
+  release: releaseWindowSize,
+  held: heldWindow,
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now: Date.now
+};
+async function pickPid(deps, args) {
+  if (args.pid !== void 0) return { pid: args.pid };
+  const index2 = args.client ?? 1;
+  const procs = deps.procs ? await deps.procs.list(true) : null;
+  const pick2 = procs?.find((p) => p.role === "client" && p.index === index2);
+  if (pick2) return { pid: pick2.pid };
+  return { error: `\uC2A4\uD0DD ${deps.stack?.id ?? "default"} \uC758 \uD074\uB77C ${index2} \uAC00 \uC2E4\uD589 \uC911\uC774 \uC544\uB2C8\uB2E4. \uC9C1\uC811 \uB744\uC6B4 \uAC8C\uC784\uC774\uBA74 pid \uB97C \uC900\uB2E4` };
+}
+async function windowForTool(deps, args, signal, io = REAL_IO) {
+  const sized = args.width !== void 0 || args.height !== void 0;
+  if (sized && (args.width === void 0 || args.height === void 0)) return { ok: false, error: "width \uC640 height \uB97C \uD568\uAED8 \uC900\uB2E4" };
+  if (sized && args.release) return { ok: false, error: "\uD06C\uAE30\uC640 release \uB294 \uD568\uAED8 \uC8FC\uC9C0 \uC54A\uB294\uB2E4" };
+  if (args.seconds !== void 0 && !sized) return { ok: false, error: "seconds \uB294 width, height \uC640 \uD568\uAED8 \uC900\uB2E4" };
+  const picked = await pickPid(deps, args);
+  if ("error" in picked) return { ok: false, error: picked.error };
+  const { pid } = picked;
+  if (sized || args.release) {
+    const res = sized ? io.hold(pid, { width: args.width, height: args.height }, (args.seconds ?? DEFAULT_SECONDS) * 1e3) : io.release(pid);
+    if (!res.ok) return { ok: false, pid, error: res.error };
+  }
+  const deadline = io.now() + (sized || args.release ? args.waitMs ?? DEFAULT_WAIT_MS2 : 0);
+  let w = io.held(pid);
+  while (w && !w.settled && !w.manual && io.now() < deadline && !signal?.aborted) {
+    await io.sleep(POLL_MS);
+    w = io.held(pid);
+  }
+  if (!w) return { ok: false, pid, error: `pid ${pid} \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uB294 \uAC8C\uC784 \uCC3D\uC774 \uC544\uB2C8\uB2E4. arma_status \uC758 windowTiler \uB97C \uBCF8\uB2E4` };
+  const out2 = {
+    pid,
+    label: w.label,
+    client: w.client,
+    hold: w.hold ? { width: w.hold.width, height: w.hold.height, until: new Date(w.hold.until).toISOString() } : null,
+    ...w.manual ? { manual: true } : {}
+  };
+  if (!sized && !args.release) return { ok: true, ...out2, settled: w.settled };
+  if (w.settled) return { ok: true, ...out2 };
+  const why = w.manual ? "\uADF8 \uC0AC\uC774 \uC0AC\uB78C\uC774 \uCC3D\uC744 \uC62E\uACA8 \uB354 \uBC14\uAFB8\uC9C0 \uC54A\uB294\uB2E4" : w.busy ? "\uAC8C\uC784\uC774 \uB85C\uB529 \uC911\uC774\uB77C \uC544\uC9C1 \uC548 \uBC14\uB00C\uC5C8\uB2E4. \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uBC14\uB010\uB2E4. \uD06C\uAE30\uB97C \uC8FC\uC9C0 \uC54A\uACE0 \uB2E4\uC2DC \uBD80\uB974\uBA74 \uC9C0\uAE08 \uC0C1\uD0DC\uB97C \uBCF8\uB2E4" : "\uC544\uC9C1 \uC548 \uBC14\uB00C\uC5C8\uB2E4. \uB2E4\uB978 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uAC19\uC740 \uCC3D\uC744 \uC62E\uAE30\uACE0 \uC788\uB294\uC9C0 \uBCF8\uB2E4. \uD06C\uAE30\uB97C \uC8FC\uC9C0 \uC54A\uACE0 \uB2E4\uC2DC \uBD80\uB974\uBA74 \uC9C0\uAE08 \uC0C1\uD0DC\uB97C \uBCF8\uB2E4";
+  return { ok: false, ...out2, error: why };
+}
+function registerWindowTool(server, shared, io) {
+  server.registerTool(
+    "arma_window",
+    {
+      title: "\uAC8C\uC784 \uCC3D \uD06C\uAE30 \uC7A0\uAE50 \uBC14\uAFB8\uAE30",
+      description: "\uC2DC\uD5D8\uC5D0 \uD2B9\uC815 \uD574\uC0C1\uB3C4\uAC00 \uAF2D \uD544\uC694\uD560 \uB54C\uB9CC \uAC8C\uC784 \uCC3D\uC744 \uC815\uD55C \uC2DC\uAC04 \uB3D9\uC548 \uADF8 \uD06C\uAE30\uB85C \uB454\uB2E4. \uC2DC\uAC04\uC774 \uB418\uAC70\uB098 release \uB97C \uC8FC\uBA74 4\uBD84\uD560 \uCE78\uC73C\uB85C \uB3CC\uC544\uAC04\uB2E4. \uD654\uBA74 \uD655\uC778, \uCEA1\uCC98, \uAE30\uB2A5 \uC2DC\uD5D8\uC740 \uCE78 \uD06C\uAE30 \uADF8\uB300\uB85C \uD55C\uB2E4. \uC2A4\uD06C\uB9BD\uD2B8(SetWindowPos, MoveWindow)\uB85C \uAC8C\uC784 \uCC3D\uC744 \uC9C1\uC811 \uC62E\uAE30\uAC70\uB098 \uD0A4\uC6B0\uC9C0 \uC54A\uB294\uB2E4. \uB370\uBAAC\uC774 \uCC3D\uC744 \uCE78\uC73C\uB85C \uB418\uB3CC\uB824 \uD06C\uAE30\uAC00 \uACC4\uC18D \uBC14\uB010\uB2E4. \uD06C\uAE30\uB97C \uC8FC\uC9C0 \uC54A\uC73C\uBA74 \uC9C0\uAE08 \uD06C\uAE30\uC640 \uB0A8\uC740 \uC694\uCCAD\uB9CC \uBCF8\uB2E4. \uBC14\uB010 \uD574\uC0C1\uB3C4\uB294 arma_exec \uC758 getResolution \uC55E \uB450 \uAC12\uC73C\uB85C \uD655\uC778\uD55C\uB2E4.",
+      inputSchema: { stack: STACK_INPUT, ...WINDOW_INPUT }
+    },
+    onStack(
+      shared,
+      {},
+      async (deps, args, extra) => withAbortSignals([deps.session.abortController.signal, extra?.signal], async (signal) => jsonContent(await windowForTool(deps, args, signal, io)))
+    )
   );
 }
 
@@ -52302,7 +52605,7 @@ function registerRecompileTool(server, shared) {
 }
 
 // src/mcp/server.ts
-var SERVER_INSTRUCTIONS = "Arma-MCP runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless it is fresh. Use arma_play/arma_launch* to start a requested runtime, arma_mission_info for state, arma_zeus_find for Zeus names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. SQF needs an active mission bridge; do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
+var SERVER_INSTRUCTIONS = "Runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. Size windows only with arma_window. SQF needs an active mission bridge; do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
 var ALL_TOOL_NAMES = [
   "arma_exec",
   "arma_recompile",
@@ -52323,6 +52626,7 @@ var ALL_TOOL_NAMES = [
   "arma_web_open",
   "arma_web_publish",
   "arma_capture",
+  "arma_window",
   "arma_tacmap_subtitle",
   "arma_tacmap_mark",
   "arma_tacmap_open",
@@ -52370,6 +52674,7 @@ function buildMcpServer(deps) {
   registerPlayTool(host, deps);
   registerWebTools(host, deps);
   registerCaptureTool(host, deps);
+  registerWindowTool(host, deps);
   registerTacMapTools(host, deps);
   registerZeusTools(host, deps);
   registerEdenTools(host, deps);
@@ -55656,7 +55961,7 @@ async function startSharedRuntime(cfg, options = {}) {
   };
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/transport.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/transport.js
 function normalizeHeaders(headers) {
   if (!headers)
     return {};
@@ -55745,7 +56050,7 @@ function unfollowedRedirect(response, requestUrl) {
   return `Redirect to ${target.href} not followed`;
 }
 
-// node_modules/pkce-challenge/dist/index.node.js
+// ../../Arma-MCP/server/node_modules/pkce-challenge/dist/index.node.js
 var crypto2;
 crypto2 = globalThis.crypto?.webcrypto ?? // Node.js [18-16] REPL
 globalThis.crypto ?? // Node.js >18
@@ -55788,7 +56093,7 @@ async function pkceChallenge(length) {
   };
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth.js
 var SafeUrlSchema = url().superRefine((val, ctx) => {
   if (!URL.canParse(val)) {
     ctx.addIssue({
@@ -55942,7 +56247,7 @@ var OAuthTokenRevocationRequestSchema = object({
   token_type_hint: string2().optional()
 }).strip();
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
 function resourceUrlFromServerUrl(url2) {
   const resourceURL = typeof url2 === "string" ? new URL(url2) : new URL(url2.href);
   resourceURL.hash = "";
@@ -55962,7 +56267,7 @@ function checkResourceAllowed({ requestedResource, configuredResource }) {
   return requestedPath.startsWith(configuredPath);
 }
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
 var OAuthError = class extends Error {
   constructor(message, errorUri) {
     super(message);
@@ -56057,7 +56362,7 @@ var OAUTH_ERRORS = {
   [InvalidTargetError.errorCode]: InvalidTargetError
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/client/auth.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/auth.js
 var UnauthorizedError = class extends Error {
   constructor(message) {
     super(message ?? "Unauthorized");
@@ -56649,7 +56954,7 @@ async function registerClient(authorizationServerUrl, { metadata, clientMetadata
   return RegistrationResponseSchema.parse(await response.json());
 }
 
-// node_modules/eventsource-parser/dist/index.js
+// ../../Arma-MCP/server/node_modules/eventsource-parser/dist/index.js
 var ParseError = class extends Error {
   constructor(message, options) {
     super(message), this.name = "ParseError", this.type = options.type, this.field = options.field, this.value = options.value, this.line = options.line;
@@ -56825,7 +57130,7 @@ function isEventPrefix(chunk, i, firstCharCode) {
   return firstCharCode === 101 && chunk.charCodeAt(i + 1) === 118 && chunk.charCodeAt(i + 2) === 101 && chunk.charCodeAt(i + 3) === 110 && chunk.charCodeAt(i + 4) === 116 && chunk.charCodeAt(i + 5) === 58;
 }
 
-// node_modules/eventsource-parser/dist/stream.js
+// ../../Arma-MCP/server/node_modules/eventsource-parser/dist/stream.js
 var EventSourceParserStream = class extends TransformStream {
   constructor({ onError, onRetry, onComment, maxBufferSize } = {}) {
     let parser;
@@ -56850,7 +57155,7 @@ var EventSourceParserStream = class extends TransformStream {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js
 var DEFAULT_STREAMABLE_HTTP_RECONNECTION_OPTIONS = {
   initialReconnectionDelay: 1e3,
   maxReconnectionDelay: 3e4,
@@ -60245,7 +60550,7 @@ import path49 from "node:path";
 // src/cli/session.ts
 import http4 from "node:http";
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
 var ExperimentalClientTasks = class {
   constructor(_client) {
     this._client = _client;
@@ -60399,7 +60704,7 @@ var ExperimentalClientTasks = class {
   }
 };
 
-// node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
+// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
 function applyElicitationDefaults(schema, data) {
   if (!schema || data === null || typeof data !== "object")
     return;

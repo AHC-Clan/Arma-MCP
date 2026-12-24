@@ -68,7 +68,7 @@ function target(win: AgentWindow | undefined, pid = 100): FocusTarget[] {
 }
 
 function snap(btn: boolean): AgentSnapshot {
-  return { area: AREA, human: -1, fg: 1, fgPid: 1, btn, procs: [] };
+  return { area: AREA, fg: 1, fgPid: 1, btn, procs: [] };
 }
 
 test('ResolutionGuard: 로딩 중에 줄어든 창은 게임이 바로 답하게 되고 READY_MS 뒤 한 번 알린다', () => {

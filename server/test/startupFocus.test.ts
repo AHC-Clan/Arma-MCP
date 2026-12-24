@@ -22,7 +22,7 @@ function proc(pid: number, cmd: string | undefined, extra: Partial<AgentProc> = 
 }
 
 function snap(procs: AgentProc[], aux?: AgentProc[]): AgentSnapshot {
-  return { area: AREA, human: -1, fg: 1, fgPid: 18040, btn: false, procs, ...(aux ? { aux } : {}) };
+  return { area: AREA, fg: 1, fgPid: 18040, btn: false, procs, ...(aux ? { aux } : {}) };
 }
 
 test('isTestGameCommand: 임시 폴더 프로필의 창 모드 클라와 전용 서버만 고른다', () => {

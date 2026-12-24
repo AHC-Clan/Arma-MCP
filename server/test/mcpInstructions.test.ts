@@ -21,13 +21,14 @@ test('MCP 공통 지침은 짧고 라이브 런타임 작업을 올바르게 라
     assert.ok(SERVER_INSTRUCTIONS.includes(route), `missing route: ${route}`);
   }
 
+  assert.match(SERVER_INSTRUCTIONS, /Size windows only with arma_window/);
   assert.match(SERVER_INSTRUCTIONS, /active mission bridge/);
   assert.match(SERVER_INSTRUCTIONS, /do not launch or mutate for source-only work/);
   assert.match(SERVER_INSTRUCTIONS, /explicit visible-output requests/);
   assert.match(SERVER_INSTRUCTIONS, /never for reports/);
 });
 
-test('MCP 도구 카탈로그는 29개 공개 도구를 그대로 유지한다', () => {
+test('MCP 도구 카탈로그는 30개 공개 도구를 그대로 유지한다', () => {
   assert.deepEqual(ALL_TOOL_NAMES, [
     'arma_exec',
     'arma_recompile',
@@ -48,6 +49,7 @@ test('MCP 도구 카탈로그는 29개 공개 도구를 그대로 유지한다',
     'arma_web_open',
     'arma_web_publish',
     'arma_capture',
+    'arma_window',
     'arma_tacmap_subtitle',
     'arma_tacmap_mark',
     'arma_tacmap_open',

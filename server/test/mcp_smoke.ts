@@ -100,6 +100,7 @@ async function main(): Promise<void> {
   check(names.includes('arma_launch_mp'), 'arma_launch_mp 등록됨');
   check(names.includes('arma_launch_server'), 'arma_launch_server 등록됨');
   check(names.includes('arma_capture'), 'arma_capture 등록됨');
+  check(names.includes('arma_window'), 'arma_window 등록됨');
   check(names.includes('arma_tacmap_subtitle'), 'arma_tacmap_subtitle 등록됨');
   check(names.includes('arma_tacmap_mark'), 'arma_tacmap_mark 등록됨');
   check(names.includes('arma_tacmap_open'), 'arma_tacmap_open 등록됨');
@@ -108,7 +109,7 @@ async function main(): Promise<void> {
   check(names.includes('arma_zeus_find'), 'arma_zeus_find 등록됨');
   check(names.includes('arma_zeus_module'), 'arma_zeus_module 등록됨');
   check(names.includes('arma_eden_find'), 'arma_eden_find 등록됨');
-  check(names.length === 29, `툴 29개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
+  check(names.length === 30, `툴 30개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
 
   // 플레이어 눈에 보이는 툴은 전부 "요청받았을 때만" 규칙을 달고 나가야 한다.
   const BROADCAST_TOOLS = [
