@@ -116,6 +116,8 @@ export interface AgentSnapshot {
   /** 관찰 때 마우스 단추가 눌려 있었다. */
   btn?: boolean;
   procs: AgentProc[];
+  /** 칸에 놓지 않는 다른 클라 이미지(프로파일링 exe). testGames.ts 만 본다. 이전 헬퍼는 보내지 않는다. */
+  aux?: AgentProc[];
 }
 
 /** 바깥 창을 (x, y) 에 width x height 로 놓는다. 창 주인이 pid 가 아니면 헬퍼가 옮기지 않는다. */
@@ -245,7 +247,8 @@ export function isExternalTestGame(cmd: string, roots: readonly string[]): boole
   return daemonName === null || nameArg(cmd)?.toLowerCase() !== daemonName.toLowerCase();
 }
 
-function underRoot(dir: string, root: string): boolean {
+/** dir 이 root 아래인가. root 자신은 아니다. */
+export function underRoot(dir: string, root: string): boolean {
   const norm = (p: string): string => path.resolve(p).replace(/[\\/]+$/, '').toLowerCase();
   const d = norm(dir);
   const r = norm(root);
@@ -477,6 +480,12 @@ export class WindowTiler {
       label: t.label,
       wins: byPid.get(t.pid)?.wins ?? [],
     }));
+  }
+
+  /** 지난 관찰에서 대상으로 본 클라나 전용 서버면 그 이름, 아니면 null. onSnapshot 뒤에 부른다. */
+  labelOf(p: Pick<AgentProc, 'pid' | 'start'>): string | null {
+    const t = this.tracked.get(p.pid) ?? this.servers.get(p.pid);
+    return t && t.start === p.start ? t.label : null;
   }
 
   private sorted(): Tracked[] {

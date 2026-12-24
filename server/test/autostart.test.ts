@@ -225,7 +225,7 @@ test('relay 가 daemon 없는 컴퓨터에서 daemon 을 띄우고 툴을 제공
       // 실제 게임 파이프와 5303 을 건드리지 않는 격리 설정.
       pipeName: `\\\\.\\pipe\\arma_mcp_autostart_${process.pid}_${port}`,
       stacks: { root: path.join(dir, 'stacks') },
-      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
+      windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
       web: { enabled: false },
       mcp: { port, tokenFile: path.join(dir, 'daemon.token') },
     }),
@@ -280,7 +280,7 @@ test('구버전 daemon 은 종료시키고 현재 번들로 다시 띄운다', a
     JSON.stringify({
       pipeName: `\\\\.\\pipe\\arma_mcp_upgrade_${process.pid}_${port}`,
       stacks: { root: path.join(dir, 'stacks') },
-      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
+      windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
       web: { enabled: false },
       mcp: { port, tokenFile },
     }),

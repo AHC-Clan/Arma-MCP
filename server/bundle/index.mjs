@@ -3366,8 +3366,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path50) {
-      let input2 = path50;
+    function removeDotSegments(path51) {
+      let input2 = path51;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3441,11 +3441,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path50) {
-      if (path50 === "" || path50[0] === "/") {
-        return removeDotSegments(path50);
+    function removeDotSegmentsRelative(path51) {
+      if (path51 === "" || path51[0] === "/") {
+        return removeDotSegments(path51);
       }
-      const segments = path50.split("/");
+      const segments = path51.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3808,8 +3808,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path50 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path50 && path50 !== "/" ? path50 : void 0;
+        const path51 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path51 && path51 !== "/" ? path51 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7360,7 +7360,7 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
-import path49 from "node:path";
+import path50 from "node:path";
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8182,10 +8182,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path50) {
-  if (!path50)
+function getElementAtPath(obj, path51) {
+  if (!path51)
     return obj;
-  return path50.reduce((acc, key) => acc?.[key], obj);
+  return path51.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8525,11 +8525,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path50, issues) {
+function prefixIssues(path51, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path50);
+    iss.path.unshift(path51);
     return iss;
   });
 }
@@ -8991,16 +8991,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path50 = []) => {
+  const processError = (error63, path51 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path50, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path50, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path50, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else {
-        const fullpath = [...path50, ...issue2.path];
+        const fullpath = [...path51, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9039,17 +9039,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path50 = []) => {
+  const processError = (error63, path51 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path50, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path50, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path50, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
       } else {
-        const fullpath = [...path50, ...issue2.path];
+        const fullpath = [...path51, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9088,8 +9088,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path50 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path50) {
+  const path51 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path51) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26227,13 +26227,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path50 = ref.slice(1).split("/").filter(Boolean);
-  if (path50.length === 0) {
+  const path51 = ref.slice(1).split("/").filter(Boolean);
+  if (path51.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path50[0] === defsKey) {
-    const key = path50[1] === void 0 ? void 0 : decodeJSONPointerSegment(path50[1]);
+  if (path51[0] === defsKey) {
+    const key = path51[1] === void 0 ? void 0 : decodeJSONPointerSegment(path51[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -28874,16 +28874,30 @@ var ConfigSchema = external_exports.object({
   // external 은 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 Windows 임시 폴더 아래 -profiles)도 칸에 놓는다.
   // 데몬 둘이 같은 창을 옮기지 않게 기본 게임 파이프(DEFAULT_PIPE_NAME)를 가진 데몬만 그렇게 한다.
   // 비활성 알림을 처리하던 게임이 SendInput 에서 멈춘 사례가 있어 focusGuard 는 직접 켤 때만 쓴다.
+  // returnFocus 는 시험 게임이나 전용 서버가 켜지면서 앞으로 나오면 사람이 쓰던 창을 앞으로 되돌린다.
+  // releaseKeys 는 브리지 DLL 이 없는 시험 게임이 뒤에 있을 때 비활성 알림을 창마다 한 번만 보내 다른 창에 친 키를 안 받게 한다.
+  // 둘은 데몬이 띄운 게임과 Windows 임시 폴더 아래 -profiles 로 직접 띄운 시험 게임을 본다. external 이 false 면 직접 띄운 게임은 뺀다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
-  // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
+  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: external_exports.object({
     enabled: external_exports.boolean().default(true),
     stacks: external_exports.array(external_exports.string().min(1)).default([]),
     single: external_exports.boolean().default(false),
     external: external_exports.boolean().default(true),
     focusGuard: external_exports.boolean().default(false),
+    returnFocus: external_exports.boolean().default(true),
+    releaseKeys: external_exports.boolean().default(true),
     dismissDialogs: external_exports.boolean().default(true)
-  }).default({ enabled: true, stacks: [], single: false, external: true, focusGuard: false, dismissDialogs: true }),
+  }).default({
+    enabled: true,
+    stacks: [],
+    single: false,
+    external: true,
+    focusGuard: false,
+    returnFocus: true,
+    releaseKeys: true,
+    dismissDialogs: true
+  }),
   exec: external_exports.object({
     defaultTimeoutMs: external_exports.number().int().positive().default(5e3),
     maxCodeBytes: external_exports.number().int().positive().default(131072)
@@ -29004,7 +29018,13 @@ function resolveStateDir(cfg) {
   return path.dirname(resolveMcpTokenFile(cfg));
 }
 function resolveExternalGameRoots(cfg) {
-  if (!cfg.windowTiler.enabled || !cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
+  return cfg.windowTiler.enabled ? tempGameRoots(cfg) : [];
+}
+function resolveTestGameRoots(cfg) {
+  return cfg.windowTiler.returnFocus || cfg.windowTiler.releaseKeys ? tempGameRoots(cfg) : [];
+}
+function tempGameRoots(cfg) {
+  if (!cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
   const dirs = [tmpdir()];
   try {
     dirs.push(realpathSync.native(tmpdir()));
@@ -29136,7 +29156,7 @@ function loadConfig(configPath, opts = {}) {
 import { execFile as execFile7 } from "node:child_process";
 import { closeSync as closeSync5, mkdirSync as mkdirSync13, openSync as openSync5, readFileSync as readFileSync14, readdirSync as readdirSync5 } from "node:fs";
 import net from "node:net";
-import path34 from "node:path";
+import path35 from "node:path";
 import { promisify as promisify5 } from "node:util";
 
 // src/daemon/token.ts
@@ -31737,8 +31757,8 @@ function getErrorMap2() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path50, errorMaps, issueData } = params;
-  const fullPath = [...path50, ...issueData.path || []];
+  const { data, path: path51, errorMaps, issueData } = params;
+  const fullPath = [...path51, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -31853,11 +31873,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path50, key) {
+  constructor(parent, value, path51, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path50;
+    this._path = path51;
     this._key = key;
   }
   get path() {
@@ -35408,11 +35428,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path50) {
-  if (path50.length === 0) {
+function getDotPath(path51) {
+  if (path51.length === 0) {
     return "object root";
   }
-  return path50.reduce((acc, seg, index2) => {
+  return path51.reduce((acc, seg, index2) => {
     if (index2 === 0) {
       return String(seg);
     }
@@ -42545,10 +42565,10 @@ function registerMissionTool(server, shared) {
 
 // src/mcp/tools/status.ts
 import { access, readdir as readdir3 } from "node:fs/promises";
-import path20 from "node:path";
+import path21 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.24";
+var ARMA_MCP_VERSION = "0.5.25";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -43342,7 +43362,7 @@ function unknownProfileError(name, known) {
 // src/tiler/tilerService.ts
 import { spawn } from "node:child_process";
 import { mkdirSync as mkdirSync6, readFileSync as readFileSync6, renameSync as renameSync4, writeFileSync as writeFileSync6 } from "node:fs";
-import path19 from "node:path";
+import path20 from "node:path";
 import { createInterface } from "node:readline";
 
 // src/tiler/agentSource.ts
@@ -43366,6 +43386,11 @@ static class TilerAgent {
     public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret;
     public RECT rcCaret;
   }
+  [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam, lParam; public uint time; public POINT pt; }
+  [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
+  [StructLayout(LayoutKind.Sequential)] struct UNICODE_STRING { public ushort Length, MaximumLength; public IntPtr Buffer; }
+  [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public MOUSEINPUT mi; }
+  delegate void WinEventProc(IntPtr hook, uint ev, IntPtr h, int idObject, int idChild, uint tid, uint time);
   delegate bool EnumProc(IntPtr h, IntPtr l);
   delegate bool MonitorEnumProc(IntPtr m, IntPtr hdc, IntPtr rc, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
@@ -43387,6 +43412,14 @@ static class TilerAgent {
   [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
   [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr v);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc cb, uint pid, uint tid, uint flags);
+  [DllImport("user32.dll")] static extern int GetMessage(out MSG m, IntPtr h, uint min, uint max);
+  [DllImport("user32.dll")] static extern IntPtr DispatchMessage(ref MSG m);
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
   [DllImport("user32.dll", SetLastError = true)]
   static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint winIni);
@@ -43401,10 +43434,18 @@ static class TilerAgent {
   [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
   static extern IntPtr SendTextMessage(IntPtr h, uint msg, IntPtr w, StringBuilder l, uint flags, uint timeoutMs, out IntPtr result);
 
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr p, int cls, IntPtr buf, int size, out int need);
+
+  const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+  const int ProcessCommandLineInformation = 60;
   const string ExeName = "arma3_x64";
   static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
   // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
   static readonly HashSet<string> serverExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  // 칸에 놓지 않는 다른 클라 이미지(확장자 없이). --aux 로 받는다.
+  static readonly HashSet<string> auxExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   const int GWL_STYLE = -16;
   const int WS_CAPTION = 0xC00000;
   const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -43413,6 +43454,17 @@ static class TilerAgent {
   const int WA_INACTIVE = 0;
   const uint SMTO_ABORTIFHUNG = 0x2;
   const uint FocusTimeoutMs = 100;
+  // 브리지 DLL 없는 게임에 한 번만 보내는 알림은 넉넉히 기다린다. 따로 도는 스레드라 다른 일을 막지 않는다.
+  const uint FocusOnceTimeoutMs = 2000;
+  const string BridgeModule = "arma_mcp";
+  const uint EVENT_SYSTEM_FOREGROUND = 3;
+  const uint GA_ROOT = 2;
+  const int QuietMs = 180000;
+  const int QuietReturns = 20;
+  const int PickMs = 1000;
+  const int PickMinAgeMs = 3000;
+  const int KeptMax = 8;
+  const int GiveBackTries = 6;
   // 마지막 비활성 알림 뒤 이만큼 화면 보호기 값을 지켜본다. 시간이 넘은 알림을 게임이 처리하던 중이면 그 처리는 끝까지 간다.
   const int ScreenSaverWatchMs = 2000;
   const uint SPI_GETSCREENSAVEACTIVE = 0x10, SPI_SETSCREENSAVEACTIVE = 0x11;
@@ -43434,6 +43486,8 @@ static class TilerAgent {
   static readonly Queue<string> commands = new Queue<string>();
   static readonly AutoResetEvent wake = new AutoResetEvent(false);
   static volatile bool quit = false;
+  // 누구 게임인지 모르는 게임 창이 앞으로 나왔다. 다음 관찰을 기다리지 않고 바로 보내 데몬이 가르게 한다.
+  static volatile bool snapNow = false;
   static long lastHumanTicks = 0;
   static TextWriter output;
 
@@ -43462,12 +43516,14 @@ static class TilerAgent {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
-      if (args[i] == "--server") {
+      if (args[i] == "--server" || args[i] == "--aux") {
         string s = args[i + 1].Trim();
         if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
-        if (s.Length > 0 && !serverExes.Contains(s) && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) serverExes.Add(s);
+        HashSet<string> set = args[i] == "--server" ? serverExes : auxExes;
+        if (s.Length > 0 && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) set.Add(s);
       }
     }
+    bool keepFocus = Array.IndexOf(args, "--keep-focus") >= 0;
     if (serverExes.Count == 0) serverExes.UnionWith(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
     if (tickMs < 50) tickMs = 50;
     // 이 스레드는 DPI 를 인식하지 않게 둔다(매니페스트가 없어 기본도 그렇다). 함수가 없는 옛 Windows 는 넘어간다.
@@ -43482,14 +43538,19 @@ static class TilerAgent {
     Thread reader = new Thread(ReadCommands); reader.IsBackground = true; reader.Start();
     Thread focus = new Thread(FocusWorker); focus.IsBackground = true; focus.Start();
     Thread ping = new Thread(PingWorker); ping.IsBackground = true; ping.Start();
+    if (keepFocus) {
+      Thread keep = new Thread(FocusKeeper); keep.IsBackground = true; keep.Start();
+      Thread pick = new Thread(SamplePicks); pick.IsBackground = true; pick.Start();
+    }
 
     while (!quit) {
+      snapNow = false;
       try { Snap(); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
       DateTime until = DateTime.UtcNow.AddMilliseconds(tickMs);
       while (!quit) {
         RunCommands();
         int left = (int)(until - DateTime.UtcNow).TotalMilliseconds;
-        if (left <= 0) break;
+        if (left <= 0 || snapNow) break;
         wake.WaitOne(left);
       }
     }
@@ -43520,7 +43581,8 @@ static class TilerAgent {
       string[] p = line.Trim().Split(' ');
       if (p.Length == 1 && p[0] == "quit") { quit = true; return; }
       if (p.Length == 7 && p[0] == "move") Move(p);
-      if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
+      if ((p.Length == 3 || (p.Length == 4 && p[3] == "nobridge")) && p[0] == "deact") QueueDeactivate(p);
+      if (p.Length == 3 && p[0] == "quiet") AddQuiet(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
       if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
@@ -43583,7 +43645,7 @@ static class TilerAgent {
     bool added;
     lock (focusLock) {
       added = focusQueued.Add(h);
-      if (added) focusQueue.Enqueue(new long[] { h, pid });
+      if (added) focusQueue.Enqueue(new long[] { h, pid, p.Length == 4 ? 1 : 0 });
     }
     if (!added) {
       Emit("{\"t\":\"focus\",\"op\":\"deact\",\"h\":" + h + ",\"ok\":false,\"why\":\"queued\"}");
@@ -43603,7 +43665,7 @@ static class TilerAgent {
         focusWake.WaitOne(100);
         continue;
       }
-      try { Deactivate(item[0], (int)item[1]); }
+      try { Deactivate(item[0], (int)item[1], item[2] == 1); }
       catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
       finally { lock (focusLock) focusQueued.Remove(item[0]); }
       WatchScreenSaver();
@@ -43615,7 +43677,8 @@ static class TilerAgent {
   // Arma 는 비활성 알림마다 화면 보호기를 활성 알림 때 저장한 값으로 되돌린다(한 번도 활성이 된 적 없으면 0).
   // 이 알림은 뒤에 있는 게임의 표시만 맞추는 것이라 화면 보호기를 바꿀 까닭이 없다. 앞 창이 그대로면 보내기 전 값으로 되돌린다.
   // 앞 창이 바뀌었으면 다른 게임의 활성 처리가 바꾼 값일 수 있어 건드리지 않는다.
-  static void Deactivate(long h, int pid) {
+  // once 면 브리지 DLL 이 없는 게임에만 보낸다. 모듈 목록을 못 읽으면 보내지 않고 데몬이 다시 묻게 한다.
+  static void Deactivate(long h, int pid, bool once) {
     IntPtr hwnd = new IntPtr(h);
     uint owner = 0;
     if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
@@ -43624,6 +43687,7 @@ static class TilerAgent {
     IntPtr fg0;
     uint fgPid = ForegroundPid(out fg0);
     if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (once && (why = BridgeState(pid)) != null) { }
     else if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
     else if (ButtonDown()) why = "button";
     else {
@@ -43633,12 +43697,220 @@ static class TilerAgent {
       fgPid = ForegroundPid(out fg0);
       if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
       else {
-        ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, FocusTimeoutMs, out res) != IntPtr.Zero;
+        ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, once ? FocusOnceTimeoutMs : FocusTimeoutMs, out res) != IntPtr.Zero;
         // 시간이 지나도 게임이 알림을 처리 중일 수 있다. 데몬이 결과를 보고 추가 전송을 멈춘다.
         if (!ok) { int err = Marshal.GetLastWin32Error(); why = err == 1460 ? "timeout" : "send " + err; }
       }
     }
     Emit("{\"t\":\"focus\",\"op\":\"deact\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // 브리지 DLL 이 있으면 "bridge", 모듈 목록을 못 읽으면 "modules", 없으면 null.
+  static string BridgeState(int pid) {
+    try {
+      using (Process p = Process.GetProcessById(pid)) {
+        foreach (ProcessModule m in p.Modules) {
+          if (m.ModuleName.StartsWith(BridgeModule, StringComparison.OrdinalIgnoreCase)) return "bridge";
+        }
+      }
+      return null;
+    } catch { return "modules"; }
+  }
+
+  // 켜지는 중인 시험 게임. 저절로 앞으로 나오면 되돌린다.
+  sealed class QuietGame { public long Start; public int Returns; }
+  static readonly object keepLock = new object();
+  static readonly Dictionary<int, QuietGame> quiets = new Dictionary<int, QuietGame>();
+  // 사람이 쓰던 창. 최근 것이 뒤다.
+  static readonly List<IntPtr> kept = new List<IntPtr>();
+  static IntPtr lastFg = IntPtr.Zero;
+  static int lastFgPid = 0;
+  static bool lastFgPicked = false;
+  static WinEventProc keepProc;
+  // 마지막 마우스 누름과 그때 커서 아래 창, 마지막 창 전환 키.
+  static readonly object pickLock = new object();
+  static bool clickWasDown = false;
+  static long clickTicks = 0;
+  static int clickPid = 0;
+  static string clickClass = "";
+  static long switchTicks = 0;
+  // 창을 고르는 화면. 여기서 누른 것은 사람이 창을 고른 것이다.
+  static readonly HashSet<string> pickerClasses = new HashSet<string>(new string[] {
+    "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskListThumbnailWnd", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd" });
+  // 창을 바꾸는 사이에 잠깐 앞에 오는 창과 응답 없는 창의 대역. 돌아갈 창으로 기억하지 않는다.
+  static readonly HashSet<string> passingClasses = new HashSet<string>(new string[] {
+    "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskListThumbnailWnd", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd",
+    "ForegroundStaging", "Ghost" });
+
+  static long NowMs() { return (long)(DateTime.UtcNow - Epoch).TotalMilliseconds; }
+
+  static string ClassOf(IntPtr h) { StringBuilder s = new StringBuilder(64); GetClassName(h, s, 64); return s.ToString(); }
+
+  static void FocusKeeper() {
+    IntPtr h = GetForegroundWindow();
+    uint pid = 0;
+    if (h != IntPtr.Zero) GetWindowThreadProcessId(h, out pid);
+    lock (keepLock) {
+      // 헬퍼가 뜨기 전부터 앞에 있던 창은 사람이 고른 것으로 본다.
+      lastFg = h; lastFgPid = (int)pid; lastFgPicked = true;
+      if (h != IntPtr.Zero) Keep(h);
+    }
+    keepProc = delegate(IntPtr hook, uint ev, IntPtr w, int idObject, int idChild, uint tid, uint time) {
+      try { OnForeground(w); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
+    };
+    if (SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, keepProc, 0, 0, 0) == IntPtr.Zero) {
+      Emit("{\"t\":\"error\",\"msg\":\"SetWinEventHook\"}");
+      return;
+    }
+    MSG m;
+    while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessage(ref m);
+  }
+
+  static void OnForeground(IntPtr h) {
+    if (h == IntPtr.Zero) return;
+    uint owner; GetWindowThreadProcessId(h, out owner);
+    if (owner == 0) return;
+    int pid = (int)owner;
+    lock (keepLock) {
+      QuietGame q;
+      bool quiet = quiets.TryGetValue(pid, out q);
+      // 게임이 꺼진 뒤 다른 프로그램이 같은 pid 를 받았으면 그 창은 건드리지 않는다.
+      if (quiet && !StartedAt(pid, q.Start)) { quiets.Remove(pid); quiet = false; }
+      bool picked = Picked(pid, quiet ? q.Start : 0);
+      lastFg = h; lastFgPid = pid; lastFgPicked = picked;
+      if (quiet) {
+        if (picked) { quiets.Remove(pid); Emit("{\"t\":\"picked\",\"pid\":" + pid + "}"); }
+        else if (NowMs() - q.Start > QuietMs) quiets.Remove(pid);
+        else { GiveBack(h, pid, q); return; }
+      } else if (!picked && IsGame(pid)) {
+        snapNow = true;
+        wake.Set();
+      }
+      Keep(h);
+    }
+  }
+
+  // 데몬이 알려 준 시험 게임. 알려 주기 전에 이미 앞으로 나왔으면 바로 되돌린다.
+  static void AddQuiet(string[] p) {
+    int pid; long start;
+    if (!int.TryParse(p[1], out pid) || !long.TryParse(p[2], out start)) return;
+    if (NowMs() - start > QuietMs) return;
+    lock (keepLock) {
+      if (quiets.ContainsKey(pid) && quiets[pid].Start == start) return;
+      bool front = lastFgPid == pid;
+      // 누구 게임인지 모를 때 본 것이라 켜진 시각을 넣어 다시 가른다.
+      if (front && lastFgPicked && NowMs() - start > PickMinAgeMs) { Emit("{\"t\":\"picked\",\"pid\":" + pid + "}"); return; }
+      List<int> old = new List<int>();
+      foreach (KeyValuePair<int, QuietGame> e in quiets) if (NowMs() - e.Value.Start > QuietMs) old.Add(e.Key);
+      foreach (int k in old) quiets.Remove(k);
+      QuietGame q = new QuietGame(); q.Start = start;
+      quiets[pid] = q;
+      for (int i = kept.Count - 1; i >= 0; i--) {
+        uint o; GetWindowThreadProcessId(kept[i], out o);
+        if ((int)o == pid) kept.RemoveAt(i);
+      }
+      IntPtr fg;
+      if ((int)ForegroundPid(out fg) == pid) GiveBack(fg, pid, q);
+    }
+  }
+
+  static bool StartedAt(int pid, long start) {
+    try { using (Process p = Process.GetProcessById(pid)) return Math.Abs(StartMs(p) - start) <= 2000; }
+    catch { return false; }
+  }
+
+  static bool IsGame(int pid) {
+    try {
+      using (Process p = Process.GetProcessById(pid)) {
+        string name = p.ProcessName;
+        return string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase) || auxExes.Contains(name) || serverExes.Contains(name);
+      }
+    } catch { return false; }
+  }
+
+  static void Keep(IntPtr h) {
+    if (passingClasses.Contains(ClassOf(h))) return;
+    kept.Remove(h);
+    kept.Add(h);
+    if (kept.Count > KeptMax) kept.RemoveAt(0);
+  }
+
+  // 사람이 쓰던 창으로 돌려놓는다. 그 사이 사람이 다른 창으로 옮겼으면 그만둔다.
+  static void GiveBack(IntPtr h, int pid, QuietGame q) {
+    Stopwatch sw = Stopwatch.StartNew();
+    IntPtr to = IntPtr.Zero;
+    string why = null;
+    bool ok = false;
+    if (++q.Returns > QuietReturns) { quiets.Remove(pid); why = "limit"; }
+    else {
+      for (int i = kept.Count - 1; i >= 0 && to == IntPtr.Zero; i--) {
+        IntPtr w = kept[i];
+        uint o = 0;
+        if (IsWindow(w)) GetWindowThreadProcessId(w, out o);
+        if (o == 0) { kept.RemoveAt(i); continue; }
+        if (!IsWindowVisible(w) || IsIconic(w) || quiets.ContainsKey((int)o)) continue;
+        to = w;
+      }
+      if (to == IntPtr.Zero) why = "none";
+    }
+    if (why == null) {
+      uint toPid; GetWindowThreadProcessId(to, out toPid);
+      for (int n = 0; n < GiveBackTries && !ok; n++) {
+        IntPtr fg;
+        uint now = ForegroundPid(out fg);
+        if (now != 0 && (int)now != pid) { ok = now == toPid; if (!ok) why = "moved"; break; }
+        if (n > 0) {
+          INPUT[] none = new INPUT[1];
+          SendInput(1, none, Marshal.SizeOf(typeof(INPUT)));
+        }
+        SetForegroundWindow(to);
+        for (int k = 0; k < 4 && !ok; k++) {
+          ok = ForegroundPid(out fg) == toPid;
+          if (!ok) Thread.Sleep(5);
+        }
+      }
+      if (!ok && why == null) why = "denied";
+    }
+    Emit("{\"t\":\"refocus\",\"pid\":" + pid + ",\"h\":" + h.ToInt64() + ",\"to\":" + to.ToInt64() + ",\"ok\":" + (ok ? "true" : "false") +
+      ",\"ms\":" + sw.ElapsedMilliseconds + ",\"why\":" + Js(why) + "}");
+  }
+
+  static void SamplePicks() {
+    while (!quit) { SamplePick(); Thread.Sleep(15); }
+  }
+
+  static void SamplePick() {
+    lock (pickLock) {
+      long now = DateTime.UtcNow.Ticks;
+      // 낮은 비트는 지난번에 본 뒤 눌렸다 떼인 것이다. 두 번 보는 사이에 끝난 클릭도 잡는다.
+      bool down = false;
+      foreach (int vk in new int[] { 0x01, 0x02, 0x04 }) if (GetAsyncKeyState(vk) != 0) down = true;
+      if (down && !clickWasDown) {
+        POINT pt;
+        if (GetCursorPos(out pt)) {
+          IntPtr root = GetAncestor(WindowFromPoint(pt), GA_ROOT);
+          uint o = 0;
+          if (root != IntPtr.Zero) GetWindowThreadProcessId(root, out o);
+          clickTicks = now; clickPid = (int)o; clickClass = root == IntPtr.Zero ? "" : ClassOf(root);
+        }
+      }
+      clickWasDown = down;
+      if ((Down(0xA4) && Down(0x09)) || Down(0x5B) || Down(0x5C)) switchTicks = now;
+    }
+  }
+
+  // 사람이 이 게임 창을 골라 앞으로 가져왔는가. start 는 게임이 켜진 시각이고 모르면 0 이다.
+  static bool Picked(int pid, long start) {
+    SamplePick();
+    lock (pickLock) {
+      long now = DateTime.UtcNow.Ticks;
+      long span = PickMs * TimeSpan.TicksPerMillisecond;
+      bool clicked = clickTicks != 0 && now - clickTicks < span;
+      if (clicked && clickPid == pid) return true;
+      if (start != 0 && NowMs() - start < PickMinAgeMs) return false;
+      if (clicked && pickerClasses.Contains(clickClass)) return true;
+      return switchTicks != 0 && now - switchTicks < span;
+    }
   }
 
   static void SetScreenSaver(int v) { SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, (uint)v, IntPtr.Zero, 0); }
@@ -43781,9 +44053,11 @@ static class TilerAgent {
     // GetProcessesByName 은 부를 때마다 전체 목록을 읽는다. 클라와 모든 서버를 한 번에 가른다.
     List<Process> ps = new List<Process>();
     HashSet<int> servers = new HashSet<int>();
+    HashSet<int> aux = new HashSet<int>();
     foreach (Process p in Process.GetProcesses()) {
       string name = p.ProcessName;
       if (serverExes.Contains(name)) servers.Add(p.Id);
+      else if (auxExes.Contains(name)) aux.Add(p.Id);
       else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
       ps.Add(p);
     }
@@ -43802,7 +44076,8 @@ static class TilerAgent {
       }, IntPtr.Zero);
     }
 
-    StringBuilder sb = new StringBuilder();
+    StringBuilder top = new StringBuilder();
+    StringBuilder sb = top;
     RECT a = WorkArea();
     long human = Interlocked.Read(ref lastHumanTicks);
     long humanMs = human == 0 ? -1 : (DateTime.UtcNow.Ticks - human) / 10000;
@@ -43814,15 +44089,15 @@ static class TilerAgent {
     uint fgPid = ForegroundPid(out fgWin);
     sb.Append(",\"fg\":").Append(fgWin.ToInt64()).Append(",\"fgPid\":").Append(fgPid)
       .Append(",\"btn\":").Append(ButtonDown() ? "true" : "false").Append(",\"procs\":[");
-    bool firstProc = true;
+    StringBuilder main = new StringBuilder(), extra = new StringBuilder();
     HashSet<string> alive = new HashSet<string>();
     List<IntPtr> nextPing = new List<IntPtr>();
     foreach (Process p in ps) {
       long start = StartMs(p);
       string key = p.Id + ":" + start;
       alive.Add(key);
-      if (!firstProc) sb.Append(',');
-      firstProc = false;
+      sb = aux.Contains(p.Id) ? extra : main;
+      if (sb.Length > 0) sb.Append(',');
       sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start).Append(",\"image\":").Append(Js(p.ProcessName + ".exe"));
       if (servers.Contains(p.Id)) sb.Append(",\"srv\":true");
       if (!cmdDone.Contains(key)) {
@@ -43851,7 +44126,7 @@ static class TilerAgent {
       }
       sb.Append("]}");
     }
-    sb.Append("]}");
+    top.Append(main).Append("],\"aux\":[").Append(extra).Append("]}");
     foreach (Process p in ps) p.Dispose();
     Forget(cmdDone, alive);
     List<string> stale = new List<string>();
@@ -43868,7 +44143,7 @@ static class TilerAgent {
       foreach (long k in pingResult.Keys) if (!keep.Contains(k)) old.Add(k);
       foreach (long k in old) pingResult.Remove(k);
     }
-    Emit(sb.ToString());
+    Emit(top.ToString());
   }
 
   static void Forget(HashSet<string> set, HashSet<string> alive) {
@@ -43940,7 +44215,31 @@ static class TilerAgent {
     catch { return 0; }
   }
 
+  // 명령줄은 NtQueryInformationProcess 로 읽는다. WMI 는 바쁜 PC 에서 프로세스 하나에 1초씩 걸려 그동안 관찰이 멈춘다. 못 읽으면 WMI 로 읽는다.
   static string CommandLine(int pid) {
+    return NativeCommandLine(pid) ?? WmiCommandLine(pid);
+  }
+
+  static string NativeCommandLine(int pid) {
+    IntPtr proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+    if (proc == IntPtr.Zero) return null;
+    IntPtr buf = IntPtr.Zero;
+    try {
+      int size;
+      NtQueryInformationProcess(proc, ProcessCommandLineInformation, IntPtr.Zero, 0, out size);
+      if (size <= 0 || size > 1 << 20) return null;
+      buf = Marshal.AllocHGlobal(size);
+      if (NtQueryInformationProcess(proc, ProcessCommandLineInformation, buf, size, out size) != 0) return null;
+      UNICODE_STRING s = (UNICODE_STRING)Marshal.PtrToStructure(buf, typeof(UNICODE_STRING));
+      return s.Length == 0 || s.Buffer == IntPtr.Zero ? null : Marshal.PtrToStringUni(s.Buffer, s.Length / 2);
+    } catch { return null; }
+    finally {
+      if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+      CloseHandle(proc);
+    }
+  }
+
+  static string WmiCommandLine(int pid) {
     try {
       using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId = " + pid))
       using (ManagementObjectCollection c = s.Get()) {
@@ -44310,6 +44609,11 @@ var WindowTiler = class {
       label: t.label,
       wins: byPid.get(t.pid)?.wins ?? []
     }));
+  }
+  /** 지난 관찰에서 대상으로 본 클라나 전용 서버면 그 이름, 아니면 null. onSnapshot 뒤에 부른다. */
+  labelOf(p) {
+    const t = this.tracked.get(p.pid) ?? this.servers.get(p.pid);
+    return t && t.start === p.start ? t.label : null;
   }
   sorted() {
     return [...this.tracked.values()].sort((a, b) => a.start - b.start || a.pid - b.pid);
@@ -44860,6 +45164,7 @@ var DialogGuard = class {
 var FOCUS_SETTLE_MS = 1e3;
 var FOCUS_TIMEOUT_MS = 100;
 var GAME_CLASS3 = "Arma 3";
+var BLIND_LIMIT = 5;
 var FocusGuard = class {
   constructor(opts) {
     this.opts = opts;
@@ -44875,38 +45180,140 @@ var FocusGuard = class {
     const now = (this.opts.now ?? Date.now)();
     for (const t of targets) {
       const w = t.win;
+      const fast = w !== void 0 && w.cls === GAME_CLASS3 && w.cap && !w.min && w.rsp !== void 0 && w.rsp >= 0 && w.rsp < FOCUS_TIMEOUT_MS;
+      let s = this.state.get(t.key);
       if (snap.fgPid === t.pid) {
-        this.state.delete(t.key);
+        if (!t.once) this.state.delete(t.key);
+        else if (fast) this.state.set(t.key, { hwnd: w.h, readySince: null, sent: true, blind: 0 });
+        else if (s) s.readySince = null;
         continue;
       }
-      let s = this.state.get(t.key);
-      if (!w || w.cls !== GAME_CLASS3 || !w.cap || w.min || w.mv || !snap.fgPid || snap.btn || w.rsp === void 0 || w.rsp < 0 || w.rsp >= FOCUS_TIMEOUT_MS) {
+      if (!fast || w.mv || !snap.fgPid || snap.btn) {
         if (s) s.readySince = null;
         continue;
       }
       if (!s || s.hwnd !== w.h) {
-        s = { hwnd: w.h, readySince: now, sent: false };
+        s = { hwnd: w.h, readySince: now, sent: false, blind: 0 };
         this.state.set(t.key, s);
       }
       s.readySince ??= now;
       if (s.sent || this.pending || now - s.readySince < FOCUS_SETTLE_MS) continue;
       s.sent = true;
-      this.pending = { key: t.key, hwnd: w.h, label: t.label };
-      this.opts.log?.(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC\uAC00 \uB4A4\uC5D0 \uC788\uB294 ${t.label} \uCC3D\uC5D0 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uC694\uCCAD\uD568`);
-      this.opts.send({ hwnd: w.h, pid: t.pid });
+      this.pending = { key: t.key, hwnd: w.h, label: t.label, once: t.once === true };
+      if (!t.once) this.opts.log?.(`\uD3EC\uCEE4\uC2A4 \uAC00\uB4DC\uAC00 \uB4A4\uC5D0 \uC788\uB294 ${t.label} \uCC3D\uC5D0 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uC694\uCCAD\uD568`);
+      this.opts.send({ hwnd: w.h, pid: t.pid, ...t.once ? { noBridge: true } : {} });
     }
   }
   onResult(hwnd, ok, why) {
     const p = this.pending;
     if (!p || p.hwnd !== hwnd) return;
+    if (p.once && why === "bridge") {
+      this.pending = null;
+      return;
+    }
+    if (p.once && why === "modules") {
+      this.pending = null;
+      const s = this.state.get(p.key);
+      if (s && ++s.blind < BLIND_LIMIT) {
+        s.sent = false;
+        s.readySince = null;
+      }
+      return;
+    }
+    if (p.once && ok) this.opts.log?.(`\uB4A4\uC5D0 \uC788\uB294 ${p.label} \uCC3D\uC774 \uB2E4\uB978 \uCC3D\uC5D0 \uCE5C \uD0A4\uB97C \uBC1B\uC9C0 \uC54A\uAC8C \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uD55C \uBC88 \uBCF4\uB0C4`);
     if (!ok && why !== "foreground" && why !== "button" && why !== "owner") {
-      this.opts.warn?.(`${p.label} \uCC3D\uC774 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uB9C8\uCCE4\uB294\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC74C(${String(why)}). \uC774 \uAC8C\uC784\uC774 \uC885\uB8CC\uB420 \uB54C\uAE4C\uC9C0 \uD3EC\uCEE4\uC2A4 \uAC00\uB4DC\uB97C \uBA48\uCDA4`);
+      this.opts.warn?.(`${p.label} \uCC3D\uC774 \uBE44\uD65C\uC131 \uC54C\uB9BC\uC744 \uB9C8\uCCE4\uB294\uC9C0 \uD655\uC778\uD560 \uC218 \uC5C6\uC74C(${String(why)}). \uC774 \uAC8C\uC784\uC774 \uC885\uB8CC\uB420 \uB54C\uAE4C\uC9C0 \uB2E4\uB978 \uAC8C\uC784\uC5D0\uB3C4 \uBCF4\uB0B4\uC9C0 \uC54A\uC74C`);
       return;
     }
     this.pending = null;
     if (!ok) this.state.delete(p.key);
   }
 };
+
+// src/tiler/startupFocus.ts
+var STARTUP_MS = 18e4;
+var StartupFocus = class {
+  constructor(opts) {
+    this.opts = opts;
+  }
+  opts;
+  sent = /* @__PURE__ */ new Map();
+  onSnapshot(games) {
+    const live = new Set(games.map((g) => g.key));
+    for (const k of this.sent.keys()) if (!live.has(k)) this.sent.delete(k);
+    const now = (this.opts.now ?? Date.now)();
+    for (const g of games) {
+      if (g.start === 0 || now - g.start >= STARTUP_MS || this.sent.has(g.key)) continue;
+      this.sent.set(g.key, g);
+      this.opts.send({ pid: g.pid, start: g.start });
+    }
+  }
+  /** 헬퍼가 새로 떴다. 켜지는 중인 게임을 다시 알린다. */
+  reset() {
+    this.sent.clear();
+  }
+  onRefocus(pid, ok, ms, why) {
+    const name = this.nameOf(pid);
+    if (ok) this.opts.log?.(`\uCF1C\uC9C0\uBA74\uC11C \uC55E\uC73C\uB85C \uB098\uC628 ${name} \uCC3D \uB300\uC2E0 \uC4F0\uB358 \uCC3D\uC744 \uC55E\uC73C\uB85C \uB418\uB3CC\uB9BC(${ms} ms)`);
+    else if (why !== "none" && why !== "moved") this.opts.warn?.(`\uC55E\uC73C\uB85C \uB098\uC628 ${name} \uCC3D\uC744 \uB418\uB3CC\uB9AC\uC9C0 \uBABB\uD568(${String(why)})`);
+  }
+  onPicked(pid) {
+    this.opts.log?.(`\uC0AC\uB78C\uC774 \uACE0\uB978 ${this.nameOf(pid)} \uCC3D\uC740 \uC55E\uC5D0 \uB454\uB2E4`);
+  }
+  nameOf(pid) {
+    const g = [...this.sent.values()].find((x) => x.pid === pid);
+    return g ? `${g.label} pid ${pid}` : `pid ${pid}`;
+  }
+};
+
+// src/tiler/testGames.ts
+import path19 from "node:path";
+var GAME_CLASS4 = "Arma 3";
+function isTestGameCommand(cmd, server, roots) {
+  const profiles = profilesArg(cmd);
+  if (!profiles || !path19.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
+  return server || splitCommandLine(cmd).some((arg) => arg.toLowerCase() === "-window");
+}
+var TestGames = class {
+  constructor(opts) {
+    this.opts = opts;
+  }
+  opts;
+  // 헬퍼는 명령줄을 프로세스마다 한 번만 보낸다. 판정을 남겨 둔다.
+  verdicts = /* @__PURE__ */ new Map();
+  /** 관찰 하나에서 시험 게임을 고른다. 창 타일러가 같은 관찰을 받은 뒤에 부른다. */
+  list(snap) {
+    const procs = [...snap.procs, ...snap.aux ?? []];
+    const live = new Set(procs.map((p) => `${p.pid}:${p.start}`));
+    for (const k of this.verdicts.keys()) if (!live.has(k)) this.verdicts.delete(k);
+    const out2 = [];
+    for (const p of procs) {
+      const key = `${p.pid}:${p.start}`;
+      if (p.cmd !== void 0) {
+        const test = isTestGameCommand(p.cmd, p.srv === true, this.opts.roots);
+        this.verdicts.set(key, test ? `${nameOf(p.cmd) ?? (p.srv ? "\uC11C\uBC84" : "\uAC8C\uC784")}` : null);
+      }
+      const label = this.opts.known(p) ?? this.verdicts.get(key) ?? null;
+      if (label === null) continue;
+      out2.push({
+        key,
+        pid: p.pid,
+        start: p.start,
+        label,
+        server: p.srv === true,
+        win: p.srv ? void 0 : p.wins.find((w) => w.cls === GAME_CLASS4)
+      });
+    }
+    return out2;
+  }
+};
+function nameOf(cmd) {
+  for (const arg of splitCommandLine(cmd)) {
+    const m = /^-name=(.+)$/i.exec(arg);
+    if (m) return m[1].trim() || null;
+  }
+  return null;
+}
 
 // src/tiler/tilerService.ts
 var SAVE_DEBOUNCE_MS = 1e3;
@@ -44985,14 +45392,18 @@ function describeDialog(d) {
   const fix = d.missingAddon ? `. \uBE60\uC9C4 \uC560\uB4DC\uC628: ${d.missingAddon}. \uC774 \uC560\uB4DC\uC628\uC774 \uB4E0 \uBAA8\uB4DC\uB97C \uBAA8\uB4DC \uBAA9\uB85D\uC5D0 \uB123\uC73C\uBA74 \uC774 \uCC3D\uC774 \uC548 \uB72C\uB2E4` : "";
   return `\uAC8C\uC784 \uBA54\uC2DC\uC9C0 \uCC3D(${d.label}, ${what}): ${text}${fix}`;
 }
-async function defaultSpawnAgent(serverImages = []) {
+async function defaultSpawnAgent(opts) {
   const helper2 = await ensureCsHelper({
     prefix: "arma-tiler",
     source: TILER_AGENT_CS_SOURCE,
     references: ["System.Management.dll"]
   });
   if ("error" in helper2) return helper2;
-  const args = serverImages.flatMap((img) => ["--server", img]);
+  const args = [
+    ...(opts.serverImages ?? []).flatMap((img) => ["--server", img]),
+    ...(opts.auxImages ?? []).flatMap((img) => ["--aux", img]),
+    ...opts.returnFocus === true ? ["--keep-focus"] : []
+  ];
   return spawn(helper2.exe, args, { stdio: ["pipe", "pipe", "ignore"], windowsHide: true });
 }
 var WindowTilerService = class {
@@ -45010,7 +45421,13 @@ var WindowTilerService = class {
       onChange: () => this.scheduleSave()
     });
     this.tiler.importState(this.load());
-    this.guard = opts.focusGuard === true ? new FocusGuard({
+    this.testGames = new TestGames({ roots: opts.testRoots ?? [], known: (p) => this.tiler.labelOf(p) });
+    this.startupFocus = opts.returnFocus === true ? new StartupFocus({
+      send: (cmd) => this.sendQuiet(cmd),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`)
+    }) : null;
+    this.guard = opts.focusGuard === true || opts.releaseKeys === true ? new FocusGuard({
       send: (cmd) => this.sendFocus(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`),
       warn: (msg) => log.warn(`[tiler] ${msg}`)
@@ -45029,6 +45446,8 @@ var WindowTilerService = class {
   opts;
   tiler;
   guard;
+  testGames;
+  startupFocus;
   dialogGuard;
   resolutionGuard;
   agent = null;
@@ -45082,7 +45501,7 @@ var WindowTilerService = class {
     if (this.stopped) return;
     let child;
     try {
-      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts.serverImages)))();
+      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts)))();
     } catch (e) {
       child = { error: e.message };
     }
@@ -45095,6 +45514,7 @@ var WindowTilerService = class {
       return;
     }
     this.agent = child;
+    this.startupFocus?.reset();
     child.on("error", (e) => log.warn(`[tiler] \uCC3D \uD5EC\uD37C \uC624\uB958: ${e.message}`));
     child.stdin?.on("error", () => {
     });
@@ -45137,10 +45557,14 @@ var WindowTilerService = class {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        this.guard?.onSnapshot(snap, targets.filter((t) => !t.external));
+        const games = this.testGames.list(snap);
+        this.startupFocus?.onSnapshot(games);
+        this.guard?.onSnapshot(snap, this.focusTargets(targets, games));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === "focus") this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === "refocus") this.startupFocus?.onRefocus(Number(msg.pid), msg.ok === true, Number(msg.ms), msg.why);
+      else if (msg.t === "picked") this.startupFocus?.onPicked(Number(msg.pid));
       else if (msg.t === "size") this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "dismiss") this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "moved") this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
@@ -45149,10 +45573,24 @@ var WindowTilerService = class {
       log.warn(`[tiler] \uAD00\uCC30 \uCC98\uB9AC \uC2E4\uD328: ${e.message}`);
     }
   }
+  /** 포커스 가드가 볼 게임. 직접 켠 focusGuard 는 스택 게임을 늘 맞추고, 그 밖의 시험 게임은 브리지 DLL 이 없을 때 한 번만 맞춘다. */
+  focusTargets(tiled, games) {
+    const always = this.opts.focusGuard === true ? tiled.filter((t) => !t.external) : [];
+    if (this.opts.releaseKeys !== true) return [...always];
+    const taken = new Set(always.map((t) => t.key));
+    const once = games.filter((g) => !g.server && !taken.has(g.key)).map((g) => ({ key: g.key, pid: g.pid, label: g.label, win: g.win, once: true }));
+    return [...always, ...once];
+  }
   sendFocus(cmd) {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
-    stdin.write(`deact ${cmd.hwnd} ${cmd.pid}
+    stdin.write(`deact ${cmd.hwnd} ${cmd.pid}${cmd.noBridge ? " nobridge" : ""}
+`);
+  }
+  sendQuiet(cmd) {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`quiet ${cmd.pid} ${cmd.start}
 `);
   }
   /** 창이 닫혔거나 그 사이 전체 화면이나 최소화로 바뀌어 알릴 창이 없던 것은 남기지 않는다. 그 밖만 경고한다. */
@@ -45195,7 +45633,7 @@ var WindowTilerService = class {
   }
   save() {
     try {
-      mkdirSync6(path19.dirname(this.opts.stateFile), { recursive: true });
+      mkdirSync6(path20.dirname(this.opts.stateFile), { recursive: true });
       const tmp = `${this.opts.stateFile}.${process.pid}.tmp`;
       writeFileSync6(tmp, JSON.stringify(this.tiler.exportState()), "utf8");
       renameSync4(tmp, this.opts.stateFile);
@@ -45322,7 +45760,7 @@ async function stackSummaries(deps) {
     registry2.list().map(async (b) => {
       const [procs, testMods, overlays] = await Promise.all([
         b.procs.list().catch(() => null),
-        dirNames(path20.join(b.ctx.testModDir, "addons"), (e) => e.isFile() && /\.pbo$/i.test(e.name)),
+        dirNames(path21.join(b.ctx.testModDir, "addons"), (e) => e.isFile() && /\.pbo$/i.test(e.name)),
         dirNames(b.ctx.overlayDir, (e) => e.isDirectory())
       ]);
       const snap = b.telemetry.current();
@@ -45525,7 +45963,7 @@ function registerStatusTool(server, shared) {
 }
 
 // src/mcp/tools/rpt.ts
-import path21 from "node:path";
+import path22 from "node:path";
 var FROM_OFFSET_NEEDS_FILE = "fromOffset \uC740 file \uC5D0 \uD30C\uC77C\uBA85\uC774\uB098 \uC808\uB300\uACBD\uB85C\uB97C \uD568\uAED8 \uC918\uC57C \uD55C\uB2E4. 'newest' \uC640 'next' \uB294 \uAC00\uB9AC\uD0A4\uB294 \uD30C\uC77C\uC774 \uBC14\uB014 \uC218 \uC788\uC5B4 \uC4F8 \uC218 \uC5C6\uB2E4.";
 function isConcreteRptFile(file2) {
   return file2 !== void 0 && file2 !== "" && file2 !== "newest" && file2 !== "next";
@@ -45536,9 +45974,9 @@ var sourceSchema = external_exports.enum(["auto", "client", "server"]).optional(
 var clientSchema = external_exports.number().int().min(1).max(16).optional().describe("client \uC18C\uC2A4\uC758 \uD074\uB77C \uC21C\uBC88(\uAE30\uBCF8 1). \uD55C \uC2A4\uD0DD\uC5D0 \uD074\uB77C\uB97C \uC5EC\uB7FF \uB744\uC6E0\uC744 \uB54C \uACE0\uB978\uB2E4. \uD074\uB77C\uB9C8\uB2E4 RPT \uD3F4\uB354\uAC00 \uB530\uB85C\uB2E4.");
 function cursorMatchesScope(cursor, scope) {
   if (!cursor) return false;
-  const cursorDir = path21.resolve(path21.dirname(cursor.file)).toLowerCase();
-  const scopeDir = path21.resolve(scope.dir).toLowerCase();
-  return cursorDir === scopeDir && scope.re.test(path21.basename(cursor.file));
+  const cursorDir = path22.resolve(path22.dirname(cursor.file)).toLowerCase();
+  const scopeDir = path22.resolve(scope.dir).toLowerCase();
+  return cursorDir === scopeDir && scope.re.test(path22.basename(cursor.file));
 }
 function registerRptTools(server, shared) {
   server.registerTool(
@@ -45732,7 +46170,7 @@ function registerRptTools(server, shared) {
       const res = await withAbortSignals(
         [deps.session.abortController.signal, extra?.signal],
         (signal) => waitForPattern(
-          args.file && path21.isAbsolute(args.file) ? path21.dirname(args.file) : scope.dir,
+          args.file && path22.isAbsolute(args.file) ? path22.dirname(args.file) : scope.dir,
           { ...args, rptRe: scope.re, signal }
         )
       );
@@ -45743,22 +46181,22 @@ function registerRptTools(server, shared) {
 
 // src/launch/mpLauncher.ts
 import { mkdirSync as mkdirSync10, existsSync as existsSync12, readFileSync as readFileSync11, statSync as statSync3 } from "node:fs";
-import path28 from "node:path";
+import path29 from "node:path";
 
 // src/launch/stackArgs.ts
 import { existsSync as existsSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
 import { homedir as homedir7, userInfo } from "node:os";
-import path24 from "node:path";
+import path25 from "node:path";
 
 // src/game/steamPaths.ts
 import { execFile as execFile5 } from "node:child_process";
 import { existsSync as existsSync7, readFileSync as readFileSync7 } from "node:fs";
-import path22 from "node:path";
+import path23 from "node:path";
 import { promisify as promisify3 } from "node:util";
 var execFileAsync4 = promisify3(execFile5);
 var ARMA_CLIENT_EXE = "Arma3_x64.exe";
 var ARMA_SERVER_EXE = "arma3server_x64.exe";
-var ARMA_COMMON_DIR = path22.join("steamapps", "common", "Arma 3");
+var ARMA_COMMON_DIR = path23.join("steamapps", "common", "Arma 3");
 function parseRegistryValue(output2) {
   const match = /REG_(?:SZ|EXPAND_SZ)\s+(.+?)\s*$/m.exec(output2);
   return match ? match[1].trim() : null;
@@ -45769,7 +46207,7 @@ function parseLibraryFolders(text) {
   let match;
   while ((match = re.exec(text)) !== null) {
     const value = match[1].replace(/\\\\/g, "\\").trim();
-    if (value) found.push(path22.normalize(value));
+    if (value) found.push(path23.normalize(value));
   }
   return [...new Set(found)];
 }
@@ -45797,15 +46235,15 @@ async function detectArmaPaths(options = {}) {
   });
   const steamRoot = await queryRegistry("HKCU\\Software\\Valve\\Steam", "SteamPath") ?? await queryRegistry("HKLM\\SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath");
   if (!steamRoot) return null;
-  const normalizedRoot = path22.normalize(steamRoot);
+  const normalizedRoot = path23.normalize(steamRoot);
   const roots = [normalizedRoot];
-  const vdf = readTextFile2(path22.join(normalizedRoot, "steamapps", "libraryfolders.vdf"));
+  const vdf = readTextFile2(path23.join(normalizedRoot, "steamapps", "libraryfolders.vdf"));
   if (vdf) roots.push(...parseLibraryFolders(vdf));
   for (const root of [...new Set(roots)]) {
-    const gameDir = path22.join(root, ARMA_COMMON_DIR);
-    const exePath = path22.join(gameDir, ARMA_CLIENT_EXE);
+    const gameDir = path23.join(root, ARMA_COMMON_DIR);
+    const exePath = path23.join(gameDir, ARMA_CLIENT_EXE);
     if (!exists2(exePath)) continue;
-    const serverExePath = path22.join(gameDir, ARMA_SERVER_EXE);
+    const serverExePath = path23.join(gameDir, ARMA_SERVER_EXE);
     return {
       exePath,
       serverExePath: exists2(serverExePath) ? serverExePath : "",
@@ -45817,8 +46255,11 @@ async function detectArmaPaths(options = {}) {
 
 // src/launch/profileVars.ts
 import { existsSync as existsSync8, mkdirSync as mkdirSync7, readFileSync as readFileSync8, renameSync as renameSync5, rmSync as rmSync3, writeFileSync as writeFileSync7 } from "node:fs";
-import path23 from "node:path";
-var WELCOME_VAR = "bis_welcomescreenshown";
+import path24 from "node:path";
+var WELCOME_VARS = [
+  { name: "bis_welcomescreenshown", value: 1 },
+  { name: "rhs_welcomeshown", value: true }
+];
 var RAP_MAGIC = Buffer.from("\0raP", "latin1");
 var RAP_HEADER = 16;
 var ENUM_OFFSET_AT = 12;
@@ -45852,11 +46293,12 @@ var count = (n) => {
 var classEntry = (name, offset) => Buffer.concat([Buffer.from([ENTRY_CLASS]), str(name), u32(offset)]);
 var valueEntry = (kind, name, value) => Buffer.concat([Buffer.from([ENTRY_VALUE, kind]), str(name), value]);
 var table = (entries, end) => Buffer.concat([str(""), count(entries.length), ...entries, u32(end)]);
-function welcomeItem(start) {
-  const data = (end2) => table([valueEntry(VALUE_STRING, "singleType", str("SCALAR")), valueEntry(VALUE_FLOAT, "value", f32(1))], end2);
+function varItem(v, start) {
+  const [type, value] = typeof v.value === "boolean" ? ["BOOL", valueEntry(VALUE_INT, "value", u32(v.value ? 1 : 0))] : ["SCALAR", valueEntry(VALUE_FLOAT, "value", f32(v.value))];
+  const data = (end2) => table([valueEntry(VALUE_STRING, "singleType", str(type)), value], end2);
   const item = (dataAt2, end2) => table(
     [
-      valueEntry(VALUE_STRING, "name", str(WELCOME_VAR)),
+      valueEntry(VALUE_STRING, "name", str(v.name)),
       classEntry("data", dataAt2),
       valueEntry(VALUE_INT, "readOnly", u32(0))
     ],
@@ -45866,12 +46308,12 @@ function welcomeItem(start) {
   const end = dataAt + data(0).length;
   return Buffer.concat([item(dataAt, end), data(end)]);
 }
-function newVars() {
+function newVars(v) {
   const root = (varsAt2, end2) => table([valueEntry(VALUE_INT, "version", u32(2)), classEntry("ProfileVariables", varsAt2)], end2);
   const vars = (itemAt2, end2) => table([valueEntry(VALUE_INT, "items", u32(1)), valueEntry(VALUE_INT, "slots", u32(15)), classEntry("Item0", itemAt2)], end2);
   const varsAt = RAP_HEADER + root(0, 0).length;
   const itemAt = varsAt + vars(0, 0).length;
-  const item = welcomeItem(itemAt);
+  const item = varItem(v, itemAt);
   const end = itemAt + item.length;
   return Buffer.concat([RAP_MAGIC, u32(0), u32(8), u32(end), root(varsAt, end), vars(itemAt, end), item, u32(0)]);
 }
@@ -45930,8 +46372,13 @@ var RapReader = class {
   }
 };
 function withWelcomeSeen(buf) {
-  if (!buf) return newVars();
-  if (buf.includes(`name\0${WELCOME_VAR}\0`, 0, "latin1")) return null;
+  let next = null;
+  for (const v of WELCOME_VARS) next = withVar(next ?? buf, v) ?? next;
+  return next;
+}
+function withVar(buf, v) {
+  if (!buf) return newVars(v);
+  if (buf.includes(`name\0${v.name}\0`, 0, "latin1")) return null;
   if (!buf.subarray(0, RAP_MAGIC.length).equals(RAP_MAGIC)) throw new Error("raP \uD30C\uC77C\uC774 \uC544\uB2C8\uB2E4");
   const reader = new RapReader(buf);
   const root = reader.classAt(RAP_HEADER);
@@ -45941,7 +46388,7 @@ function withWelcomeSeen(buf) {
   const itemsAt = vars.entries.find((e) => e.type === ENTRY_VALUE && e.name === "items")?.valueAt;
   if (itemsAt === void 0) throw new Error("items \uAC00 \uC5C6\uB2E4");
   const items = buf.readUInt32LE(itemsAt);
-  if (items === 0) return newVars();
+  if (items === 0) return newVars(v);
   const end = buf.readUInt32LE(ENUM_OFFSET_AT);
   const itemName = `Item${items}`;
   if (buf.readUInt32LE(root.endAt) !== end || buf.readUInt32LE(vars.endAt) !== end || vars.entries.some((e) => e.name === itemName)) {
@@ -45950,7 +46397,7 @@ function withWelcomeSeen(buf) {
   const newCount = count(vars.entries.length + 1);
   const countGrowth = newCount.length - (vars.countEnd - vars.countAt);
   const growth = countGrowth + classEntry(itemName, 0).length;
-  const item = welcomeItem(end + growth);
+  const item = varItem(v, end + growth);
   const out2 = Buffer.concat([
     buf.subarray(0, vars.countAt),
     newCount,
@@ -45969,7 +46416,7 @@ function withWelcomeSeen(buf) {
 function markWelcomeSeen(file2) {
   const next = withWelcomeSeen(existsSync8(file2) ? readFileSync8(file2) : null);
   if (!next) return false;
-  mkdirSync7(path23.dirname(file2), { recursive: true });
+  mkdirSync7(path24.dirname(file2), { recursive: true });
   const tmp = `${file2}.${process.pid}.tmp`;
   try {
     writeFileSync7(tmp, next);
@@ -46074,7 +46521,7 @@ function clientWindowSize(cfg) {
   return { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight };
 }
 function clientArmaCfgPath(dir, user = userInfo().username) {
-  return path24.join(dir, "Users", user, "Arma3.cfg");
+  return path25.join(dir, "Users", user, "Arma3.cfg");
 }
 var WINDOW_KEYS = {
   winWidth: "width",
@@ -46100,10 +46547,10 @@ function withWindowSize(text, size) {
   return lines.join(eol) + eol;
 }
 function clientArma3ProfilePath(dir, name) {
-  return path24.join(dir, "Users", name, `${name}.Arma3Profile`);
+  return path25.join(dir, "Users", name, `${name}.Arma3Profile`);
 }
 function clientProfileVarsPath(dir, name) {
-  return path24.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
+  return path25.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
 }
 var UI_BOX_ASPECT = 4 / 3;
 var FOV_TOP = 0.75;
@@ -46164,7 +46611,7 @@ function withProfileAspect(text, aspect) {
 }
 function forceProfileAspect(dir, name, aspect) {
   const target = clientArma3ProfilePath(dir, name);
-  mkdirSync8(path24.dirname(target), { recursive: true });
+  mkdirSync8(path25.dirname(target), { recursive: true });
   const text = existsSync9(target) ? readFileSync9(target, "latin1") : "";
   const next = withProfileAspect(text, aspect);
   const left = topLevelNumber(text, "fovLeft");
@@ -46198,7 +46645,7 @@ async function prepareClientProfile(dir, opts) {
   }
   try {
     const target = clientArmaCfgPath(dir, opts.user);
-    mkdirSync8(path24.dirname(target), { recursive: true });
+    mkdirSync8(path25.dirname(target), { recursive: true });
     const userCfg = opts.userCfg === void 0 ? await defaultUserArmaCfg() : opts.userCfg;
     const source = userCfg && existsSync9(userCfg) ? userCfg : existsSync9(target) ? target : null;
     const text = source ? readFileSync9(source, "latin1") : "";
@@ -46210,8 +46657,8 @@ async function prepareClientProfile(dir, opts) {
 var SHELL_FOLDERS_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders";
 async function defaultUserArmaCfg() {
   const raw = await defaultQueryRegistry(SHELL_FOLDERS_KEY, "Personal");
-  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path24.join(homedir7(), "Documents");
-  return path24.join(documents, "Arma 3", "Arma3.cfg");
+  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path25.join(homedir7(), "Documents");
+  return path25.join(documents, "Arma 3", "Arma3.cfg");
 }
 var MB2 = 1024 * 1024;
 async function planLaunchTestMods(stack, cfg, mods, testMods) {
@@ -46268,10 +46715,10 @@ import {
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { homedir as homedir8 } from "node:os";
-import path27 from "node:path";
+import path28 from "node:path";
 
 // src/launch/battlEye.ts
-import path25 from "node:path";
+import path26 from "node:path";
 var BATTLEYE_SETTING_RE = /(?:^|[;{\s])battleye\s*=/i;
 function splitBattlEyeLines(lines) {
   const kept = [];
@@ -46280,14 +46727,14 @@ function splitBattlEyeLines(lines) {
   return { kept, dropped };
 }
 function battlEyeExeProblem(exePath) {
-  const name = path25.win32.basename(exePath);
+  const name = path26.win32.basename(exePath);
   if (!/battleye/i.test(name)) return null;
   return `arma.exePath \uAC00 BattlEye \uC2E4\uD589\uAE30\uB2E4(${name}). MCP \uAC00 \uB744\uC6B0\uB294 \uAC8C\uC784\uC740 BattlEye \uB97C \uB044\uBBC0\uB85C \uAC19\uC740 \uD3F4\uB354\uC758 arma3_x64.exe \uB85C \uBC14\uAFBC\uB2E4`;
 }
 
 // src/launch/autoSlot.ts
 import { existsSync as existsSync10, readFileSync as readFileSync10 } from "node:fs";
-import path26 from "node:path";
+import path27 from "node:path";
 var ROLE_TEXT_MAX = 64;
 var ROLE_ROW_MAX = 999;
 var AUTO_SELECT_LOG = "[ArmaMCP] autoSelectRole";
@@ -46351,12 +46798,12 @@ function autoSlotCfgLines(entries) {
 function userAutoSlotLines(extraCfgLines) {
   return (extraCfgLines ?? []).filter((l) => /^\s*(skipLobby|OnAutoSelectRole)\s*=/i.test(l));
 }
-function autoSlotEntries(roles, clientCount, nameOf) {
+function autoSlotEntries(roles, clientCount, nameOf2) {
   const out2 = [];
   for (let i = 1; i <= clientCount; i++) {
     const role = roles[i - 1] ?? null;
     if (role === null) continue;
-    out2.push({ name: nameOf(i) ?? "", role: typeof role === "string" ? role.trim() : role });
+    out2.push({ name: nameOf2(i) ?? "", role: typeof role === "string" ? role.trim() : role });
   }
   return out2;
 }
@@ -46386,7 +46833,7 @@ function parseAutoSelectLines(lines) {
 }
 function missionSkipLobby(missionDir) {
   if (!missionDir) return void 0;
-  const file2 = path26.join(missionDir, "description.ext");
+  const file2 = path27.join(missionDir, "description.ext");
   if (!existsSync10(file2)) return void 0;
   try {
     const text = readFileSync10(file2, "utf8").replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -46481,21 +46928,21 @@ function buildServerCfg(opts) {
   if (opts.extraCfgLines?.length) lines.push(...splitBattlEyeLines(opts.extraCfgLines).kept);
   return lines.join("\n") + "\n";
 }
-function writeServerCfg(text, dir = path27.join(homedir8(), ".arma-mcp", "server")) {
+function writeServerCfg(text, dir = path28.join(homedir8(), ".arma-mcp", "server")) {
   mkdirSync9(dir, { recursive: true });
-  const cfgPath = path27.join(dir, "server.cfg");
+  const cfgPath = path28.join(dir, "server.cfg");
   writeFileSync9(cfgPath, text, "utf8");
   return cfgPath;
 }
 function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
-  const template = templateName ?? path27.basename(missionPath);
-  const resolvedMpDir = path27.resolve(mpMissionsDir || ".");
-  const source = path27.resolve(missionPath);
-  const dest = path27.join(resolvedMpDir, template);
+  const template = templateName ?? path28.basename(missionPath);
+  const resolvedMpDir = path28.resolve(mpMissionsDir || ".");
+  const source = path28.resolve(missionPath);
+  const dest = path28.join(resolvedMpDir, template);
   const fail = (error62) => ({ ok: false, template, deployedPath: dest, error: error62 });
   if (!mpMissionsDir) return fail("MPMissions \uACBD\uB85C\uB97C \uACB0\uC815\uD558\uC9C0 \uBABB\uD568(serverExePath/mp.mpMissionsDir \uC124\uC815 \uD544\uC694)");
   if (!existsSync11(source)) return fail(`\uBBF8\uC158 \uACBD\uB85C \uC5C6\uC74C: ${source}`);
-  if (path27.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
+  if (path28.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
   try {
     mkdirSync9(resolvedMpDir, { recursive: true });
   } catch (e) {
@@ -46507,18 +46954,18 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
     }
   } catch {
   }
-  const staging = path27.join(
+  const staging = path28.join(
     resolvedMpDir,
     `.${template}.arma-mcp-tmp-${process.pid}-${Date.now()}-${nextDeployId++}`
   );
   try {
-    const stage = path27.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
+    const stage = path28.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
     cpSync(source, staging, {
       recursive: true,
       force: true,
       filter: (src) => {
-        const s = path27.resolve(src).toLowerCase();
-        return s !== stage && !s.startsWith(stage + path27.sep);
+        const s = path28.resolve(src).toLowerCase();
+        return s !== stage && !s.startsWith(stage + path28.sep);
       }
     });
     if (existsSync11(dest)) rmSync4(dest, { recursive: true, force: true });
@@ -46546,7 +46993,7 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
 }
 var nextDeployId = 1;
 function samePath4(a, b) {
-  const normalize2 = (value) => path27.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path28.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 
@@ -46631,12 +47078,12 @@ var MpLauncher = class {
   procs;
   /** launcher.resolveMissionPath 와 동일 규칙(절대경로/구분자 포함 → 그대로, 아니면 missionsDir 하위). */
   resolveMissionPath(mission) {
-    if (path28.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync12(mission) ? path28.resolve(mission) : null;
+    if (path29.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync12(mission) ? path29.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path28.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync12(candidate)) return path28.resolve(candidate);
+      const candidate = path29.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync12(candidate)) return path29.resolve(candidate);
     }
     return null;
   }
@@ -46706,7 +47153,7 @@ var MpLauncher = class {
     const serverExePath = resolveServerExePath(this.cfg);
     const profilesDir = resolveServerProfilesDir(this.cfg);
     const mpMissionsDir = resolveMpMissionsDir(this.cfg);
-    const cfgDir = path28.join(profilesDir, "..");
+    const cfgDir = path29.join(profilesDir, "..");
     const serverReadyTimeoutMs = opts.serverReadyTimeoutMs ?? 6e4;
     const bridgeReadyTimeoutMs = opts.bridgeReadyTimeoutMs ?? 12e4;
     const clientConnectTimeoutMs = opts.clientConnectTimeoutMs ?? 18e4;
@@ -46718,7 +47165,7 @@ var MpLauncher = class {
       dryRun: !!opts.dryRun,
       mission: {
         source: missionPath ?? opts.mission,
-        template: missionPath ? path28.basename(missionPath) : "",
+        template: missionPath ? path29.basename(missionPath) : "",
         deployedPath: ""
       },
       modSource: "",
@@ -46757,7 +47204,7 @@ var MpLauncher = class {
         return failBase(`\uC2A4\uD0DD ${ctx.id} \uC5D0\uC11C\uB294 \uC2A4\uD0DD\uC774 \uC815\uD558\uB294 \uC778\uC790\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${owned.join(" ")}`);
       }
     }
-    const template = ctx ? ctx.templateFor(path28.basename(missionPath)) : path28.basename(missionPath);
+    const template = ctx ? ctx.templateFor(path29.basename(missionPath)) : path29.basename(missionPath);
     const { modString, modSource, warning } = resolveModset(
       this.cfg,
       this.stack?.modsetRptDir ?? this.clientRptDir,
@@ -46793,7 +47240,7 @@ var MpLauncher = class {
     if (!testPlan.ok) return failBase(testPlan.error);
     const mods = testPlan.plan ? testPlan.plan.mods : baseMods;
     const finalModString = mods.join(";");
-    const plannedCfgPath = path28.join(path28.resolve(cfgDir), "server.cfg");
+    const plannedCfgPath = path29.join(path29.resolve(cfgDir), "server.cfg");
     const serverParts = [
       `-config="${plannedCfgPath}"`,
       `-port=${port}`,
@@ -46897,7 +47344,7 @@ var MpLauncher = class {
       mission: {
         source: missionPath,
         template,
-        deployedPath: path28.join(mpMissionsDir, template)
+        deployedPath: path29.join(mpMissionsDir, template)
       },
       modSource,
       modCount: mods.length,
@@ -47005,7 +47452,7 @@ var MpLauncher = class {
     base.mission.deployedPath = deploy.deployedPath;
     base.mission.deployMethod = deploy.method;
     mkdirSync10(profilesDir, { recursive: true });
-    const cfgPath = writeServerCfg(serverCfgText, path28.resolve(cfgDir));
+    const cfgPath = writeServerCfg(serverCfgText, path29.resolve(cfgDir));
     base.server.cfgPath = cfgPath;
     const bridgeTracker = autoInit && this.bridgeDeps ? new BridgeReadinessTracker(
       this.bridgeDeps.gateway,
@@ -47474,7 +47921,7 @@ function waitFailure(requestSignal, primary, primaryLabel, secondary, secondaryL
   return { error: "launch operation aborted" };
 }
 function samePath5(a, b) {
-  const normalize2 = (value) => path28.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path29.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 function missionPersistenceWarning(missionPath) {
@@ -47485,7 +47932,7 @@ function missionPersistenceWarning(missionPath) {
   } catch {
     return "\uBBF8\uC158 persistence \uC124\uC815\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
   }
-  const description = path28.join(missionPath, "description.ext");
+  const description = path29.join(missionPath, "description.ext");
   if (!existsSync12(description)) {
     return "description.ext\uAC00 \uC5C6\uC5B4 \uD50C\uB808\uC774\uC5B4 0\uBA85\uC5D0\uC11C \uBBF8\uC158\uC774 \uC885\uB8CC\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBB34\uC778 \uC804\uC6A9 \uC11C\uBC84\uC5D0\uB294 respawn=2(INSTANT) \uB610\uB294 respawn=3(BASE)\uB97C \uAD8C\uC7A5\uD569\uB2C8\uB2E4.";
   }
@@ -47521,7 +47968,7 @@ function operationBusy(deps, busy) {
 
 // src/launch/playFollowUps.ts
 import { createReadStream as createReadStream2 } from "node:fs";
-import path29 from "node:path";
+import path30 from "node:path";
 import { createInterface as createInterface2 } from "node:readline";
 var READY_DEFAULT_TIMEOUT_MS = 6e4;
 var THEN_DEFAULT_TIMEOUT_MS = 1e4;
@@ -47579,7 +48026,7 @@ async function waitReady(spec, files, signal) {
     READY_TIMEOUT_MIN_MS,
     READY_TIMEOUT_MAX_MS
   );
-  const wait = await waitForPattern(path29.dirname(file2), {
+  const wait = await waitForPattern(path30.dirname(file2), {
     pattern: spec.rpt,
     file: file2,
     fromEnd: false,
@@ -48350,7 +48797,7 @@ import {
   watch as watch2
 } from "node:fs";
 import { networkInterfaces } from "node:os";
-import path30 from "node:path";
+import path31 from "node:path";
 var RETRY_MS2 = 5e3;
 var DEBOUNCE_MS = 150;
 var SSE_PING_MS = 2e4;
@@ -48414,7 +48861,7 @@ var WebServer = class {
   pingTimer = null;
   constructor(web, webRoot) {
     this.cfg = web;
-    this.root = path30.resolve(webRoot);
+    this.root = path31.resolve(webRoot);
   }
   webRoot() {
     return this.root;
@@ -48570,7 +49017,7 @@ data: ${JSON.stringify({ page })}
       throw new Error(`html too large: ${bytes} bytes (max ${MAX_HTML_BYTES})`);
     }
     mkdirSync11(this.root, { recursive: true });
-    const file2 = path30.join(this.root, `${page}.html`);
+    const file2 = path31.join(this.root, `${page}.html`);
     const isNew = !existsSync13(file2);
     writeFileSync10(file2, html, "utf8");
     return { file: file2, url: this.pageUrl(page).url, isNew, bytes };
@@ -48599,10 +49046,10 @@ data: ${JSON.stringify({ page })}
       return;
     }
     const rel = pathname.replace(/^\/+/, "");
-    const candidates = rel === "" ? ["index.html"] : path30.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
+    const candidates = rel === "" ? ["index.html"] : path31.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
     for (const cand of candidates) {
-      const abs = path30.resolve(this.root, cand);
-      if (abs !== this.root && !abs.startsWith(this.root + path30.sep)) continue;
+      const abs = path31.resolve(this.root, cand);
+      if (abs !== this.root && !abs.startsWith(this.root + path31.sep)) continue;
       let real;
       try {
         real = await fsp4.realpath(abs);
@@ -48610,7 +49057,7 @@ data: ${JSON.stringify({ page })}
         continue;
       }
       const realRoot = await fsp4.realpath(this.root);
-      if (real !== realRoot && !real.startsWith(realRoot + path30.sep)) continue;
+      if (real !== realRoot && !real.startsWith(realRoot + path31.sep)) continue;
       const st = await fsp4.stat(real);
       if (!st.isFile()) continue;
       await this.serveFile(res, real, method === "HEAD");
@@ -48619,7 +49066,7 @@ data: ${JSON.stringify({ page })}
     this.notFound(res);
   }
   async serveFile(res, file2, headOnly) {
-    const ext = path30.extname(file2).toLowerCase();
+    const ext = path31.extname(file2).toLowerCase();
     const mime = MIME[ext] ?? "application/octet-stream";
     let body = await fsp4.readFile(file2);
     if (ext === ".html" || ext === ".htm") {
@@ -49015,8 +49462,8 @@ async function runMark(deps, args) {
     note: joinNotes([...notes, webNote])
   };
 }
-function resolveTacMapUrl(ack, baseUrl, path50, lanIp) {
-  const suffix = path50.startsWith("/") ? path50 : "/" + path50;
+function resolveTacMapUrl(ack, baseUrl, path51, lanIp) {
+  const suffix = path51.startsWith("/") ? path51 : "/" + path51;
   let host = "";
   let port = "8088";
   if (ack !== null) {
@@ -49601,11 +50048,11 @@ function mapMissionRow(r) {
     ...typeof dist === "number" && dist >= 0 ? { dist } : {}
   };
 }
-function groupTemplateExpr(path50) {
-  return ["configFile", '"CfgGroups"', ...path50.split("|").map((p) => sqfString(p))].join(" >> ");
+function groupTemplateExpr(path51) {
+  return ["configFile", '"CfgGroups"', ...path51.split("|").map((p) => sqfString(p))].join(" >> ");
 }
 function mapPaletteRow(r) {
-  const [kind, cls, label, path50, side, flags, score] = r;
+  const [kind, cls, label, path51, side, flags, score] = r;
   const k = asStr(kind);
   const c = asStr(cls);
   const f = asNum(flags);
@@ -49615,7 +50062,7 @@ function mapPaletteRow(r) {
       kind: k,
       label: asStr(label),
       class: isGroup ? c.split("|").pop() ?? c : c,
-      path: asStr(path50),
+      path: asStr(path51),
       side: asStr(side),
       sqf: isGroup ? groupTemplateExpr(c) : sqfString(c)
     }),
@@ -50305,7 +50752,7 @@ var PLACE_TYPE = {
   marker: "marker"
 };
 function mapAssetRow(r) {
-  const [kind, cls, label, path50, side, flags, score] = r;
+  const [kind, cls, label, path51, side, flags, score] = r;
   const k = typeof kind === "string" ? kind : "";
   const c = typeof cls === "string" ? cls : "";
   const f = typeof flags === "number" ? flags : 0;
@@ -50316,7 +50763,7 @@ function mapAssetRow(r) {
   } else {
     out2.class = c;
   }
-  if (typeof path50 === "string" && path50 !== "") out2.path = path50;
+  if (typeof path51 === "string" && path51 !== "") out2.path = path51;
   if (typeof side === "string" && side !== "") out2.side = side;
   if (k === "module") {
     out2.is3DEN = (f & AF.is3DEN) !== 0;
@@ -51130,17 +51577,17 @@ function registerEdenTools(server, shared, io = {}) {
 }
 
 // src/mcp/tools/recompile.ts
-import path33 from "node:path";
+import path34 from "node:path";
 
 // src/recompile/recompile.ts
 import { randomBytes as randomBytes4 } from "node:crypto";
 import { existsSync as existsSync15, mkdirSync as mkdirSync12, readFileSync as readFileSync13, readdirSync as readdirSync4, rmSync as rmSync5, statSync as statSync5, writeFileSync as writeFileSync11 } from "node:fs";
 import { open as open3 } from "node:fs/promises";
-import path32 from "node:path";
+import path33 from "node:path";
 
 // src/recompile/sources.ts
 import { existsSync as existsSync14, readdirSync as readdirSync3, readFileSync as readFileSync12, statSync as statSync4 } from "node:fs";
-import path31 from "node:path";
+import path32 from "node:path";
 var MAX_FUNCTION_FILES = 200;
 var MAX_COPY_FILES = 600;
 var MAX_COPY_BYTES = 16 * 1024 * 1024;
@@ -51157,8 +51604,8 @@ function planSources(inputs, names) {
   const seen = /* @__PURE__ */ new Set();
   for (let i = 0; i < inputs.length; i++) {
     const raw = (inputs[i] ?? "").trim();
-    if (!path31.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
-    const full = path31.resolve(raw);
+    if (!path32.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
+    const full = path32.resolve(raw);
     if (!existsSync14(full)) return { ok: false, error: `\uC5C6\uB294 \uACBD\uB85C: ${full}` };
     const name = names?.[i]?.trim();
     if (name !== void 0 && !NAME_RE.test(name)) {
@@ -51167,7 +51614,7 @@ function planSources(inputs, names) {
     const entries = [];
     if (statSync4(full).isDirectory()) {
       if (name !== void 0) return { ok: false, error: `functions \uB97C \uC904 \uB54C\uB294 \uD3F4\uB354\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${full}` };
-      const found = readdirSync3(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path31.join(full, f)).filter((f) => statSync4(f).isFile());
+      const found = readdirSync3(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path32.join(full, f)).filter((f) => statSync4(f).isFile());
       if (found.length === 0) return { ok: false, error: `\uD3F4\uB354\uC5D0 fn_*.sqf \uAC00 \uC5C6\uB2E4: ${full}` };
       entries.push(...found);
     } else {
@@ -51220,8 +51667,8 @@ function planSources(inputs, names) {
         if (!vfs.has(t.toLowerCase())) vfs.set(t.toLowerCase(), t);
         continue;
       }
-      const from = path31.dirname(file2);
-      const resolved = path31.resolve(from, t);
+      const from = path32.dirname(file2);
+      const resolved = path32.resolve(from, t);
       if (!existsSync14(resolved) || !statSync4(resolved).isFile()) {
         return {
           ok: false,
@@ -51233,9 +51680,9 @@ function planSources(inputs, names) {
     }
   }
   const all = [...closure.values()];
-  const root = commonDir([...all.map((c) => path31.dirname(c.file)), ...anchors]);
+  const root = commonDir([...all.map((c) => path32.dirname(c.file)), ...anchors]);
   if (!root) return { ok: false, error: "\uD30C\uC77C\uB4E4\uC774 \uC11C\uB85C \uB2E4\uB978 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC788\uC5B4 \uD55C \uD3F4\uB354\uB85C \uBB36\uC9C0 \uBABB\uD588\uB2E4" };
-  const relOf = (f) => path31.relative(root, f).split(path31.sep).join("\\");
+  const relOf = (f) => path32.relative(root, f).split(path32.sep).join("\\");
   const copies = all.map((c) => ({ source: c.file, rel: relOf(c.file), bytes: c.data.length, data: c.data }));
   const files = functionFiles.map((f) => {
     const vfsPath = vfsPathOf(f.source);
@@ -51267,35 +51714,35 @@ function shallowestDir(from, rel) {
   let top = from;
   const parts = rel.split(/[\\/]+/).filter((s) => s !== "" && s !== ".");
   for (const seg of parts.slice(0, -1)) {
-    cur = seg === ".." ? path31.dirname(cur) : path31.join(cur, seg);
+    cur = seg === ".." ? path32.dirname(cur) : path32.join(cur, seg);
     if (cur.length < top.length) top = cur;
   }
   return top;
 }
 function tailOf(file2) {
-  return path31.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
+  return path32.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
 }
 function vfsPathOf(file2) {
-  const full = path31.resolve(file2);
-  let dir = path31.dirname(full);
+  const full = path32.resolve(file2);
+  let dir = path32.dirname(full);
   for (let depth = 0; depth < 16; depth++) {
     for (const name of ["$PBOPREFIX$", "$PBOPREFIX$.txt"]) {
-      const prefixFile = path31.join(dir, name);
+      const prefixFile = path32.join(dir, name);
       if (existsSync14(prefixFile)) {
         const prefix = readPboPrefix2(prefixFile);
         if (!prefix) return void 0;
-        return normVfs(prefix + "\\" + path31.relative(dir, full));
+        return normVfs(prefix + "\\" + path32.relative(dir, full));
       }
     }
-    const project = path31.join(dir, ".hemtt", "project.toml");
+    const project = path32.join(dir, ".hemtt", "project.toml");
     if (existsSync14(project)) {
-      const rel = path31.relative(dir, full).split(path31.sep);
+      const rel = path32.relative(dir, full).split(path32.sep);
       if ((rel[0] ?? "").toLowerCase() !== "addons") return void 0;
       const toml = readTomlPrefix(project);
       if (!toml.prefix) return void 0;
       return normVfs([toml.mainprefix, toml.prefix, ...rel].filter((s) => !!s).join("\\"));
     }
-    const parent = path31.dirname(dir);
+    const parent = path32.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
@@ -51331,16 +51778,16 @@ function normVfs(p) {
 }
 function commonDir(dirs) {
   if (dirs.length === 0) return null;
-  let parts = path31.resolve(dirs[0]).split(path31.sep);
+  let parts = path32.resolve(dirs[0]).split(path32.sep);
   for (const d of dirs.slice(1)) {
-    const other = path31.resolve(d).split(path31.sep);
+    const other = path32.resolve(d).split(path32.sep);
     let i = 0;
     while (i < parts.length && i < other.length && parts[i].toLowerCase() === other[i].toLowerCase()) i++;
     parts = parts.slice(0, i);
   }
   if (parts.length === 0 || parts[0] === "") return null;
-  const joined = parts.join(path31.sep);
-  return /^[A-Za-z]:$/.test(joined) ? joined + path31.sep : joined;
+  const joined = parts.join(path32.sep);
+  return /^[A-Za-z]:$/.test(joined) ? joined + path32.sep : joined;
 }
 
 // src/recompile/recompile.ts
@@ -51374,11 +51821,11 @@ async function runRecompile(input2, env) {
   const missing = Array.isArray(probed[4]) ? probed[4].map(String) : [];
   const unscanned = Number(probed[5]) === 1;
   if (missionPathRaw === "") return fail("\uAC8C\uC784\uC774 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC54C\uB824 \uC8FC\uC9C0 \uC54A\uC558\uB2E4. \uBBF8\uC158\uC774 \uB3CC\uACE0 \uC788\uB294\uC9C0 arma_mission_info \uB85C \uBCF8\uB2E4");
-  const missionRoot = path32.isAbsolute(missionPathRaw) ? path32.resolve(missionPathRaw) : path32.resolve(env.serverDir, missionPathRaw);
+  const missionRoot = path33.isAbsolute(missionPathRaw) ? path33.resolve(missionPathRaw) : path33.resolve(env.serverDir, missionPathRaw);
   const mission = { path: missionRoot, multiplayer };
   if (allow === 0) {
     let hint = "\uAC12\uC740 \uBBF8\uC158\uC744 \uBD88\uB7EC\uC62C \uB54C \uC77D\uD78C\uB2E4. description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uACE0 \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
-    if (path32.isAbsolute(missionPathRaw) && existsSync15(missionRoot)) {
+    if (path33.isAbsolute(missionPathRaw) && existsSync15(missionRoot)) {
       const ensured = ensureTestMissionRecompile(env.cfg, missionRoot);
       if (ensured.state === "added") {
         hint = "\uC2DC\uD5D8 \uBBF8\uC158 description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uC5B4 \uB450\uC5C8\uB2E4. \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
@@ -51402,16 +51849,16 @@ async function runRecompile(input2, env) {
     return fail(`\uAC8C\uC784\uC774 \uC77D\uB294 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC774 PC \uC5D0\uC11C \uCC3E\uC9C0 \uBABB\uD588\uB2E4: ${missionRoot}`, { mission });
   }
   const id = env.newId?.() ?? `${now().toString(36)}${randomBytes4(3).toString("hex")}`;
-  const stageBase = path32.join(missionRoot, STAGE_DIR);
-  const stageDir = path32.join(stageBase, id);
+  const stageBase = path33.join(missionRoot, STAGE_DIR);
+  const stageDir = path33.join(stageBase, id);
   removeStale(stageBase, now());
   const markerText = JSON.stringify({ expires: now() + STAGE_GRACE_MS + plan.files.length * (timeoutMs + 3e3) * 2 });
   try {
     mkdirSync12(stageDir, { recursive: true });
-    writeFileSync11(path32.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
+    writeFileSync11(path33.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
     for (const c of plan.copies) {
-      const to = path32.join(stageDir, c.rel);
-      mkdirSync12(path32.dirname(to), { recursive: true });
+      const to = path33.join(stageDir, c.rel);
+      mkdirSync12(path33.dirname(to), { recursive: true });
       writeFileSync11(to, c.data);
     }
   } catch (e) {
@@ -51756,7 +52203,7 @@ function compileErrorsIn(text, token, root) {
     const rest = fileLine ? fileLine[1] : line.slice(at);
     const i = rest.toLowerCase().indexOf(lower);
     const rel = i >= 0 ? /^[^\s"'<>]+/.exec(rest.slice(i + token.length))?.[0] ?? "" : "";
-    const file2 = rel ? path32.join(root, rel) : root;
+    const file2 = rel ? path33.join(root, rel) : root;
     const where = positionText ? `Error position: <${positionText.slice(0, 120)}>` : "";
     const entry = fileLine ? { file: file2, line: Number(fileLine[2]), text: [reason, where].filter((s) => s !== "").join(" ") || snippet || "Error" } : { file: file2, text: trimmed };
     const key = `${entry.file}|${entry.line ?? ""}|${entry.text}`;
@@ -51789,7 +52236,7 @@ function removeStage(stageBase, stageDir, marker) {
   } catch {
     if (marker !== void 0 && existsSync15(stageDir)) {
       try {
-        writeFileSync11(path32.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
+        writeFileSync11(path33.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
       } catch {
       }
     }
@@ -51804,9 +52251,9 @@ function removeStage(stageBase, stageDir, marker) {
 function removeStale(stageBase, now) {
   if (!existsSync15(stageBase)) return;
   for (const name of readdirSync4(stageBase)) {
-    const dir = path32.join(stageBase, name);
+    const dir = path33.join(stageBase, name);
     try {
-      const marker = JSON.parse(readFileSync13(path32.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
+      const marker = JSON.parse(readFileSync13(path33.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
       if (typeof marker.expires === "number" && marker.expires < now) rmSync5(dir, { recursive: true, force: true });
     } catch {
     }
@@ -51846,7 +52293,7 @@ function registerRecompileTool(server, shared) {
           context: () => makeSessionExecContext(deps, void 0, signal),
           // 호출이 취소돼도 게임 안 임시 변수는 비운다.
           cleanupContext: () => makeSessionExecContext(deps, void 0, new AbortController().signal),
-          serverDir: serverExe ? path33.dirname(serverExe) : ""
+          serverDir: serverExe ? path34.dirname(serverExe) : ""
         }
       );
       return jsonContent(result);
@@ -52774,8 +53221,8 @@ function loaderExecArgv(execArgv = process.execArgv) {
 }
 async function spawnDaemon(cfg, entry, configPath) {
   const dir = stateDir(cfg);
-  const out2 = openSync5(path34.join(dir, "daemon.stdout.log"), "a");
-  const err = openSync5(path34.join(dir, "daemon.log"), "a");
+  const out2 = openSync5(path35.join(dir, "daemon.stdout.log"), "a");
+  const err = openSync5(path35.join(dir, "daemon.log"), "a");
   try {
     return await spawnDetached(
       process.execPath,
@@ -52806,7 +53253,7 @@ async function waitForDaemon(cfg, endpoint, child, timeoutMs) {
       }
     }
     if (child.exitInfo() && !await isPortOpen(endpoint)) {
-      const tail2 = logTail(path34.join(stateDir(cfg), "daemon.log"));
+      const tail2 = logTail(path35.join(stateDir(cfg), "daemon.log"));
       throw new DaemonSetupError(
         "the Arma-MCP daemon exited during startup" + (tail2 ? `:
 ${tail2}` : "")
@@ -52906,7 +53353,7 @@ function connectToCurrent(version2, token) {
 
 // src/daemon/doctor.ts
 import { existsSync as existsSync16 } from "node:fs";
-import path35 from "node:path";
+import path36 from "node:path";
 function out(line = "") {
   process.stdout.write(line + "\n");
 }
@@ -53014,7 +53461,7 @@ async function runDoctor(cfg) {
   out(`ARMA_MCP_NO_AUTOSTART   : ${process.env.ARMA_MCP_NO_AUTOSTART ?? "\uBBF8\uC124\uC815"}`);
   out(`\uC790\uB3D9 \uAE30\uB3D9 : ${suppressed ? "\uC5B5\uC81C\uB428" : "\uAC00\uB2A5"}`);
   for (const name of ["daemon.log", "relay.log"]) {
-    const file2 = path35.join(dir, name);
+    const file2 = path36.join(dir, name);
     section(name);
     const tail2 = logTail(file2, 12);
     out(tail2 || `(${existsSync16(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
@@ -53026,7 +53473,7 @@ async function runDoctor(cfg) {
 }
 
 // src/runtime.ts
-import path41 from "node:path";
+import path42 from "node:path";
 
 // src/daemon/sessionRegistry.ts
 var TRANSPORTS = ["relay", "remote-http", "standalone", "cli"];
@@ -53073,7 +53520,7 @@ var SessionRegistry = class {
 
 // src/game/bridgeMod.ts
 import { existsSync as existsSync17, readFileSync as readFileSync15 } from "node:fs";
-import path36 from "node:path";
+import path37 from "node:path";
 function readReportedModPath(file2) {
   try {
     const parsed = JSON.parse(readFileSync15(file2, "utf8"));
@@ -53085,7 +53532,7 @@ function readReportedModPath(file2) {
 }
 function resolveSelfModSource(cfg) {
   if (cfg.arma.selfModPath) return "config";
-  const reported = readReportedModPath(path36.join(resolveStateDir(cfg), "bridge-mod.json"));
+  const reported = readReportedModPath(path37.join(resolveStateDir(cfg), "bridge-mod.json"));
   if (!reported) return "none";
   cfg.arma.selfModPath = reported;
   log.info("[config] \uAC8C\uC784\uC774 \uC54C\uB824 \uC900 \uBAA8\uB4DC \uACBD\uB85C: " + reported);
@@ -53094,7 +53541,7 @@ function resolveSelfModSource(cfg) {
 
 // src/stack/bridgeGate.ts
 import { readFile as readFile4 } from "node:fs/promises";
-import path37 from "node:path";
+import path38 from "node:path";
 var MIN_STACK_BRIDGE_VERSION = "0.5.0";
 var VERSION_RE = /ArmaMCP (\d+\.\d+\.\d+)/g;
 function versionInDll(bytes) {
@@ -53108,7 +53555,7 @@ function versionInDll(bytes) {
 }
 async function stackBridgeProblem(selfModPath) {
   if (!selfModPath) return null;
-  const dll = path37.join(selfModPath, "arma_mcp_x64.dll");
+  const dll = path38.join(selfModPath, "arma_mcp_x64.dll");
   let bytes;
   try {
     bytes = await readFile4(dll);
@@ -53771,7 +54218,7 @@ var TelemetryStore = class {
 
 // src/launch/launcher.ts
 import { writeFileSync as writeFileSync12, existsSync as existsSync18 } from "node:fs";
-import path38 from "node:path";
+import path39 from "node:path";
 import { tmpdir as tmpdir2 } from "node:os";
 import { createHash as createHash2 } from "node:crypto";
 var DEFAULT_LAUNCHER_PROCS = {
@@ -53791,18 +54238,18 @@ var Launcher = class {
   stack;
   procs;
   resolveMissionPath(mission) {
-    if (path38.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync18(mission) ? path38.resolve(mission) : null;
+    if (path39.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync18(mission) ? path39.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path38.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync18(candidate)) return path38.resolve(candidate);
+      const candidate = path39.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync18(candidate)) return path39.resolve(candidate);
     }
     return null;
   }
   buildAutotestCfg(missionPath) {
-    const missionKey = createHash2("sha256").update(path38.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
-    const cfgPath = path38.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
+    const missionKey = createHash2("sha256").update(path39.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
+    const cfgPath = path39.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
     const escaped = missionPath.replace(/"/g, '""');
     const text = `class TestMissions
 {
@@ -54028,7 +54475,7 @@ function abortMessage2(signal) {
 }
 
 // src/launch/playOrchestrator.ts
-import path39 from "node:path";
+import path40 from "node:path";
 var IN_GAME_CLIENT_STATE = 10;
 var AUTO_SLOT_LOG_PATTERN = "autoSelectRole\\||Error, OnSelectRole";
 var AUTO_SLOT_LOG_MAX_MATCHES = 200;
@@ -54038,7 +54485,7 @@ var DEFAULT_SP_BRIDGE_TIMEOUT_MS = 18e4;
 var POLL_INTERVAL_MS = 250;
 var TELEMETRY_NUDGE_INTERVAL_MS = 1e3;
 function expectedWorldFromMission(missionRef) {
-  const base = path39.basename(missionRef.replace(/[\\/]+$/, ""));
+  const base = path40.basename(missionRef.replace(/[\\/]+$/, ""));
   const dot = base.lastIndexOf(".");
   if (dot <= 0 || dot === base.length - 1) return "";
   return base.slice(dot + 1);
@@ -54265,7 +54712,7 @@ var PlayOrchestrator = class {
       return {
         origin: "given",
         ref: opts.mission,
-        template: path39.basename(opts.mission.replace(/[\\/]+$/, "")),
+        template: path40.basename(opts.mission.replace(/[\\/]+$/, "")),
         world: expectedWorldFromMission(opts.mission)
       };
     }
@@ -54285,7 +54732,7 @@ var PlayOrchestrator = class {
       origin: "scaffolded",
       ref: scaffolded.missionPath,
       path: scaffolded.missionPath,
-      template: path39.basename(scaffolded.missionPath),
+      template: path40.basename(scaffolded.missionPath),
       world: scaffolded.world,
       files: scaffolded.files,
       safeSpawn: scaffolded.safeSpawn,
@@ -54555,7 +55002,7 @@ var PlayOrchestrator = class {
     const none = { lines: [], hook: [] };
     if (!serverRptPath) return none;
     try {
-      const found = await searchRpt(path39.dirname(serverRptPath), {
+      const found = await searchRpt(path40.dirname(serverRptPath), {
         pattern: AUTO_SLOT_LOG_PATTERN,
         file: serverRptPath,
         maxMatches: AUTO_SLOT_LOG_MAX_MATCHES,
@@ -54909,7 +55356,7 @@ function createStackBundle(baseCfg, ctx, options = {}) {
 // src/stack/stackRegistry.ts
 import dgram from "node:dgram";
 import { promises as fsp5 } from "node:fs";
-import path40 from "node:path";
+import path41 from "node:path";
 var STACK_FILE = "stack.json";
 var PORT_PROBE_SPAN = 3;
 var PORT_SEARCH_LIMIT = 64;
@@ -54996,7 +55443,7 @@ var StackRegistry = class {
           log.warn(`[stack] stacks.max(${this.cfg.stacks.max}) \uCD08\uACFC\uB85C ${name} \uC744 \uB2E4\uC2DC \uC5F4\uC9C0 \uC54A\uC74C`);
           continue;
         }
-        const record2 = await readRecord(path40.join(this.root(), name));
+        const record2 = await readRecord(path41.join(this.root(), name));
         if (!record2 || record2.id !== name || !validateStackId(name).ok) continue;
         const ctx = namedStackContext(this.cfg, name, record2.port);
         const bundle = this.createBundle(this.cfg, ctx, this.bundleOptions(ctx.id));
@@ -55021,7 +55468,7 @@ var StackRegistry = class {
         return { ok: false, error: "default \uC2A4\uD0DD\uC740 \uC9C0\uC6B8 \uC218 \uC5C6\uB2E4" };
       }
       const bundle = this.bundles.get(check2.id);
-      const root = bundle?.ctx.root ?? path40.join(this.root(), check2.id);
+      const root = bundle?.ctx.root ?? path41.join(this.root(), check2.id);
       if (bundle) {
         this.bundles.delete(check2.id);
         await bundle.stop().catch(() => {
@@ -55077,14 +55524,14 @@ var StackRegistry = class {
 };
 async function writeRecord(root, record2) {
   await fsp5.mkdir(root, { recursive: true });
-  const file2 = path40.join(root, STACK_FILE);
+  const file2 = path41.join(root, STACK_FILE);
   const tmp = `${file2}.tmp-${process.pid}-${Date.now()}`;
   await fsp5.writeFile(tmp, JSON.stringify(record2, null, 2) + "\n", "utf8");
   await fsp5.rename(tmp, file2);
 }
 async function readRecord(root) {
   try {
-    const parsed = JSON.parse(await fsp5.readFile(path40.join(root, STACK_FILE), "utf8"));
+    const parsed = JSON.parse(await fsp5.readFile(path41.join(root, STACK_FILE), "utf8"));
     if (parsed.v !== 1 || typeof parsed.id !== "string" || !Number.isInteger(parsed.port) || (parsed.port ?? 0) <= 0 || (parsed.port ?? 0) > 65535) {
       return null;
     }
@@ -55147,19 +55594,24 @@ async function startSharedRuntime(cfg, options = {}) {
   await stacks.loadPersisted();
   const serverImages = [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))];
   const images = [CLIENT_IMAGE, ...serverImages];
-  const tiler = (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard || cfg.windowTiler.dismissDialogs) && process.platform === "win32" ? new WindowTilerService({
+  const wt = cfg.windowTiler;
+  const tiler = (wt.enabled || wt.focusGuard || wt.returnFocus || wt.releaseKeys || wt.dismissDialogs) && process.platform === "win32" ? new WindowTilerService({
     stacksRoot: resolveStacksRoot(cfg),
     stacks: cfg.windowTiler.stacks,
     tile: cfg.windowTiler.enabled,
     single: cfg.windowTiler.single,
     externalRoots: resolveExternalGameRoots(cfg),
     aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
-    focusGuard: cfg.windowTiler.focusGuard,
+    focusGuard: wt.focusGuard,
+    returnFocus: wt.returnFocus,
+    releaseKeys: wt.releaseKeys,
+    testRoots: resolveTestGameRoots(cfg),
+    auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
     dismissDialogs: cfg.windowTiler.dismissDialogs,
     // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
     serverImages,
     onProcesses: (at, list) => observeArmaProcesses(images, at, list),
-    stateFile: path41.join(resolveStateDir(cfg), "window-tiler.json")
+    stateFile: path42.join(resolveStateDir(cfg), "window-tiler.json")
   }) : null;
   tiler?.start();
   const deps = {
@@ -56993,7 +57445,7 @@ function describeError(error62) {
 // src/selfupdate/cli.ts
 import { readFileSync as readFileSync17 } from "node:fs";
 import os2 from "node:os";
-import path44 from "node:path";
+import path45 from "node:path";
 
 // src/selfupdate/plan.ts
 var DEFAULT_COOLDOWN_H = 6;
@@ -57082,13 +57534,13 @@ function urlMismatchNotice(input2) {
 import { spawnSync } from "node:child_process";
 import { existsSync as existsSync19, readFileSync as readFileSync16 } from "node:fs";
 import os from "node:os";
-import path43 from "node:path";
+import path44 from "node:path";
 
 // src/selfupdate/hosts.ts
 import { homedir as homedir9 } from "node:os";
-import path42 from "node:path";
+import path43 from "node:path";
 function normalizePath(value) {
-  return path42.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return path43.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 }
 function isUnderPath(child, parent) {
   const c = normalizePath(child);
@@ -57112,15 +57564,15 @@ function segmentsOf(pluginRoot) {
 }
 function readPluginManifest(pluginRoot, manifestDirs, io) {
   for (const dir of manifestDirs) {
-    const manifest = io.readJson(path42.join(pluginRoot, dir, "plugin.json"));
+    const manifest = io.readJson(path43.join(pluginRoot, dir, "plugin.json"));
     if (manifest && typeof manifest.name === "string") return manifest;
   }
   return null;
 }
 function readSnapshotVersion(snapshotRoot, pluginName, io) {
   const candidates = [
-    path42.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
-    path42.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
+    path43.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
+    path43.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
   ];
   for (const file2 of candidates) {
     const manifest = io.readJson(file2);
@@ -57133,10 +57585,10 @@ var claudeAdapter = {
   name: "claude",
   cli: "claude",
   configDir(env) {
-    return env.CLAUDE_CONFIG_DIR || path42.join(homedir9(), ".claude");
+    return env.CLAUDE_CONFIG_DIR || path43.join(homedir9(), ".claude");
   },
   cacheRoot(env) {
-    return path42.join(this.configDir(env), "plugins", "cache");
+    return path43.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -57149,11 +57601,11 @@ var claudeAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".claude-plugin", ".codex-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const pluginsDir = path42.join(this.configDir(env), "plugins");
-    const known = io.readJson(path42.join(pluginsDir, "known_marketplaces.json"));
+    const pluginsDir = path43.join(this.configDir(env), "plugins");
+    const known = io.readJson(path43.join(pluginsDir, "known_marketplaces.json"));
     const entry = known?.[marketplace];
-    const snapshotRoot = entry?.installLocation || path42.join(pluginsDir, "marketplaces", marketplace);
-    const installed = io.readJson(path42.join(pluginsDir, "installed_plugins.json"));
+    const snapshotRoot = entry?.installLocation || path43.join(pluginsDir, "marketplaces", marketplace);
+    const installed = io.readJson(path43.join(pluginsDir, "installed_plugins.json"));
     const scopeRaw = installed?.plugins?.[`${pluginName}@${marketplace}`]?.[0]?.scope ?? null;
     return {
       marketplace,
@@ -57224,10 +57676,10 @@ var codexAdapter = {
   name: "codex",
   cli: "codex",
   configDir(env) {
-    return env.CODEX_HOME || path42.join(homedir9(), ".codex");
+    return env.CODEX_HOME || path43.join(homedir9(), ".codex");
   },
   cacheRoot(env) {
-    return path42.join(this.configDir(env), "plugins", "cache");
+    return path43.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -57240,7 +57692,7 @@ var codexAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".codex-plugin", ".claude-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const toml = io.readText(path42.join(this.configDir(env), "config.toml"));
+    const toml = io.readText(path43.join(this.configDir(env), "config.toml"));
     const entry = toml ? parseCodexMarketplace(toml, marketplace) : null;
     const source = entry?.source ? stripExtendedPrefix(entry.source) : null;
     const isRemote = /^(?:https?|ssh|git):\/\//i.test(source ?? "");
@@ -57315,7 +57767,7 @@ function parseSha(stdout) {
   return SHA_RE.test(first) ? first.toLowerCase() : null;
 }
 function looksLikeDevCheckout(pluginRoot, io) {
-  return io.exists(path43.join(pluginRoot, ".git"));
+  return io.exists(path44.join(pluginRoot, ".git"));
 }
 function performSelfUpdate(input2) {
   const { pluginRoot, env, io, cliHint, force = false } = input2;
@@ -57589,7 +58041,7 @@ function readInstalledVersion(pluginRoot) {
   for (const dir of [".claude-plugin", ".codex-plugin"]) {
     try {
       const parsed = JSON.parse(
-        readFileSync17(path44.join(pluginRoot, dir, "plugin.json"), "utf8")
+        readFileSync17(path45.join(pluginRoot, dir, "plugin.json"), "utf8")
       );
       const version2 = parsed?.version;
       if (typeof version2 === "string" && version2) return version2;
@@ -58089,7 +58541,7 @@ async function runRelay(cfg, options = {}) {
 
 // src/cli/args.ts
 import { readFileSync as readFileSync18 } from "node:fs";
-import path45 from "node:path";
+import path46 from "node:path";
 import { parseArgs } from "node:util";
 
 // src/cli/errors.ts
@@ -58201,7 +58653,7 @@ function deadlineOption(values) {
   return ms;
 }
 function normalizePathFlag(value, flag, ctx) {
-  if (ctx.platform !== "win32") return path45.resolve(ctx.cwd, value);
+  if (ctx.platform !== "win32") return path46.resolve(ctx.cwd, value);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
   if (value.startsWith("/")) {
@@ -58209,11 +58661,11 @@ function normalizePathFlag(value, flag, ctx) {
       `${flag} \uACBD\uB85C ${value} \uB294 Windows \uACBD\uB85C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4. cygpath -w \uB85C \uBC14\uAFD4 \uB118\uAE34\uB2E4. \uC608: ${flag} "$(cygpath -w '${value}')"`
     );
   }
-  return path45.win32.resolve(ctx.cwd, value);
+  return path46.win32.resolve(ctx.cwd, value);
 }
 function msysDrivePath(value) {
   const msys = /^\/([A-Za-z])(?:\/(.*))?$/.exec(value);
-  return msys ? path45.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
+  return msys ? path46.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
 }
 function isWindowsAbsolute(value) {
   return /^[A-Za-z]:[\\/]/.test(value) || /^(?:\\\\|\/\/)[^\\/]/.test(value);
@@ -58222,7 +58674,7 @@ function normalizeGamePath(value, flag, ctx) {
   if (!ctx.tunnel) return normalizePathFlag(value, flag, ctx);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
-  if (isWindowsAbsolute(value)) return path45.win32.normalize(value);
+  if (isWindowsAbsolute(value)) return path46.win32.normalize(value);
   throw usageError(
     `${flag} \uACBD\uB85C ${value} \uB294 \uAC8C\uC784 \uAE30\uACC4\uC758 \uC808\uB300 \uACBD\uB85C\uB85C \uC900\uB2E4. \uD130\uB110 \uC5F0\uACB0(ARMA_MCP_TOKEN)\uC5D0\uC11C\uB294 \uC0C1\uB300 \uACBD\uB85C\uB97C \uC774 \uC178 \uAE30\uC900\uC73C\uB85C \uD480\uC9C0 \uC54A\uB294\uB2E4.`
   );
@@ -58589,7 +59041,7 @@ var callCommand = {
 
 // src/cli/commands/exec.ts
 import { mkdirSync as mkdirSync14, writeFileSync as writeFileSync13 } from "node:fs";
-import path46 from "node:path";
+import path47 from "node:path";
 var EXEC_MODES = ["server", "all", "client"];
 var TIMEOUT_MIN_MS = 500;
 var TIMEOUT_MAX_MS = 6e5;
@@ -58706,7 +59158,7 @@ async function parseRequest(argv, ctx) {
   return { args, mode, raw, json: json3, rpt, capture, shot, out: out2 };
 }
 function shotFormatFor(file2) {
-  const ext = path46.extname(file2).toLowerCase();
+  const ext = path47.extname(file2).toLowerCase();
   if (ext === ".png") return "png";
   if (ext === ".jpg" || ext === ".jpeg") return "jpeg";
   throw usageError(`--shot \uD30C\uC77C\uC740 .jpg, .jpeg, .png \uB85C \uB05D\uB098\uC57C \uD55C\uB2E4: ${file2}`);
@@ -58716,7 +59168,7 @@ function shotFileName(reqId, mimeType) {
   return `shot-${id}.${mimeType === "image/png" ? "png" : "jpg"}`;
 }
 function writeShot(image, file2) {
-  mkdirSync14(path46.dirname(file2), { recursive: true });
+  mkdirSync14(path47.dirname(file2), { recursive: true });
   writeFileSync13(file2, Buffer.from(image.data, "base64"));
   return file2;
 }
@@ -58725,7 +59177,7 @@ function writeOutput(ctx, lines, out2) {
     for (const line of lines) ctx.out(line);
     return;
   }
-  mkdirSync14(path46.dirname(out2), { recursive: true });
+  mkdirSync14(path47.dirname(out2), { recursive: true });
   writeFileSync13(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
   ctx.out(out2);
 }
@@ -58751,7 +59203,7 @@ async function run2(argv, ctx) {
       if (image) {
         shot = writeShot(
           image,
-          request.shot ?? path46.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
+          request.shot ?? path47.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
         );
       } else {
         const meta3 = isRecord(outcome2.capture) ? outcome2.capture : {};
@@ -58943,7 +59395,7 @@ var killCommand = {
 // src/cli/commands/play.ts
 import { existsSync as existsSync20, readFileSync as readFileSync19 } from "node:fs";
 import os3 from "node:os";
-import path47 from "node:path";
+import path48 from "node:path";
 var PROFILE_NAME_RE2 = /^[A-Za-z0-9_-]{1,40}$/;
 var ROLE_ROW_MAX2 = 999;
 var ROLE_TEXT_MAX2 = 64;
@@ -59001,7 +59453,7 @@ function lookupLocalProfile(ctx, name) {
     return { state: "unknown", reason: "\uD130\uB110 \uC5F0\uACB0\uC774\uB77C \uD504\uB85C\uD544 \uD30C\uC77C\uC774 \uAC8C\uC784 \uAE30\uACC4\uC5D0 \uC788\uB2E4" };
   }
   const cfg = ctx.config();
-  const file2 = cfg.arma.profilesFile || path47.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
+  const file2 = cfg.arma.profilesFile || path48.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
   let raw;
   try {
     const text = readFileSync19(file2, "utf8");
@@ -59076,8 +59528,8 @@ function modsFromFlags(values, ctx) {
     const file2 = normalizePathFlag(modsFile, "--mods-file", ctx.paths);
     const entries = parseModsFile(readTextFile(file2, "--mods-file"));
     if (entries.length === 0) throw usageError(`--mods-file \uC5D0 \uBAA8\uB4DC \uACBD\uB85C\uAC00 \uC5C6\uB2E4: ${file2}`);
-    const base = { ...ctx.gamePaths, cwd: path47.win32.dirname(file2) };
-    if (ctx.io.platform !== "win32") base.cwd = path47.dirname(file2);
+    const base = { ...ctx.gamePaths, cwd: path48.win32.dirname(file2) };
+    if (ctx.io.platform !== "win32") base.cwd = path48.dirname(file2);
     for (const entry of entries) mods.push(normalizeGamePath(entry, "--mods-file", base));
   }
   for (const value of stringListOption(values, "mod")) {
@@ -59788,7 +60240,7 @@ var waitCommand = {
 
 // src/cli/context.ts
 import os4 from "node:os";
-import path48 from "node:path";
+import path49 from "node:path";
 
 // src/cli/session.ts
 import http4 from "node:http";
@@ -60723,7 +61175,7 @@ var CliContext = class {
   /** CLI 가 기본으로 파일을 쓰는 곳. 작업 트리가 아니라 %TEMP%\arma-mcp 다. */
   tempDir() {
     const env = this.io.env;
-    return path48.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
+    return path49.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
   }
 };
 
@@ -60875,7 +61327,7 @@ function resolveLogFile(cfg, mode) {
   if (cfg.logFile) return cfg.logFile;
   if (mode !== "relay") return "";
   try {
-    return path49.join(stateDir(cfg), "relay.log");
+    return path50.join(stateDir(cfg), "relay.log");
   } catch {
     return "";
   }

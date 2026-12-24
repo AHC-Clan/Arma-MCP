@@ -73,7 +73,7 @@ async function main(): Promise<void> {
       stacks: { root: path.join(smokeRoot, 'stacks') },
       web: { enabled: false },
       // 격리 데몬이 사용자 화면의 게임 창을 보지 않게 한다.
-      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
+      windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
     }),
     'utf8',
   );
@@ -565,7 +565,7 @@ async function daemonPhase(): Promise<void> {
       },
       stacks: { root: path.join(root, 'stacks') },
       web: { enabled: false },
-      windowTiler: { enabled: false, focusGuard: false, dismissDialogs: false },
+      windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
       mcp: { port, tokenFile },
     }),
     'utf8',

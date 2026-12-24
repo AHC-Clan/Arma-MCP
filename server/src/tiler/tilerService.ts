@@ -1,5 +1,5 @@
-// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 렌더 해상도 맞춤, 메시지 창 처리를 돌린다.
-// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, focusGuard.ts, resolutionGuard.ts, dialogGuard.ts 에 넘긴다.
+// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 켜지는 게임의 앞 창 되돌리기, 렌더 해상도 맞춤, 메시지 창 처리를 돌린다.
+// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, testGames.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts 에 넘긴다.
 //
 // 데몬 하나에 하나만 돈다(runtime.ts 가 게임 파이프를 가진 뒤에 시작한다). 런처는 클라를 띄울 때마다
 // noteLaunchedClient 로 pid 를 알린다. 이 알림과 칸 배정은 상태 파일에 남아 데몬이 다시 떠도 이어받는다.
@@ -14,8 +14,10 @@ import { log } from '../log.js';
 import type { ArmaProcessInfo } from '../stack/processIndex.js';
 import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
 import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
-import { FocusGuard, type FocusCommand } from './focusGuard.js';
+import { FocusGuard, type FocusCommand, type FocusTarget } from './focusGuard.js';
 import { ResolutionGuard, type ResizeCommand } from './resolutionGuard.js';
+import { StartupFocus, type QuietCommand } from './startupFocus.js';
+import { TestGames, type TestGame } from './testGames.js';
 import type { TilePlan } from './tileGeometry.js';
 import { WindowTiler, type AgentSnapshot, type MoveCommand, type TiledWindowInfo, type TilerState } from './windowTiler.js';
 
@@ -37,6 +39,14 @@ export interface TilerServiceOptions {
   aspect?: { width: number; height: number };
   /** 앞에 없는 게임 창에 비활성 알림을 보낸다(windowTiler.focusGuard). 기본 false. */
   focusGuard?: boolean;
+  /** 켜지는 시험 게임이 앞으로 나오면 쓰던 창을 앞으로 되돌린다(windowTiler.returnFocus). 기본 false. */
+  returnFocus?: boolean;
+  /** 브리지 DLL 없는 시험 게임이 뒤에 있으면 비활성 알림을 한 번 보낸다(windowTiler.releaseKeys). 기본 false. */
+  releaseKeys?: boolean;
+  /** 위 둘이 볼, 직접 띄운 시험 게임의 -profiles 가 놓이는 상위 폴더들. 비면 창 타일러가 보는 게임만이다. */
+  testRoots?: readonly string[];
+  /** 헬퍼가 칸에 놓지 않고 보기만 할 다른 클라 이미지 이름(프로파일링 exe). */
+  auxImages?: readonly string[];
   /** 게임에 뜬 버튼 하나짜리 메시지 창을 누른다(windowTiler.dismissDialogs). 기본 true. false 면 알리기만 한다. */
   dismissDialogs?: boolean;
   /** 헬퍼가 볼 전용 서버 이미지 이름. 없으면 헬퍼가 알려진 이름을 쓴다. */
@@ -169,20 +179,26 @@ export function describeDialog(d: GameDialogInfo): string {
   return `게임 메시지 창(${d.label}, ${what}): ${text}${fix}`;
 }
 
-async function defaultSpawnAgent(serverImages: readonly string[] = []): Promise<ChildProcess | { error: string }> {
+async function defaultSpawnAgent(opts: TilerServiceOptions): Promise<ChildProcess | { error: string }> {
   const helper = await ensureCsHelper({
     prefix: 'arma-tiler',
     source: TILER_AGENT_CS_SOURCE,
     references: ['System.Management.dll'],
   });
   if ('error' in helper) return helper;
-  const args = serverImages.flatMap((img) => ['--server', img]);
+  const args = [
+    ...(opts.serverImages ?? []).flatMap((img) => ['--server', img]),
+    ...(opts.auxImages ?? []).flatMap((img) => ['--aux', img]),
+    ...(opts.returnFocus === true ? ['--keep-focus'] : []),
+  ];
   return spawn(helper.exe, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
 }
 
 export class WindowTilerService {
   private readonly tiler: WindowTiler;
   private readonly guard: FocusGuard | null;
+  private readonly testGames: TestGames;
+  private readonly startupFocus: StartupFocus | null;
   private readonly dialogGuard: DialogGuard;
   private readonly resolutionGuard: ResolutionGuard;
   private agent: ChildProcess | null = null;
@@ -204,7 +220,15 @@ export class WindowTilerService {
       onChange: () => this.scheduleSave(),
     });
     this.tiler.importState(this.load());
-    this.guard = opts.focusGuard === true
+    this.testGames = new TestGames({ roots: opts.testRoots ?? [], known: (p) => this.tiler.labelOf(p) });
+    this.startupFocus = opts.returnFocus === true
+      ? new StartupFocus({
+          send: (cmd) => this.sendQuiet(cmd),
+          log: (msg) => log.info(`[tiler] ${msg}`),
+          warn: (msg) => log.warn(`[tiler] ${msg}`),
+        })
+      : null;
+    this.guard = opts.focusGuard === true || opts.releaseKeys === true
       ? new FocusGuard({
           send: (cmd) => this.sendFocus(cmd),
           log: (msg) => log.info(`[tiler] ${msg}`),
@@ -277,7 +301,7 @@ export class WindowTilerService {
     if (this.stopped) return;
     let child: ChildProcess | { error: string };
     try {
-      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts.serverImages)))();
+      child = await (this.opts.spawnAgent ?? (() => defaultSpawnAgent(this.opts)))();
     } catch (e) {
       child = { error: (e as Error).message };
     }
@@ -290,6 +314,7 @@ export class WindowTilerService {
       return;
     }
     this.agent = child;
+    this.startupFocus?.reset();
     child.on('error', (e) => log.warn(`[tiler] 창 헬퍼 오류: ${e.message}`));
     child.stdin?.on('error', () => {});
     if (child.stdout) {
@@ -318,7 +343,7 @@ export class WindowTilerService {
   }
 
   private onLine(line: string): void {
-    let msg: { t?: unknown; h?: unknown; ok?: unknown; err?: unknown; msg?: unknown; op?: unknown; why?: unknown };
+    let msg: { t?: unknown; pid?: unknown; ms?: unknown; h?: unknown; ok?: unknown; err?: unknown; msg?: unknown; op?: unknown; why?: unknown };
     try {
       msg = JSON.parse(line) as typeof msg;
     } catch {
@@ -333,10 +358,14 @@ export class WindowTilerService {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        this.guard?.onSnapshot(snap, targets.filter((t) => !t.external));
+        const games = this.testGames.list(snap);
+        this.startupFocus?.onSnapshot(games);
+        this.guard?.onSnapshot(snap, this.focusTargets(targets, games));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === 'focus') this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === 'refocus') this.startupFocus?.onRefocus(Number(msg.pid), msg.ok === true, Number(msg.ms), msg.why);
+      else if (msg.t === 'picked') this.startupFocus?.onPicked(Number(msg.pid));
       else if (msg.t === 'size') this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'dismiss') this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'moved') this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
@@ -346,10 +375,27 @@ export class WindowTilerService {
     }
   }
 
+  /** 포커스 가드가 볼 게임. 직접 켠 focusGuard 는 스택 게임을 늘 맞추고, 그 밖의 시험 게임은 브리지 DLL 이 없을 때 한 번만 맞춘다. */
+  private focusTargets(tiled: readonly FocusTarget[], games: readonly TestGame[]): FocusTarget[] {
+    const always = this.opts.focusGuard === true ? tiled.filter((t) => !t.external) : [];
+    if (this.opts.releaseKeys !== true) return [...always];
+    const taken = new Set(always.map((t) => t.key));
+    const once = games
+      .filter((g) => !g.server && !taken.has(g.key))
+      .map((g) => ({ key: g.key, pid: g.pid, label: g.label, win: g.win, once: true as const }));
+    return [...always, ...once];
+  }
+
   private sendFocus(cmd: FocusCommand): void {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
-    stdin.write(`deact ${cmd.hwnd} ${cmd.pid}\n`);
+    stdin.write(`deact ${cmd.hwnd} ${cmd.pid}${cmd.noBridge ? ' nobridge' : ''}\n`);
+  }
+
+  private sendQuiet(cmd: QuietCommand): void {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`quiet ${cmd.pid} ${cmd.start}\n`);
   }
 
   /** 창이 닫혔거나 그 사이 전체 화면이나 최소화로 바뀌어 알릴 창이 없던 것은 남기지 않는다. 그 밖만 경고한다. */

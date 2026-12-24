@@ -88,7 +88,7 @@ function fakeConfig(root: string, stacks: number, observe = false): string {
     mp: { profilesDir: path.join(root, 'server') },
     stacks: { root: base, max: 16 },
     // 실제 스택 이름이 될 수 없는 패턴이다. 창 이동, 포커스 변경, 대화상자 조작은 모두 막는다.
-    windowTiler: { enabled: observe, stacks: ['!'], focusGuard: false, dismissDialogs: false },
+    windowTiler: { enabled: observe, stacks: ['!'], focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
     web: { enabled: false },
   }));
   return config;

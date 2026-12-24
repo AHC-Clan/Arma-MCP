@@ -38,7 +38,7 @@ MCP 서버(Node/TS) ↔ `arma_mcp_x64.dll`(인게임 확장) 간 계약 문서. 
 
 ### hello
 ```json
-{"v":1,"type":"hello","role":"arma-ext","ver":"ArmaMCP 0.5.24","pid":4242}
+{"v":1,"type":"hello","role":"arma-ext","ver":"ArmaMCP 0.5.25","pid":4242}
 ```
 - `pid`: 게임 프로세스 id(0.5.0 부터). 라우팅에는 쓰지 않고 `arma_status` 의 `dllPid` 진단에만 쓴다.
   이전 DLL 은 보내지 않는다.
@@ -164,6 +164,8 @@ DLL 은 시험 게임이 다른 창에 친 키를 쓰지 못하게 한다. 프�
   사람이 즐기려고 켠 게임은 그대로 둔다.
 - DLL 이 로드될 때 켠다. `fn_guardInput`(preStart)이 게임 시작 중에 DLL 을 로드한다. 서버 브리지가 없는 멀티플레이 클라도 이때 켜진다.
 - `"arma_mcp" callExtension "inputGuard"` 는 `{"on":"1","stripped":"2"}` 를 돌려준다. `stripped` 는 옵션을 뗀 횟수다. 시험 게임이 아니면 `on` 이 `0` 이다.
+- `fn_skipWelcome` 도 이 `on` 을 보고, 시험 게임에서만 게임과 RHS 의 환영 창을 이미 본 것으로 적는다.
+  메인 화면의 우리 줄이 로드될 때 부른다. preStart 에서 `profileNamespace` 에 넣은 값은 게임이 그 뒤에 프로필을 다시 읽어 사라진다.
 
 ## 메인 화면 연결 명령
 

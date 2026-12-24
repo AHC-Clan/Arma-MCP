@@ -1,13 +1,15 @@
 // agentSource.ts: 창 타일러가 쓰는 Win32 관찰 헬퍼의 C# 소스.
 //
-// 헬퍼는 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
+// 헬퍼는 어느 게임을 다룰지 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
+// 앞 창 되돌리기만은 헬퍼가 바로 한다. 데몬에 물어보고 오는 사이에 사람이 친 키가 게임으로 들어가기 때문이다. 대상 게임은 데몬이 quiet 로 알려 준다.
 //   stdout: 한 줄에 JSON 하나.
 //     {"t":"snap","at":<열거 시작 epoch ms>,"area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],"human":<마지막 사람 입력 뒤 ms, 없으면 -1>,
-//      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...]}
+//      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...],"aux":[...]}
 //       area 는 주 모니터 작업 영역이고 mons 는 모든 모니터의 작업 영역이다. 칸을 채울 모니터 순서는 데몬이 정한다.
 //       procs 항목 {"pid","image","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
 //       procs 는 클라(arma3_x64)와 전용 서버(--server 로 받은 이미지, 없으면 알려진 서버 이미지)다. srv 는 서버 프로세스다.
 //       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
+//       aux 는 --aux 로 받은 다른 클라 이미지(프로파일링 exe)이고 항목 모양은 procs 와 같다. 칸에 놓지 않고 키 입력을 막는 데만 쓴다.
 //       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
 //                  "rsp"?:<WM_NULL 에 답한 ms, 시간 안에 못 답하면 -1>,"dlg"?:{...}}
 //       rsp 는 클라 프로세스의 제목 표시줄 있는 게임 창(클래스 Arma 3)에만 붙고, 따로 도는 스레드가 잰 마지막 값이다.
@@ -19,12 +21,17 @@
 //     {"t":"moved","h","ok","err"}
 //     {"t":"dismiss","h","ok","why":<안 보낸 까닭, 보냈으면 null>}
 //     {"t":"focus","op":"deact","h","ok","why":<안 보냈거나 처리를 못 본 까닭, 처리됐으면 null>}
+//     {"t":"refocus","pid","h":<앞으로 나온 게임 창>,"to":<되돌린 창, 없으면 0>,"ok","ms":<나온 것을 본 뒤 되돌리기까지>,"why":<안 되돌린 까닭, 되돌렸으면 null>}
+//     {"t":"picked","pid"} 는 사람이 그 게임 창을 골라 앞으로 가져왔다는 뜻이다. 그 게임은 더 되돌리지 않는다.
 //     {"t":"size","h","ok","why":<안 보낸 까닭, 보냈으면 null>,"cw","ch":<게시한 클라이언트 크기>}
 //   stdin: 한 줄에 명령 하나. 창 주인이 pid 일 때만 한다.
 //     "move <hwnd> <pid> <x> <y> <w> <h>" 는 창을 옮긴다.
 //     "size <hwnd> <pid>" 는 제목 표시줄이 있고 최소화되지 않은 창에 지금 클라이언트 크기의 WM_SIZE 를 게시한다. 창은 그대로다.
 //       게임은 이 알림을 받으면 그 크기로 렌더 해상도를 다시 맞춘다(resolutionGuard.ts).
 //     "deact <hwnd> <pid>" 는 앞 창이 그 프로세스 것이 아니고 마우스 단추가 눌려 있지 않을 때 WM_ACTIVATE(WA_INACTIVE) 를 보낸다.
+//     "deact <hwnd> <pid> nobridge" 는 그 게임에 브리지 DLL 이 없을 때만 같은 알림을 보낸다. 있으면 why 가 "bridge" 다.
+//       그 DLL 은 뒤에 있는 게임이 키를 못 받게 스스로 막는다(extension/src/InputGuard.cpp).
+//     "quiet <pid> <start>" 는 켜지는 중인 시험 게임이다. 시작한 뒤 3분 동안 그 게임 창이 저절로 앞으로 나오면 직전 창으로 되돌린다(--keep-focus 일 때만).
 //     "dismiss <hwnd> <pid> <id>" 는 그 창이 대화 상자이고 id 버튼이 있을 때 그 버튼을 누른 것과 같은 WM_COMMAND 를 게시한다.
 //     stdin 이 닫히면(데몬이 죽으면) 헬퍼도 끝난다.
 //
@@ -32,6 +39,13 @@
 // 창 좌표가 논리 픽셀이다. 작업 영역과 창 사각형과 옮길 자리를 모두 이 좌표계로 읽고 쓴다(screenArea.ts 와 같다).
 // 옮길 때는 SWP_NOACTIVATE, SWP_NOZORDER, SWP_ASYNCWINDOWPOS 만 쓴다. 포커스를 빼앗거나 창을 앞으로 가져오지 않는다.
 // WM_ACTIVATE 는 그 창에만 알린다. Windows 의 앞 창과 포커스는 바뀌지 않는다.
+// 앞 창 되돌리기만 앞 창을 바꾼다. 저절로 앞으로 나온 게임에서 사람이 쓰던 창으로 돌려놓을 때만 쓴다.
+//   앞 창이 바뀌는 것은 SetWinEventHook(EVENT_SYSTEM_FOREGROUND)으로 바로 안다.
+//   사람이 고른 것은 되돌리지 않는다. 직전 1초 안에 그 게임 창이나 작업 표시줄, 창 전환 화면을 눌렀거나 Alt+Tab, Win 키를 쓴 경우다.
+//   켜진 지 3초가 안 된 게임은 작업 표시줄이나 Alt+Tab 으로 고를 틈이 없다. 그때는 그 게임 창을 직접 누른 것만 본다.
+//   오른쪽 Alt 는 한/영 키라 보지 않는다.
+//   Windows 는 뒤에 있는 프로세스의 SetForegroundWindow 를 막는다. 막히면 움직이지 않는 마우스 입력을 하나 보내
+//   마지막 입력을 만든 프로세스가 된 뒤 다시 부른다. 다른 창과 입력 줄을 잇는 AttachThreadInput 은 로딩 중인 게임이 사람 창까지 멈출 수 있어 쓰지 않는다.
 // PostMessage 가 아니라 SendMessageTimeout 으로 보낸다. 게임은 보낸 메시지를 게시된 메시지보다 먼저, 보낸 메시지끼리는 온 순서대로
 // 처리한다. 게시로 보내면 그 사이 Windows 가 보낸 활성 알림이 먼저 처리되고 이 비활성 알림이 뒤에 처리돼 앞에 있는 창이 키를 안 받는다.
 // 앞 창이 아님을 본 바로 뒤에 보내므로 그 뒤에 온 활성 알림은 이 알림 다음에 처리된다. 남는 틈은 확인과 보내기 사이의 짧은 순간뿐이다.
@@ -66,6 +80,11 @@ static class TilerAgent {
     public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret;
     public RECT rcCaret;
   }
+  [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam, lParam; public uint time; public POINT pt; }
+  [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
+  [StructLayout(LayoutKind.Sequential)] struct UNICODE_STRING { public ushort Length, MaximumLength; public IntPtr Buffer; }
+  [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public MOUSEINPUT mi; }
+  delegate void WinEventProc(IntPtr hook, uint ev, IntPtr h, int idObject, int idChild, uint tid, uint time);
   delegate bool EnumProc(IntPtr h, IntPtr l);
   delegate bool MonitorEnumProc(IntPtr m, IntPtr hdc, IntPtr rc, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
@@ -87,6 +106,14 @@ static class TilerAgent {
   [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
   [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr v);
   [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc cb, uint pid, uint tid, uint flags);
+  [DllImport("user32.dll")] static extern int GetMessage(out MSG m, IntPtr h, uint min, uint max);
+  [DllImport("user32.dll")] static extern IntPtr DispatchMessage(ref MSG m);
+  [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+  [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint flags);
+  [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
   [DllImport("user32.dll", SetLastError = true)]
   static extern IntPtr SendMessageTimeout(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
   [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint action, uint param, ref int value, uint winIni);
@@ -101,10 +128,18 @@ static class TilerAgent {
   [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", CharSet = CharSet.Unicode, SetLastError = true)]
   static extern IntPtr SendTextMessage(IntPtr h, uint msg, IntPtr w, StringBuilder l, uint flags, uint timeoutMs, out IntPtr result);
 
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+  [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr p, int cls, IntPtr buf, int size, out int need);
+
+  const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+  const int ProcessCommandLineInformation = 60;
   const string ExeName = "arma3_x64";
   static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
   // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
   static readonly HashSet<string> serverExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  // 칸에 놓지 않는 다른 클라 이미지(확장자 없이). --aux 로 받는다.
+  static readonly HashSet<string> auxExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   const int GWL_STYLE = -16;
   const int WS_CAPTION = 0xC00000;
   const uint SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
@@ -113,6 +148,17 @@ static class TilerAgent {
   const int WA_INACTIVE = 0;
   const uint SMTO_ABORTIFHUNG = 0x2;
   const uint FocusTimeoutMs = 100;
+  // 브리지 DLL 없는 게임에 한 번만 보내는 알림은 넉넉히 기다린다. 따로 도는 스레드라 다른 일을 막지 않는다.
+  const uint FocusOnceTimeoutMs = 2000;
+  const string BridgeModule = "arma_mcp";
+  const uint EVENT_SYSTEM_FOREGROUND = 3;
+  const uint GA_ROOT = 2;
+  const int QuietMs = 180000;
+  const int QuietReturns = 20;
+  const int PickMs = 1000;
+  const int PickMinAgeMs = 3000;
+  const int KeptMax = 8;
+  const int GiveBackTries = 6;
   // 마지막 비활성 알림 뒤 이만큼 화면 보호기 값을 지켜본다. 시간이 넘은 알림을 게임이 처리하던 중이면 그 처리는 끝까지 간다.
   const int ScreenSaverWatchMs = 2000;
   const uint SPI_GETSCREENSAVEACTIVE = 0x10, SPI_SETSCREENSAVEACTIVE = 0x11;
@@ -134,6 +180,8 @@ static class TilerAgent {
   static readonly Queue<string> commands = new Queue<string>();
   static readonly AutoResetEvent wake = new AutoResetEvent(false);
   static volatile bool quit = false;
+  // 누구 게임인지 모르는 게임 창이 앞으로 나왔다. 다음 관찰을 기다리지 않고 바로 보내 데몬이 가르게 한다.
+  static volatile bool snapNow = false;
   static long lastHumanTicks = 0;
   static TextWriter output;
 
@@ -162,12 +210,14 @@ static class TilerAgent {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
-      if (args[i] == "--server") {
+      if (args[i] == "--server" || args[i] == "--aux") {
         string s = args[i + 1].Trim();
         if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
-        if (s.Length > 0 && !serverExes.Contains(s) && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) serverExes.Add(s);
+        HashSet<string> set = args[i] == "--server" ? serverExes : auxExes;
+        if (s.Length > 0 && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) set.Add(s);
       }
     }
+    bool keepFocus = Array.IndexOf(args, "--keep-focus") >= 0;
     if (serverExes.Count == 0) serverExes.UnionWith(new string[] { "arma3server_x64", "arma3serverprofiling_x64", "arma3server" });
     if (tickMs < 50) tickMs = 50;
     // 이 스레드는 DPI 를 인식하지 않게 둔다(매니페스트가 없어 기본도 그렇다). 함수가 없는 옛 Windows 는 넘어간다.
@@ -182,14 +232,19 @@ static class TilerAgent {
     Thread reader = new Thread(ReadCommands); reader.IsBackground = true; reader.Start();
     Thread focus = new Thread(FocusWorker); focus.IsBackground = true; focus.Start();
     Thread ping = new Thread(PingWorker); ping.IsBackground = true; ping.Start();
+    if (keepFocus) {
+      Thread keep = new Thread(FocusKeeper); keep.IsBackground = true; keep.Start();
+      Thread pick = new Thread(SamplePicks); pick.IsBackground = true; pick.Start();
+    }
 
     while (!quit) {
+      snapNow = false;
       try { Snap(); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
       DateTime until = DateTime.UtcNow.AddMilliseconds(tickMs);
       while (!quit) {
         RunCommands();
         int left = (int)(until - DateTime.UtcNow).TotalMilliseconds;
-        if (left <= 0) break;
+        if (left <= 0 || snapNow) break;
         wake.WaitOne(left);
       }
     }
@@ -220,7 +275,8 @@ static class TilerAgent {
       string[] p = line.Trim().Split(' ');
       if (p.Length == 1 && p[0] == "quit") { quit = true; return; }
       if (p.Length == 7 && p[0] == "move") Move(p);
-      if (p.Length == 3 && p[0] == "deact") QueueDeactivate(p);
+      if ((p.Length == 3 || (p.Length == 4 && p[3] == "nobridge")) && p[0] == "deact") QueueDeactivate(p);
+      if (p.Length == 3 && p[0] == "quiet") AddQuiet(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
       if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
@@ -283,7 +339,7 @@ static class TilerAgent {
     bool added;
     lock (focusLock) {
       added = focusQueued.Add(h);
-      if (added) focusQueue.Enqueue(new long[] { h, pid });
+      if (added) focusQueue.Enqueue(new long[] { h, pid, p.Length == 4 ? 1 : 0 });
     }
     if (!added) {
       Emit("{\"t\":\"focus\",\"op\":\"deact\",\"h\":" + h + ",\"ok\":false,\"why\":\"queued\"}");
@@ -303,7 +359,7 @@ static class TilerAgent {
         focusWake.WaitOne(100);
         continue;
       }
-      try { Deactivate(item[0], (int)item[1]); }
+      try { Deactivate(item[0], (int)item[1], item[2] == 1); }
       catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
       finally { lock (focusLock) focusQueued.Remove(item[0]); }
       WatchScreenSaver();
@@ -315,7 +371,8 @@ static class TilerAgent {
   // Arma 는 비활성 알림마다 화면 보호기를 활성 알림 때 저장한 값으로 되돌린다(한 번도 활성이 된 적 없으면 0).
   // 이 알림은 뒤에 있는 게임의 표시만 맞추는 것이라 화면 보호기를 바꿀 까닭이 없다. 앞 창이 그대로면 보내기 전 값으로 되돌린다.
   // 앞 창이 바뀌었으면 다른 게임의 활성 처리가 바꾼 값일 수 있어 건드리지 않는다.
-  static void Deactivate(long h, int pid) {
+  // once 면 브리지 DLL 이 없는 게임에만 보낸다. 모듈 목록을 못 읽으면 보내지 않고 데몬이 다시 묻게 한다.
+  static void Deactivate(long h, int pid, bool once) {
     IntPtr hwnd = new IntPtr(h);
     uint owner = 0;
     if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
@@ -324,6 +381,7 @@ static class TilerAgent {
     IntPtr fg0;
     uint fgPid = ForegroundPid(out fg0);
     if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (once && (why = BridgeState(pid)) != null) { }
     else if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
     else if (ButtonDown()) why = "button";
     else {
@@ -333,12 +391,220 @@ static class TilerAgent {
       fgPid = ForegroundPid(out fg0);
       if (fgPid == 0 || (int)fgPid == pid) why = "foreground";
       else {
-        ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, FocusTimeoutMs, out res) != IntPtr.Zero;
+        ok = SendMessageTimeout(hwnd, WM_ACTIVATE, new IntPtr(WA_INACTIVE), IntPtr.Zero, SMTO_ABORTIFHUNG, once ? FocusOnceTimeoutMs : FocusTimeoutMs, out res) != IntPtr.Zero;
         // 시간이 지나도 게임이 알림을 처리 중일 수 있다. 데몬이 결과를 보고 추가 전송을 멈춘다.
         if (!ok) { int err = Marshal.GetLastWin32Error(); why = err == 1460 ? "timeout" : "send " + err; }
       }
     }
     Emit("{\"t\":\"focus\",\"op\":\"deact\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // 브리지 DLL 이 있으면 "bridge", 모듈 목록을 못 읽으면 "modules", 없으면 null.
+  static string BridgeState(int pid) {
+    try {
+      using (Process p = Process.GetProcessById(pid)) {
+        foreach (ProcessModule m in p.Modules) {
+          if (m.ModuleName.StartsWith(BridgeModule, StringComparison.OrdinalIgnoreCase)) return "bridge";
+        }
+      }
+      return null;
+    } catch { return "modules"; }
+  }
+
+  // 켜지는 중인 시험 게임. 저절로 앞으로 나오면 되돌린다.
+  sealed class QuietGame { public long Start; public int Returns; }
+  static readonly object keepLock = new object();
+  static readonly Dictionary<int, QuietGame> quiets = new Dictionary<int, QuietGame>();
+  // 사람이 쓰던 창. 최근 것이 뒤다.
+  static readonly List<IntPtr> kept = new List<IntPtr>();
+  static IntPtr lastFg = IntPtr.Zero;
+  static int lastFgPid = 0;
+  static bool lastFgPicked = false;
+  static WinEventProc keepProc;
+  // 마지막 마우스 누름과 그때 커서 아래 창, 마지막 창 전환 키.
+  static readonly object pickLock = new object();
+  static bool clickWasDown = false;
+  static long clickTicks = 0;
+  static int clickPid = 0;
+  static string clickClass = "";
+  static long switchTicks = 0;
+  // 창을 고르는 화면. 여기서 누른 것은 사람이 창을 고른 것이다.
+  static readonly HashSet<string> pickerClasses = new HashSet<string>(new string[] {
+    "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskListThumbnailWnd", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd" });
+  // 창을 바꾸는 사이에 잠깐 앞에 오는 창과 응답 없는 창의 대역. 돌아갈 창으로 기억하지 않는다.
+  static readonly HashSet<string> passingClasses = new HashSet<string>(new string[] {
+    "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "TaskListThumbnailWnd", "XamlExplorerHostIslandWindow", "MultitaskingViewFrame", "TaskSwitcherWnd",
+    "ForegroundStaging", "Ghost" });
+
+  static long NowMs() { return (long)(DateTime.UtcNow - Epoch).TotalMilliseconds; }
+
+  static string ClassOf(IntPtr h) { StringBuilder s = new StringBuilder(64); GetClassName(h, s, 64); return s.ToString(); }
+
+  static void FocusKeeper() {
+    IntPtr h = GetForegroundWindow();
+    uint pid = 0;
+    if (h != IntPtr.Zero) GetWindowThreadProcessId(h, out pid);
+    lock (keepLock) {
+      // 헬퍼가 뜨기 전부터 앞에 있던 창은 사람이 고른 것으로 본다.
+      lastFg = h; lastFgPid = (int)pid; lastFgPicked = true;
+      if (h != IntPtr.Zero) Keep(h);
+    }
+    keepProc = delegate(IntPtr hook, uint ev, IntPtr w, int idObject, int idChild, uint tid, uint time) {
+      try { OnForeground(w); } catch (Exception e) { Emit("{\"t\":\"error\",\"msg\":" + Js(e.Message) + "}"); }
+    };
+    if (SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, keepProc, 0, 0, 0) == IntPtr.Zero) {
+      Emit("{\"t\":\"error\",\"msg\":\"SetWinEventHook\"}");
+      return;
+    }
+    MSG m;
+    while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessage(ref m);
+  }
+
+  static void OnForeground(IntPtr h) {
+    if (h == IntPtr.Zero) return;
+    uint owner; GetWindowThreadProcessId(h, out owner);
+    if (owner == 0) return;
+    int pid = (int)owner;
+    lock (keepLock) {
+      QuietGame q;
+      bool quiet = quiets.TryGetValue(pid, out q);
+      // 게임이 꺼진 뒤 다른 프로그램이 같은 pid 를 받았으면 그 창은 건드리지 않는다.
+      if (quiet && !StartedAt(pid, q.Start)) { quiets.Remove(pid); quiet = false; }
+      bool picked = Picked(pid, quiet ? q.Start : 0);
+      lastFg = h; lastFgPid = pid; lastFgPicked = picked;
+      if (quiet) {
+        if (picked) { quiets.Remove(pid); Emit("{\"t\":\"picked\",\"pid\":" + pid + "}"); }
+        else if (NowMs() - q.Start > QuietMs) quiets.Remove(pid);
+        else { GiveBack(h, pid, q); return; }
+      } else if (!picked && IsGame(pid)) {
+        snapNow = true;
+        wake.Set();
+      }
+      Keep(h);
+    }
+  }
+
+  // 데몬이 알려 준 시험 게임. 알려 주기 전에 이미 앞으로 나왔으면 바로 되돌린다.
+  static void AddQuiet(string[] p) {
+    int pid; long start;
+    if (!int.TryParse(p[1], out pid) || !long.TryParse(p[2], out start)) return;
+    if (NowMs() - start > QuietMs) return;
+    lock (keepLock) {
+      if (quiets.ContainsKey(pid) && quiets[pid].Start == start) return;
+      bool front = lastFgPid == pid;
+      // 누구 게임인지 모를 때 본 것이라 켜진 시각을 넣어 다시 가른다.
+      if (front && lastFgPicked && NowMs() - start > PickMinAgeMs) { Emit("{\"t\":\"picked\",\"pid\":" + pid + "}"); return; }
+      List<int> old = new List<int>();
+      foreach (KeyValuePair<int, QuietGame> e in quiets) if (NowMs() - e.Value.Start > QuietMs) old.Add(e.Key);
+      foreach (int k in old) quiets.Remove(k);
+      QuietGame q = new QuietGame(); q.Start = start;
+      quiets[pid] = q;
+      for (int i = kept.Count - 1; i >= 0; i--) {
+        uint o; GetWindowThreadProcessId(kept[i], out o);
+        if ((int)o == pid) kept.RemoveAt(i);
+      }
+      IntPtr fg;
+      if ((int)ForegroundPid(out fg) == pid) GiveBack(fg, pid, q);
+    }
+  }
+
+  static bool StartedAt(int pid, long start) {
+    try { using (Process p = Process.GetProcessById(pid)) return Math.Abs(StartMs(p) - start) <= 2000; }
+    catch { return false; }
+  }
+
+  static bool IsGame(int pid) {
+    try {
+      using (Process p = Process.GetProcessById(pid)) {
+        string name = p.ProcessName;
+        return string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase) || auxExes.Contains(name) || serverExes.Contains(name);
+      }
+    } catch { return false; }
+  }
+
+  static void Keep(IntPtr h) {
+    if (passingClasses.Contains(ClassOf(h))) return;
+    kept.Remove(h);
+    kept.Add(h);
+    if (kept.Count > KeptMax) kept.RemoveAt(0);
+  }
+
+  // 사람이 쓰던 창으로 돌려놓는다. 그 사이 사람이 다른 창으로 옮겼으면 그만둔다.
+  static void GiveBack(IntPtr h, int pid, QuietGame q) {
+    Stopwatch sw = Stopwatch.StartNew();
+    IntPtr to = IntPtr.Zero;
+    string why = null;
+    bool ok = false;
+    if (++q.Returns > QuietReturns) { quiets.Remove(pid); why = "limit"; }
+    else {
+      for (int i = kept.Count - 1; i >= 0 && to == IntPtr.Zero; i--) {
+        IntPtr w = kept[i];
+        uint o = 0;
+        if (IsWindow(w)) GetWindowThreadProcessId(w, out o);
+        if (o == 0) { kept.RemoveAt(i); continue; }
+        if (!IsWindowVisible(w) || IsIconic(w) || quiets.ContainsKey((int)o)) continue;
+        to = w;
+      }
+      if (to == IntPtr.Zero) why = "none";
+    }
+    if (why == null) {
+      uint toPid; GetWindowThreadProcessId(to, out toPid);
+      for (int n = 0; n < GiveBackTries && !ok; n++) {
+        IntPtr fg;
+        uint now = ForegroundPid(out fg);
+        if (now != 0 && (int)now != pid) { ok = now == toPid; if (!ok) why = "moved"; break; }
+        if (n > 0) {
+          INPUT[] none = new INPUT[1];
+          SendInput(1, none, Marshal.SizeOf(typeof(INPUT)));
+        }
+        SetForegroundWindow(to);
+        for (int k = 0; k < 4 && !ok; k++) {
+          ok = ForegroundPid(out fg) == toPid;
+          if (!ok) Thread.Sleep(5);
+        }
+      }
+      if (!ok && why == null) why = "denied";
+    }
+    Emit("{\"t\":\"refocus\",\"pid\":" + pid + ",\"h\":" + h.ToInt64() + ",\"to\":" + to.ToInt64() + ",\"ok\":" + (ok ? "true" : "false") +
+      ",\"ms\":" + sw.ElapsedMilliseconds + ",\"why\":" + Js(why) + "}");
+  }
+
+  static void SamplePicks() {
+    while (!quit) { SamplePick(); Thread.Sleep(15); }
+  }
+
+  static void SamplePick() {
+    lock (pickLock) {
+      long now = DateTime.UtcNow.Ticks;
+      // 낮은 비트는 지난번에 본 뒤 눌렸다 떼인 것이다. 두 번 보는 사이에 끝난 클릭도 잡는다.
+      bool down = false;
+      foreach (int vk in new int[] { 0x01, 0x02, 0x04 }) if (GetAsyncKeyState(vk) != 0) down = true;
+      if (down && !clickWasDown) {
+        POINT pt;
+        if (GetCursorPos(out pt)) {
+          IntPtr root = GetAncestor(WindowFromPoint(pt), GA_ROOT);
+          uint o = 0;
+          if (root != IntPtr.Zero) GetWindowThreadProcessId(root, out o);
+          clickTicks = now; clickPid = (int)o; clickClass = root == IntPtr.Zero ? "" : ClassOf(root);
+        }
+      }
+      clickWasDown = down;
+      if ((Down(0xA4) && Down(0x09)) || Down(0x5B) || Down(0x5C)) switchTicks = now;
+    }
+  }
+
+  // 사람이 이 게임 창을 골라 앞으로 가져왔는가. start 는 게임이 켜진 시각이고 모르면 0 이다.
+  static bool Picked(int pid, long start) {
+    SamplePick();
+    lock (pickLock) {
+      long now = DateTime.UtcNow.Ticks;
+      long span = PickMs * TimeSpan.TicksPerMillisecond;
+      bool clicked = clickTicks != 0 && now - clickTicks < span;
+      if (clicked && clickPid == pid) return true;
+      if (start != 0 && NowMs() - start < PickMinAgeMs) return false;
+      if (clicked && pickerClasses.Contains(clickClass)) return true;
+      return switchTicks != 0 && now - switchTicks < span;
+    }
   }
 
   static void SetScreenSaver(int v) { SystemParametersInfo(SPI_SETSCREENSAVEACTIVE, (uint)v, IntPtr.Zero, 0); }
@@ -481,9 +747,11 @@ static class TilerAgent {
     // GetProcessesByName 은 부를 때마다 전체 목록을 읽는다. 클라와 모든 서버를 한 번에 가른다.
     List<Process> ps = new List<Process>();
     HashSet<int> servers = new HashSet<int>();
+    HashSet<int> aux = new HashSet<int>();
     foreach (Process p in Process.GetProcesses()) {
       string name = p.ProcessName;
       if (serverExes.Contains(name)) servers.Add(p.Id);
+      else if (auxExes.Contains(name)) aux.Add(p.Id);
       else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
       ps.Add(p);
     }
@@ -502,7 +770,8 @@ static class TilerAgent {
       }, IntPtr.Zero);
     }
 
-    StringBuilder sb = new StringBuilder();
+    StringBuilder top = new StringBuilder();
+    StringBuilder sb = top;
     RECT a = WorkArea();
     long human = Interlocked.Read(ref lastHumanTicks);
     long humanMs = human == 0 ? -1 : (DateTime.UtcNow.Ticks - human) / 10000;
@@ -514,15 +783,15 @@ static class TilerAgent {
     uint fgPid = ForegroundPid(out fgWin);
     sb.Append(",\"fg\":").Append(fgWin.ToInt64()).Append(",\"fgPid\":").Append(fgPid)
       .Append(",\"btn\":").Append(ButtonDown() ? "true" : "false").Append(",\"procs\":[");
-    bool firstProc = true;
+    StringBuilder main = new StringBuilder(), extra = new StringBuilder();
     HashSet<string> alive = new HashSet<string>();
     List<IntPtr> nextPing = new List<IntPtr>();
     foreach (Process p in ps) {
       long start = StartMs(p);
       string key = p.Id + ":" + start;
       alive.Add(key);
-      if (!firstProc) sb.Append(',');
-      firstProc = false;
+      sb = aux.Contains(p.Id) ? extra : main;
+      if (sb.Length > 0) sb.Append(',');
       sb.Append("{\"pid\":").Append(p.Id).Append(",\"start\":").Append(start).Append(",\"image\":").Append(Js(p.ProcessName + ".exe"));
       if (servers.Contains(p.Id)) sb.Append(",\"srv\":true");
       if (!cmdDone.Contains(key)) {
@@ -551,7 +820,7 @@ static class TilerAgent {
       }
       sb.Append("]}");
     }
-    sb.Append("]}");
+    top.Append(main).Append("],\"aux\":[").Append(extra).Append("]}");
     foreach (Process p in ps) p.Dispose();
     Forget(cmdDone, alive);
     List<string> stale = new List<string>();
@@ -568,7 +837,7 @@ static class TilerAgent {
       foreach (long k in pingResult.Keys) if (!keep.Contains(k)) old.Add(k);
       foreach (long k in old) pingResult.Remove(k);
     }
-    Emit(sb.ToString());
+    Emit(top.ToString());
   }
 
   static void Forget(HashSet<string> set, HashSet<string> alive) {
@@ -640,7 +909,31 @@ static class TilerAgent {
     catch { return 0; }
   }
 
+  // 명령줄은 NtQueryInformationProcess 로 읽는다. WMI 는 바쁜 PC 에서 프로세스 하나에 1초씩 걸려 그동안 관찰이 멈춘다. 못 읽으면 WMI 로 읽는다.
   static string CommandLine(int pid) {
+    return NativeCommandLine(pid) ?? WmiCommandLine(pid);
+  }
+
+  static string NativeCommandLine(int pid) {
+    IntPtr proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+    if (proc == IntPtr.Zero) return null;
+    IntPtr buf = IntPtr.Zero;
+    try {
+      int size;
+      NtQueryInformationProcess(proc, ProcessCommandLineInformation, IntPtr.Zero, 0, out size);
+      if (size <= 0 || size > 1 << 20) return null;
+      buf = Marshal.AllocHGlobal(size);
+      if (NtQueryInformationProcess(proc, ProcessCommandLineInformation, buf, size, out size) != 0) return null;
+      UNICODE_STRING s = (UNICODE_STRING)Marshal.PtrToStructure(buf, typeof(UNICODE_STRING));
+      return s.Length == 0 || s.Buffer == IntPtr.Zero ? null : Marshal.PtrToStringUni(s.Buffer, s.Length / 2);
+    } catch { return null; }
+    finally {
+      if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+      CloseHandle(proc);
+    }
+  }
+
+  static string WmiCommandLine(int pid) {
     try {
       using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId = " + pid))
       using (ManagementObjectCollection c = s.Get()) {

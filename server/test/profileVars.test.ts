@@ -29,10 +29,12 @@ const THREE = Buffer.from(
   'hex',
 );
 
+type Var = [string, number | boolean];
+
 interface Parsed {
   items: number;
-  /** 변수 이름과 숫자 값. 적힌 순서대로다. */
-  vars: [string, number][];
+  /** 변수 이름과 값. 적힌 순서대로다. */
+  vars: Var[];
 }
 
 /** 시험용 읽기. 클래스가 표 바로 뒤에 순서대로 이어지고 모든 자리 값이 맞는지도 본다. */
@@ -74,20 +76,25 @@ function parse(b: Buffer): Parsed {
   assert.equal(root.version, 2);
   const pv = root.ProfileVariables as Record<string, unknown>;
   const items = pv.items as number;
-  const vars = Array.from({ length: items }, (_, i): [string, number] => {
-    const item = pv[`Item${i}`] as { name: string; data: { singleType: string; value: number } };
-    assert.equal(item.data.singleType, 'SCALAR');
-    return [item.name, item.data.value];
+  const vars = Array.from({ length: items }, (_, i): Var => {
+    const { name, data } = pv[`Item${i}`] as { name: string; data: { singleType: string; value: number } };
+    if (data.singleType === 'BOOL') return [name, data.value === 1];
+    assert.equal(data.singleType, 'SCALAR');
+    return [name, data.value];
   });
   assert.equal(pv[`Item${items}`], undefined);
   return { items, vars };
 }
 
-const WELCOME: [string, number] = ['bis_welcomescreenshown', 1];
+/** 게임의 환영 창과 RHS 의 환영 창. */
+const WELCOME: Var[] = [
+  ['bis_welcomescreenshown', 1],
+  ['rhs_welcomeshown', true],
+];
 
 test('withWelcomeSeen: 파일이 없거나 변수가 없으면 환영 창 값만 담아 만든다', () => {
   const made = withWelcomeSeen(null)!;
-  assert.deepEqual(parse(made), { items: 1, vars: [WELCOME] });
+  assert.deepEqual(parse(made), { items: 2, vars: WELCOME });
   assert.deepEqual(parse(EMPTY), { items: 0, vars: [] });
   assert.deepEqual(withWelcomeSeen(EMPTY), made);
   assert.equal(withWelcomeSeen(made), null, '두 번 적지 않는다');
@@ -97,21 +104,42 @@ test('withWelcomeSeen: 있던 변수는 그대로 두고 끝에 더한다', () =
   const before = parse(THREE);
   assert.equal(before.items, 3);
   const out = withWelcomeSeen(THREE)!;
-  assert.deepEqual(parse(out).vars, [...before.vars, WELCOME]);
+  assert.deepEqual(parse(out).vars, [...before.vars, ...WELCOME]);
   assert.equal(withWelcomeSeen(out), null);
+});
+
+test('withWelcomeSeen: 게임의 환영 창만 적힌 프로필에는 RHS 값만 더한다', () => {
+  // 0.5.23 과 0.5.24 가 적은 프로필이다.
+  const both = withWelcomeSeen(THREE)!;
+  const old = Buffer.from(both);
+  old.write('demo_other_value', both.indexOf('rhs_welcomeshown', 0, 'latin1'), 'latin1');
+  const out = withWelcomeSeen(old)!;
+  assert.deepEqual(parse(out).vars, [...parse(old).vars, WELCOME[1]]);
+});
+
+test('withWelcomeSeen: 참거짓 값은 게임이 저장한 것과 같은 바이트다', () => {
+  // Arma 3 2.22 가 RHS_welcomeShown 을 저장한 자리에서 옮겼다. 자리 값 넷만 뺐다.
+  const saved = [
+    '000301006e616d65007268735f77656c636f6d6573686f776e00006461746100', '0102726561644f6e6c790000000000',
+    '0002010073696e676c655479706500424f4f4c00010276616c75650001000000',
+  ];
+  const hex = withWelcomeSeen(null)!.toString('hex');
+  for (const part of saved) assert.ok(hex.includes(part), part);
 });
 
 test('withWelcomeSeen: 변수 수가 늘며 개수 칸이 한 바이트에서 두 바이트가 돼도 자리가 맞는다', () => {
   // ProfileVariables 의 항목 수는 items, slots 와 변수들이다. 변수 126개에서 128 을 넘는다.
+  // 변수 하나의 이름을 바꿔 가며 다시 더하면 한 번에 하나씩 는다.
   let buf = withWelcomeSeen(null)!;
   for (let i = 1; i <= 130; i++) {
+    const welcome = WELCOME[i % 2]!;
     const renamed = Buffer.from(buf);
-    renamed.write(`v${String(i).padStart(WELCOME[0].length - 1, '0')}`, buf.indexOf(WELCOME[0], 0, 'latin1'), 'latin1');
+    renamed.write(`v${String(i).padStart(welcome[0].length - 1, '0')}`, buf.indexOf(welcome[0], 0, 'latin1'), 'latin1');
     buf = withWelcomeSeen(renamed)!;
     const { items, vars } = parse(buf);
-    assert.equal(items, i + 1);
-    assert.deepEqual(vars.at(-1), WELCOME);
-    assert.equal(new Set(vars.map(([name]) => name)).size, i + 1);
+    assert.equal(items, i + 2);
+    assert.deepEqual(vars.at(-1), welcome);
+    assert.equal(new Set(vars.map(([name]) => name)).size, i + 2);
   }
 });
 

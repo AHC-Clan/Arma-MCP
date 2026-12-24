@@ -111,8 +111,11 @@ const ConfigSchema = z.object({
   // external 은 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 Windows 임시 폴더 아래 -profiles)도 칸에 놓는다.
   // 데몬 둘이 같은 창을 옮기지 않게 기본 게임 파이프(DEFAULT_PIPE_NAME)를 가진 데몬만 그렇게 한다.
   // 비활성 알림을 처리하던 게임이 SendInput 에서 멈춘 사례가 있어 focusGuard 는 직접 켤 때만 쓴다.
+  // returnFocus 는 시험 게임이나 전용 서버가 켜지면서 앞으로 나오면 사람이 쓰던 창을 앞으로 되돌린다.
+  // releaseKeys 는 브리지 DLL 이 없는 시험 게임이 뒤에 있을 때 비활성 알림을 창마다 한 번만 보내 다른 창에 친 키를 안 받게 한다.
+  // 둘은 데몬이 띄운 게임과 Windows 임시 폴더 아래 -profiles 로 직접 띄운 시험 게임을 본다. external 이 false 면 직접 띄운 게임은 뺀다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
-  // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
+  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: z
     .object({
       enabled: z.boolean().default(true),
@@ -120,9 +123,20 @@ const ConfigSchema = z.object({
       single: z.boolean().default(false),
       external: z.boolean().default(true),
       focusGuard: z.boolean().default(false),
+      returnFocus: z.boolean().default(true),
+      releaseKeys: z.boolean().default(true),
       dismissDialogs: z.boolean().default(true),
     })
-    .default({ enabled: true, stacks: [], single: false, external: true, focusGuard: false, dismissDialogs: true }),
+    .default({
+      enabled: true,
+      stacks: [],
+      single: false,
+      external: true,
+      focusGuard: false,
+      returnFocus: true,
+      releaseKeys: true,
+      dismissDialogs: true,
+    }),
   exec: z
     .object({
       defaultTimeoutMs: z.number().int().positive().default(5000),
@@ -285,7 +299,16 @@ export function resolveStateDir(cfg: Config): string {
  * 짧은 이름(8.3)으로 적힌 임시 폴더는 긴 이름도 함께 본다.
  */
 export function resolveExternalGameRoots(cfg: Config): string[] {
-  if (!cfg.windowTiler.enabled || !cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
+  return cfg.windowTiler.enabled ? tempGameRoots(cfg) : [];
+}
+
+/** 앞 창 되돌리기와 키 놓기(windowTiler.returnFocus, releaseKeys)가 볼 상위 폴더들. 칸 놓기를 꺼도 본다. */
+export function resolveTestGameRoots(cfg: Config): string[] {
+  return cfg.windowTiler.returnFocus || cfg.windowTiler.releaseKeys ? tempGameRoots(cfg) : [];
+}
+
+function tempGameRoots(cfg: Config): string[] {
+  if (!cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
   const dirs = [tmpdir()];
   try {
     dirs.push(realpathSync.native(tmpdir()));

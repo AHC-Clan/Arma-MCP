@@ -379,6 +379,7 @@ test('prepareClientProfile: name 을 주면 Users\\<name>\\<name>.Arma3Profile �
   const vars = clientProfileVarsPath(dir, 'b_c1');
   assert.equal(vars, path.join(dir, 'Users', 'b_c1', 'b_c1.vars.Arma3Profile'));
   assert.ok(readFileSync(vars, 'latin1').includes('bis_welcomescreenshown'));
+  assert.ok(readFileSync(vars, 'latin1').includes('rhs_welcomeshown'));
   writeFileSync(profile, 'version=2;\r\nfovTop=0.75;\r\nfovLeft=1;\r\nIGUIScale=0.85;\r\n', 'latin1');
   await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1', aspect: { width: 1600, height: 900 } });
   const text = readFileSync(profile, 'latin1');

@@ -1,9 +1,13 @@
-// profileVars.ts — 클라 프로필에 게임의 환영 창을 이미 본 것으로 적는다.
+// profileVars.ts — 클라 프로필에 게임과 모드의 환영 창을 이미 본 것으로 적는다.
 //
 // 게임은 profileNamespace 에 BIS_welcomeScreenShown 이 없으면 메인 메뉴 위에 환영 창을 띄운다
 // (BIS_fnc_showWelcomeScreen). -autotest 실행만 건너뛴다. 미션 없이 띄운 클라와 자동 접속이 풀려
 // 메인 메뉴로 온 클라에서 이 창이 화면을 막는다. 그래서 띄우기 전에 그 값을 프로필에 적는다.
 // 자동 접속이 풀리는 일 자체는 이 값으로 막지 못한다. 환영 창은 그 뒤에 뜬다.
+//
+// RHS 는 RHS_welcomeShown 이 없으면 제 환영 창을 띄운다. 이 창은 -autotest 실행에도 떠서, 누가 CONTINUE 를
+// 누를 때까지 미션이 시작되지 않는다. 데몬 없이 띄운 시험 게임은 애드온의 fn_skipWelcome 이 같은 값을 넣는다.
+// 두 목록은 같아야 한다.
 //
 // profileNamespace 는 <이름>.vars.Arma3Profile 에 raP(바이너리 config)로 저장된다. 최상위 클래스
 // ProfileVariables 가 items(변수 수), slots 와 Item0 부터의 클래스를 가진다. 클래스 자리는 파일 처음부터
@@ -12,8 +16,18 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** 게임은 변수 이름을 소문자로 저장한다. */
-const WELCOME_VAR = 'bis_welcomescreenshown';
+interface SeenVar {
+  /** 게임은 변수 이름을 소문자로 저장한다. */
+  name: string;
+  /** 창을 띄우는 스크립트가 읽는 형식이다. RHS 는 참거짓이 아니면 SQF 오류를 낸다. */
+  value: number | boolean;
+}
+
+/** 환영 창을 본 것으로 적는 변수. */
+const WELCOME_VARS: readonly SeenVar[] = [
+  { name: 'bis_welcomescreenshown', value: 1 },
+  { name: 'rhs_welcomeshown', value: true },
+];
 
 const RAP_MAGIC = Buffer.from('\0raP', 'latin1');
 /** 머리(표식, 0, 8, enum 표 자리)의 크기. 최상위 클래스가 바로 뒤에 온다. */
@@ -59,14 +73,17 @@ const valueEntry = (kind: number, name: string, value: Buffer): Buffer =>
 const table = (entries: readonly Buffer[], end: number): Buffer =>
   Buffer.concat([str(''), count(entries.length), ...entries, u32(end)]);
 
-/** 파일의 start 자리에 놓일 변수 하나(숫자 1). */
-function welcomeItem(start: number): Buffer {
-  const data = (end: number): Buffer =>
-    table([valueEntry(VALUE_STRING, 'singleType', str('SCALAR')), valueEntry(VALUE_FLOAT, 'value', f32(1))], end);
+/** 파일의 start 자리에 놓일 변수 하나. */
+function varItem(v: SeenVar, start: number): Buffer {
+  const [type, value] =
+    typeof v.value === 'boolean'
+      ? ['BOOL', valueEntry(VALUE_INT, 'value', u32(v.value ? 1 : 0))] as const
+      : ['SCALAR', valueEntry(VALUE_FLOAT, 'value', f32(v.value))] as const;
+  const data = (end: number): Buffer => table([valueEntry(VALUE_STRING, 'singleType', str(type)), value], end);
   const item = (dataAt: number, end: number): Buffer =>
     table(
       [
-        valueEntry(VALUE_STRING, 'name', str(WELCOME_VAR)),
+        valueEntry(VALUE_STRING, 'name', str(v.name)),
         classEntry('data', dataAt),
         valueEntry(VALUE_INT, 'readOnly', u32(0)),
       ],
@@ -77,15 +94,15 @@ function welcomeItem(start: number): Buffer {
   return Buffer.concat([item(dataAt, end), data(end)]);
 }
 
-/** 환영 창 값 하나만 담은 파일. */
-function newVars(): Buffer {
+/** 변수 하나만 담은 파일. */
+function newVars(v: SeenVar): Buffer {
   const root = (varsAt: number, end: number): Buffer =>
     table([valueEntry(VALUE_INT, 'version', u32(2)), classEntry('ProfileVariables', varsAt)], end);
   const vars = (itemAt: number, end: number): Buffer =>
     table([valueEntry(VALUE_INT, 'items', u32(1)), valueEntry(VALUE_INT, 'slots', u32(15)), classEntry('Item0', itemAt)], end);
   const varsAt = RAP_HEADER + root(0, 0).length;
   const itemAt = varsAt + vars(0, 0).length;
-  const item = welcomeItem(itemAt);
+  const item = varItem(v, itemAt);
   const end = itemAt + item.length;
   return Buffer.concat([RAP_MAGIC, u32(0), u32(8), u32(end), root(varsAt, end), vars(itemAt, end), item, u32(0)]);
 }
@@ -164,12 +181,19 @@ class RapReader {
 }
 
 /**
- * vars.Arma3Profile 본문에 환영 창을 본 것으로 적은 새 본문. 이미 적혀 있으면 null.
- * 본문이 없거나 변수가 하나도 없으면 그 값만 담은 본문이다. 읽지 못하는 본문이면 던진다.
+ * vars.Arma3Profile 본문에 환영 창을 모두 본 것으로 적은 새 본문. 이미 다 적혀 있으면 null.
+ * 본문이 없거나 변수가 하나도 없으면 그 값들만 담은 본문이다. 읽지 못하는 본문이면 던진다.
  */
 export function withWelcomeSeen(buf: Buffer | null): Buffer | null {
-  if (!buf) return newVars();
-  if (buf.includes(`name\0${WELCOME_VAR}\0`, 0, 'latin1')) return null;
+  let next: Buffer | null = null;
+  for (const v of WELCOME_VARS) next = withVar(next ?? buf, v) ?? next;
+  return next;
+}
+
+/** 변수 하나를 더한 새 본문. 같은 이름이 있으면 null. */
+function withVar(buf: Buffer | null, v: SeenVar): Buffer | null {
+  if (!buf) return newVars(v);
+  if (buf.includes(`name\0${v.name}\0`, 0, 'latin1')) return null;
   if (!buf.subarray(0, RAP_MAGIC.length).equals(RAP_MAGIC)) throw new Error('raP 파일이 아니다');
 
   const reader = new RapReader(buf);
@@ -180,7 +204,7 @@ export function withWelcomeSeen(buf: Buffer | null): Buffer | null {
   const itemsAt = vars.entries.find((e) => e.type === ENTRY_VALUE && e.name === 'items')?.valueAt;
   if (itemsAt === undefined) throw new Error('items 가 없다');
   const items = buf.readUInt32LE(itemsAt);
-  if (items === 0) return newVars();
+  if (items === 0) return newVars(v);
 
   // 변수 클래스들이 파일 끝(enum 표)까지 이어질 때만 그 끝에 하나를 더할 수 있다.
   const end = buf.readUInt32LE(ENUM_OFFSET_AT);
@@ -192,7 +216,7 @@ export function withWelcomeSeen(buf: Buffer | null): Buffer | null {
   const newCount = count(vars.entries.length + 1);
   const countGrowth = newCount.length - (vars.countEnd - vars.countAt);
   const growth = countGrowth + classEntry(itemName, 0).length;
-  const item = welcomeItem(end + growth);
+  const item = varItem(v, end + growth);
   const out = Buffer.concat([
     buf.subarray(0, vars.countAt),
     newCount,

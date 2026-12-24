@@ -187,6 +187,108 @@ test('WindowTiler.focusTargets: 대상 스택 게임만 내고 tile=false 면 �
   );
 });
 
+test('FocusGuard: once 게임은 창마다 한 번만, 브리지 DLL 이 없을 때만 보내게 한다', () => {
+  const h = harness();
+  const once = (pid: number, w: AgentWindow): FocusTarget => ({ ...target(pid, w), once: true });
+  const step = (fgPid: number, t: FocusTarget[]) => {
+    h.guard.onSnapshot(snap(fgPid), t);
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(fgPid), t);
+  };
+  const a = [once(100, gameWin(5000))];
+  step(TERMINAL_PID, a);
+  assert.deepEqual(h.sent, [{ hwnd: 5000, pid: 100, noBridge: true }]);
+  h.guard.onResult(5000, true, null);
+  // 앞으로 왔다가 뒤로 가도 다시 보내지 않는다. Windows 가 비활성 알림을 보낸다.
+  step(100, a);
+  step(TERMINAL_PID, a);
+  assert.equal(h.sent.length, 1);
+  // 빠르게 응답하면서 앞에 있던 게임은 처음부터 보내지 않는다.
+  const b = [once(200, gameWin(6000))];
+  step(200, b);
+  step(TERMINAL_PID, b);
+  assert.equal(h.sent.length, 1);
+  // 로딩 중(느린 응답)에 앞에 있던 게임은 보낸다.
+  const slow = [once(300, gameWin(7000, { rsp: 900 }))];
+  step(300, slow);
+  const c = [once(300, gameWin(7000))];
+  step(TERMINAL_PID, c);
+  assert.equal(h.sent.length, 2);
+  h.guard.onResult(7000, false, 'bridge');
+  step(TERMINAL_PID, c);
+  assert.equal(h.sent.length, 2);
+  assert.deepEqual(h.warnings, []);
+});
+
+test('FocusGuard: 모듈 목록을 못 읽은 once 게임은 다섯 번까지만 다시 묻는다', () => {
+  const h = harness();
+  const t: FocusTarget[] = [{ ...target(100, gameWin(5000)), once: true }];
+  for (let i = 0; i < 20; i++) {
+    const before = h.sent.length;
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    h.advance(FOCUS_SETTLE_MS);
+    h.guard.onSnapshot(snap(TERMINAL_PID), t);
+    if (h.sent.length > before) h.guard.onResult(5000, false, 'modules');
+  }
+  assert.equal(h.sent.length, 5);
+  assert.deepEqual(h.warnings, []);
+});
+
+test('WindowTilerService: 직접 띄운 게임, 프로파일링 exe, 서버를 헬퍼에 알리고 브리지 없는 클라에만 비활성 알림을 묻는다', async (t) => {
+  let now = 1_000_000;
+  t.mock.method(Date, 'now', () => now);
+  const { EventEmitter } = await import('node:events');
+  const { PassThrough } = await import('node:stream');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { WindowTilerService } = await import('../src/tiler/tilerService.js');
+  const dir = mkdtempSync(path.join(tmpdir(), 'startupfocus-'));
+  const temp = path.resolve('C:\\Temp\\games');
+  const stdin = new PassThrough();
+  const stdout = new PassThrough();
+  const written: string[] = [];
+  stdin.on('data', (b: Buffer) => written.push(...b.toString('utf8').split('\n').filter(Boolean)));
+  const child = Object.assign(new EventEmitter(), { stdin, stdout, pid: 4242, exitCode: null, kill: () => true });
+  const service = new WindowTilerService({
+    stacksRoot: ROOT,
+    stacks: [],
+    tile: false,
+    returnFocus: true,
+    releaseKeys: true,
+    testRoots: [temp],
+    stateFile: path.join(dir, 'window-tiler.json'),
+    spawnAgent: async () => child as never,
+  });
+  try {
+    service.start();
+    await new Promise((r) => setImmediate(r));
+    const p = (pid: number, cmd: string, extra: object = {}) => ({ pid, start: now - pid, image: 'arma3_x64.exe', cmd, wins: [gameWin(pid * 10)], ...extra });
+    const s = {
+      t: 'snap', area: AREA, human: -1, fg: 1, fgPid: TERMINAL_PID, btn: false,
+      procs: [
+        p(1, `arma3_x64.exe -window -profiles=${temp}\\c1`),
+        p(2, 'arma3_x64.exe -window'),
+        p(3, `arma3server_x64.exe -profiles=${temp}\\srv`, { srv: true }),
+      ],
+      aux: [p(4, `arma3profiling_x64.exe -window -profiles=${temp}\\c2`)],
+    };
+    const observe = () => stdout.write(JSON.stringify(s) + '\n');
+    observe();
+    assert.deepEqual(written.splice(0), ['quiet 1 999999', 'quiet 3 999997', 'quiet 4 999996']);
+    now += FOCUS_SETTLE_MS;
+    observe();
+    // 한 번에 한 게임에만 묻는다.
+    assert.deepEqual(written.splice(0), ['deact 10 1 nobridge']);
+    stdout.write(JSON.stringify({ t: 'focus', op: 'deact', h: 10, ok: false, why: 'bridge' }) + '\n');
+    observe();
+    assert.deepEqual(written.splice(0), ['deact 40 4 nobridge']);
+  } finally {
+    stdin.on('finish', () => child.emit('exit', 0));
+    await service.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('WindowTilerService: 직접 켠 경우만 비활성 알림을 보내고 시간 초과 뒤 멈춘다', async (t) => {
   const { log } = await import('../src/log.js');
   const warn = t.mock.method(log, 'warn', () => {});

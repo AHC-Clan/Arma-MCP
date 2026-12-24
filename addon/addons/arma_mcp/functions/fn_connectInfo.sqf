@@ -6,6 +6,8 @@
  */
 params ["_button"];
 
+call (uiNamespace getVariable "AHC_ArmaMCP_fnc_skipWelcome");
+
 private _display = ctrlParent _button;
 _display setVariable ["AHC_connectRow", ctrlParentControlsGroup _button];
 

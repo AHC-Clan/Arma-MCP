@@ -86,8 +86,10 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
   `fovTop`, `fovLeft` 와 인터페이스 영역(`uiTopLeftX` 부터 `uiBottomRightY`)을 바꾸고 인터페이스 크기(`IGUIScale`)와 다른 줄은 그대로 둔다.
   프로필이 없으면 `fovTop`, `fovLeft` 만 담아 만든다. 고쳤으면 데몬 로그에 `[launch] 프로필 화면 비율 고침` 이 남는다.
   호출이 프로필을 정한 default 스택 클라 1 은 건드리지 않는다.
-- 같은 때 `client<i>\Users\<이름>\<이름>.vars.Arma3Profile` 에 게임의 환영 창(`BIS_welcomeScreenShown`)을 이미 본 것으로 적는다.
+- 같은 때 `client<i>\Users\<이름>\<이름>.vars.Arma3Profile` 에 게임의 환영 창(`BIS_welcomeScreenShown`)과 RHS 의 환영 창(`RHS_welcomeShown`)을 이미 본 것으로 적는다.
   새 프로필은 메인 메뉴에 이 창이 먼저 떠서 미션 없이 띄운 클라나 자동 접속이 풀린 클라의 화면을 막는다.
+  RHS 창은 `-autotest` 실행에도 뜨고, 누가 CONTINUE 를 누를 때까지 미션이 시작되지 않는다.
+  데몬 없이 스크립트로 띄운 시험 게임(`-window` 와 임시 폴더 아래 `-profiles`)에서는 애드온의 `fn_skipWelcome` 이 메인 메뉴가 열릴 때 같은 값을 넣는다. 사람이 켠 게임은 그대로 둔다.
   파일에 있던 다른 변수는 그대로 둔다. 적었으면 데몬 로그에 `[launch] 환영 창이 뜨지 않게 프로필에 적음` 이 남는다.
   읽지 못하는 파일이면 건드리지 않고 경고만 남긴다. 자동 접속(`-connect`)이 풀리는 일 자체는 이것으로 막지 못한다.
 - 클라가 둘 이상이면 창 모드 클라마다 `-posX`, `-posY` 를 붙여 주 모니터 작업 영역(작업 표시줄을 뺀 자리) 안에 창을 겹치지 않는 격자로 놓는다.
@@ -618,7 +620,7 @@ processes[{pid,image,role,index}], operation, testMods, overlays }` 다. `proces
 `dllPid` 는 hello 가 알린 게임 프로세스 pid 이고 0.5.0 이전 DLL 이면 `null` 이다.
 `windowTiler` 는 창 4분할이 보는 게임 창 목록 `[{ pid, stack, label, slot, manual, windowed, external? }]` 이다. 데몬을 거치지 않고 직접 띄운 시험 게임은 `external` 이 `true` 이고 `stack` 이 `~external` 이다. `slot` 은 0(주 모니터 왼쪽 위)부터이고
 0 에서 3 이 주 모니터, 4 에서 7 이 다음 모니터(주 모니터 밖에서 가장 왼쪽)다. 칸이 없으면 `null`, `manual` 은 사람이 옮겨 타일러가 손대지 않는 창이다.
-창 4분할, 포커스 가드, 메시지 창 처리가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
+창 4분할, 포커스 가드, 앞 창 되돌리기, 키 놓기, 메시지 창 처리가 모두 꺼져 있으면 `windowTiler` 가 `null` 이다.
 포커스 가드만 켜져 있으면 같은 목록이 나오고 `slot` 은 늘 `null` 이다.
 
 `gameDialogs` 는 최근 30분 동안 데몬이 띄운 클라와 전용 서버(모든 스택)에 뜬 Windows 메시지 창이다. 오래된 것이 앞이다.

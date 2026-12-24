@@ -13,7 +13,7 @@ class CfgPatches {
         requiredAddons[] = {"A3_Ui_F", "A3_3DEN"};
         // hashValue (fn_onExec) needs Arma 2.10+ (2022).
         requiredVersion = 2.10;
-        version = "0.5.24";
+        version = "0.5.25";
     };
 };
 
@@ -63,6 +63,7 @@ class CfgFunctions {
 
             // Main menu "Connect AI Agent" row and window. No mission exists there, so
             // these read other functions from uiNamespace.
+            class skipWelcome {};
             class connectInfo {};
             class connectInfoTick {};
             class connectInfoHover {};

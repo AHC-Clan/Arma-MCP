@@ -4,6 +4,7 @@ import {
   resolveServerImage,
   resolveStacksRoot,
   resolveStateDir,
+  resolveTestGameRoots,
   resolveWebRoot,
   type Config,
 } from './config.js';
@@ -16,7 +17,7 @@ import { defaultStackContext } from './stack/stackContext.js';
 import { createStackBundle } from './stack/stackRuntime.js';
 import { StackRegistry } from './stack/stackRegistry.js';
 import { WindowTilerService } from './tiler/tilerService.js';
-import { CLIENT_IMAGE, SERVER_IMAGE_CANDIDATES } from './armaImages.js';
+import { CLIENT_IMAGE, CLIENT_IMAGE_CANDIDATES, SERVER_IMAGE_CANDIDATES } from './armaImages.js';
 import { observeArmaProcesses } from './stack/processIndex.js';
 import { log } from './log.js';
 
@@ -86,12 +87,12 @@ export async function startSharedRuntime(
   }
   await stacks.loadPersisted();
 
-  // 게임 창 4분할, 포커스 가드, 메시지 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
+  // 게임 창 4분할, 포커스 가드, 앞 창 되돌리기, 메시지 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
   const serverImages = [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))];
   const images = [CLIENT_IMAGE, ...serverImages];
+  const wt = cfg.windowTiler;
   const tiler =
-    (cfg.windowTiler.enabled || cfg.windowTiler.focusGuard || cfg.windowTiler.dismissDialogs) &&
-    process.platform === 'win32'
+    (wt.enabled || wt.focusGuard || wt.returnFocus || wt.releaseKeys || wt.dismissDialogs) && process.platform === 'win32'
       ? new WindowTilerService({
           stacksRoot: resolveStacksRoot(cfg),
           stacks: cfg.windowTiler.stacks,
@@ -99,7 +100,11 @@ export async function startSharedRuntime(
           single: cfg.windowTiler.single,
           externalRoots: resolveExternalGameRoots(cfg),
           aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
-          focusGuard: cfg.windowTiler.focusGuard,
+          focusGuard: wt.focusGuard,
+          returnFocus: wt.returnFocus,
+          releaseKeys: wt.releaseKeys,
+          testRoots: resolveTestGameRoots(cfg),
+          auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
           dismissDialogs: cfg.windowTiler.dismissDialogs,
           // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
           serverImages,

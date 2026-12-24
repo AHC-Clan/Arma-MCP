@@ -14,6 +14,7 @@ import {
   resolveServerProfilesDir,
   resolveMpMissionsDir,
   resolveExternalGameRoots,
+  resolveTestGameRoots,
 } from '../src/config.js';
 
 function tmpConfig(obj: unknown): string {
@@ -34,6 +35,8 @@ test('defaults applied when file missing', () => {
     single: false,
     external: true,
     focusGuard: false,
+    returnFocus: true,
+    releaseKeys: true,
     dismissDialogs: true,
   });
 });
@@ -51,6 +54,12 @@ test('직접 띄운 시험 게임은 기본 게임 파이프를 가진 데몬만
   assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ pipeName: '\\\\.\\pipe\\custom' }))), []);
   assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ windowTiler: { external: false } }))), []);
   assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ windowTiler: { enabled: false } }))), []);
+  // 앞 창 되돌리기와 키 놓기는 칸 놓기를 꺼도 돈다.
+  const roots = (windowTiler: object) => resolveTestGameRoots(loadConfig(tmpConfig({ windowTiler })));
+  assert.ok(roots({ enabled: false }).includes(path.resolve(tmpdir())));
+  assert.deepEqual(roots({ external: false }), []);
+  assert.deepEqual(roots({ returnFocus: false, releaseKeys: false }), []);
+  assert.deepEqual(resolveTestGameRoots(loadConfig(tmpConfig({ pipeName: '\\\\.\\pipe\\custom' }))), []);
 });
 
 test('file values parsed', () => {
