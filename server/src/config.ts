@@ -3,12 +3,15 @@
 // 로드 우선순위: env > 설정 파일 > 기본값.
 // 파일이 없거나 깨져도 서버는 반드시 부팅한다(기본값 + stderr 경고).
 
-import { readFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 import { log } from './log.js';
 import { SERVER_IMAGE } from './armaImages.js';
+
+/** default 스택의 게임 파이프. 운영 데몬 하나만 이 파이프를 가진다. */
+export const DEFAULT_PIPE_NAME = '\\\\.\\pipe\\arma_mcp';
 
 const ModSwapSchema = z.object({
   match: z.string(),
@@ -16,7 +19,7 @@ const ModSwapSchema = z.object({
 });
 
 const ConfigSchema = z.object({
-  pipeName: z.string().default('\\\\.\\pipe\\arma_mcp'),
+  pipeName: z.string().default(DEFAULT_PIPE_NAME),
   tcp: z
     .object({
       enabled: z.boolean().default(false),
@@ -104,7 +107,9 @@ const ConfigSchema = z.object({
       windowHeight: 900,
     }),
   // 게임 창 4분할. 데몬이 띄운 클라 창이 둘 이상이면 주 모니터 작업 영역을 네 칸으로 나눠 놓는다.
-  // 하나뿐이면 손대지 않는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
+  // 하나뿐이면 손대지 않는다. single 을 켜면 하나뿐이어도 칸에 놓는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
+  // external 은 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 Windows 임시 폴더 아래 -profiles)도 칸에 놓는다.
+  // 데몬 둘이 같은 창을 옮기지 않게 기본 게임 파이프(DEFAULT_PIPE_NAME)를 가진 데몬만 그렇게 한다.
   // 비활성 알림을 처리하던 게임이 SendInput 에서 멈춘 사례가 있어 focusGuard 는 직접 켤 때만 쓴다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
   // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
@@ -112,10 +117,12 @@ const ConfigSchema = z.object({
     .object({
       enabled: z.boolean().default(true),
       stacks: z.array(z.string().min(1)).default([]),
+      single: z.boolean().default(false),
+      external: z.boolean().default(true),
       focusGuard: z.boolean().default(false),
       dismissDialogs: z.boolean().default(true),
     })
-    .default({ enabled: true, stacks: [], focusGuard: false, dismissDialogs: true }),
+    .default({ enabled: true, stacks: [], single: false, external: true, focusGuard: false, dismissDialogs: true }),
   exec: z
     .object({
       defaultTimeoutMs: z.number().int().positive().default(5000),
@@ -271,6 +278,21 @@ export function resolveMcpTokenFile(cfg: Config): string {
 /** daemon token·로그가 함께 사는 상태 폴더. 운영 스크립트와 자동 기동이 같은 경로를 쓴다. */
 export function resolveStateDir(cfg: Config): string {
   return path.dirname(resolveMcpTokenFile(cfg));
+}
+
+/**
+ * 데몬을 거치지 않고 띄운 시험 게임의 -profiles 를 찾을 상위 폴더들(Windows 임시 폴더). 비면 그런 게임을 칸에 놓지 않는다.
+ * 짧은 이름(8.3)으로 적힌 임시 폴더는 긴 이름도 함께 본다.
+ */
+export function resolveExternalGameRoots(cfg: Config): string[] {
+  if (!cfg.windowTiler.enabled || !cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
+  const dirs = [tmpdir()];
+  try {
+    dirs.push(realpathSync.native(tmpdir()));
+  } catch {
+    /* 임시 폴더를 못 읽으면 적힌 이름만 본다 */
+  }
+  return [...new Set(dirs.map((dir) => path.resolve(dir)))];
 }
 
 /** Canonical local endpoint used by the stdio relay and SSH port forwards. */

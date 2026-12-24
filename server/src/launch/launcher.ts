@@ -28,6 +28,7 @@ import { battlEyeExeProblem } from './battlEye.js';
 import {
   clientStackArgs,
   clientWindowSize,
+  describeTile,
   flagsIn,
   launchContext,
   planLaunchTestMods,
@@ -35,13 +36,15 @@ import {
   stackOwnedIn,
   stackSpawnEnv,
   stripStackOwned,
+  windowPositionArgs,
   withNoPause,
   type LaunchStackOptions,
 } from './stackArgs.js';
 import { log } from '../log.js';
 import { planSummary, stageTestMods, type StageResult } from '../stack/testMods.js';
 import { spawnDetached } from './spawn.js';
-import { noteLaunchedClient, plannedTileSizes } from '../tiler/tilerService.js';
+import { noteLaunchedClient, plannedTiles } from '../tiler/tilerService.js';
+import type { TilePlan } from '../tiler/tileGeometry.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
 import { combineAbortSignals } from '../mcp/abort.js';
 import {
@@ -181,9 +184,12 @@ export class Launcher {
     }
 
     // 창이 포커스를 잃어도 게임이 멈추지 않게 한다. 설정에 이미 있으면 그대로 둔다.
-    const argParts = withNoPause(baseFlags);
-    if (finalModString) argParts.push(`-mod="${finalModString}"`);
-    const argString = argParts.join(' ');
+    const argStringOf = (extra: readonly string[] = []): string => {
+      const argParts = withNoPause([...baseFlags, ...extra]);
+      if (finalModString) argParts.push(`-mod="${finalModString}"`);
+      return argParts.join(' ');
+    };
+    let argString = argStringOf();
 
     // 이 실행의 RPT 가 쌓일 폴더. 호출이 프로필을 정했으면 그 자리다.
     const rptDir = ctx ? ctx.clientRptDir(1) : this.rptDir;
@@ -250,17 +256,26 @@ export class Launcher {
       base.testMods = staged;
       if (!staged.ok) return { ...base, ok: false, error: staged.error };
     }
+    let tile: TilePlan | null = null;
     if (ctx) {
-      // 다른 게임 창이 떠 있어 타일러가 이 창을 칸에 놓을 거면 처음부터 칸 크기로 띄운다.
+      // 타일러가 이 창을 칸에 놓을 거면 처음부터 칸 크기와 칸 자리로 띄운다.
       // 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않아, 설정 크기로 띄우면 그 해상도로 칸에 눌려 그려진다.
+      // 옮기기도 로딩이 풀린 뒤에 처리해, 자리를 안 주면 로딩하는 동안 다른 게임 창과 같은 자리에 겹친다.
       const userSize = flagsIn([...this.cfg.arma.baseArgs, ...(opts.extraArgs ?? [])], ['-x', '-y']).length > 0;
-      const tileSize =
+      tile =
         ownProfile && !userSize && this.cfg.windowTiler.enabled
-          ? (this.stack?.tilePlan ?? plannedTileSizes)(ctx.id, 1)?.[0] ?? null
+          ? (this.stack?.tilePlan ?? plannedTiles)(ctx.id, 1)?.[0] ?? null
           : null;
-      if (tileSize) log.info(`[launch] 창 타일러 칸 크기로 띄움: ${tileSize.width}x${tileSize.height} (스택 ${ctx.id})`);
+      if (tile) {
+        const positionArgs = windowPositionArgs(tile.position, baseFlags);
+        argString = argStringOf(positionArgs);
+        base.argString = argString;
+        // 호출이 자리를 정했으면 그 자리에 뜬다. 칸은 타일러가 창을 보고 정한다.
+        if (positionArgs.length === 0) tile = { width: tile.width, height: tile.height };
+        log.info(`[launch] 창 타일러 칸 크기로 띄움: ${describeTile(tile)} (스택 ${ctx.id})`);
+      }
       await prepareClientProfile(ownProfile, {
-        window: tileSize ?? clientWindowSize(this.cfg),
+        window: tile ?? clientWindowSize(this.cfg),
         name: ctx.clientName(1),
         aspect: clientWindowSize(this.cfg),
       });
@@ -303,6 +318,7 @@ export class Launcher {
       pid,
       stack: ctx?.id ?? DEFAULT_STACK_ID,
       label: ctx?.clientName(1) ?? ctx?.id ?? DEFAULT_STACK_ID,
+      ...(tile?.slot !== undefined ? { slot: tile.slot } : {}),
     });
 
     // 새 RPT 대기(옵션).

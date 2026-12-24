@@ -13,7 +13,7 @@ import { withCallerProfile, type StackContext } from '../stack/stackContext.js';
 import { profilesArg } from '../stack/processIndex.js';
 import { planTestMods, type TestModPlan } from '../stack/testMods.js';
 import { markWelcomeSeen } from './profileVars.js';
-import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient } from '../tiler/tileGeometry.js';
+import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient, type TilePlan } from '../tiler/tileGeometry.js';
 import { log } from '../log.js';
 
 /** DLL 이 SQF 파이프 이름 대신 쓰는 환경 변수(extension/src/Bridge.hpp 와 같은 이름). */
@@ -33,8 +33,8 @@ export interface LaunchStackOptions {
   bridgeGate?: () => Promise<string | null>;
   /** 여러 클라 창을 놓을 화면 영역. 없으면 주 모니터 작업 영역을 읽는다(screenArea.ts). */
   workArea?: () => Promise<ScreenArea>;
-  /** 창 타일러가 이번 클라들에 줄 칸 크기. 없으면 데몬의 타일러에 묻는다(tiler/tilerService.ts 의 plannedTileSizes). */
-  tilePlan?: (stack: string, count: number) => (ClientWindowSize | null)[] | null;
+  /** 창 타일러가 이번 클라들에 줄 칸의 크기와 자리. 없으면 데몬의 타일러에 묻는다(tiler/tilerService.ts 의 plannedTiles). */
+  tilePlan?: (stack: string, count: number) => (TilePlan | null)[] | null;
 }
 
 function flagName(arg: string): string {
@@ -199,6 +199,14 @@ export function fitClientWindowSize(count: number, size: ClientWindowSize, area:
 export function windowPositionArgs(pos: WindowPosition | undefined, args: readonly string[]): string[] {
   if (!pos || flagsIn(args, WINDOW_POSITION_FLAGS).length > 0) return [];
   return [`-posX=${pos.x}`, `-posY=${pos.y}`];
+}
+
+/** 로그에 적는 칸 하나. 예: 1168x657 칸 2 (1288,31) */
+export function describeTile(tile: TilePlan | null): string {
+  if (!tile) return '칸 없음';
+  const slot = tile.slot !== undefined ? ` 칸 ${tile.slot + 1}` : '';
+  const at = tile.position ? ` (${tile.position.x},${tile.position.y})` : '';
+  return `${tile.width}x${tile.height}${slot}${at}`;
 }
 
 /** 게임 프로세스 환경. DLL 이 이 스택의 파이프로 붙게 한다. */

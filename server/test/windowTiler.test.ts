@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {
+  EXTERNAL_STACK,
   WindowTiler,
+  isExternalTestGame,
   slotName,
   stackAllowed,
   tileAreas,
@@ -16,6 +18,7 @@ import {
   type AgentWindow,
   type MoveCommand,
   type TilerState,
+  type WindowTilerOptions,
 } from '../src/tiler/windowTiler.js';
 import { fitAspect, tileClient, tileWindowRect, type Size } from '../src/tiler/tileGeometry.js';
 
@@ -24,7 +27,7 @@ const AREA: [number, number, number, number] = [0, 0, 2560, 1392];
 /** 주 모니터 네 칸에 놓인 바깥 창 사각형. */
 const CELLS = [0, 1, 2, 3].map((i) => tileWindowRect({ l: 0, t: 0, r: 2560, b: 1392 }, i));
 
-function harness(stacks: string[] = [], aspect?: Size) {
+function harness(stacks: string[] = [], aspect?: Size, extra: Partial<WindowTilerOptions> = {}) {
   let now = 1_000_000;
   const moves: MoveCommand[] = [];
   const logs: string[] = [];
@@ -32,6 +35,7 @@ function harness(stacks: string[] = [], aspect?: Size) {
     stacksRoot: ROOT,
     stacks,
     ...(aspect ? { aspect } : {}),
+    ...extra,
     move: (m) => moves.push(m),
     log: (m) => logs.push(m),
     now: () => now,
@@ -677,38 +681,182 @@ test('작업 영역이 바뀌면 데몬이 놓은 그대로인 창을 새 칸으
   );
 });
 
-test('plannedClientSizes: 다른 게임 창이 있으면 새 클라가 받을 칸의 16:9 크기, 아니면 null', () => {
+/** 주 모니터 칸 slot 에 띄울 계획. 자리는 클라이언트 영역이라 바깥 창보다 왼쪽 8, 위 31 만큼 안쪽이다. */
+const plan = (slot: number) => ({
+  width: 1168,
+  height: 657,
+  slot,
+  position: { x: CELLS[slot]!.l + 8, y: CELLS[slot]!.t + 31 },
+});
+
+test('plannedTiles: 다른 게임 창이 있으면 새 클라가 받을 칸의 16:9 크기와 자리, 아니면 null', () => {
   const h = harness();
-  assert.equal(h.tiler.plannedClientSizes('llm9', 1), null, '관찰 전에는 모른다');
+  assert.equal(h.tiler.plannedTiles('llm9', 1), null, '관찰 전에는 모른다');
   const a = stackProc(10, 1, 'llm2', 1, win(100, [300, 200, 1916, 1139]));
   h.tiler.onSnapshot(snapMons([a]));
   // 혼자 뜬 창은 아직 칸이 없다. 새 클라가 뜨면 그 창이 왼쪽 위를 받고 새 클라는 오른쪽 위다.
-  assert.deepEqual(h.tiler.plannedClientSizes('llm9', 1), [{ width: 1168, height: 657 }]);
+  assert.deepEqual(h.tiler.plannedTiles('llm9', 1), [plan(1)]);
+  assert.deepEqual(plan(1).position, { x: 1288, y: 31 });
   // 같은 스택의 창은 이번 실행이 끄므로 세지 않는다. 그러면 새 클라 혼자라 놓지 않는다.
-  assert.equal(h.tiler.plannedClientSizes('llm2', 1), null);
+  assert.equal(h.tiler.plannedTiles('llm2', 1), null);
   // 한 스택의 클라 둘이면 다른 창 없이도 놓는다.
-  assert.deepEqual(h.tiler.plannedClientSizes('llm2', 2), [
-    { width: 1168, height: 657 },
-    { width: 1168, height: 657 },
-  ]);
+  assert.deepEqual(h.tiler.plannedTiles('llm2', 2), [plan(0), plan(1)]);
 });
 
-test('plannedClientSizes: 주 모니터 칸이 차면 다음 모니터 칸 크기, 모든 칸이 차면 null 항목', () => {
+test('plannedTiles: 주 모니터 칸이 차면 다음 모니터 칸, 모든 칸이 차면 null 항목', () => {
   const h = harness();
   const procs = [1, 2, 3, 4].map((i) => stackProc(i * 10, i, `s${i}`, 1, win(i * 100, [i, i, 1600 + i, 900 + i])));
   h.tiler.onSnapshot(snapMons(procs));
   // 왼쪽 모니터 2048x1232 는 1008x567, 오른쪽은 1168x657 이다.
-  const sizes = h.tiler.plannedClientSizes('new', 9);
-  assert.deepEqual(sizes?.slice(3, 5), [
-    { width: 1008, height: 567 },
-    { width: 1168, height: 657 },
+  const plans = h.tiler.plannedTiles('new', 9);
+  assert.deepEqual(plans?.slice(3, 5), [
+    { width: 1008, height: 567, slot: 7, position: { x: -1528, y: 560 } },
+    { width: 1168, height: 657, slot: 8, position: { x: 2664, y: 31 } },
   ]);
-  assert.equal(sizes?.[8], null);
+  assert.equal(plans?.[8], null);
   // 칸 놓기를 끄거나 대상 밖 스택이면 null 이다.
   const off = new WindowTiler({ stacksRoot: ROOT, stacks: [], tile: false, move: () => {} });
   off.onSnapshot(snapMons(procs));
-  assert.equal(off.plannedClientSizes('new', 1), null);
+  assert.equal(off.plannedTiles('new', 1), null);
   const only = harness(['s*']);
   only.tiler.onSnapshot(snapMons(procs));
-  assert.equal(only.tiler.plannedClientSizes('cqb', 1), null);
+  assert.equal(only.tiler.plannedTiles('cqb', 1), null);
+});
+
+test('single: 게임이 하나뿐이어도 칸에 놓고 첫 게임부터 칸에 띄운다', () => {
+  const h = harness([], undefined, { single: true });
+  h.tiler.onSnapshot(snap([]));
+  assert.deepEqual(h.tiler.plannedTiles('llm2', 1), [plan(0)]);
+  const procs = [stackProc(10, 1, 'llm2', 1, win(100, [300, 200, 1916, 1139]))];
+  h.tiler.onSnapshot(snap(procs));
+  assert.deepEqual(h.moves, [{ hwnd: 100, pid: 10, x: 96, y: 0, width: 1184, height: 696 }]);
+});
+
+test('띄울 때 정한 칸은 게임이 뜰 때까지 남겨 두고, 제 칸에 뜬 창은 옮기지 않는다', () => {
+  const h = harness([], undefined, { single: true });
+  h.tiler.onSnapshot(snap([]));
+  // 두 세션이 거의 같은 때 하나씩 띄운다. 둘째는 첫째 몫인 칸 1 을 건너뛴다.
+  const first = h.tiler.plannedTiles('a', 1)![0]!;
+  h.tiler.noteLaunched({ pid: 10, stack: 'a', label: 'a_c1', slot: first.slot });
+  const second = h.tiler.plannedTiles('b', 1)![0]!;
+  assert.deepEqual([first.slot, second.slot], [0, 1]);
+  h.tiler.noteLaunched({ pid: 20, stack: 'b', label: 'b_c1', slot: second.slot });
+  // 나중에 띄운 게임의 창이 먼저 떠도 제 칸을 지킨다.
+  const b = stackProc(20, h.now() + 5, 'b', 1, win(200, R(CELLS[1]!)));
+  h.tiler.onSnapshot(snap([b]));
+  const a = stackProc(10, h.now(), 'a', 1, win(100, R(CELLS[0]!)));
+  h.tiler.onSnapshot(snap([a, ...later([b])]));
+  assert.equal(h.moves.length, 0, h.logs.join('\n'));
+  assert.deepEqual(
+    h.tiler.windows().map((w) => [w.label, w.slot, w.manual]),
+    [
+      ['a_c1', 0, false],
+      ['b_c1', 1, false],
+    ],
+  );
+});
+
+test('로딩 중이라 옮기기를 늦게 처리하는 창은 8초가 지나도 기다린다', () => {
+  const h = harness();
+  const procs = [
+    stackProc(10, 1, 'llm2', 1, win(100, R(CELLS[0]!))),
+    stackProc(20, 2, 'llm3', 1, win(200, [0, 696, 1184, 1392], { rsp: -1 })),
+  ];
+  h.tiler.onSnapshot(snap(procs));
+  assert.equal(h.moves.length, 1);
+  h.advance(30_000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.ok(!h.logs.some((l) => l.startsWith('칸에 다 안 맞음')), h.logs.join('\n'));
+  // 로딩이 풀려 칸에 닿는 순간 사람이 다른 창을 눌렀어도 사람이 옮긴 것이 아니다.
+  const landed = [later(procs)[0]!, { ...later(procs)[1]!, wins: [win(200, R(CELLS[1]!), { rsp: 5 })] }];
+  h.advance(1000);
+  h.tiler.onSnapshot(snap(landed, 100));
+  assert.ok(h.logs.some((l) => l.startsWith('맞춤: llm3_c1 칸 2')), h.logs.join('\n'));
+  assert.equal(h.tiler.windows()[1]!.manual, false);
+  assert.equal(h.moves.length, 1);
+});
+
+test('로딩이 3분을 넘으면 기다리기를 멈춘다', () => {
+  const h = harness();
+  const procs = [
+    stackProc(10, 1, 'llm2', 1, win(100, R(CELLS[0]!))),
+    stackProc(20, 2, 'llm3', 1, win(200, [0, 696, 1184, 1392], { rsp: -1 })),
+  ];
+  h.tiler.onSnapshot(snap(procs));
+  h.advance(179_000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.ok(!h.logs.some((l) => l.startsWith('칸에 다 안 맞음')));
+  h.advance(2000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.ok(h.logs.some((l) => l.startsWith('칸에 다 안 맞음: llm3_c1')), h.logs.join('\n'));
+});
+
+test('기다림이 끝난 뒤 제 칸에 닿은 창은 사람 입력과 겹쳐도 맞춤으로 본다', () => {
+  const h = harness();
+  const procs = [
+    stackProc(10, 1, 'llm2', 1, win(100, R(CELLS[0]!))),
+    stackProc(20, 2, 'llm3', 1, win(200, [0, 696, 1184, 1392])),
+  ];
+  h.tiler.onSnapshot(snap(procs));
+  h.advance(9000);
+  h.tiler.onSnapshot(snap(later(procs)));
+  assert.ok(h.logs.some((l) => l.startsWith('칸에 다 안 맞음: llm3_c1')), h.logs.join('\n'));
+  const at = (r: [number, number, number, number]) => [later(procs)[0]!, { ...later(procs)[1]!, wins: [win(200, r)] }];
+  h.advance(20_000);
+  h.tiler.onSnapshot(snap(at(R(CELLS[1]!)), 100));
+  assert.equal(h.tiler.windows()[1]!.manual, false, h.logs.join('\n'));
+  assert.ok(h.logs.some((l) => l.startsWith('맞춤(늦게 처리됨): llm3_c1 칸 2')), h.logs.join('\n'));
+  // 그 뒤 사람이 끌어 옮긴 것은 지금처럼 손대지 않는다.
+  h.advance(5000);
+  h.tiler.onSnapshot(snap(at([500, 300, 1684, 996]), 100));
+  assert.equal(h.tiler.windows()[1]!.manual, true);
+  assert.equal(h.moves.length, 1);
+});
+
+const TEMP = path.resolve('C:\\Users\\me\\AppData\\Local\\Temp');
+
+test('isExternalTestGame: 창 모드이고 -profiles 가 임시 폴더 아래인 게임만 고른다', () => {
+  const roots = [TEMP];
+  assert.equal(isExternalTestGame(`arma3_x64.exe -window -name=t1 -profiles=${TEMP}\\work\\c1 -mod=`, roots), true);
+  assert.equal(isExternalTestGame(`arma3_x64.exe -window -profiles=${TEMP.replace(/\\/g, '/')}/work/a/c1`, roots), true, '슬래시 경로');
+  assert.equal(isExternalTestGame(`arma3_x64.exe -profiles=${TEMP}\\work\\c1`, roots), false, '전체 화면');
+  assert.equal(isExternalTestGame('arma3_x64.exe -window -mod=@CBA_A3', roots), false, '사람이 띄운 게임');
+  assert.equal(isExternalTestGame('arma3_x64.exe -window -profiles=D:\\ArmaProfiles', roots), false, '임시 폴더 밖');
+  assert.equal(isExternalTestGame(`arma3_x64.exe -window -profiles=${TEMP}\\work\\c1`, []), false, '끔');
+  // 다른 데몬이 띄운 클라는 그 데몬이 놓는다.
+  assert.equal(
+    isExternalTestGame(`arma3_x64.exe -profiles="${TEMP}\\iso\\stacks\\t1\\client1" -name=t1_c1 -window`, roots),
+    false,
+  );
+});
+
+test('데몬 없이 띄운 시험 게임도 칸에 놓고, -x -y 비율을 지키며, 메시지 창 처리에서는 뺀다', () => {
+  const h = harness([], undefined, { externalRoots: [TEMP] });
+  const ours = stackProc(10, 1, 'cqb', 1, win(100, R(CELLS[0]!)));
+  const direct = (pid: number, start: number, x: number): AgentProc => ({
+    pid,
+    start,
+    cmd: `arma3_x64.exe -window -x=${x} -y=720 -name=adm_c${pid} -profiles=${TEMP}\\t\\c${pid}`,
+    wins: [win(pid * 10, [8, 1, 1304, 760])],
+  });
+  const user = { pid: 40, start: 4, cmd: 'arma3_x64.exe -mod=@CBA_A3', wins: [win(400, [0, 0, 1600, 900])] };
+  const s = snap([ours, direct(20, 2, 1280), direct(30, 3, 1680), user]);
+  h.tiler.onSnapshot(s);
+  assert.deepEqual(h.moves, [
+    { hwnd: 200, pid: 20, x: 1280, y: 0, width: 1184, height: 696 },
+    // 1680x720(7:3)은 칸 안에서 1260x540 이 가장 크다.
+    { hwnd: 300, pid: 30, x: 4, y: 696, width: 1276, height: 579 },
+  ]);
+  assert.deepEqual(
+    h.tiler.windows().map((w) => [w.stack, w.label, w.external ?? false]),
+    [
+      ['cqb', 'cqb_c1', false],
+      [EXTERNAL_STACK, 'adm_c20', true],
+      [EXTERNAL_STACK, 'adm_c30', true],
+    ],
+  );
+  assert.deepEqual(h.tiler.dialogTargets(s).map((t) => t.pid), [10]);
+  assert.deepEqual(h.tiler.focusTargets(s).map((t) => t.external ?? false), [false, true, true]);
+  // 직접 띄운 게임이 쓰는 칸은 새 클라에 주지 않는다.
+  assert.equal(h.tiler.plannedTiles('new', 1)![0]!.slot, 3);
 });

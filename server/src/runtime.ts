@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  resolveExternalGameRoots,
   resolveServerImage,
   resolveStacksRoot,
   resolveStateDir,
@@ -95,6 +96,8 @@ export async function startSharedRuntime(
           stacksRoot: resolveStacksRoot(cfg),
           stacks: cfg.windowTiler.stacks,
           tile: cfg.windowTiler.enabled,
+          single: cfg.windowTiler.single,
+          externalRoots: resolveExternalGameRoots(cfg),
           aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
           focusGuard: cfg.windowTiler.focusGuard,
           dismissDialogs: cfg.windowTiler.dismissDialogs,

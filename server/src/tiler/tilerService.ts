@@ -16,6 +16,7 @@ import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
 import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
 import { FocusGuard, type FocusCommand } from './focusGuard.js';
 import { ResolutionGuard, type ResizeCommand } from './resolutionGuard.js';
+import type { TilePlan } from './tileGeometry.js';
 import { WindowTiler, type AgentSnapshot, type MoveCommand, type TiledWindowInfo, type TilerState } from './windowTiler.js';
 
 const SAVE_DEBOUNCE_MS = 1000;
@@ -28,6 +29,10 @@ export interface TilerServiceOptions {
   stacks: readonly string[];
   /** 창을 칸에 놓는다(windowTiler.enabled). 기본 true. */
   tile?: boolean;
+  /** 게임이 하나뿐이어도 칸에 놓는다(windowTiler.single). 기본 false. */
+  single?: boolean;
+  /** 데몬을 거치지 않고 띄운 시험 게임의 -profiles 가 놓이는 상위 폴더들. 비면 그런 게임을 보지 않는다. */
+  externalRoots?: readonly string[];
   /** 칸 안 창 클라이언트 영역의 비율(stacks.windowWidth:windowHeight). 기본 16:9. */
   aspect?: { width: number; height: number };
   /** 앞에 없는 게임 창에 비활성 알림을 보낸다(windowTiler.focusGuard). 기본 false. */
@@ -51,15 +56,15 @@ export function noteLaunchedServer(c: { pid: number | undefined; stack: string }
   current?.noteLaunched({ pid: c.pid, stack: c.stack, label: `${c.stack} 서버`, role: 'server' });
 }
 
-/** 데몬이 클라를 띄웠다. 타일러가 돌지 않으면 아무것도 하지 않는다. */
-export function noteLaunchedClient(c: { pid: number | undefined; stack: string; label: string }): void {
+/** 데몬이 클라를 띄웠다. slot 은 띄운 칸이다. 타일러가 돌지 않으면 아무것도 하지 않는다. */
+export function noteLaunchedClient(c: { pid: number | undefined; stack: string; label: string; slot?: number }): void {
   if (c.pid === undefined) return;
-  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: c.label });
+  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: c.label, ...(c.slot !== undefined ? { slot: c.slot } : {}) });
 }
 
-/** stack 의 창 모드 클라 count 개를 지금 띄우면 받을 칸의 클라이언트 영역 크기(WindowTiler.plannedClientSizes). 타일러가 돌지 않으면 null. */
-export function plannedTileSizes(stack: string, count: number): ({ width: number; height: number } | null)[] | null {
-  return current ? current.plannedClientSizes(stack, count) : null;
+/** stack 의 창 모드 클라 count 개를 지금 띄우면 받을 칸의 크기와 자리(WindowTiler.plannedTiles). 타일러가 돌지 않으면 null. */
+export function plannedTiles(stack: string, count: number): (TilePlan | null)[] | null {
+  return current ? current.plannedTiles(stack, count) : null;
 }
 
 /** 돌고 있는 타일러의 창 목록. 돌지 않으면 null. */
@@ -191,6 +196,8 @@ export class WindowTilerService {
       stacksRoot: opts.stacksRoot,
       stacks: opts.stacks,
       tile: opts.tile !== false,
+      single: opts.single === true,
+      externalRoots: opts.externalRoots ?? [],
       ...(opts.aspect ? { aspect: opts.aspect } : {}),
       move: (cmd) => this.send(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`),
@@ -246,7 +253,7 @@ export class WindowTilerService {
     }
   }
 
-  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server' }): void {
+  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server'; slot?: number }): void {
     this.tiler.noteLaunched(c);
   }
 
@@ -254,8 +261,8 @@ export class WindowTilerService {
     return this.tiler.windows();
   }
 
-  plannedClientSizes(stack: string, count: number): ({ width: number; height: number } | null)[] | null {
-    return this.tiler.plannedClientSizes(stack, count);
+  plannedTiles(stack: string, count: number): (TilePlan | null)[] | null {
+    return this.tiler.plannedTiles(stack, count);
   }
 
   dialogs(filter: { stack?: string; since?: number }): GameDialog[] {
@@ -326,7 +333,7 @@ export class WindowTilerService {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        this.guard?.onSnapshot(snap, targets);
+        this.guard?.onSnapshot(snap, targets.filter((t) => !t.external));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === 'focus') this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);

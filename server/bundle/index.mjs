@@ -28721,8 +28721,8 @@ var StdioServerTransport = class {
 };
 
 // src/config.ts
-import { readFileSync, existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { readFileSync, existsSync, realpathSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 
 // src/log.ts
@@ -28784,12 +28784,13 @@ function rptPrefixOf(image) {
 }
 
 // src/config.ts
+var DEFAULT_PIPE_NAME = "\\\\.\\pipe\\arma_mcp";
 var ModSwapSchema = external_exports.object({
   match: external_exports.string(),
   replaceWith: external_exports.string()
 });
 var ConfigSchema = external_exports.object({
-  pipeName: external_exports.string().default("\\\\.\\pipe\\arma_mcp"),
+  pipeName: external_exports.string().default(DEFAULT_PIPE_NAME),
   tcp: external_exports.object({
     enabled: external_exports.boolean().default(false),
     // Raw game bridge TCP has no authentication. Keep it loopback-only;
@@ -28869,16 +28870,20 @@ var ConfigSchema = external_exports.object({
     windowHeight: 900
   }),
   // 게임 창 4분할. 데몬이 띄운 클라 창이 둘 이상이면 주 모니터 작업 영역을 네 칸으로 나눠 놓는다.
-  // 하나뿐이면 손대지 않는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
+  // 하나뿐이면 손대지 않는다. single 을 켜면 하나뿐이어도 칸에 놓는다. stacks 는 대상 스택 이름 패턴(`*` 는 아무 글자)이고 비우면 모든 스택이다.
+  // external 은 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 Windows 임시 폴더 아래 -profiles)도 칸에 놓는다.
+  // 데몬 둘이 같은 창을 옮기지 않게 기본 게임 파이프(DEFAULT_PIPE_NAME)를 가진 데몬만 그렇게 한다.
   // 비활성 알림을 처리하던 게임이 SendInput 에서 멈춘 사례가 있어 focusGuard 는 직접 켤 때만 쓴다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
   // 셋 중 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
   windowTiler: external_exports.object({
     enabled: external_exports.boolean().default(true),
     stacks: external_exports.array(external_exports.string().min(1)).default([]),
+    single: external_exports.boolean().default(false),
+    external: external_exports.boolean().default(true),
     focusGuard: external_exports.boolean().default(false),
     dismissDialogs: external_exports.boolean().default(true)
-  }).default({ enabled: true, stacks: [], focusGuard: false, dismissDialogs: true }),
+  }).default({ enabled: true, stacks: [], single: false, external: true, focusGuard: false, dismissDialogs: true }),
   exec: external_exports.object({
     defaultTimeoutMs: external_exports.number().int().positive().default(5e3),
     maxCodeBytes: external_exports.number().int().positive().default(131072)
@@ -28997,6 +29002,15 @@ function resolveMcpTokenFile(cfg) {
 }
 function resolveStateDir(cfg) {
   return path.dirname(resolveMcpTokenFile(cfg));
+}
+function resolveExternalGameRoots(cfg) {
+  if (!cfg.windowTiler.enabled || !cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
+  const dirs = [tmpdir()];
+  try {
+    dirs.push(realpathSync.native(tmpdir()));
+  } catch {
+  }
+  return [...new Set(dirs.map((dir) => path.resolve(dir)))];
 }
 function resolveMcpEndpoint(cfg) {
   return new URL(`http://127.0.0.1:${cfg.mcp.port}${cfg.mcp.path}`);
@@ -39734,7 +39748,7 @@ ${userInit}`;
 }
 
 // src/launch/missionRecompile.ts
-import { closeSync as closeSync2, existsSync as existsSync3, openSync as openSync2, readFileSync as readFileSync3, readSync, readdirSync, realpathSync, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { closeSync as closeSync2, existsSync as existsSync3, openSync as openSync2, readFileSync as readFileSync3, readSync, readdirSync, realpathSync as realpathSync2, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import path3 from "node:path";
 
@@ -39941,7 +39955,7 @@ function hasSignature(file2) {
 }
 function realDir(p) {
   try {
-    return realpathSync.native(p);
+    return realpathSync2.native(p);
   } catch {
     return path3.resolve(p);
   }
@@ -42534,7 +42548,7 @@ import { access, readdir as readdir3 } from "node:fs/promises";
 import path20 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.23";
+var ARMA_MCP_VERSION = "0.5.24";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -43964,6 +43978,84 @@ static class TilerAgent {
 // src/tiler/windowTiler.ts
 import path18 from "node:path";
 
+// src/tiler/resolutionGuard.ts
+var FAST_MS = 200;
+var READY_MS = 3e3;
+var SEND_GRACE_MS = 1e3;
+var CONFIRM_MS = 15e3;
+var SEND_LIMIT = 6;
+var LIMIT_WINDOW_MS = 10 * 6e4;
+var GAME_CLASS = "Arma 3";
+function clientSize(w) {
+  if (!w.c) return null;
+  const width = w.c[2] - w.c[0];
+  const height = w.c[3] - w.c[1];
+  return width > 0 && height > 0 ? `${width}x${height}` : null;
+}
+var ResolutionGuard = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.now = opts.now ?? Date.now;
+    this.log = opts.log ?? (() => {
+    });
+  }
+  opts;
+  state = /* @__PURE__ */ new Map();
+  now;
+  log;
+  onSnapshot(snap, targets) {
+    const live = new Set(targets.map((t) => t.key));
+    for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
+    const now = this.now();
+    for (const t of targets) {
+      const w = t.win;
+      if (!w || w.cls !== GAME_CLASS || !w.cap || w.min) continue;
+      let s = this.state.get(t.key);
+      if (!s || s.h !== w.h) {
+        s = { h: w.h, size: null, fastSince: null, pending: false, sentAt: null, sends: [], gaveUp: false };
+        this.state.set(t.key, s);
+      }
+      const wasReady = s.fastSince !== null && now - s.fastSince >= READY_MS;
+      const fast = typeof w.rsp === "number" && w.rsp >= 0 && w.rsp < FAST_MS;
+      if (!fast) s.fastSince = null;
+      else if (s.fastSince === null) s.fastSince = now;
+      const size = clientSize(w);
+      if (size !== null) {
+        if (s.size !== null && size !== s.size && !(wasReady && fast) && !s.pending) {
+          s.pending = true;
+          s.sentAt = null;
+          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uCC3D\uC774 \uAC8C\uC784\uC774 \uBC14\uC060 \uB54C ${s.size} \uC5D0\uC11C ${size} \uB85C \uBC14\uB01C, \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uB9DE\uCD98\uB2E4`);
+        }
+        s.size = size;
+      }
+      if (s.sentAt !== null) {
+        const since = now - s.sentAt;
+        if (since >= CONFIRM_MS) {
+          s.sentAt = null;
+        } else if (!fast && since >= SEND_GRACE_MS) {
+          s.sentAt = null;
+          s.pending = true;
+          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uAC00 \uB9DE\uCD98 \uB4A4 \uB2E4\uC2DC \uBC14\uBE60\uC9D0(\uB85C\uB529\uC774 \uC774\uC5B4\uC9D0), \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uD55C \uBC88 \uB354 \uB9DE\uCD98\uB2E4`);
+        }
+      }
+      if (!s.pending || s.gaveUp || size === null) continue;
+      if (s.fastSince === null || now - s.fastSince < READY_MS) continue;
+      if (snap.btn || w.mv) continue;
+      s.sends = s.sends.filter((at) => now - at < LIMIT_WINDOW_MS);
+      if (s.sends.length >= SEND_LIMIT) {
+        s.gaveUp = true;
+        this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 ${LIMIT_WINDOW_MS / 6e4}\uBD84\uC5D0 ${SEND_LIMIT}\uBC88 \uBCF4\uB0B4 \uB354 \uC548 \uBCF4\uB0B8\uB2E4`);
+        continue;
+      }
+      this.opts.send({ hwnd: w.h, pid: t.pid });
+      s.sends.push(now);
+      s.pending = false;
+      s.sentAt = now;
+      this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 \uC9C0\uAE08 \uCC3D \uD06C\uAE30 ${size} \uB97C \uC54C\uB9BC(WM_SIZE)`);
+    }
+  }
+};
+
 // src/tiler/tileGeometry.ts
 var WINDOW_FRAME = { left: 8, top: 31, right: 8, bottom: 8 };
 var TILE_COLUMNS = 2;
@@ -44010,6 +44102,7 @@ function tileWindowRect(area, slot, frame = WINDOW_FRAME, aspect = DEFAULT_ASPEC
 
 // src/tiler/windowTiler.ts
 var DIALOG_CLASS = "#32770";
+var EXTERNAL_STACK = "~external";
 var SLOT_NAMES = ["\uC67C\uCABD \uC704", "\uC624\uB978\uCABD \uC704", "\uC67C\uCABD \uC544\uB798", "\uC624\uB978\uCABD \uC544\uB798"];
 function slotName(slot) {
   const monitor = Math.floor(slot / TILE_SLOTS);
@@ -44022,13 +44115,14 @@ function tileAreas(snap) {
   return [...mons].sort((a, b) => b[4] - a[4] || a[0] - b[0] || a[1] - b[1]).map((m) => ({ l: m[0], t: m[1], r: m[2], b: m[3] }));
 }
 var SETTLE_MS = 8e3;
+var SETTLE_BUSY_MS = 18e4;
 var SETTLE_GRACE_MS = 2e3;
 var REAPPLY_LIMIT = 6;
 var REAPPLY_WINDOW_MS = 12e4;
 var HUMAN_RECENT_MS = 1e3;
 var MIN_W = 320;
 var MIN_H = 240;
-var GAME_CLASS = "Arma 3";
+var GAME_CLASS2 = "Arma 3";
 var LAUNCH_MATCH_MS = 3e4;
 var LAUNCH_FORGET_MS = 6e4;
 function measuredFrame(win) {
@@ -44059,6 +44153,26 @@ function nameArg(cmd) {
   }
   return null;
 }
+function sizeArgs(cmd) {
+  let width = 0;
+  let height = 0;
+  for (const arg of splitCommandLine(cmd)) {
+    const m = /^-([xy])=(\d+)$/i.exec(arg);
+    if (!m) continue;
+    if (m[1].toLowerCase() === "x") width = Number(m[2]);
+    else height = Number(m[2]);
+  }
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+function isExternalTestGame(cmd, roots) {
+  const profiles = profilesArg(cmd);
+  if (!profiles || !path18.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
+  if (!splitCommandLine(cmd).some((arg) => arg.toLowerCase() === "-window")) return false;
+  const dir = path18.resolve(profiles);
+  const client = /^client(\d+)$/i.exec(path18.basename(dir));
+  const daemonName = client ? `${path18.basename(path18.dirname(dir))}_c${client[1]}` : null;
+  return daemonName === null || nameArg(cmd)?.toLowerCase() !== daemonName.toLowerCase();
+}
 function underRoot(dir, root) {
   const norm2 = (p) => path18.resolve(p).replace(/[\\/]+$/, "").toLowerCase();
   const d = norm2(dir);
@@ -44086,7 +44200,7 @@ var WindowTiler = class {
   active = false;
   now;
   log;
-  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
+  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. slot 은 띄운 칸이다. */
   noteLaunched(c) {
     if (!Number.isInteger(c.pid) || c.pid <= 0) return;
     this.launched.set(c.pid, { ...c, spawnedAt: this.now() });
@@ -44132,7 +44246,8 @@ var WindowTiler = class {
       label: t.label,
       slot: this.opts.tile !== false && t.slot >= 0 ? t.slot : null,
       manual: t.manual,
-      windowed: t.wasWindowed
+      windowed: t.wasWindowed,
+      ...t.external ? { external: true } : {}
     }));
   }
   /** 헬퍼의 관찰 하나를 받아 판단한다. */
@@ -44152,10 +44267,10 @@ var WindowTiler = class {
       return;
     }
     const count2 = this.tracked.size;
-    const active = count2 >= 2;
+    const active = count2 >= this.minGames();
     if (active !== this.active) {
       this.active = active;
-      this.log(active ? `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB124 \uCE78\uC73C\uB85C \uB193\uAE30 \uC2DC\uC791` : `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB193\uAE30 \uC27C(\uD558\uB098\uBFD0\uC778 \uCC3D\uC740 \uC190\uB300\uC9C0 \uC54A\uC74C)`);
+      this.log(active ? `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB124 \uCE78\uC73C\uB85C \uB193\uAE30 \uC2DC\uC791` : `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB193\uAE30 \uC27C${count2 > 0 ? "(\uD558\uB098\uBFD0\uC778 \uCC3D\uC740 \uC190\uB300\uC9C0 \uC54A\uC74C)" : ""}`);
     }
     const humanRecent = snap.human >= 0 && snap.human < HUMAN_RECENT_MS;
     for (const t of this.sorted()) {
@@ -44180,13 +44295,14 @@ var WindowTiler = class {
       key: `${t.pid}:${t.start}`,
       pid: t.pid,
       label: t.label,
-      win: byPid.get(t.pid)?.wins.find((w) => w.h === t.h)
+      win: byPid.get(t.pid)?.wins.find((w) => w.h === t.h),
+      ...t.external ? { external: true } : {}
     }));
   }
-  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. onSnapshot 뒤에 부른다. */
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
   dialogTargets(snap) {
     const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
-    const games = [...this.sorted(), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
+    const games = [...this.sorted().filter((t) => !t.external), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
     return games.map((t) => ({
       key: `${t.pid}:${t.start}`,
       pid: t.pid,
@@ -44276,11 +44392,14 @@ var WindowTiler = class {
         lastRect: null,
         restored: false,
         aimed: null,
-        frame: null
+        frame: null,
+        external: verdict.external === true,
+        aspect: verdict.aspect ?? null
       };
       this.restore(t);
+      this.takePlannedSlot(t);
       this.tracked.set(p.pid, t);
-      this.log(`\uBC1C\uACAC: ${t.label} (\uC2A4\uD0DD ${t.stack}) pid ${t.pid}`);
+      this.log(`\uBC1C\uACAC: ${t.label} (${t.external ? "\uB370\uBAAC \uC5C6\uC774 \uB744\uC6B4 \uC2DC\uD5D8 \uAC8C\uC784" : `\uC2A4\uD0DD ${t.stack}`}) pid ${t.pid}`);
       this.changed();
     }
   }
@@ -44303,6 +44422,9 @@ var WindowTiler = class {
     else if (cmd) stack = this.stackOfDaemonMarks(cmd);
     if (stack === null) {
       if (cmd === void 0 && !cmdFailed) return null;
+      if (cmd !== void 0 && !p.srv && isExternalTestGame(cmd, this.opts.externalRoots ?? [])) {
+        return { stack: EXTERNAL_STACK, label: nameArg(cmd) ?? `pid ${p.pid}`, external: true, aspect: sizeArgs(cmd) };
+      }
       return { reason: "\uB370\uBAAC\uC774 \uB744\uC6B4 \uC2A4\uD0DD \uAC8C\uC784\uC774 \uC544\uB2D8" };
     }
     if (!stackAllowed(stack, this.opts.stacks)) return { reason: `\uB300\uC0C1 \uBC16 \uC2A4\uD0DD ${stack}` };
@@ -44323,6 +44445,14 @@ var WindowTiler = class {
       }
     }
     return null;
+  }
+  /** 칸 자리로 띄운 클라면 남겨 둔 칸을 준다. 그 사이 다른 창이 받았으면 칸 없이 두고, 놓을 때 빈 칸을 찾는다. */
+  takePlannedSlot(t) {
+    const slot = this.launched.get(t.pid)?.slot;
+    if (this.opts.tile === false || t.slot >= 0 || slot === void 0 || slot < 0 || slot >= this.slotCount()) return;
+    if ([...this.tracked.values()].some((o) => o.slot === slot)) return;
+    t.slot = slot;
+    this.log(`\uCE78 \uBC30\uC815(\uB744\uC6B8 \uB54C \uC815\uD568): ${t.label} -> \uCE78 ${slot + 1} ${slotName(slot)}`);
   }
   restore(t) {
     const s = this.saved.get(`${t.pid}:${t.start}`);
@@ -44345,7 +44475,7 @@ var WindowTiler = class {
     let best = null;
     let bestArea = -1;
     for (const w of wins) {
-      const area = Math.max(0, w.r[2] - w.r[0]) * Math.max(0, w.r[3] - w.r[1]) + (w.cls === GAME_CLASS ? 2 ** 40 : 0);
+      const area = Math.max(0, w.r[2] - w.r[0]) * Math.max(0, w.r[3] - w.r[1]) + (w.cls === GAME_CLASS2 ? 2 ** 40 : 0);
       if (area > bestArea) {
         bestArea = area;
         best = w;
@@ -44353,7 +44483,7 @@ var WindowTiler = class {
     }
     const cur = wins.find((w) => w.h === t.h) ?? null;
     let next = cur ? cur.h : best ? best.h : null;
-    if (cur && best && best.h !== cur.h && cur.cls !== GAME_CLASS && best.cls === GAME_CLASS) next = best.h;
+    if (cur && best && best.h !== cur.h && cur.cls !== GAME_CLASS2 && best.cls === GAME_CLASS2) next = best.h;
     if (next !== t.h) {
       t.h = next;
       this.changed();
@@ -44411,12 +44541,21 @@ var WindowTiler = class {
       }
       const reached = sameRect(cur, t.target);
       if (!reached && now < t.settleUntil) return;
+      const busy = win.rsp !== void 0 && (win.rsp < 0 || win.rsp >= FAST_MS);
+      if (!reached && busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
       t.settling = false;
       t.applied = cur;
       t.hasApplied = true;
       this.changed();
       if (reached) this.log(`\uB9DE\uCDA4: ${t.label} \uCE78 ${t.slot + 1} ${showRect(cur)}`);
       else this.log(`\uCE78\uC5D0 \uB2E4 \uC548 \uB9DE\uC74C: ${t.label} \uCE78 ${t.slot + 1} \uBAA9\uD45C ${showRect(t.target)} \uC2E4\uC81C ${showRect(cur)} (\uAC8C\uC784\uC774 \uD06C\uAE30\uB97C \uB530\uB85C \uC815\uD568)`);
+      return;
+    }
+    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && sameRect(cur, this.targetOf(t))) {
+      t.applied = cur;
+      t.aimed = cur;
+      this.changed();
+      this.log(`\uB9DE\uCDA4(\uB2A6\uAC8C \uCC98\uB9AC\uB428): ${t.label} \uCE78 ${t.slot + 1} ${showRect(cur)}`);
       return;
     }
     if (!this.active) {
@@ -44458,43 +44597,55 @@ var WindowTiler = class {
   slotCount() {
     return this.areas.length * TILE_SLOTS;
   }
+  /** 놓기를 시작하는 게임 수. */
+  minGames() {
+    return this.opts.single === true ? 1 : 2;
+  }
+  /** 띄웠지만 아직 관찰에 안 나온 클라. */
+  pendingClients() {
+    return [...this.launched.values()].filter(
+      (c) => c.role !== "server" && !this.tracked.has(c.pid) && !this.ignored.has(c.pid) && stackAllowed(c.stack, this.opts.stacks)
+    );
+  }
   /**
-   * 지금 stack 의 창 모드 클라 count 개를 띄우면 받을 칸의 클라이언트 영역 크기. 런처가 이 크기를 Arma3.cfg 에 적어
-   * 게임이 처음부터 칸 크기로 뜨게 한다. 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않는다.
+   * 지금 stack 의 창 모드 클라 count 개를 띄우면 받을 칸. 런처가 크기를 Arma3.cfg 에, 자리를 -posX, -posY 에 적어
+   * 게임이 처음부터 제 칸에 뜨게 한다. 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않고, 옮기기도 로딩이 풀린 뒤에 처리한다.
    * 놓지 않을 실행이면 null 이고, 칸이 모자라 칸 없이 둘 클라는 null 항목이다.
    * 같은 스택의 떠 있는 창은 이번 실행이 끄거나 바꾸므로 세지 않는다.
    */
-  plannedClientSizes(stack, count2) {
+  plannedTiles(stack, count2) {
     if (this.opts.tile === false || count2 < 1 || this.areas.length === 0) return null;
     if (!stackAllowed(stack, this.opts.stacks)) return null;
     const others = [...this.tracked.values()].filter((t) => t.stack !== stack);
-    if (others.length + count2 < 2) return null;
-    const taken = new Set(others.map((t) => t.slot).filter((s) => s >= 0));
-    let skip = others.filter((t) => t.slot < 0 && !t.notedFull).length;
+    const pending = this.pendingClients().filter((c) => c.stack !== stack);
+    if (others.length + pending.length + count2 < this.minGames()) return null;
+    const taken = new Set([...others.map((t) => t.slot), ...pending.map((c) => c.slot ?? -1)].filter((s) => s >= 0));
+    let skip = others.filter((t) => t.slot < 0 && !t.notedFull).length + pending.filter((c) => c.slot === void 0).length;
     const frame = others.find((t) => t.frame)?.frame ?? WINDOW_FRAME;
     const aspect = this.opts.aspect ?? DEFAULT_ASPECT;
-    const sizes = [];
-    for (let slot = 0; slot < this.slotCount() && sizes.length < count2; slot++) {
+    const plans = [];
+    for (let slot = 0; slot < this.slotCount() && plans.length < count2; slot++) {
       if (taken.has(slot)) continue;
       if (skip > 0) {
         skip--;
         continue;
       }
-      sizes.push(tileClient(this.areas[Math.floor(slot / TILE_SLOTS)], frame, aspect));
+      const area = this.areas[Math.floor(slot / TILE_SLOTS)];
+      const outer = tileWindowRect(area, slot % TILE_SLOTS, frame, aspect);
+      plans.push({ ...tileClient(area, frame, aspect), slot, position: { x: outer.l + frame.left, y: outer.t + frame.top } });
     }
-    while (sizes.length < count2) sizes.push(null);
-    return sizes;
+    while (plans.length < count2) plans.push(null);
+    return plans;
   }
   /** 창 t 를 놓을 바깥 창 사각형. 칸이 없으면 null. */
   targetOf(t) {
     if (t.slot < 0 || t.slot >= this.slotCount()) return null;
     const area = this.areas[Math.floor(t.slot / TILE_SLOTS)];
-    return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, this.opts.aspect ?? DEFAULT_ASPECT);
+    return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, t.aspect ?? this.opts.aspect ?? DEFAULT_ASPECT);
   }
   freeSlot() {
-    for (let i = 0; i < this.slotCount(); i++) {
-      if (![...this.tracked.values()].some((t) => t.slot === i)) return i;
-    }
+    const taken = /* @__PURE__ */ new Set([...[...this.tracked.values()].map((t) => t.slot), ...this.pendingClients().map((c) => c.slot ?? -1)]);
+    for (let i = 0; i < this.slotCount(); i++) if (!taken.has(i)) return i;
     return -1;
   }
   markManual(t, why) {
@@ -44708,7 +44859,7 @@ var DialogGuard = class {
 // src/tiler/focusGuard.ts
 var FOCUS_SETTLE_MS = 1e3;
 var FOCUS_TIMEOUT_MS = 100;
-var GAME_CLASS2 = "Arma 3";
+var GAME_CLASS3 = "Arma 3";
 var FocusGuard = class {
   constructor(opts) {
     this.opts = opts;
@@ -44729,7 +44880,7 @@ var FocusGuard = class {
         continue;
       }
       let s = this.state.get(t.key);
-      if (!w || w.cls !== GAME_CLASS2 || !w.cap || w.min || w.mv || !snap.fgPid || snap.btn || w.rsp === void 0 || w.rsp < 0 || w.rsp >= FOCUS_TIMEOUT_MS) {
+      if (!w || w.cls !== GAME_CLASS3 || !w.cap || w.min || w.mv || !snap.fgPid || snap.btn || w.rsp === void 0 || w.rsp < 0 || w.rsp >= FOCUS_TIMEOUT_MS) {
         if (s) s.readySince = null;
         continue;
       }
@@ -44757,84 +44908,6 @@ var FocusGuard = class {
   }
 };
 
-// src/tiler/resolutionGuard.ts
-var FAST_MS = 200;
-var READY_MS = 3e3;
-var SEND_GRACE_MS = 1e3;
-var CONFIRM_MS = 15e3;
-var SEND_LIMIT = 6;
-var LIMIT_WINDOW_MS = 10 * 6e4;
-var GAME_CLASS3 = "Arma 3";
-function clientSize(w) {
-  if (!w.c) return null;
-  const width = w.c[2] - w.c[0];
-  const height = w.c[3] - w.c[1];
-  return width > 0 && height > 0 ? `${width}x${height}` : null;
-}
-var ResolutionGuard = class {
-  constructor(opts) {
-    this.opts = opts;
-    this.now = opts.now ?? Date.now;
-    this.log = opts.log ?? (() => {
-    });
-  }
-  opts;
-  state = /* @__PURE__ */ new Map();
-  now;
-  log;
-  onSnapshot(snap, targets) {
-    const live = new Set(targets.map((t) => t.key));
-    for (const k of this.state.keys()) if (!live.has(k)) this.state.delete(k);
-    const now = this.now();
-    for (const t of targets) {
-      const w = t.win;
-      if (!w || w.cls !== GAME_CLASS3 || !w.cap || w.min) continue;
-      let s = this.state.get(t.key);
-      if (!s || s.h !== w.h) {
-        s = { h: w.h, size: null, fastSince: null, pending: false, sentAt: null, sends: [], gaveUp: false };
-        this.state.set(t.key, s);
-      }
-      const wasReady = s.fastSince !== null && now - s.fastSince >= READY_MS;
-      const fast = typeof w.rsp === "number" && w.rsp >= 0 && w.rsp < FAST_MS;
-      if (!fast) s.fastSince = null;
-      else if (s.fastSince === null) s.fastSince = now;
-      const size = clientSize(w);
-      if (size !== null) {
-        if (s.size !== null && size !== s.size && !(wasReady && fast) && !s.pending) {
-          s.pending = true;
-          s.sentAt = null;
-          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uCC3D\uC774 \uAC8C\uC784\uC774 \uBC14\uC060 \uB54C ${s.size} \uC5D0\uC11C ${size} \uB85C \uBC14\uB01C, \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uB9DE\uCD98\uB2E4`);
-        }
-        s.size = size;
-      }
-      if (s.sentAt !== null) {
-        const since = now - s.sentAt;
-        if (since >= CONFIRM_MS) {
-          s.sentAt = null;
-        } else if (!fast && since >= SEND_GRACE_MS) {
-          s.sentAt = null;
-          s.pending = true;
-          this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uAC00 \uB9DE\uCD98 \uB4A4 \uB2E4\uC2DC \uBC14\uBE60\uC9D0(\uB85C\uB529\uC774 \uC774\uC5B4\uC9D0), \uB85C\uB529\uC774 \uB05D\uB098\uBA74 \uD55C \uBC88 \uB354 \uB9DE\uCD98\uB2E4`);
-        }
-      }
-      if (!s.pending || s.gaveUp || size === null) continue;
-      if (s.fastSince === null || now - s.fastSince < READY_MS) continue;
-      if (snap.btn || w.mv) continue;
-      s.sends = s.sends.filter((at) => now - at < LIMIT_WINDOW_MS);
-      if (s.sends.length >= SEND_LIMIT) {
-        s.gaveUp = true;
-        this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 ${LIMIT_WINDOW_MS / 6e4}\uBD84\uC5D0 ${SEND_LIMIT}\uBC88 \uBCF4\uB0B4 \uB354 \uC548 \uBCF4\uB0B8\uB2E4`);
-        continue;
-      }
-      this.opts.send({ hwnd: w.h, pid: t.pid });
-      s.sends.push(now);
-      s.pending = false;
-      s.sentAt = now;
-      this.log(`\uB80C\uB354 \uD574\uC0C1\uB3C4: ${t.label} \uC5D0 \uC9C0\uAE08 \uCC3D \uD06C\uAE30 ${size} \uB97C \uC54C\uB9BC(WM_SIZE)`);
-    }
-  }
-};
-
 // src/tiler/tilerService.ts
 var SAVE_DEBOUNCE_MS = 1e3;
 var RESTART_DELAY_MS = 5e3;
@@ -44847,10 +44920,10 @@ function noteLaunchedServer(c) {
 }
 function noteLaunchedClient(c) {
   if (c.pid === void 0) return;
-  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: c.label });
+  current?.noteLaunched({ pid: c.pid, stack: c.stack, label: c.label, ...c.slot !== void 0 ? { slot: c.slot } : {} });
 }
-function plannedTileSizes(stack, count2) {
-  return current ? current.plannedClientSizes(stack, count2) : null;
+function plannedTiles(stack, count2) {
+  return current ? current.plannedTiles(stack, count2) : null;
 }
 function tiledWindows() {
   return current ? current.windows() : null;
@@ -44929,6 +45002,8 @@ var WindowTilerService = class {
       stacksRoot: opts.stacksRoot,
       stacks: opts.stacks,
       tile: opts.tile !== false,
+      single: opts.single === true,
+      externalRoots: opts.externalRoots ?? [],
       ...opts.aspect ? { aspect: opts.aspect } : {},
       move: (cmd) => this.send(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`),
@@ -44994,8 +45069,8 @@ var WindowTilerService = class {
   windows() {
     return this.tiler.windows();
   }
-  plannedClientSizes(stack, count2) {
-    return this.tiler.plannedClientSizes(stack, count2);
+  plannedTiles(stack, count2) {
+    return this.tiler.plannedTiles(stack, count2);
   }
   dialogs(filter) {
     return this.dialogGuard.list(filter);
@@ -45062,7 +45137,7 @@ var WindowTilerService = class {
           if (list) this.opts.onProcesses(snap.at, list);
         }
         const targets = this.tiler.focusTargets(snap);
-        this.guard?.onSnapshot(snap, targets);
+        this.guard?.onSnapshot(snap, targets.filter((t) => !t.external));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
       } else if (msg.t === "focus") this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
@@ -45986,6 +46061,12 @@ function windowPositionArgs(pos, args) {
   if (!pos || flagsIn(args, WINDOW_POSITION_FLAGS).length > 0) return [];
   return [`-posX=${pos.x}`, `-posY=${pos.y}`];
 }
+function describeTile(tile) {
+  if (!tile) return "\uCE78 \uC5C6\uC74C";
+  const slot = tile.slot !== void 0 ? ` \uCE78 ${tile.slot + 1}` : "";
+  const at = tile.position ? ` (${tile.position.x},${tile.position.y})` : "";
+  return `${tile.width}x${tile.height}${slot}${at}`;
+}
 function stackSpawnEnv(ctx) {
   return { ...process.env, [GAME_PIPE_ENV]: ctx.pipeName };
 }
@@ -46182,7 +46263,7 @@ import {
   rmSync as rmSync4,
   writeFileSync as writeFileSync9,
   existsSync as existsSync11,
-  realpathSync as realpathSync2,
+  realpathSync as realpathSync3,
   renameSync as renameSync6
 } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -46421,7 +46502,7 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
     return fail(`MPMissions \uD3F4\uB354 \uC0DD\uC131 \uC2E4\uD328: ${e.message} \u2014 \uAC8C\uC784 \uD3F4\uB354 \uC4F0\uAE30 \uAD8C\uD55C \uBD80\uC5EC \uB610\uB294 mp.mpMissionsDir \uC7AC\uC124\uC815 \uD544\uC694`);
   }
   try {
-    if (samePath4(source, dest) || existsSync11(dest) && samePath4(realpathSync2(source), realpathSync2(dest))) {
+    if (samePath4(source, dest) || existsSync11(dest) && samePath4(realpathSync3(source), realpathSync3(dest))) {
       return { ok: true, template, deployedPath: dest, method: "in-place" };
     }
   } catch {
@@ -46736,17 +46817,18 @@ var MpLauncher = class {
       ],
       WINDOW_LAYOUT_FLAGS
     );
-    const plannedSizes = ctx && tiled && userArgs.length === 0 ? (this.stack?.tilePlan ?? plannedTileSizes)(stackId, clientCount) : null;
-    if (plannedSizes) {
-      const shown = plannedSizes.map((s) => s ? `${s.width}x${s.height}` : "\uCE78 \uC5C6\uC74C").join(", ");
-      log.info(`[launchMp] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${shown} (\uC2A4\uD0DD ${stackId})`);
-    }
+    const tiles = ctx && tiled && userArgs.length === 0 ? (this.stack?.tilePlan ?? plannedTiles)(stackId, clientCount) : null;
+    if (tiles) log.info(`[launchMp] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${tiles.map(describeTile).join(", ")} (\uC2A4\uD0DD ${stackId})`);
+    const tileSizeOf = (index2) => {
+      const tile = tiles?.[index2 - 1];
+      return tile ? { width: tile.width, height: tile.height } : null;
+    };
     let windowLayout;
-    let windowPositions = null;
+    let windowPositions = tiles?.map((tile) => tile?.position) ?? null;
     if (ctx && clientCount > 1) {
       const area = await (this.stack?.workArea ?? primaryWorkArea)();
-      const fitted = userArgs.length > 0 ? { size: configuredWindow, mode: "userArgs" } : tiled ? { size: plannedSizes?.[0] ?? tileClientSize(area, configuredWindow), mode: "tiled" } : fitClientWindowSize(clientCount, configuredWindow, area);
-      windowPositions = tiled ? null : clientWindowPositions(clientCount, fitted.size, area);
+      const fitted = userArgs.length > 0 ? { size: configuredWindow, mode: "userArgs" } : tiled ? { size: tileSizeOf(1) ?? tileClientSize(area, configuredWindow), mode: "tiled" } : fitClientWindowSize(clientCount, configuredWindow, area);
+      if (!tiled) windowPositions = clientWindowPositions(clientCount, fitted.size, area);
       windowLayout = {
         area,
         configured: configuredWindow,
@@ -46760,7 +46842,7 @@ var MpLauncher = class {
         );
       }
     }
-    const clientWindowOf = (index2) => plannedSizes?.[index2 - 1] ?? windowLayout?.size ?? configuredWindow;
+    const clientWindowOf = (index2) => tileSizeOf(index2) ?? windowLayout?.size ?? configuredWindow;
     const clientArgsOf = (index2) => {
       const ownProfile = Boolean(ctx?.clientProfilesDir(index2));
       const parts = [
@@ -47116,7 +47198,9 @@ var MpLauncher = class {
       noteLaunchedClient({
         pid: client.pid,
         stack: ctx?.id ?? DEFAULT_STACK_ID,
-        label: client.name ?? ctx?.id ?? DEFAULT_STACK_ID
+        label: client.name ?? ctx?.id ?? DEFAULT_STACK_ID,
+        // 칸 자리로 띄운 클라만 그 칸을 남겨 둔다.
+        ...client.window?.x !== void 0 && tiles?.[index2 - 1]?.slot !== void 0 ? { slot: tiles[index2 - 1].slot } : {}
       });
       const clientWait = combineAbortSignals(serverWait.signal, clientProcess.exitSignal);
       try {
@@ -53688,7 +53772,7 @@ var TelemetryStore = class {
 // src/launch/launcher.ts
 import { writeFileSync as writeFileSync12, existsSync as existsSync18 } from "node:fs";
 import path38 from "node:path";
-import { tmpdir } from "node:os";
+import { tmpdir as tmpdir2 } from "node:os";
 import { createHash as createHash2 } from "node:crypto";
 var DEFAULT_LAUNCHER_PROCS = {
   isProcRunningAsync,
@@ -53718,7 +53802,7 @@ var Launcher = class {
   }
   buildAutotestCfg(missionPath) {
     const missionKey = createHash2("sha256").update(path38.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
-    const cfgPath = path38.join(tmpdir(), `arma-mcp-autotest-${missionKey}.cfg`);
+    const cfgPath = path38.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
     const escaped = missionPath.replace(/"/g, '""');
     const text = `class TestMissions
 {
@@ -53776,9 +53860,12 @@ var Launcher = class {
       autotestCfg = this.buildAutotestCfg(missionPath);
       baseFlags.push(`-autotest="${autotestCfg.path}"`);
     }
-    const argParts = withNoPause(baseFlags);
-    if (finalModString) argParts.push(`-mod="${finalModString}"`);
-    const argString = argParts.join(" ");
+    const argStringOf = (extra = []) => {
+      const argParts = withNoPause([...baseFlags, ...extra]);
+      if (finalModString) argParts.push(`-mod="${finalModString}"`);
+      return argParts.join(" ");
+    };
+    let argString = argStringOf();
     const rptDir = ctx ? ctx.clientRptDir(1) : this.rptDir;
     const prevNewest = newestRpt(rptDir);
     const prevNewestName = prevNewest ? prevNewest.name : "(none)";
@@ -53835,12 +53922,19 @@ var Launcher = class {
       base.testMods = staged;
       if (!staged.ok) return { ...base, ok: false, error: staged.error };
     }
+    let tile = null;
     if (ctx) {
       const userSize = flagsIn([...this.cfg.arma.baseArgs, ...opts.extraArgs ?? []], ["-x", "-y"]).length > 0;
-      const tileSize = ownProfile && !userSize && this.cfg.windowTiler.enabled ? (this.stack?.tilePlan ?? plannedTileSizes)(ctx.id, 1)?.[0] ?? null : null;
-      if (tileSize) log.info(`[launch] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${tileSize.width}x${tileSize.height} (\uC2A4\uD0DD ${ctx.id})`);
+      tile = ownProfile && !userSize && this.cfg.windowTiler.enabled ? (this.stack?.tilePlan ?? plannedTiles)(ctx.id, 1)?.[0] ?? null : null;
+      if (tile) {
+        const positionArgs = windowPositionArgs(tile.position, baseFlags);
+        argString = argStringOf(positionArgs);
+        base.argString = argString;
+        if (positionArgs.length === 0) tile = { width: tile.width, height: tile.height };
+        log.info(`[launch] \uCC3D \uD0C0\uC77C\uB7EC \uCE78 \uD06C\uAE30\uB85C \uB744\uC6C0: ${describeTile(tile)} (\uC2A4\uD0DD ${ctx.id})`);
+      }
       await prepareClientProfile(ownProfile, {
-        window: tileSize ?? clientWindowSize(this.cfg),
+        window: tile ?? clientWindowSize(this.cfg),
         name: ctx.clientName(1),
         aspect: clientWindowSize(this.cfg)
       });
@@ -53877,7 +53971,8 @@ var Launcher = class {
     noteLaunchedClient({
       pid,
       stack: ctx?.id ?? DEFAULT_STACK_ID,
-      label: ctx?.clientName(1) ?? ctx?.id ?? DEFAULT_STACK_ID
+      label: ctx?.clientName(1) ?? ctx?.id ?? DEFAULT_STACK_ID,
+      ...tile?.slot !== void 0 ? { slot: tile.slot } : {}
     });
     const result = { ...base, launched: true, pid };
     const waitMs = opts.waitForNewRptMs ?? 3e4;
@@ -55056,6 +55151,8 @@ async function startSharedRuntime(cfg, options = {}) {
     stacksRoot: resolveStacksRoot(cfg),
     stacks: cfg.windowTiler.stacks,
     tile: cfg.windowTiler.enabled,
+    single: cfg.windowTiler.single,
+    externalRoots: resolveExternalGameRoots(cfg),
     aspect: { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight },
     focusGuard: cfg.windowTiler.focusGuard,
     dismissDialogs: cfg.windowTiler.dismissDialogs,

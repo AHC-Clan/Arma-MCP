@@ -3,12 +3,15 @@
 // 창을 보고 옮기는 일은 C# 헬퍼(agentSource.ts)가 하고, 여기서는 헬퍼의 관찰을 받아 무엇을 옮길지만 정한다.
 // 대상은 데몬이 띄운 클라(launch 가 noteLaunched 로 알린 pid)와 -profiles 가 stacks.root 아래인 클라다.
 // 데몬이 다시 떠 알림을 잃은 default 클라 1 은 -mod 의 stacks.root 아래 경로로 가른다.
+// externalRoots 가 있으면 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 그 폴더 아래 -profiles 를 함께 준 클라)도 칸에 놓는다.
+// 이 게임에는 칸 놓기와 렌더 해상도 맞춤만 하고, 비활성 알림과 메시지 창 처리는 하지 않는다.
 // 사람이 직접 띄운 게임과 서버는 보지 않는다. 전용 서버는 놓지 않는다. 데몬이 띄운 서버와 -profiles 가 stacks.root 아래인 서버는
 // 메시지 창 처리(dialogTargets)에만 쓴다.
 // 포커스 가드(focusGuard.ts), 렌더 해상도 맞춤(resolutionGuard.ts), 메시지 창 처리(dialogGuard.ts)도 여기서 고른 게임을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
 //
 // 규칙
-//   대상 창이 둘 이상일 때만 놓는다. 하나뿐이면 손대지 않아 그 창은 띄운 크기 그대로다.
+//   대상 창이 둘 이상일 때만 놓는다. 하나뿐이면 손대지 않아 그 창은 띄운 크기 그대로다. single 이면 하나뿐이어도 놓는다.
+//   런처는 띄우기 전에 칸을 묻고(plannedTiles) 그 자리와 크기로 띄운다. 그 칸은 게임이 뜰 때까지 그 클라 몫으로 남겨 둔다.
 //   칸 순서는 모니터마다 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래. 창은 시작 시각이 이른 순으로 빈 칸을 받는다.
 //   칸 안의 창은 클라이언트 영역이 설정 비율(기본 16:9)인 가장 큰 크기이고, 네 창이 작업 영역 가운데에 붙어 모인다(tileGeometry.ts).
 //   바깥 창과 클라이언트 영역의 차이는 헬퍼가 창마다 잰 값을 쓴다.
@@ -21,7 +24,9 @@
 //   사람이 했는지는 끄는 중 표시와 직전 1초 안의 마우스 왼쪽 버튼이나 Win 키로 본다.
 //   게임 안에서 마우스 왼쪽 버튼을 누르는 중에 게임이 바꾼 것도 사람이 한 것으로 본다(안 끌어오는 쪽이 안전하다).
 //   전체 화면(제목 표시줄 없음) 창은 옮기지 않는다. 창 모드로 바뀌면 그때 맞춘다.
-//   새로 뜨는 게임은 시작 중에 창 메시지를 늦게 처리한다. 옮긴 뒤 목표에 닿을 때까지 최대 8초 기다린다.
+//   새로 뜨는 게임은 시작 중에 창 메시지를 늦게 처리한다. 옮긴 뒤 목표에 닿을 때까지 8초 기다리고,
+//   그때도 게임이 WM_NULL 에 바로 답하지 못하면(로딩 중) 최대 3분까지 더 기다린다.
+//   기다림이 끝난 뒤에라도 제 칸에 정확히 닿으면 데몬이 옮긴 것이다. 그때 마우스가 눌렸어도 사람이 한 것으로 보지 않는다.
 //   같은 pid 가 다른 프로세스에 다시 쓰이면 시작 시각이 달라 다른 창으로 본다.
 
 import path from 'node:path';
@@ -29,6 +34,7 @@ import { splitCommandLine } from '../cmdline.js';
 import { profilesArg, stackOfProfiles, type ArmaProcessInfo } from '../stack/processIndex.js';
 import type { DialogTarget } from './dialogGuard.js';
 import type { FocusTarget } from './focusGuard.js';
+import { FAST_MS } from './resolutionGuard.js';
 import {
   DEFAULT_ASPECT,
   TILE_SLOTS,
@@ -37,6 +43,7 @@ import {
   tileWindowRect,
   type Rect,
   type Size,
+  type TilePlan,
   type WindowFrame,
 } from './tileGeometry.js';
 
@@ -131,7 +138,12 @@ export interface LaunchedClient {
   start?: number;
   /** 데몬이 띄운 전용 서버. 칸에 놓지 않고 메시지 창만 본다. */
   role?: 'server';
+  /** 이 칸 자리와 크기로 띄웠다. 게임 창이 뜰 때까지 이 클라 몫으로 남겨 둔다. */
+  slot?: number;
 }
+
+/** 데몬을 거치지 않고 띄운 시험 게임의 스택 이름. 스택 이름 규칙에 맞지 않는 글자를 넣어 진짜 스택과 겹치지 않는다. */
+export const EXTERNAL_STACK = '~external';
 
 export const SLOT_NAMES: readonly string[] = ['왼쪽 위', '오른쪽 위', '왼쪽 아래', '오른쪽 아래'];
 
@@ -155,6 +167,8 @@ export function tileAreas(snap: Pick<AgentSnapshot, 'area' | 'mons'>): Rect[] {
 }
 
 const SETTLE_MS = 8000;
+/** 게임이 로딩 중이라 창 메시지를 못 받는 동안 더 기다리는 최대 시간. */
+const SETTLE_BUSY_MS = 180_000;
 const SETTLE_GRACE_MS = 2000;
 const REAPPLY_LIMIT = 6;
 const REAPPLY_WINDOW_MS = 120_000;
@@ -203,6 +217,34 @@ function nameArg(cmd: string): string | null {
   return null;
 }
 
+/** 명령줄의 -x, -y 로 준 클라이언트 영역 크기. 둘 다 없으면 null. */
+function sizeArgs(cmd: string): Size | null {
+  let width = 0;
+  let height = 0;
+  for (const arg of splitCommandLine(cmd)) {
+    const m = /^-([xy])=(\d+)$/i.exec(arg);
+    if (!m) continue;
+    if (m[1]!.toLowerCase() === 'x') width = Number(m[2]);
+    else height = Number(m[2]);
+  }
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
+/**
+ * 데몬을 거치지 않고 띄운 시험 게임인가. 창 모드(-window)이고 -profiles 가 roots 아래여야 한다.
+ * 사람이 즐기는 게임은 프로필을 임시 폴더에 두지 않는다. 다른 데몬이 띄운 클라(<스택>\client<i> 와 -name=<스택>_c<i>)는
+ * 그 데몬이 놓으므로 뺀다.
+ */
+export function isExternalTestGame(cmd: string, roots: readonly string[]): boolean {
+  const profiles = profilesArg(cmd);
+  if (!profiles || !path.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
+  if (!splitCommandLine(cmd).some((arg) => arg.toLowerCase() === '-window')) return false;
+  const dir = path.resolve(profiles);
+  const client = /^client(\d+)$/i.exec(path.basename(dir));
+  const daemonName = client ? `${path.basename(path.dirname(dir))}_c${client[1]}` : null;
+  return daemonName === null || nameArg(cmd)?.toLowerCase() !== daemonName.toLowerCase();
+}
+
 function underRoot(dir: string, root: string): boolean {
   const norm = (p: string): string => path.resolve(p).replace(/[\\/]+$/, '').toLowerCase();
   const d = norm(dir);
@@ -237,6 +279,10 @@ interface Tracked {
   aimed: Rect | null;
   /** 창 모드 창에서 잰 테두리 몫. 아직 못 쟀으면 null. */
   frame: WindowFrame | null;
+  /** 데몬을 거치지 않고 띄운 시험 게임. */
+  external: boolean;
+  /** 이 창만의 클라이언트 영역 비율. null 이면 설정 비율이다. 직접 띄운 게임이 -x, -y 로 준 비율을 지킨다. */
+  aspect: Size | null;
 }
 
 /** 다시 떠도 이어받는 창 상태. pid 와 시작 시각이 같을 때만 이어받는다. */
@@ -265,6 +311,10 @@ export interface WindowTilerOptions {
   stacks: readonly string[];
   /** 창을 칸에 놓는다(기본 true). false 면 대상 게임을 보기만 한다(포커스 가드만 쓸 때). */
   tile?: boolean;
+  /** 게임이 하나뿐이어도 칸에 놓는다(기본 false). */
+  single?: boolean;
+  /** 직접 띄운 시험 게임의 -profiles 가 놓이는 상위 폴더들. 비면 그런 게임을 보지 않는다. */
+  externalRoots?: readonly string[];
   /** 칸 안 창 클라이언트 영역의 가로세로 비율(stacks.windowWidth:windowHeight). 기본 16:9. */
   aspect?: Size;
   move(cmd: MoveCommand): void;
@@ -282,6 +332,8 @@ export interface TiledWindowInfo {
   slot: number | null;
   manual: boolean;
   windowed: boolean;
+  /** 데몬을 거치지 않고 띄운 시험 게임이면 true. */
+  external?: true;
 }
 
 export class WindowTiler {
@@ -304,8 +356,8 @@ export class WindowTiler {
     this.log = opts.log ?? (() => {});
   }
 
-  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. */
-  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server' }): void {
+  /** 데몬이 클라나 전용 서버(role 'server')를 띄웠다. 다음 관찰부터 이 pid 를 대상으로 본다. slot 은 띄운 칸이다. */
+  noteLaunched(c: { pid: number; stack: string; label: string; role?: 'server'; slot?: number }): void {
     if (!Number.isInteger(c.pid) || c.pid <= 0) return;
     this.launched.set(c.pid, { ...c, spawnedAt: this.now() });
     // 띄운 줄 알기 전에 관찰이 먼저 왔으면 대상이 아니라고 본 판정을 지운다.
@@ -356,6 +408,7 @@ export class WindowTiler {
       slot: this.opts.tile !== false && t.slot >= 0 ? t.slot : null,
       manual: t.manual,
       windowed: t.wasWindowed,
+      ...(t.external ? { external: true as const } : {}),
     }));
   }
 
@@ -378,10 +431,10 @@ export class WindowTiler {
     }
     // 창이 아니라 게임 프로세스를 센다. 시작 화면 창이 닫히고 게임 창이 뜨는 사이에는 창이 잠깐 없다.
     const count = this.tracked.size;
-    const active = count >= 2;
+    const active = count >= this.minGames();
     if (active !== this.active) {
       this.active = active;
-      this.log(active ? `게임 창 ${count}개, 네 칸으로 놓기 시작` : `게임 창 ${count}개, 놓기 쉼(하나뿐인 창은 손대지 않음)`);
+      this.log(active ? `게임 창 ${count}개, 네 칸으로 놓기 시작` : `게임 창 ${count}개, 놓기 쉼${count > 0 ? '(하나뿐인 창은 손대지 않음)' : ''}`);
     }
     const humanRecent = snap.human >= 0 && snap.human < HUMAN_RECENT_MS;
     for (const t of this.sorted()) {
@@ -409,13 +462,14 @@ export class WindowTiler {
       pid: t.pid,
       label: t.label,
       win: byPid.get(t.pid)?.wins.find((w) => w.h === t.h),
+      ...(t.external ? { external: true as const } : {}),
     }));
   }
 
-  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. onSnapshot 뒤에 부른다. */
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
   dialogTargets(snap: AgentSnapshot): DialogTarget[] {
     const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
-    const games = [...this.sorted(), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
+    const games = [...this.sorted().filter((t) => !t.external), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
     return games.map((t) => ({
       key: `${t.pid}:${t.start}`,
       pid: t.pid,
@@ -510,10 +564,13 @@ export class WindowTiler {
         restored: false,
         aimed: null,
         frame: null,
+        external: verdict.external === true,
+        aspect: verdict.aspect ?? null,
       };
       this.restore(t);
+      this.takePlannedSlot(t);
       this.tracked.set(p.pid, t);
-      this.log(`발견: ${t.label} (스택 ${t.stack}) pid ${t.pid}`);
+      this.log(`발견: ${t.label} (${t.external ? '데몬 없이 띄운 시험 게임' : `스택 ${t.stack}`}) pid ${t.pid}`);
       this.changed();
     }
   }
@@ -528,7 +585,7 @@ export class WindowTiler {
     p: AgentProc,
     cmd: string | undefined,
     cmdFailed: boolean,
-  ): { stack: string; label: string } | { reason: string } | null {
+  ): { stack: string; label: string; external?: true; aspect?: Size | null } | { reason: string } | null {
     const c = this.launched.get(p.pid);
     const launched = c && this.launchMatches(c, p) ? c : null;
     if (launched && launched.start === undefined && p.start !== 0) {
@@ -542,6 +599,9 @@ export class WindowTiler {
     else if (cmd) stack = this.stackOfDaemonMarks(cmd);
     if (stack === null) {
       if (cmd === undefined && !cmdFailed) return null;
+      if (cmd !== undefined && !p.srv && isExternalTestGame(cmd, this.opts.externalRoots ?? [])) {
+        return { stack: EXTERNAL_STACK, label: nameArg(cmd) ?? `pid ${p.pid}`, external: true, aspect: sizeArgs(cmd) };
+      }
       return { reason: '데몬이 띄운 스택 게임이 아님' };
     }
     if (!stackAllowed(stack, this.opts.stacks)) return { reason: `대상 밖 스택 ${stack}` };
@@ -563,6 +623,15 @@ export class WindowTiler {
       }
     }
     return null;
+  }
+
+  /** 칸 자리로 띄운 클라면 남겨 둔 칸을 준다. 그 사이 다른 창이 받았으면 칸 없이 두고, 놓을 때 빈 칸을 찾는다. */
+  private takePlannedSlot(t: Tracked): void {
+    const slot = this.launched.get(t.pid)?.slot;
+    if (this.opts.tile === false || t.slot >= 0 || slot === undefined || slot < 0 || slot >= this.slotCount()) return;
+    if ([...this.tracked.values()].some((o) => o.slot === slot)) return;
+    t.slot = slot;
+    this.log(`칸 배정(띄울 때 정함): ${t.label} -> 칸 ${slot + 1} ${slotName(slot)}`);
   }
 
   private restore(t: Tracked): void {
@@ -664,12 +733,24 @@ export class WindowTiler {
       // 게임이 시작 중이면 창 메시지를 늦게 처리한다. 목표에 닿거나 시간이 다 될 때까지 기다린다.
       const reached = sameRect(cur, t.target);
       if (!reached && now < t.settleUntil) return;
+      // 로딩 중인 게임은 옮기라는 요청을 큐에 두고 로딩이 풀린 뒤에 처리한다. 30초 넘게 걸리기도 한다.
+      const busy = win.rsp !== undefined && (win.rsp < 0 || win.rsp >= FAST_MS);
+      if (!reached && busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
       t.settling = false;
       t.applied = cur;
       t.hasApplied = true;
       this.changed();
       if (reached) this.log(`맞춤: ${t.label} 칸 ${t.slot + 1} ${showRect(cur)}`);
       else this.log(`칸에 다 안 맞음: ${t.label} 칸 ${t.slot + 1} 목표 ${showRect(t.target)} 실제 ${showRect(cur)} (게임이 크기를 따로 정함)`);
+      return;
+    }
+
+    // 기다림이 끝난 뒤에 데몬이 보낸 옮기기가 처리됐다. 다른 창을 누른 사람 입력과 겹쳐도 사람이 옮긴 것이 아니다.
+    if (t.wasWindowed && t.hasApplied && !t.manual && !sameRect(cur, t.applied) && sameRect(cur, this.targetOf(t))) {
+      t.applied = cur;
+      t.aimed = cur;
+      this.changed();
+      this.log(`맞춤(늦게 처리됨): ${t.label} 칸 ${t.slot + 1} ${showRect(cur)}`);
       return;
     }
 
@@ -721,46 +802,61 @@ export class WindowTiler {
     return this.areas.length * TILE_SLOTS;
   }
 
+  /** 놓기를 시작하는 게임 수. */
+  private minGames(): number {
+    return this.opts.single === true ? 1 : 2;
+  }
+
+  /** 띄웠지만 아직 관찰에 안 나온 클라. */
+  private pendingClients(): LaunchedClient[] {
+    return [...this.launched.values()].filter(
+      (c) => c.role !== 'server' && !this.tracked.has(c.pid) && !this.ignored.has(c.pid) && stackAllowed(c.stack, this.opts.stacks),
+    );
+  }
+
   /**
-   * 지금 stack 의 창 모드 클라 count 개를 띄우면 받을 칸의 클라이언트 영역 크기. 런처가 이 크기를 Arma3.cfg 에 적어
-   * 게임이 처음부터 칸 크기로 뜨게 한다. 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않는다.
+   * 지금 stack 의 창 모드 클라 count 개를 띄우면 받을 칸. 런처가 크기를 Arma3.cfg 에, 자리를 -posX, -posY 에 적어
+   * 게임이 처음부터 제 칸에 뜨게 한다. 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않고, 옮기기도 로딩이 풀린 뒤에 처리한다.
    * 놓지 않을 실행이면 null 이고, 칸이 모자라 칸 없이 둘 클라는 null 항목이다.
    * 같은 스택의 떠 있는 창은 이번 실행이 끄거나 바꾸므로 세지 않는다.
    */
-  plannedClientSizes(stack: string, count: number): (Size | null)[] | null {
+  plannedTiles(stack: string, count: number): (Required<TilePlan> | null)[] | null {
     if (this.opts.tile === false || count < 1 || this.areas.length === 0) return null;
     if (!stackAllowed(stack, this.opts.stacks)) return null;
     const others = [...this.tracked.values()].filter((t) => t.stack !== stack);
-    if (others.length + count < 2) return null;
-    const taken = new Set(others.map((t) => t.slot).filter((s) => s >= 0));
+    const pending = this.pendingClients().filter((c) => c.stack !== stack);
+    if (others.length + pending.length + count < this.minGames()) return null;
+    const taken = new Set([...others.map((t) => t.slot), ...pending.map((c) => c.slot ?? -1)].filter((s) => s >= 0));
     // 칸 없는 앞 창(혼자라 아직 안 놓은 창)이 먼저 빈 칸을 받는다. 전체 화면 창은 칸을 받지 않는다.
-    let skip = others.filter((t) => t.slot < 0 && !t.notedFull).length;
+    let skip =
+      others.filter((t) => t.slot < 0 && !t.notedFull).length + pending.filter((c) => c.slot === undefined).length;
     const frame = others.find((t) => t.frame)?.frame ?? WINDOW_FRAME;
     const aspect = this.opts.aspect ?? DEFAULT_ASPECT;
-    const sizes: (Size | null)[] = [];
-    for (let slot = 0; slot < this.slotCount() && sizes.length < count; slot++) {
+    const plans: (Required<TilePlan> | null)[] = [];
+    for (let slot = 0; slot < this.slotCount() && plans.length < count; slot++) {
       if (taken.has(slot)) continue;
       if (skip > 0) {
         skip--;
         continue;
       }
-      sizes.push(tileClient(this.areas[Math.floor(slot / TILE_SLOTS)]!, frame, aspect));
+      const area = this.areas[Math.floor(slot / TILE_SLOTS)]!;
+      const outer = tileWindowRect(area, slot % TILE_SLOTS, frame, aspect);
+      plans.push({ ...tileClient(area, frame, aspect), slot, position: { x: outer.l + frame.left, y: outer.t + frame.top } });
     }
-    while (sizes.length < count) sizes.push(null);
-    return sizes;
+    while (plans.length < count) plans.push(null);
+    return plans;
   }
 
   /** 창 t 를 놓을 바깥 창 사각형. 칸이 없으면 null. */
   private targetOf(t: Tracked): Rect | null {
     if (t.slot < 0 || t.slot >= this.slotCount()) return null;
     const area = this.areas[Math.floor(t.slot / TILE_SLOTS)]!;
-    return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, this.opts.aspect ?? DEFAULT_ASPECT);
+    return tileWindowRect(area, t.slot % TILE_SLOTS, t.frame ?? WINDOW_FRAME, t.aspect ?? this.opts.aspect ?? DEFAULT_ASPECT);
   }
 
   private freeSlot(): number {
-    for (let i = 0; i < this.slotCount(); i++) {
-      if (![...this.tracked.values()].some((t) => t.slot === i)) return i;
-    }
+    const taken = new Set([...[...this.tracked.values()].map((t) => t.slot), ...this.pendingClients().map((c) => c.slot ?? -1)]);
+    for (let i = 0; i < this.slotCount(); i++) if (!taken.has(i)) return i;
     return -1;
   }
 

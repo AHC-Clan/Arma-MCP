@@ -17,6 +17,15 @@ export interface Size {
   height: number;
 }
 
+/**
+ * 띄우기 전에 정한 칸 하나. width, height 는 클라이언트 영역 크기이고 Arma3.cfg 에 적는다.
+ * position 은 그 클라이언트 영역의 왼쪽 위(-posX, -posY)이고, slot 은 타일러가 이 클라 몫으로 남겨 둘 칸 번호다.
+ */
+export interface TilePlan extends Size {
+  slot?: number;
+  position?: { x: number; y: number };
+}
+
 /** 바깥 창이 클라이언트 영역보다 큰 몫. */
 export interface WindowFrame {
   left: number;

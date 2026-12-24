@@ -17,6 +17,8 @@ export interface FocusTarget {
   pid: number;
   label: string;
   win: AgentWindow | undefined;
+  /** 데몬을 거치지 않고 띄운 시험 게임. 비활성 알림은 보내지 않는다. */
+  external?: true;
 }
 
 /** 헬퍼에 보내는 비활성 알림 명령. */

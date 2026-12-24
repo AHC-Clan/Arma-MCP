@@ -37,6 +37,7 @@ import {
   type ScreenArea,
   type WindowPosition,
 } from '../src/launch/stackArgs.js';
+import type { TilePlan } from '../src/tiler/tileGeometry.js';
 import { parseWorkArea } from '../src/launch/screenArea.js';
 import { resolveModset, stripStackMods } from '../src/launch/mods.js';
 import { deployMissionToMpMissions } from '../src/launch/serverCfg.js';
@@ -800,7 +801,7 @@ test('launchMp dryRun: 창 타일러가 켜져 있으면 클라 둘에서 넷까
 test('launchMp dryRun: 타일러가 칸을 알려 주면 클라마다 그 칸 크기로 띄우고, 다른 게임 창이 있으면 클라 하나도 칸 크기다', async () => {
   const s = setup();
   const asked: [string, number][] = [];
-  let plan: ({ width: number; height: number } | null)[] | null = null;
+  let plan: (TilePlan | null)[] | null = null;
   const opts = {
     ...stackOpts(s.cfg, 'b', 2412),
     workArea: async () => QHD_AREA,
@@ -816,25 +817,27 @@ test('launchMp dryRun: 타일러가 칸을 알려 주면 클라마다 그 칸 �
   assert.equal(alone.ok, true, alone.error);
   assert.deepEqual(alone.client!.window, { width: 1600, height: 900 });
 
-  // 다른 게임 창이 왼쪽 위에 있으면 새 클라는 오른쪽 위 칸 크기로 뜬다.
-  plan = [{ width: 1168, height: 657 }];
+  // 다른 게임 창이 왼쪽 위에 있으면 새 클라는 오른쪽 위 칸의 크기와 자리로 뜬다.
+  plan = [{ width: 1168, height: 657, slot: 1, position: { x: 1288, y: 31 } }];
   const one = await mp.launchMp({ mission: s.mission, modset: 'none', clients: 1, dryRun: true });
-  assert.deepEqual(one.client!.window, { width: 1168, height: 657 });
+  assert.deepEqual(one.client!.window, { width: 1168, height: 657, x: 1288, y: 31 });
+  assert.match(one.client!.argString, /-posX=1288 -posY=31/);
 
   // 주 모니터가 차서 둘째 클라가 왼쪽 모니터 칸을 받으면 그 칸 크기다.
   plan = [
-    { width: 1168, height: 657 },
-    { width: 1008, height: 567 },
+    { width: 1168, height: 657, slot: 3, position: { x: 1288, y: 727 } },
+    { width: 1008, height: 567, slot: 4, position: { x: -2552, y: -46 } },
   ];
   const two = await mp.launchMp({ mission: s.mission, modset: 'none', clients: 2, dryRun: true });
   assert.equal(two.windowLayout?.mode, 'tiled');
   assert.deepEqual(
     two.clients!.map((c) => c.window),
     [
-      { width: 1168, height: 657 },
-      { width: 1008, height: 567 },
+      { width: 1168, height: 657, x: 1288, y: 727 },
+      { width: 1008, height: 567, x: -2552, y: -46 },
     ],
   );
+  assert.match(two.clients![1]!.argString, /-posX=-2552 -posY=-46/);
   assert.deepEqual(asked, [
     ['b', 1],
     ['b', 1],

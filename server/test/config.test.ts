@@ -13,6 +13,7 @@ import {
   resolveServerImage,
   resolveServerProfilesDir,
   resolveMpMissionsDir,
+  resolveExternalGameRoots,
 } from '../src/config.js';
 
 function tmpConfig(obj: unknown): string {
@@ -27,13 +28,29 @@ test('defaults applied when file missing', () => {
   assert.equal(cfg.pipeName, '\\\\.\\pipe\\arma_mcp');
   assert.equal(cfg.exec.defaultTimeoutMs, 5000);
   assert.equal(cfg.tcp.enabled, false);
-  assert.deepEqual(cfg.windowTiler, { enabled: true, stacks: [], focusGuard: false, dismissDialogs: true });
+  assert.deepEqual(cfg.windowTiler, {
+    enabled: true,
+    stacks: [],
+    single: false,
+    external: true,
+    focusGuard: false,
+    dismissDialogs: true,
+  });
 });
 
 test('포커스 가드는 기존 창 배치 설정에 명시한 경우에만 켠다', () => {
   const windowTiler = { enabled: true, stacks: ['demo'] };
   assert.equal(loadConfig(tmpConfig({ windowTiler })).windowTiler.focusGuard, false);
   assert.equal(loadConfig(tmpConfig({ windowTiler: { ...windowTiler, focusGuard: true } })).windowTiler.focusGuard, true);
+});
+
+test('직접 띄운 시험 게임은 기본 게임 파이프를 가진 데몬만 임시 폴더에서 찾는다', () => {
+  const missing = path.join(tmpdir(), 'does-not-exist-xyz.json');
+  assert.ok(resolveExternalGameRoots(loadConfig(missing)).includes(path.resolve(tmpdir())));
+  // 격리 데몬은 제 파이프를 쓴다. 두 데몬이 같은 창을 옮기지 않는다.
+  assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ pipeName: '\\\\.\\pipe\\custom' }))), []);
+  assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ windowTiler: { external: false } }))), []);
+  assert.deepEqual(resolveExternalGameRoots(loadConfig(tmpConfig({ windowTiler: { enabled: false } }))), []);
 });
 
 test('file values parsed', () => {

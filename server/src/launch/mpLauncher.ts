@@ -41,6 +41,7 @@ import {
   clientStackArgs,
   clientWindowPositions,
   clientWindowSize,
+  describeTile,
   fitClientWindowSize,
   tileClientSize,
   flagsIn,
@@ -80,7 +81,7 @@ import {
   describeDialog,
   noteLaunchedClient,
   noteLaunchedServer,
-  plannedTileSizes,
+  plannedTiles,
   watchBlockingDialog,
 } from '../tiler/tilerService.js';
 import { TILE_SLOTS, stackAllowed } from '../tiler/windowTiler.js';
@@ -206,7 +207,7 @@ export interface ClientLaunch {
   lobby?: { reached: boolean; line?: string; elapsedMs: number };
   /**
    * 데몬이 정한 창 크기(클라이언트 영역)와 -posX, -posY. 제 profiles 를 받는 창 모드 클라에만 있다.
-   * 자리는 클라가 둘 이상이고 사용자가 -posX, -posY 를 주지 않았을 때만 있다.
+   * 자리는 창 타일러가 칸을 정했거나 클라가 둘 이상이고, 사용자가 -posX, -posY 를 주지 않았을 때만 있다.
    */
   window?: { width: number; height: number; x?: number; y?: number };
 }
@@ -516,10 +517,11 @@ export class MpLauncher {
 
     // 클라가 여럿이면 창 모드 클라를 주 모니터 작업 영역 안에 나란히 놓는다. 설정 크기로 겹치지 않게
     // 다 안 들어가면 비율을 지키며 창을 줄인다. 사용자가 창 크기나 자리 인자를 줬으면 줄이지 않는다.
-    // 창 타일러가 켜져 있고 이 스택이 대상이며 클라가 칸 수 이하면 타일러가 칸에 놓는다. 그때는 칸 크기로 띄우고 자리는 정하지 않는다.
-    // 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않는다. 그래서 칸 크기를 Arma3.cfg 에 적어 처음부터 그 크기로 띄운다.
-    // 타일러가 돌면 클라마다 받을 칸을 묻는다. 다른 게임 창이 주 모니터 칸을 쓰고 있으면 다른 모니터 칸 크기다.
-    // 클라가 하나여도 다른 게임 창이 떠 있으면 타일러가 놓으므로 칸 크기로 띄운다.
+    // 창 타일러가 켜져 있고 이 스택이 대상이며 클라가 칸 수 이하면 타일러가 칸에 놓는다. 그때는 칸 크기와 칸 자리로 띄운다.
+    // 게임은 시작 중에 바뀐 창 크기를 렌더 해상도에 반영하지 않고, 옮기기도 로딩이 풀린 뒤에 처리한다.
+    // 그래서 칸 크기를 Arma3.cfg 에, 칸 자리를 -posX, -posY 에 적어 처음부터 제 칸에 띄운다.
+    // 타일러가 돌면 클라마다 받을 칸을 묻는다. 다른 게임 창이 주 모니터 칸을 쓰고 있으면 다른 모니터 칸이다.
+    // 클라가 하나여도 타일러가 놓을 실행이면(다른 게임 창이 떠 있거나 windowTiler.single) 칸에 띄운다.
     const configuredWindow = clientWindowSize(this.cfg);
     const stackId = ctx?.id ?? DEFAULT_STACK_ID;
     const tiled =
@@ -532,23 +534,24 @@ export class MpLauncher {
       ],
       WINDOW_LAYOUT_FLAGS,
     );
-    const plannedSizes =
-      ctx && tiled && userArgs.length === 0 ? (this.stack?.tilePlan ?? plannedTileSizes)(stackId, clientCount) : null;
-    if (plannedSizes) {
-      const shown = plannedSizes.map((s) => (s ? `${s.width}x${s.height}` : '칸 없음')).join(', ');
-      log.info(`[launchMp] 창 타일러 칸 크기로 띄움: ${shown} (스택 ${stackId})`);
-    }
+    const tiles =
+      ctx && tiled && userArgs.length === 0 ? (this.stack?.tilePlan ?? plannedTiles)(stackId, clientCount) : null;
+    if (tiles) log.info(`[launchMp] 창 타일러 칸 크기로 띄움: ${tiles.map(describeTile).join(', ')} (스택 ${stackId})`);
+    const tileSizeOf = (index: number): ClientWindowSize | null => {
+      const tile = tiles?.[index - 1];
+      return tile ? { width: tile.width, height: tile.height } : null;
+    };
     let windowLayout: MpLaunchResult['windowLayout'];
-    let windowPositions: WindowPosition[] | null = null;
+    let windowPositions: (WindowPosition | undefined)[] | null = tiles?.map((tile) => tile?.position) ?? null;
     if (ctx && clientCount > 1) {
       const area = await (this.stack?.workArea ?? primaryWorkArea)();
       const fitted: FittedWindowSize =
         userArgs.length > 0
           ? { size: configuredWindow, mode: 'userArgs' }
           : tiled
-            ? { size: plannedSizes?.[0] ?? tileClientSize(area, configuredWindow), mode: 'tiled' }
+            ? { size: tileSizeOf(1) ?? tileClientSize(area, configuredWindow), mode: 'tiled' }
             : fitClientWindowSize(clientCount, configuredWindow, area);
-      windowPositions = tiled ? null : clientWindowPositions(clientCount, fitted.size, area);
+      if (!tiled) windowPositions = clientWindowPositions(clientCount, fitted.size, area);
       windowLayout = {
         area,
         configured: configuredWindow,
@@ -565,7 +568,7 @@ export class MpLauncher {
     }
     // 이번 실행의 창 모드 클라 창과 렌더 크기. prepareClientProfile 이 Arma3.cfg 에 적는다.
     const clientWindowOf = (index: number): ClientWindowSize =>
-      plannedSizes?.[index - 1] ?? windowLayout?.size ?? configuredWindow;
+      tileSizeOf(index) ?? windowLayout?.size ?? configuredWindow;
     const clientArgsOf = (index: number): { argString: string; position?: WindowPosition } => {
       // 제 profiles 를 받는 클라는 설정의 -profiles 와 -name 을 쓰지 않는다. 클라마다 프로필이 달라야 한다.
       // 그 클라가 창 모드다(clientStackArgs 의 -window).
@@ -1005,6 +1008,8 @@ export class MpLauncher {
         pid: client.pid,
         stack: ctx?.id ?? DEFAULT_STACK_ID,
         label: client.name ?? ctx?.id ?? DEFAULT_STACK_ID,
+        // 칸 자리로 띄운 클라만 그 칸을 남겨 둔다.
+        ...(client.window?.x !== undefined && tiles?.[index - 1]?.slot !== undefined ? { slot: tiles[index - 1]!.slot } : {}),
       });
       const clientWait = combineAbortSignals(serverWait.signal, clientProcess.exitSignal);
       try {
