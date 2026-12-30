@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { loadConfig, type Config } from '../config.js';
 import type { GamePathContext, PathContext, StdinLike } from './args.js';
+import { isRecord, readToolResult, str } from './render.js';
 import { openCliSession, type CliSession, type OpenCliSessionOptions } from './session.js';
 
 export interface TextSink {
@@ -36,6 +37,30 @@ function withStack(session: CliSession, stack: string | undefined): CliSession {
     endpoint: session.endpoint,
     call: (name, args, opts) =>
       session.call(name, args.stack === undefined ? { ...args, stack } : args, opts),
+    close: () => session.close(),
+  };
+}
+
+/**
+ * 도구 결과에 붙은 크래시(gameCrash)를 stderr 에 한 줄로 알린다. 명령마다 같은 일을 하지 않게 여기서 한 번 본다.
+ * 한 명령 안에서 같은 크래시는 한 번만 찍는다.
+ */
+function withCrashNotice(session: CliSession, err: (line: string) => void): CliSession {
+  const told = new Set<string>();
+  return {
+    endpoint: session.endpoint,
+    call: async (name, args, opts) => {
+      const result = await session.call(name, args, opts);
+      const { json } = readToolResult(result);
+      const crash = isRecord(json) && isRecord(json.gameCrash) ? json.gameCrash : null;
+      const id = str(crash?.id);
+      // 오류 글이 이미 그 크래시를 적었으면 명령이 그것을 찍는다.
+      if (crash && !told.has(id) && !(isRecord(json) && str(json.error).includes(id))) {
+        told.add(id);
+        err(`게임이 크래시함(${str(crash.label)}): ${str(crash.summary)}. arma-mcp crash ${id} 로 자세히 본다.`);
+      }
+      return result;
+    },
     close: () => session.close(),
   };
 }
@@ -99,7 +124,7 @@ export class CliContext {
       ? await this.io.openSession(opts)
       : await openCliSession(this.config(), this.io.env, opts);
     try {
-      return await fn(withStack(session, this.stack));
+      return await fn(withCrashNotice(withStack(session, this.stack), (line) => this.err(line)));
     } finally {
       await session.close();
     }

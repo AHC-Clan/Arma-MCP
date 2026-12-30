@@ -19,7 +19,15 @@ import { BROADCAST_POLICY_KO } from '../broadcastPolicy.js';
 import { listProfileNames, resolveLaunchProfilesFile } from '../../launch/launchProfiles.js';
 import { withAbortSignals } from '../abort.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
-import { blockingDialog, describeDialog, gameDialogs, tiledWindows, type GameDialogInfo } from '../../tiler/tilerService.js';
+import {
+  blockingDialog,
+  describeDialog,
+  gameDialogs,
+  tiledWindows,
+  type GameDialogInfo,
+} from '../../tiler/tilerService.js';
+import { describeCrash } from '../../crash/crashNotice.js';
+import { crashInfo, crashReports, deadCrash, settledCrash, type GameCrashInfo } from '../../crash/crashState.js';
 
 const DEFAULT_WAIT_MS = 30000;
 const MAX_WAIT_MS = 600000;
@@ -94,10 +102,12 @@ function readinessSatisfied(readiness: Readiness, waitFor: StatusWaitFor): boole
   return readiness.dedicatedReady;
 }
 
-/** status 가 보이는 메시지 창의 기간. */
+/** status 가 보이는 메시지 창과 크래시의 기간. */
 const DIALOG_RECENT_MS = 30 * 60_000;
-/** status 힌트로 올리는 메시지 창 수(최근 것부터). */
+/** status 힌트로 올리는 메시지 창과 크래시의 수(각각 최근 것부터). */
 const DIALOG_HINT_MAX = 5;
+/** waitFor 를 부르기 이만큼 전에 난 크래시까지 이번 기다림의 것으로 본다. */
+const CRASH_BEFORE_WAIT_MS = 60_000;
 
 async function waitForReadiness(
   deps: Deps,
@@ -110,6 +120,7 @@ async function waitForReadiness(
   aborted: boolean;
   elapsedMs: number;
   blockedByDialog?: GameDialogInfo;
+  crash?: GameCrashInfo;
 }> {
   const startedAt = Date.now();
   let lastTelemetryReq = 0;
@@ -127,6 +138,18 @@ async function waitForReadiness(
         aborted: false,
         elapsedMs: Date.now() - startedAt,
         blockedByDialog: blocked,
+      };
+    }
+    // 게임이 죽었으면 다시 띄우기 전에는 붙지 않는다. 띄운 바로 뒤에 죽은 것도 잡으려고 조금 앞까지 본다.
+    const crash = waitFor !== 'none' ? deadCrash(stackId) : null;
+    if (crash && crash.crashedAt >= startedAt - CRASH_BEFORE_WAIT_MS) {
+      const settled = (await settledCrash(crash.id)) ?? crash;
+      return {
+        satisfied: false,
+        timedOut: false,
+        aborted: false,
+        elapsedMs: Date.now() - startedAt,
+        crash: crashInfo(settled),
       };
     }
     if (signal.aborted) {
@@ -257,7 +280,8 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         'stack 을 주면 그 스택의 게임 연결과 프로세스를 본다. stacks 는 모든 스택의 포트, 파이프, 프로세스, ' +
         '게임 연결, 실행 lease 요약이다. windowTiler 는 창 4분할이 보는 게임 창과 칸이다. ' +
         'gameDialogs 는 데몬이 띄운 게임에 뜬 Windows 메시지 창(시작 화면의 애드온 경고 등)과 데몬이 눌러 닫았는지다. ' +
-        'waitFor 는 그 스택의 클라나 서버가 데몬이 누르지 않는 메시지 창에 멈추면 바로 끝나고 wait.blockedByDialog 에 그 창을 싣는다.',
+        'gameCrashes 는 최근 크래시한 시험 게임이고 자세한 내용은 arma_crash 로 본다. ' +
+        'waitFor 는 그 스택의 클라나 서버가 데몬이 누르지 않는 메시지 창에 멈추거나 크래시하면 바로 끝나고 wait.blockedByDialog 나 wait.crash 에 싣는다.',
       inputSchema: {
         stack: STACK_INPUT,
         waitFor: z
@@ -372,6 +396,10 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
       for (const d of (dialogs ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
         hints.push(describeDialog(d));
       }
+      const crashes = crashReports()?.list({ since: Date.now() - DIALOG_RECENT_MS }) ?? null;
+      for (const c of (crashes ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
+        hints.push(describeCrash(c));
+      }
 
       return jsonContent({
         // 아래 게임 쪽 필드가 가리키는 스택. 모든 스택의 요약은 stacks 에 있다.
@@ -381,6 +409,8 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         windowTiler: tiledWindows(),
         // 최근 30분 동안 데몬이 띄운 게임에 뜬 Windows 메시지 창(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
         gameDialogs: dialogs,
+        // 최근 30분 동안 크래시한 시험 게임(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
+        gameCrashes: crashes?.map(crashInfo) ?? null,
         daemonVersion: ARMA_MCP_VERSION,
         daemonUptimeMs: Date.now() - deps.serverStartMs,
         daemon: {

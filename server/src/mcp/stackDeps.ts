@@ -5,6 +5,8 @@
 // 'default' 면 받은 deps 를 그대로 돌려주므로 기존 동작과 테스트가 바뀌지 않는다.
 
 import { z } from 'zod';
+import { resultFailed, withCrashNotice } from '../crash/crashNotice.js';
+import { crashAfterDrop, crashReports, deadCrash, latestCrash, settledCrash } from '../crash/crashState.js';
 import type { RptCursor } from '../rpt/rptReader.js';
 import { DEFAULT_STACK_ID, validateStackId } from '../stack/stackContext.js';
 import type { StackBundle } from '../stack/stackRuntime.js';
@@ -99,8 +101,32 @@ export function onStack<A extends { stack?: string }, E, R>(
   return async (args, extra) => {
     const picked = await resolveStackDeps(shared, args.stack, opts);
     if (!picked.ok) return picked.result;
-    return handler(picked.deps, args, extra);
+    return noticeCrash(shared, picked.deps, await handler(picked.deps, args, extra));
   };
+}
+
+/** 세션마다 이미 알린 크래시 id. 스택을 얹은 세션이 아니라 원래 세션으로 센다. */
+const toldCrashes = new WeakMap<SessionContext, Set<string>>();
+
+/** 그 스택의 게임이 크래시했으면 결과에 gameCrash 를 붙인다. 규칙은 crash/crashNotice.ts 에 있다. */
+async function noticeCrash<R>(shared: Deps, deps: Deps, result: R): Promise<R> {
+  // 창 헬퍼가 돌지 않으면 크래시를 모른다.
+  if (!crashReports()) return result;
+  const stack = deps.stack?.id ?? DEFAULT_STACK_ID;
+  if (!deps.gateway.isConnected() && resultFailed(result)) await crashAfterDrop(stack, deps.gateway.droppedAt ?? 0);
+  const seen = latestCrash(stack);
+  if (!seen) return result;
+  let told = toldCrashes.get(shared.session);
+  if (!told) toldCrashes.set(shared.session, (told = new Set()));
+  const latest = (await settledCrash(seen.id)) ?? seen;
+  return withCrashNotice(result, {
+    told,
+    sessionStart: shared.session.connectedAt,
+    connected: deps.gateway.isConnected(),
+    latest,
+    dead: deadCrash(stack)?.id === latest.id,
+    now: Date.now(),
+  });
 }
 
 /** 스택 묶음을 얹은 deps. 세션은 그 스택 전용 exec 커서를 보는 창으로 바꾼다. */

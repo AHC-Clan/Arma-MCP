@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  resolveCrashGameRoots,
   resolveExternalGameRoots,
   resolveServerImage,
   resolveStacksRoot,
@@ -87,7 +88,7 @@ export async function startSharedRuntime(
   }
   await stacks.loadPersisted();
 
-  // 게임 창 4분할, 포커스 가드, 앞 창 되돌리기, 메시지 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
+  // 게임 창 4분할, 포커스 가드, 앞 창 되돌리기, 메시지 창과 Crash Reporter 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
   const serverImages = [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))];
   const images = [CLIENT_IMAGE, ...serverImages];
   const wt = cfg.windowTiler;
@@ -106,6 +107,7 @@ export async function startSharedRuntime(
           testRoots: resolveTestGameRoots(cfg),
           auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
           dismissDialogs: cfg.windowTiler.dismissDialogs,
+          crashRoots: resolveCrashGameRoots(cfg),
           // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
           serverImages,
           onProcesses: (at, list) => observeArmaProcesses(images, at, list),

@@ -137,6 +137,12 @@ profiles dev, mp_test
 `다른 세션` 에는 이 명령이 연 cli 세션을 빼고 센다.
 `lease` 줄은 실행 lease 를 쥔 작업과 그 주인 세션, 경과 시간이다.
 
+최근 30분에 이 스택의 게임이 크래시했으면 `crash` 줄이 셋까지 붙는다. 자세한 내용은 [`crash`](#crash) 로 본다.
+
+```
+crash    09:57:12 a_c1: ACCESS_VIOLATION(0xc0000005): demo_x64.dll+0x154b 에서 0x7ff665da4bbc 쓰기 (id 20261230-095712-a_c1)
+```
+
 ### exec
 
 ```
@@ -308,6 +314,35 @@ slot 1 assigned "OPFOR Rifleman", 2 assigned "Alpha Rifleman"
 
 mp 의 rpt 줄은 `rpt errors client 0, server 2` 처럼 나온다. 경고와 실패 사유, 다음 조치는 stderr 로 간다.
 
+### crash
+
+```
+arma-mcp crash [ID] [--dump PATH] [--list] [--full] [--json]
+```
+
+크래시한 게임의 덤프와 RPT 를 데몬이 푼 결과를 [`arma_crash`](tools.md#arma_crash-크래시한-게임-보기) 로 받아 찍는다. `ID` 가 없으면 고른 스택의 마지막 크래시다.
+
+| 옵션 | 뜻 |
+|---|---|
+| `ID` | 크래시 id 다. `status` 의 `crash` 줄과 `--list` 에 있다 |
+| `--dump PATH` | 기록에 없는 `.mdmp` 파일을 푼다. 게임 기계의 경로다 |
+| `--list` | 최근 크래시를 모든 스택에서 한 줄씩 찍는다 |
+| `--full` | 레지스터와 불러온 모듈의 경로까지 찍는다 |
+| `--json` | 도구 JSON 을 한 줄로 찍는다 |
+
+```
+crash    20261230-095712-a_c1, 스택 a, pid 36012, 09:57:12
+summary  ACCESS_VIOLATION(0xc0000005): demo_x64.dll+0x154b 에서 0x7ff665da4bbc 쓰기
+         예외가 모드 DLL 안에서 났다: demo_x64.dll+0x154b (D:\Mods\@demo\demo_x64.dll)
+stack
+  mod     demo_x64.dll+0x154b
+  system  kernel32.dll+0x2dda7  BaseThreadInitThunk+0x17
+```
+
+본 크래시가 없으면 종료 코드 1 이다. `ID`, `--dump`, `--list` 는 하나만 쓴다.
+
+다른 명령도 게임이 크래시했으면 stderr 에 한 줄로 알린다. `play`, `wait`, `status --wait` 는 죽은 게임을 한도까지 기다리지 않고 종료 코드 1 로 끝난다.
+
 ### call
 
 ```
@@ -364,7 +399,7 @@ arma-mcp --version
 | 코드 | 뜻 | 예 |
 |---|---|---|
 | 0 | 성공 | 결과가 왔다. 기다리던 것이 왔다 |
-| 1 | 도구나 게임 실패 | exec 의 ERROR 결과, RPT 오류가 붙은 nil, 캡처 실패, kill 뒤 남은 프로세스, play 실패, 조건식 오류 |
+| 1 | 도구나 게임 실패 | exec 의 ERROR 결과, RPT 오류가 붙은 nil, 캡처 실패, kill 뒤 남은 프로세스, play 실패, 조건식 오류, 기다리던 게임의 크래시 |
 | 2 | 사용법 오류 | 모르는 옵션, 잘못된 시간 값, call 이 거부한 도구, 풀 수 없는 경로 |
 | 3 | 데몬 연결 문제 | 아무도 듣지 않음, 30초 안에 initialize 응답이 없음, 401 토큰 불일치, 409 버전 차이, 429 세션 상한, 503 데몬 종료 중, 명령 도중 끊긴 연결 |
 | 4 | lease 사용 중 | 다른 세션의 launch 나 play 가 돌고 있다 |

@@ -2259,3 +2259,87 @@ test('status 는 스택이 여럿이면 스택 줄을 더한다', () => {
   assert.ok(lines.includes('stacks   default(2302, live, 2 프로세스), *b(2312, pre-bridge, 0 프로세스)'), lines.join('\n'));
   assert.ok(!renderStatus({ daemonVersion: '0.5.0', stack: 'default', stacks: [{ id: 'default' }] }).some((l) => l.startsWith('stacks')));
 });
+
+test('status 는 이 스택에서 최근 크래시한 게임을 셋까지 찍는다', () => {
+  const crash = (stack: string, s: number, over: object = {}) => ({
+    id: `c${s}`, stack, label: `${stack}_c1`, crashedAt: new Date(2026, 11, 30, 9, 5, s).toISOString(), summary: 'ACCESS_VIOLATION', ...over,
+  });
+  const lines = (gameCrashes: unknown) =>
+    renderStatus({ daemonVersion: '0.5.0', stack: 'b', gameCrashes }).filter((l) => l.startsWith('crash'));
+  assert.deepEqual(lines([crash('b', 1), crash('b', 2), crash('a', 3), crash('b', 4), crash('b', 5, { summary: undefined })]), [
+    'crash    09:05:02 b_c1: ACCESS_VIOLATION (id c2)',
+    'crash    09:05:04 b_c1: ACCESS_VIOLATION (id c4)',
+    'crash    09:05:05 b_c1: 덤프를 푸는 중 (id c5)',
+  ]);
+  // 이전 데몬은 이 필드를 보내지 않고, 창 헬퍼가 꺼져 있으면 null 이다.
+  assert.deepEqual(lines(undefined), []);
+  assert.deepEqual(lines(null), []);
+});
+
+/** 도구마다 준비한 JSON 으로 답하는 데몬에 명령 하나를 돌린다. */
+const runWith = (argv: string[], results: Record<string, unknown>) =>
+  cli(argv, { openSession: fakeSession((call) => results[call.name]).openSession });
+
+test('기다리다 게임이 크래시하면 status --wait 와 wait 는 종료 코드 1 과 까닭을 낸다', async () => {
+  const status = {
+    linkPhase: 'none',
+    wait: { requested: 'game', satisfied: false, timedOut: false, aborted: false, crash: { id: 'c1', summary: 'ACCESS_VIOLATION' } },
+  };
+  for (const argv of [['status', '--wait', 'game'], ['wait', 'game']]) {
+    const run = await runWith(argv, { arma_status: status });
+    assert.equal(run.code, 1, argv.join(' '));
+    assert.match(run.stderr, /게임이 크래시해 더 기다리지 않았다: ACCESS_VIOLATION\. arma-mcp crash c1/);
+  }
+});
+
+test('도구 결과에 붙은 gameCrash 는 stderr 에 한 번 찍는다', async () => {
+  const gameCrash = { id: 'c1', label: 'b_c1', summary: 'ACCESS_VIOLATION' };
+  const run = await runWith(['call', 'arma_mission_info'], { arma_mission_info: { ok: false, error: 'game not connected', gameCrash } });
+  assert.equal(run.code, 1);
+  assert.equal(run.stderr.match(/게임이 크래시함\(b_c1\): ACCESS_VIOLATION/g)?.length, 1);
+});
+
+test('crash 는 요약, 호출 스택, 모드 DLL, RPT 끝을 찍는다', async () => {
+  const result = {
+    ok: true,
+    crash: { id: 'c1', stack: 'b', pid: 100, crashedAt: new Date(2026, 11, 30, 9, 5, 7).toISOString() },
+    summary: 'ACCESS_VIOLATION(0xc0000005): demo_x64.dll+0x10 에서 0x0 읽기',
+    findings: ['예외가 모드 DLL 안에서 났다'],
+    dump: {
+      path: 'C:\\a.mdmp',
+      stack: [{ at: 'demo_x64.dll+0x10', kind: 'mod', symbol: 'Run+0x10' }, { at: 'Arma3_x64.exe+0x20', kind: 'game', guessed: true }],
+      modModules: [{ name: 'demo_x64.dll', path: 'D:\\@demo\\demo_x64.dll', version: '1.0.0.0' }],
+    },
+    rpt: { path: 'C:\\a.rpt', scriptErrors: ['Error in expression <a>\nError b'], lastLines: ['one', 'two'] },
+    deletedFiles: ['C:\\a.mdmp'],
+    problems: [],
+    recent: [{ id: 'c1', stack: 'b', summary: 'ACCESS_VIOLATION' }],
+  };
+  const run = await runWith(['crash'], { arma_crash: result });
+  assert.equal(run.code, 0);
+  assert.deepEqual(run.stdout.trimEnd().split('\n'), [
+    'crash    c1, 스택 b, pid 100, 09:05:07',
+    'summary  ACCESS_VIOLATION(0xc0000005): demo_x64.dll+0x10 에서 0x0 읽기',
+    '         예외가 모드 DLL 안에서 났다',
+    'stack',
+    '  mod     demo_x64.dll+0x10  Run+0x10',
+    '  game    Arma3_x64.exe+0x20  (추정)',
+    'dll',
+    '  demo_x64.dll 1.0.0.0  D:\\@demo\\demo_x64.dll',
+    'sqf 오류',
+    '  Error in expression <a>',
+    '  Error b',
+    'rpt 마지막 줄',
+    '  one',
+    '  two',
+    'mdmp     C:\\a.mdmp',
+    'rpt      C:\\a.rpt',
+    '지워짐   C:\\a.mdmp',
+  ]);
+  assert.equal((await runWith(['crash', '--list'], { arma_crash: result })).stdout, 'c1  스택 b  ACCESS_VIOLATION\n');
+  const none = await runWith(['crash'], { arma_crash: { ok: true, crash: null, note: '스택 b 에서 본 크래시가 없다', recent: [] } });
+  assert.equal(none.code, 1);
+  assert.match(none.stderr, /본 크래시가 없다/);
+  assert.equal((await runWith(['crash', 'c1', '--list'], {})).code, 2);
+  assert.equal((await runWith(['crash', '--dump', 'x'], { arma_crash: { ok: false, error: 'bad' } })).code, 1);
+});

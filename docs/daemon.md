@@ -249,7 +249,7 @@ daemon 이 띄운 게임 창이 둘 이상이면 daemon 이 모니터마다 작�
 - `external`(기본 켬)은 daemon 을 거치지 않고 직접 띄운 시험 게임도 칸에 놓는다. `stacks` 패턴은 이 게임에 쓰지 않는다.
   명령줄에 `-window` 가 있고 `-profiles` 가 Windows 임시 폴더 아래인 클라만 고른다. 사람이 즐기는 게임은 프로필을 임시 폴더에 두지 않는다.
   `-x`, `-y` 를 줬으면 그 비율을 지키며 칸에 들어가는 가장 큰 크기로 놓는다.
-  이 게임의 메시지 창은 누르지 않는다. 앞 창 되돌리기와 키 놓기(아래)는 이 게임도 본다. `arma_status` 의 `windowTiler` 에 `external: true` 로 보인다.
+  이 게임의 메시지 창은 누르지 않는다. 앞 창 되돌리기와 키 놓기, 크래시 기록(아래)은 이 게임도 본다. `arma_status` 의 `windowTiler` 에 `external: true` 로 보인다.
   기본 게임 파이프(`\\.\pipe\arma_mcp`)를 가진 daemon 만 이 게임을 놓는다. 다른 daemon 이 띄운 클라는 그 daemon 에 맡긴다.
 - 대상 창이 하나뿐이면 손대지 않는다. `single` 을 켜면 하나뿐이어도 칸에 놓고, 첫 게임부터 칸 크기로 뜬다. 둘 이상이 되면 시작 시각이 이른 창부터 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 칸을 받는다.
   주 모니터 네 칸이 먼저 차고, 다섯째부터는 나머지 모니터를 왼쪽부터(왼쪽 끝이 같으면 위부터) 네 칸씩 채운다.
@@ -430,6 +430,30 @@ daemon 은 자기가 띄운 클라와 전용 서버에 뜬 메시지 창을 알�
 - 기록은 daemon 로그의 `[tiler] 메시지 창:` 줄로도 본다. 누르지 않은 까닭과 누르기 실패는 경고로 남는다.
 - `enabled`, `focusGuard`, `returnFocus`, `releaseKeys`, `dismissDialogs` 가 모두 `false` 면 헬퍼가 돌지 않아 메시지 창을 알아보지도 않는다.
   누르지 않고 알아보기만 하려면 `dismissDialogs: false` 에 `enabled` 나 `focusGuard` 하나를 켜 둔다.
+
+### 게임 크래시
+
+Arma 는 크래시하면 덤프와 RPT 를 쓴 뒤 `CrashReporter.exe` 를 띄운다. 클라가 띄운 창은 게임이 끝난 뒤에도 누가 닫을 때까지 남는다.
+전용 서버가 띄운 것은 창 없이 스스로 보고서를 보내고 끝난다.
+
+daemon 은 그 프로세스를 보고 크래시를 기록하고, 덤프와 RPT 를 바로 풀어 두고, 남은 창을 보고서를 보내지 않고 닫는다.
+에이전트에게 알리는 길과 결과는 [`arma_crash`](tools.md#arma_crash-크래시한-게임-보기)에 있다.
+
+- 대상은 daemon 이 띄운 클라와 전용 서버, `-profiles` 가 `stacks.root` 아래인 게임이다(`stacks` 패턴은 창 4분할과 같다).
+  기본 게임 파이프를 가진 daemon 은 `external` 이 켜져 있으면 `-profiles` 가 Windows 임시 폴더 아래인 시험 게임도 본다. 다른 daemon 이 띄운 것도 들어간다.
+  사람이 켠 게임과 모르는 게임의 창은 기록하지도 닫지도 않는다. 사람은 게임 프로필을 임시 폴더에 두지 않는다.
+- 누구 게임인지는 `CrashReporter.exe` 의 부모 pid 로 안다. daemon 이 보던 게임이 아니면 창의 보고서에 적힌 게임 명령줄로 가린다.
+  부모로 안 크래시는 창을 기다리지 않는다. 창은 프로세스보다 3~6초 늦게 뜬다(2.22 실측).
+- 창에는 `WM_CLOSE` 를 게시한다. Crash Reporter 는 취소로 보고 `CrashReporter.log` 에 `User canceled Crash Report!` 를 남긴다.
+  `Send` 버튼은 누르지 않는다. 보고서에는 사용자 이름, PC 이름, RPT 가 들어 있다. 취소해도 보낸다고 적힌 창(FORCED MODE)은 닫지 않는다.
+  Crash Reporter 는 뜨자마자 통계를 따로 보낸다. 이것은 창을 닫는 것과 상관없고 daemon 이 막지 않는다.
+- 스택 게임의 창은 글을 읽은 관찰에 바로 닫는다. 임시 폴더 시험 게임의 창은 1.5초 기다린다. 그 게임을 띄운 daemon 이 먼저 보고 기록하게 하려는 것이다.
+  안 닫히면 3초마다 다시 게시해 4번까지 한다. 앞 창, 포커스, 마우스, 키보드는 건드리지 않는다.
+- `dismissDialogs: false` 면 창을 닫지 않는다. 기록과 분석은 한다.
+- 푼 결과는 상태 폴더(토큰 파일 옆)의 `crashes\<id>.json` 에 최근 50개를 남긴다. daemon 이 다시 떠도 읽고, 게임이 쓴 덤프와 RPT 가 지워져도 볼 수 있다.
+  덤프는 하나에 70~90MB 라 옮기지 않는다. 엔진이 응답 없음을 알아채고 쓴 `FROZEN` 덤프는 크래시로 치지 않는다.
+- 기록은 daemon 로그의 `[crash]` 줄로도 본다.
+- 창 헬퍼가 돌지 않으면(`enabled`, `focusGuard`, `returnFocus`, `releaseKeys`, `dismissDialogs` 가 모두 `false`) 크래시를 알아보지 못한다.
 
 ## 전용 서버
 

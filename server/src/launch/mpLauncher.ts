@@ -78,6 +78,8 @@ import type { Gateway, GatewayFrame } from '../ipc/gateway.js';
 import type { MissionSnapshot, TelemetryStore } from '../game/telemetry.js';
 import { combineAbortSignals } from '../mcp/abort.js';
 import { spawnDetached, type DetachedProcess } from './spawn.js';
+import { describeCrash } from '../crash/crashNotice.js';
+import { latestCrash, watchCrash } from '../crash/crashState.js';
 import {
   describeDialog,
   noteLaunchedClient,
@@ -810,10 +812,16 @@ export class MpLauncher {
     noteLaunchedServer({ pid: base.server.pid, stack: ctx?.id ?? DEFAULT_STACK_ID });
     // 서버나 클라가 데몬이 누르지 않는 Windows 메시지 창에 멈추면 시간 제한까지 기다리지 않고 끝낸다.
     const dialogBlock = watchBlockingDialog(ctx?.id ?? DEFAULT_STACK_ID);
-    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal);
+    // 서버나 클라가 크래시해도 마찬가지다. 크래시한 프로세스는 몇 초 더 남아 있어 종료 신호보다 이것이 빠르다.
+    const crashWatch = watchCrash(() => latestCrash(ctx?.id ?? DEFAULT_STACK_ID, launchStartedAt));
+    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal, crashWatch.signal);
     const finishServerWait = <T extends MpLaunchResult>(result: T): T => {
       serverWait.dispose();
       const blocked = dialogBlock.dispose();
+      const crash = crashWatch.dispose();
+      if (crash && !result.ok && !result.aborted) {
+        return { ...result, error: `게임이 죽어 기다리지 않았다. ${describeCrash(crash)}` };
+      }
       if (blocked && !result.ok && !result.aborted) {
         return { ...result, error: `게임이 Windows 메시지 창에 멈춰 기다리지 않았다. ${describeDialog(blocked)}` };
       }

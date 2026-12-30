@@ -6,7 +6,7 @@
 // externalRoots 가 있으면 데몬을 거치지 않고 직접 띄운 시험 게임(-window 와 그 폴더 아래 -profiles 를 함께 준 클라)도 칸에 놓는다.
 // 이 게임에는 칸 놓기와 렌더 해상도 맞춤만 하고, 비활성 알림과 메시지 창 처리는 하지 않는다.
 // 사람이 직접 띄운 게임과 서버는 보지 않는다. 전용 서버는 놓지 않는다. 데몬이 띄운 서버와 -profiles 가 stacks.root 아래인 서버는
-// 메시지 창 처리(dialogTargets)에만 쓴다.
+// 메시지 창 처리(dialogTargets)와 크래시 기록(knownGames)에만 쓴다.
 // 포커스 가드(focusGuard.ts), 렌더 해상도 맞춤(resolutionGuard.ts), 메시지 창 처리(dialogGuard.ts)도 여기서 고른 게임을 대상으로 쓴다. tile 이 false 면 고르기만 하고 옮기지 않는다.
 //
 // 규칙
@@ -107,6 +107,19 @@ export interface AgentProc {
   wins: AgentWindow[];
 }
 
+/** 헬퍼가 본 CrashReporter.exe 하나(crashGuard.ts). */
+export interface AgentCrash {
+  /** CrashReporter.exe 의 pid 와 시작 시각(epoch ms, 못 읽으면 0). 게임의 pid 가 아니다. */
+  pid: number;
+  start: number;
+  /** 부모 pid, 곧 크래시한 게임. 못 읽으면 0. */
+  ppid: number;
+  /** 그 창. 프로세스보다 몇 초 늦게 뜨고, 전용 서버가 띄운 것은 창이 없다. */
+  h?: number;
+  /** 창의 보고서 글. 헬퍼는 창마다 처음 읽은 관찰에 한 번만 보낸다. */
+  text?: string;
+}
+
 export interface AgentSnapshot {
   /** 프로세스 열거를 시작한 시각(epoch ms). */
   at?: number;
@@ -122,6 +135,19 @@ export interface AgentSnapshot {
   procs: AgentProc[];
   /** 칸에 놓지 않는 다른 클라 이미지(프로파일링 exe). testGames.ts 만 본다. 이전 헬퍼는 보내지 않는다. */
   aux?: AgentProc[];
+  /** 떠 있는 CrashReporter.exe. 이전 헬퍼는 보내지 않는다. */
+  crash?: AgentCrash[];
+}
+
+/** 데몬이 띄운 클라나 전용 서버 하나. */
+export interface KnownGame {
+  pid: number;
+  start: number;
+  stack: string;
+  label: string;
+  server: boolean;
+  /** 명령줄. 못 읽었으면 null. */
+  cmd: string | null;
 }
 
 /** 바깥 창을 (x, y) 에 width x height 로 놓는다. 창 주인이 pid 가 아니면 헬퍼가 옮기지 않는다. */
@@ -251,7 +277,8 @@ export function stackAllowed(stack: string, patterns: readonly string[]): boolea
   });
 }
 
-function nameArg(cmd: string): string | null {
+/** 명령줄의 -name 값. 없으면 null. */
+export function nameArg(cmd: string): string | null {
   for (const arg of splitCommandLine(cmd)) {
     const m = /^-name=(.+)$/i.exec(arg);
     if (m) return m[1]!.trim() || null;
@@ -607,11 +634,33 @@ export class WindowTiler {
     }));
   }
 
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
+  knownGames(): KnownGame[] {
+    const servers = [...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid);
+    return [...this.sorted().filter((t) => !t.external), ...servers].map(({ pid, start, stack, label }) => ({
+      pid,
+      start,
+      stack,
+      label,
+      server: this.servers.has(pid),
+      cmd: this.cmds.get(`${pid}:${start}`) ?? null,
+    }));
+  }
+
+  /** 그 스택에서 떠 있거나 방금 띄워 아직 관찰에 안 보인 게임들. */
+  liveGames(stack: string): { pid: number; start: number; server: boolean }[] {
+    const seen = this.knownGames().filter((g) => g.stack === stack);
+    const pending = [...this.launched.values()].filter((c) => c.stack === stack && c.start === undefined && !seen.some((g) => g.pid === c.pid));
+    return [
+      ...seen.map(({ pid, start, server }) => ({ pid, start, server })),
+      ...pending.map((c) => ({ pid: c.pid, start: c.spawnedAt, server: c.role === 'server' })),
+    ];
+  }
+
   /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
   dialogTargets(snap: AgentSnapshot): DialogTarget[] {
     const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
-    const games = [...this.sorted().filter((t) => !t.external), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
-    return games.map((t) => ({
+    return this.knownGames().map((t) => ({
       key: `${t.pid}:${t.start}`,
       pid: t.pid,
       stack: t.stack,

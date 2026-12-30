@@ -1,4 +1,4 @@
-// status.ts: arma-mcp status. arma_status 한 번을 4줄이나 5줄로 요약한다.
+// status.ts: arma-mcp status. arma_status 한 번을 몇 줄로 요약한다.
 
 import { flagOption, parseCommandArgs, parseDuration, stringOption } from '../args.js';
 import type { CliCommand, CliContext } from '../context.js';
@@ -10,6 +10,7 @@ import {
   readToolResult,
   renderStatus,
   toolExitCode,
+  waitStopReason,
 } from '../render.js';
 
 /** --wait 의 기본 대기. 싱글 부팅은 40초 안쪽, 데디 미션은 90초 안팎이 걸린다. */
@@ -67,6 +68,8 @@ async function run(argv: string[], ctx: CliContext): Promise<number> {
     if (code === EXIT.timeout) {
       ctx.err(`${wait} 준비를 ${formatDuration(timeoutMs)} 기다렸지만 오지 않았다.`);
     }
+    const stopped = waitStopReason(status);
+    if (stopped) ctx.err(stopped);
     return code;
   });
 }

@@ -12,6 +12,7 @@ import { log } from '../log.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 import { flagOption, parseCommandArgs, rejectTokenFlag } from './args.js';
 import { callCommand } from './commands/call.js';
+import { crashCommand } from './commands/crash.js';
 import { execCommand } from './commands/exec.js';
 import { helpText, overview } from './commands/help.js';
 import { killCommand } from './commands/kill.js';
@@ -50,6 +51,7 @@ export const COMMANDS: readonly CliCommand[] = [
   waitCommand,
   killCommand,
   playCommand,
+  crashCommand,
   callCommand,
   doctorCommand,
 ];

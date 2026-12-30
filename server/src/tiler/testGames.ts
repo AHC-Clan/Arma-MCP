@@ -21,6 +21,8 @@ export interface TestGame {
   start: number;
   label: string;
   server: boolean;
+  /** 명령줄. 못 읽었으면 null. */
+  cmd: string | null;
   /** 게임 창. 시작 화면만 떠 있거나 서버면 없다. */
   win: AgentWindow | undefined;
 }
@@ -42,6 +44,7 @@ export function isTestGameCommand(cmd: string, server: boolean, roots: readonly 
 export class TestGames {
   // 헬퍼는 명령줄을 프로세스마다 한 번만 보낸다. 판정을 남겨 둔다.
   private readonly verdicts = new Map<string, string | null>();
+  private readonly cmds = new Map<string, string>();
 
   constructor(private readonly opts: TestGamesOptions) {}
 
@@ -50,11 +53,13 @@ export class TestGames {
     const procs = [...snap.procs, ...(snap.aux ?? [])];
     const live = new Set(procs.map((p) => `${p.pid}:${p.start}`));
     for (const k of this.verdicts.keys()) if (!live.has(k)) this.verdicts.delete(k);
+    for (const k of this.cmds.keys()) if (!live.has(k)) this.cmds.delete(k);
 
     const out: TestGame[] = [];
     for (const p of procs) {
       const key = `${p.pid}:${p.start}`;
       if (p.cmd !== undefined) {
+        this.cmds.set(key, p.cmd);
         const test = isTestGameCommand(p.cmd, p.srv === true, this.opts.roots);
         this.verdicts.set(key, test ? `${nameOf(p.cmd) ?? (p.srv ? '서버' : '게임')}` : null);
       }
@@ -66,6 +71,7 @@ export class TestGames {
         start: p.start,
         label,
         server: p.srv === true,
+        cmd: this.cmds.get(key) ?? null,
         win: p.srv ? undefined : p.wins.find((w) => w.cls === GAME_CLASS),
       });
     }

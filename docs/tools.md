@@ -651,6 +651,13 @@ processes[{pid,image,role,index}], operation, testMods, overlays }` 다. `proces
 `waitFor` 는 이 스택의 클라나 서버가 `open` 이나 `failed` 창에 멈추면 바로 끝나고 `wait.blockedByDialog` 에 그 창을 싣는다.
 규칙은 [daemon 문서의 게임 메시지 창](daemon.md#게임-메시지-창)에 있다.
 
+`gameCrashes` 는 최근 30분 동안 크래시한 시험 게임(모든 스택)이다. 오래된 것이 앞이고, 창 헬퍼가 돌지 않으면 `null` 이다.
+항목은 `{ id, stack, label, role, pid, crashedAt, window, summary?, rpt?, mdmp? }` 이다. `id` 로 [`arma_crash`](#arma_crash-크래시한-게임-보기) 를 부르면 호출 스택까지 나온다.
+데몬 없이 띄운 시험 게임과 다른 데몬의 시험 게임은 `stack` 이 `~external` 이다.
+`window` 는 Crash Reporter 창의 상태다. 값은 위 표와 같고 `dismissed` 는 데몬이 보고서를 보내지 않고 닫은 것이다. `none` 은 창이 없었다는 뜻이다(전용 서버).
+이 스택의 크래시는 `hints` 에도 오른다.
+`waitFor` 는 이 스택의 게임이 죽었으면 바로 끝나고 `wait.crash` 에 그 크래시를 싣는다. 부르기 60초 전에 난 크래시까지 보고, 그 뒤에 다시 띄운 게임이 있으면 계속 기다린다.
+
 출력에는 기존 필드와 함께 `daemonVersion`, `daemonUptimeMs`, `sessions`, `operation`,
 `gameConnectionGeneration`, `rawConnected`, `bridgeReady`가 포함된다.
 
@@ -754,6 +761,57 @@ arma_rpt_wait { "pattern": "MY_MARKER", "file": "<rptCursor.file>", "fromOffset"
 결과 감사 줄이 먼저 기록된다. 코드 속 `MY_MARKER` 나 nil 결과 줄의 `Error in expression` 이 거기서 먼저 맞으면
 기다리던 일이 일어나기 전에 답하게 된다. `[EXEC]` 가 아닌 `[ArmaMCP]` 줄(예: `server bridge` 준비 마커)은 그대로 맞는다.
 애드온은 여러 줄 코드와 결과를 감사 줄 한 줄에 찍는다. 줄바꿈은 공백으로 바뀐다.
+
+## arma_crash: 크래시한 게임 보기
+
+크래시한 시험 게임의 덤프(mdmp)와 RPT 를 데몬이 푼 결과를 본다. 디버거나 심볼 파일이 없어도 된다.
+
+```text
+arma_crash { "stack": "a" }
+arma_crash { "id": "20261230-095712-a_c1" }
+arma_crash { "mdmp": "C:\\Users\\me\\AppData\\Local\\Arma 3\\Arma3_x64_2026-12-30_09-53-50.mdmp" }
+```
+
+| 입력 | 뜻 |
+|---|---|
+| `stack` | 이 스택의 마지막 크래시를 본다. 기본은 `default` 다 |
+| `id` | 크래시 하나를 고른다. 어느 스택의 것이든 된다 |
+| `mdmp` | 기록에 없는 덤프를 푼다. `.mdmp` 파일의 절대 경로다. 옆에 놓인 같은 실행의 RPT 도 읽는다 |
+| `full` | `true` 면 레지스터와 모든 모듈의 경로까지 싣는다 |
+
+| 출력 | 내용 |
+|---|---|
+| `crash` | `arma_status` 의 `gameCrashes` 항목과 같다. 본 크래시가 없으면 `null` 이다 |
+| `summary` | 한 문장 요약. 예: `ACCESS_VIOLATION(0xc0000005): demo_x64.dll+0x154b 에서 0x7ff665da4bbc 쓰기` |
+| `findings` | 확인한 사실들. 모드 DLL 이 호출 스택에 있는지, 스레드, 켠 뒤 지난 시간, 미션, 마지막 exec, 마지막 SQF 오류 |
+| `dump.stack` | 크래시한 스레드의 호출 스택. 맨 앞이 멈춘 자리다. 항목은 `{ at, kind, symbol?, guessed? }` 이다 |
+| `dump.modModules`, `dump.otherModules` | 불러와 있던 모드 DLL(경로와 버전)과, 게임도 Windows 도 아닌 DLL 의 이름 |
+| `rpt` | 엔진이 적은 예외와 `errorMessage`, `lastExec`, 마지막 SQF 오류 셋, 크래시 앞 마지막 30줄 |
+| `problems` | 못 읽은 파일과 그 까닭 |
+| `deletedFiles` | 지금은 지워진 원본 파일. 푼 결과는 데몬이 따로 남겨 그대로 나온다 |
+| `recent` | 최근 크래시 10개(모든 스택). `id` 를 주지 않았을 때만 있다 |
+
+- `kind` 는 `mod`(`-mod` 폴더의 DLL), `game`, `system`(Windows), `other`(오버레이 등), `unknown`(모듈 밖 주소)이다.
+- 예외가 난 모듈이나 스택에 든 모드 DLL 이 곧 원인은 아니다. 다른 코드가 먼저 망친 메모리를 건드렸을 수도 있다.
+- 예외 `0xdead` 는 엔진이 치명 오류를 내고 스스로 멈춘 것이다. 까닭은 RPT 의 `ErrorMessage` 줄에만 있어 `summary` 가 그 줄을 쓴다.
+- `symbol` 은 DLL 이 내보낸 함수의 이름이다. Arma 실행 파일은 이름을 내보내지 않아 오프셋만 나온다.
+- `guessed` 는 디스크의 DLL 이 바뀌었거나 없어 정확히 못 푼 칸이다. 이미 끝난 호출이 섞일 수 있다.
+
+### 크래시 알림
+
+데몬은 에이전트를 먼저 부를 수 없다. 그래서 크래시 뒤에 온 도구 호출의 결과에 `gameCrash` 를 붙인다.
+
+```json
+{ "ok": false, "error": "game not connected",
+  "gameCrash": { "id": "20261230-095712-a_c1", "label": "a_c1", "crashedAt": "...", "summary": "...", "next": "arma_crash ..." } }
+```
+
+- 떠 있는 세션에는 그 스택의 크래시마다 한 번, 어느 도구를 부르든 다음 호출에 붙는다.
+- 게임이 죽어 실패한 호출에는 매번 붙는다(크래시 뒤 30분까지, 다시 띄운 게임이 없을 때).
+- 기다리던 호출은 시간 제한까지 기다리지 않고 끝난다. `arma_play` 의 인게임, `ready`, `then` 대기, `arma_launch_mp` 와 `arma_launch_server` 의 부팅과 접속 대기,
+  `arma_status` 의 `waitFor`, 그 게임의 RPT 를 보던 `arma_rpt_wait` 가 그렇다. `error` 에 크래시 요약이 들어간다.
+
+어느 게임의 크래시를 보는지와 Crash Reporter 창을 닫는 규칙은 [daemon 문서의 게임 크래시](daemon.md#게임-크래시)에 있다.
 
 ## Launch 툴
 

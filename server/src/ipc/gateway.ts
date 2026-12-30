@@ -55,6 +55,8 @@ export class Gateway extends EventEmitter {
   private started = false;
   /** 현재 연결에서 브리지(=미션 SQF)가 살아 있음을 마지막으로 확인한 시각. 0 = 아직 없음. */
   private bridgeAliveAt = 0;
+  /** 게임 연결이 마지막으로 끊긴 시각(epoch ms). 끊긴 적이 없으면 0. */
+  droppedAt = 0;
   private lastLinkLogAt = 0;
   private suppressedLinkLogs = 0;
 
@@ -285,6 +287,7 @@ export class Gateway extends EventEmitter {
         this.via = '';
         this.connectedAt = 0;
         this.bridgeAliveAt = 0;
+        this.droppedAt = Date.now();
         this.emit('disconnected');
       }
     });

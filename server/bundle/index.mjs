@@ -1109,14 +1109,14 @@ var require_codegen = __commonJS({
         return replaceName(expr);
       if (!canOptimize(expr))
         return expr;
-      return new code_1._Code(expr._items.reduce((items, c) => {
+      return new code_1._Code(expr._items.reduce((items2, c) => {
         if (c instanceof code_1.Name)
           c = replaceName(c);
         if (c instanceof code_1._Code)
-          items.push(...c._items);
+          items2.push(...c._items);
         else
-          items.push(c);
-        return items;
+          items2.push(c);
+        return items2;
       }, []));
       function replaceName(n) {
         const c = constants2[n.str];
@@ -1274,7 +1274,7 @@ var require_util = __commonJS({
         mergeNames: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => gen.assign(to, (0, codegen_1._)`${from} === true ? true : ${to} > ${from} ? ${to} : ${from}`)),
         mergeToName: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => gen.assign(to, from === true ? true : (0, codegen_1._)`${to} > ${from} ? ${to} : ${from}`)),
         mergeValues: (from, to) => from === true ? true : Math.max(from, to),
-        resultToName: (gen, items) => gen.var("items", items)
+        resultToName: (gen, items2) => gen.var("items", items2)
       })
     };
     function evaluatedPropsToName(gen, ps) {
@@ -1782,13 +1782,13 @@ var require_defaults = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     function assignDefaults(it, ty) {
-      const { properties, items } = it.schema;
+      const { properties, items: items2 } = it.schema;
       if (ty === "object" && properties) {
         for (const key in properties) {
           assignDefault(it, key, properties[key].default);
         }
-      } else if (ty === "array" && Array.isArray(items)) {
-        items.forEach((sch, i) => assignDefault(it, i, sch.default));
+      } else if (ty === "array" && Array.isArray(items2)) {
+        items2.forEach((sch, i) => assignDefault(it, i, sch.default));
       }
     }
     exports.assignDefaults = assignDefaults;
@@ -2592,11 +2592,11 @@ var require_validate = __commonJS({
         gen.return((0, codegen_1._)`${names_1.default.errors} === 0`);
       }
     }
-    function assignEvaluated({ gen, evaluated, props, items }) {
+    function assignEvaluated({ gen, evaluated, props, items: items2 }) {
       if (props instanceof codegen_1.Name)
         gen.assign((0, codegen_1._)`${evaluated}.props`, props);
-      if (items instanceof codegen_1.Name)
-        gen.assign((0, codegen_1._)`${evaluated}.items`, items);
+      if (items2 instanceof codegen_1.Name)
+        gen.assign((0, codegen_1._)`${evaluated}.items`, items2);
     }
     function schemaKeywords(it, types, typeErrors, errsCount) {
       const { gen, schema, data, allErrors, opts, self } = it;
@@ -3059,12 +3059,12 @@ var require_compile = __commonJS({
           validate2.source = { validateName, validateCode, scopeValues: gen._values };
         }
         if (this.opts.unevaluated) {
-          const { props, items } = schemaCxt;
+          const { props, items: items2 } = schemaCxt;
           validate2.evaluated = {
             props: props instanceof codegen_1.Name ? void 0 : props,
-            items: items instanceof codegen_1.Name ? void 0 : items,
+            items: items2 instanceof codegen_1.Name ? void 0 : items2,
             dynamicProps: props instanceof codegen_1.Name,
-            dynamicItems: items instanceof codegen_1.Name
+            dynamicItems: items2 instanceof codegen_1.Name
           };
           if (validate2.source)
             validate2.source.evaluated = (0, codegen_1.stringify)(validate2.evaluated);
@@ -3366,8 +3366,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path52) {
-      let input2 = path52;
+    function removeDotSegments(path56) {
+      let input2 = path56;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3441,11 +3441,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path52) {
-      if (path52 === "" || path52[0] === "/") {
-        return removeDotSegments(path52);
+    function removeDotSegmentsRelative(path56) {
+      if (path56 === "" || path56[0] === "/") {
+        return removeDotSegments(path56);
       }
-      const segments = path52.split("/");
+      const segments = path56.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3487,9 +3487,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            const normalizedHex = hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            const normalizedHex = hex4.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decodeUnreserved && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3509,9 +3509,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            const normalizedHex = hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            const normalizedHex = hex4.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (decoded !== "." && isUnreserved(decoded)) {
               output2 += decoded;
@@ -3551,9 +3551,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            output2 += "%" + hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            output2 += "%" + hex4.toUpperCase();
             i += 2;
             continue;
           }
@@ -3589,9 +3589,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            output2 += "%" + hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            output2 += "%" + hex4.toUpperCase();
             i += 2;
             continue;
           }
@@ -3636,9 +3636,9 @@ var require_utils = __commonJS({
       for (let i = 0; i < input2.length; i++) {
         const ch = input2[i];
         if (ch === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            const normalizedHex = hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            const normalizedHex = hex4.toUpperCase();
             const decoded = String.fromCharCode(parseInt(normalizedHex, 16));
             if (isUnreserved(decoded)) {
               output2 += decoded;
@@ -3676,9 +3676,9 @@ var require_utils = __commonJS({
       let output2 = "";
       for (let i = 0; i < input2.length; i++) {
         if (input2[i] === "%" && i + 2 < input2.length) {
-          const hex3 = input2.slice(i + 1, i + 3);
-          if (isHexPair(hex3)) {
-            output2 += "%" + hex3.toUpperCase();
+          const hex4 = input2.slice(i + 1, i + 3);
+          if (isHexPair(hex4)) {
+            output2 += "%" + hex4.toUpperCase();
             i += 2;
             continue;
           }
@@ -3808,8 +3808,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path52 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path52 && path52 !== "/" ? path52 : void 0;
+        const path56 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path56 && path56 !== "/" ? path56 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -5130,8 +5130,8 @@ var require_ref = __commonJS({
               it.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it.items);
             }
           } else {
-            const items = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
-            it.items = util_1.mergeEvaluated.items(gen, items, it.items, codegen_1.Name);
+            const items2 = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
+            it.items = util_1.mergeEvaluated.items(gen, items2, it.items, codegen_1.Name);
           }
         }
       }
@@ -5671,28 +5671,28 @@ var require_additionalItems = __commonJS({
       error: error62,
       code(cxt) {
         const { parentSchema, it } = cxt;
-        const { items } = parentSchema;
-        if (!Array.isArray(items)) {
+        const { items: items2 } = parentSchema;
+        if (!Array.isArray(items2)) {
           (0, util_1.checkStrictMode)(it, '"additionalItems" is ignored when "items" is not an array of schemas');
           return;
         }
-        validateAdditionalItems(cxt, items);
+        validateAdditionalItems(cxt, items2);
       }
     };
-    function validateAdditionalItems(cxt, items) {
+    function validateAdditionalItems(cxt, items2) {
       const { gen, schema, data, keyword, it } = cxt;
       it.items = true;
       const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       if (schema === false) {
-        cxt.setParams({ len: items.length });
-        cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
+        cxt.setParams({ len: items2.length });
+        cxt.pass((0, codegen_1._)`${len} <= ${items2.length}`);
       } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it, schema)) {
-        const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items.length}`);
+        const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items2.length}`);
         gen.if((0, codegen_1.not)(valid), () => validateItems(valid));
         cxt.ok(valid);
       }
       function validateItems(valid) {
-        gen.forRange("i", items.length, len, (i) => {
+        gen.forRange("i", items2.length, len, (i) => {
           cxt.subschema({ keyword, dataProp: i, dataPropType: util_1.Type.Num }, valid);
           if (!it.allErrors)
             gen.if((0, codegen_1.not)(valid), () => gen.break());
@@ -7333,8 +7333,8 @@ var require_dist = __commonJS({
         return ajv;
       }
       const [formats, exportName] = opts.mode === "fast" ? [formats_1.fastFormats, fastName] : [formats_1.fullFormats, fullName];
-      const list = opts.formats || formats_1.formatNames;
-      addFormats(ajv, list, formats, exportName);
+      const list2 = opts.formats || formats_1.formatNames;
+      addFormats(ajv, list2, formats, exportName);
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
@@ -7346,11 +7346,11 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs, exportName) {
+    function addFormats(ajv, list2, fs, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
-      for (const f of list)
+      for (const f of list2)
         ajv.addFormat(f, fs[f]);
     }
     module.exports = exports = formatsPlugin;
@@ -7360,7 +7360,7 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
-import path51 from "node:path";
+import path55 from "node:path";
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8182,10 +8182,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path52) {
-  if (!path52)
+function getElementAtPath(obj, path56) {
+  if (!path56)
     return obj;
-  return path52.reduce((acc, key) => acc?.[key], obj);
+  return path56.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8525,11 +8525,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path52, issues) {
+function prefixIssues(path56, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path52);
+    iss.path.unshift(path56);
     return iss;
   });
 }
@@ -8669,8 +8669,8 @@ function base64urlToUint8Array(base64url3) {
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
-function hexToUint8Array(hex3) {
-  const cleanHex = hex3.replace(/^0x/, "");
+function hexToUint8Array(hex4) {
+  const cleanHex = hex4.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
     throw new Error("Invalid hex string length");
   }
@@ -8991,16 +8991,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path52 = []) => {
+  const processError = (error63, path56 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path52, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path56, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path56, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path56, ...issue2.path]);
       } else {
-        const fullpath = [...path52, ...issue2.path];
+        const fullpath = [...path56, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9039,17 +9039,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path52 = []) => {
+  const processError = (error63, path56 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path52, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path56, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path56, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path56, ...issue2.path]);
       } else {
-        const fullpath = [...path52, ...issue2.path];
+        const fullpath = [...path56, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9088,8 +9088,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path52 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path52) {
+  const path56 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path56) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -11434,7 +11434,7 @@ function handleIntersectionResults(result, left, right) {
 }
 var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
   $ZodType.init(inst, def);
-  const items = def.items;
+  const items2 = def.items;
   const memo2 = globalConfig.memoizer;
   memo2?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
@@ -11450,8 +11450,8 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
     }
     payload.value = memo2 ? memo2.alloc(inst, payload, [], ctx) : [];
     const proms = [];
-    const optinStart = getTupleOptStart(items, "optin");
-    const optoutStart = getTupleOptStart(items, "optout");
+    const optinStart = getTupleOptStart(items2, "optin");
+    const optoutStart = getTupleOptStart(items2, "optout");
     if (!def.rest) {
       if (input2.length < optinStart) {
         payload.issues.push({
@@ -11464,10 +11464,10 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
         });
         return payload;
       }
-      if (input2.length > items.length) {
+      if (input2.length > items2.length) {
         payload.issues.push({
           code: "too_big",
-          maximum: items.length,
+          maximum: items2.length,
           inclusive: true,
           input: input2,
           inst,
@@ -11475,11 +11475,11 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
         });
       }
     }
-    const itemResults = new Array(items.length);
+    const itemResults = new Array(items2.length);
     const abortEarly = def.rest ? ctx?.abortEarly : void 0;
     let itemAborted = false;
-    for (let i = 0; i < items.length; i++) {
-      const r = items[i]._zod.run({ value: input2[i], issues: [] }, ctx);
+    for (let i = 0; i < items2.length; i++) {
+      const r = items2[i]._zod.run({ value: input2[i], issues: [] }, ctx);
       if (r instanceof Promise) {
         proms.push(r.then((rr) => {
           itemResults[i] = rr;
@@ -11491,8 +11491,8 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
       }
     }
     if (def.rest && !itemAborted) {
-      let i = items.length - 1;
-      const rest = input2.slice(items.length);
+      let i = items2.length - 1;
+      const rest = input2.slice(items2.length);
       let seen = payload.issues.length;
       for (const el of rest) {
         if (abortEarly && payload.issues.length !== seen) {
@@ -11510,14 +11510,14 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
       }
     }
     if (proms.length) {
-      return Promise.all(proms).then(() => handleTupleResults(itemResults, payload, items, input2, optoutStart));
+      return Promise.all(proms).then(() => handleTupleResults(itemResults, payload, items2, input2, optoutStart));
     }
-    return handleTupleResults(itemResults, payload, items, input2, optoutStart);
+    return handleTupleResults(itemResults, payload, items2, input2, optoutStart);
   };
 });
-function getTupleOptStart(items, key) {
-  for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+function getTupleOptStart(items2, key) {
+  for (let i = items2.length - 1; i >= 0; i--) {
+    const omittable = key === "optin" ? items2[i]._zod.optin !== void 0 : items2[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -11529,11 +11529,11 @@ function handleTupleResult(result, final, index2) {
   }
   final.value[index2] = result.value;
 }
-function handleTupleResults(itemResults, final, items, input2, optoutStart) {
-  for (let i = 0; i < items.length; i++) {
+function handleTupleResults(itemResults, final, items2, input2, optoutStart) {
+  for (let i = 0; i < items2.length; i++) {
     const r = itemResults[i];
     const isPresent = i < input2.length;
-    if (!isPresent && i >= optoutStart && items[i]._zod.optin === "optional") {
+    if (!isPresent && i >= optoutStart && items2[i]._zod.optin === "optional") {
       final.value.length = i;
       break;
     }
@@ -11547,7 +11547,7 @@ function handleTupleResults(itemResults, final, items, input2, optoutStart) {
     final.value[i] = r.value;
   }
   for (let i = final.value.length - 1; i >= input2.length; i--) {
-    if (items[i]._zod.optout === "optional" && final.value[i] === void 0) {
+    if (items2[i]._zod.optout === "optional" && final.value[i] === void 0) {
       final.value.length = i;
     } else {
       break;
@@ -21463,20 +21463,20 @@ function generateNonOptionalCheck(doc, ctx, schema, accessor) {
 }
 function generateTupleCheck(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
-  const items = def.items;
+  const items2 = def.items;
   const rest = def.rest;
   doc.write(`if (!Array.isArray(${accessor})) return INVALID;`);
-  const optinStart = getTupleOptStart2(items, "optin");
-  const optoutStart = getTupleOptStart2(items, "optout");
+  const optinStart = getTupleOptStart2(items2, "optin");
+  const optoutStart = getTupleOptStart2(items2, "optout");
   if (rest) {
     doc.write(`if (${accessor}.length < ${optinStart}) return INVALID;`);
   } else {
-    doc.write(`if (${accessor}.length < ${optinStart} || ${accessor}.length > ${items.length}) return INVALID;`);
+    doc.write(`if (${accessor}.length < ${optinStart} || ${accessor}.length > ${items2.length}) return INVALID;`);
   }
   const outputVar = newVar(ctx);
   doc.write(`const ${outputVar} = [];`);
-  for (let i = 0; i < items.length; i++) {
-    const itemSchema = items[i];
+  for (let i = 0; i < items2.length; i++) {
+    const itemSchema = items2[i];
     if (i >= optoutStart) {
       doc.write(`if (${outputVar}.length === ${i}) {`);
       doc.indented((d) => {
@@ -21518,7 +21518,7 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   if (rest) {
     const iVar = newVar(ctx);
     const elemVar = newVar(ctx);
-    doc.write(`for (let ${iVar} = ${items.length}; ${iVar} < ${accessor}.length; ${iVar}++) {`);
+    doc.write(`for (let ${iVar} = ${items2.length}; ${iVar} < ${accessor}.length; ${iVar}++) {`);
     doc.indented((d) => {
       d.write(`const ${elemVar} = ${accessor}[${iVar}];`);
       const elemOutput = compileChild(d, ctx, rest, elemVar);
@@ -21528,9 +21528,9 @@ function generateTupleCheck(doc, ctx, schema, accessor) {
   }
   return outputVar;
 }
-function getTupleOptStart2(items, key) {
-  for (let i = items.length - 1; i >= 0; i--) {
-    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+function getTupleOptStart2(items2, key) {
+  for (let i = items2.length - 1; i >= 0; i--) {
+    const omittable = key === "optin" ? items2[i]._zod.optin !== void 0 : items2[i]._zod.optout === "optional";
     if (!omittable)
       return i + 1;
   }
@@ -22666,13 +22666,13 @@ function _intersection(Class2, left, right) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _tuple(Class2, items, _paramsOrRest, _params) {
+function _tuple(Class2, items2, _paramsOrRest, _params) {
   const hasRest = _paramsOrRest instanceof $ZodType;
   const params = hasRest ? _params : _paramsOrRest;
   const rest = hasRest ? _paramsOrRest : null;
   return new Class2({
     type: "tuple",
-    items,
+    items: items2,
     rest,
     ...normalizeParams(params)
   });
@@ -23570,8 +23570,8 @@ var contributors = {
 function aggregateChecks(schema) {
   const agg = {};
   const def = schema._zod.def;
-  const list = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
-  for (const ch of list)
+  const list2 = schema._zod.traits.has("$ZodCheck") ? [schema, ...def.checks ?? []] : def.checks ?? [];
+  for (const ch of list2)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
   const bag = schema._zod.bag;
   if (bag.minimum !== void 0)
@@ -25570,13 +25570,13 @@ var ZodTuple = /* @__PURE__ */ $constructor("ZodTuple", (inst, def) => {
     });
   }
 });
-function tuple(items, _paramsOrRest, _params) {
+function tuple(items2, _paramsOrRest, _params) {
   const hasRest = _paramsOrRest instanceof $ZodType;
   const params = hasRest ? _params : _paramsOrRest;
   const rest = hasRest ? _paramsOrRest : null;
   return new ZodTuple({
     type: "tuple",
-    items,
+    items: items2,
     rest,
     ...util_exports.normalizeParams(params)
   });
@@ -26217,8 +26217,8 @@ function detectVersion(schema, defaultTarget) {
   }
   return defaultTarget ?? "draft-2020-12";
 }
-function applyMinItems(items, minItems) {
-  return items.map((item, index2) => index2 < minItems ? item : item.optional());
+function applyMinItems(items2, minItems) {
+  return items2.map((item, index2) => index2 < minItems ? item : item.optional());
 }
 function decodeJSONPointerSegment(segment) {
   return segment.replace(/~1/g, "/").replace(/~0/g, "~");
@@ -26227,13 +26227,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path52 = ref.slice(1).split("/").filter(Boolean);
-  if (path52.length === 0) {
+  const path56 = ref.slice(1).split("/").filter(Boolean);
+  if (path56.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path52[0] === defsKey) {
-    const key = path52[1] === void 0 ? void 0 : decodeJSONPointerSegment(path52[1]);
+  if (path56[0] === defsKey) {
+    const key = path56[1] === void 0 ? void 0 : decodeJSONPointerSegment(path56[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -26372,13 +26372,13 @@ function plural(n) {
 }
 function checkArrayGuards(arraySchema, guards) {
   const guard = z.transform((value) => value).check((payload) => {
-    const items = payload.value;
-    if (!Array.isArray(items))
+    const items2 = payload.value;
+    if (!Array.isArray(items2))
       return;
     if (guards.uniqueItems === true) {
       const firstSeen = /* @__PURE__ */ new Map();
-      for (let i = 0; i < items.length; i++) {
-        const key = canonicalKey(items[i], /* @__PURE__ */ new Set());
+      for (let i = 0; i < items2.length; i++) {
+        const key = canonicalKey(items2[i], /* @__PURE__ */ new Set());
         if (key === null)
           continue;
         const first = firstSeen.get(key);
@@ -26389,7 +26389,7 @@ function checkArrayGuards(arraySchema, guards) {
         payload.issues.push({
           code: "custom",
           message: `Array items must be unique: element at index ${i} duplicates the one at index ${first}`,
-          input: items,
+          input: items2,
           path: [i],
           continue: true
         });
@@ -26399,7 +26399,7 @@ function checkArrayGuards(arraySchema, guards) {
       const minContains = guards.minContains ?? 1;
       const ceiling = guards.maxContains !== void 0 ? guards.maxContains + 1 : Number.POSITIVE_INFINITY;
       let matches = 0;
-      for (const item of items) {
+      for (const item of items2) {
         if (guards.containsSchema.safeParse(item).success && ++matches >= ceiling)
           break;
       }
@@ -26407,7 +26407,7 @@ function checkArrayGuards(arraySchema, guards) {
         payload.issues.push({
           code: "custom",
           message: `Array must contain at least ${minContains} matching ${plural(minContains)}; found ${matches}`,
-          input: items,
+          input: items2,
           continue: true
         });
       }
@@ -26415,7 +26415,7 @@ function checkArrayGuards(arraySchema, guards) {
         payload.issues.push({
           code: "custom",
           message: `Array must contain at most ${guards.maxContains} matching ${plural(guards.maxContains)}`,
-          input: items,
+          input: items2,
           continue: true
         });
       }
@@ -26701,12 +26701,12 @@ function convertBaseSchema(schema, ctx) {
     }
     case "array": {
       const prefixItems = schema.prefixItems;
-      const items = schema.items;
+      const items2 = schema.items;
       if (prefixItems && Array.isArray(prefixItems)) {
         const minItems = typeof schema.minItems === "number" ? schema.minItems : 0;
         const tupleItems = prefixItems.map((item) => convertSchema(item, ctx));
         const positionalItems = applyMinItems(tupleItems, minItems);
-        const rest = !Array.isArray(items) ? getTupleRest(items, ctx) : void 0;
+        const rest = !Array.isArray(items2) ? getTupleRest(items2, ctx) : void 0;
         const tupleSchema = z.tuple(positionalItems);
         zodSchema = rest ? tupleSchema.rest(rest) : tupleSchema;
         if (typeof schema.minItems === "number") {
@@ -26715,9 +26715,9 @@ function convertBaseSchema(schema, ctx) {
         if (typeof schema.maxItems === "number") {
           zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
         }
-      } else if (Array.isArray(items)) {
+      } else if (Array.isArray(items2)) {
         const minItems = typeof schema.minItems === "number" ? schema.minItems : 0;
-        const tupleItems = items.map((item) => convertSchema(item, ctx));
+        const tupleItems = items2.map((item) => convertSchema(item, ctx));
         const positionalItems = applyMinItems(tupleItems, minItems);
         const rest = getTupleRest(schema.additionalItems, ctx);
         const tupleSchema = z.tuple(positionalItems);
@@ -26728,8 +26728,8 @@ function convertBaseSchema(schema, ctx) {
         if (typeof schema.maxItems === "number") {
           zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
         }
-      } else if (items !== void 0) {
-        const element = convertSchema(items, ctx);
+      } else if (items2 !== void 0) {
+        const element = convertSchema(items2, ctx);
         let arraySchema = z.array(element);
         if (typeof schema.minItems === "number") {
           arraySchema = arraySchema.min(schema.minItems);
@@ -26868,7 +26868,7 @@ function visit(schema, fnOrHandlers) {
     return h ? h(node2, rewritten) : node2;
   };
   const cache2 = /* @__PURE__ */ new Map();
-  function run7(s) {
+  function run8(s) {
     const cached2 = cache2.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
@@ -26894,21 +26894,21 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newShape = {};
         for (const k of keys) {
-          const mapped = run7(oldShape[k]);
+          const mapped = run8(oldShape[k]);
           if (mapped !== oldShape[k])
             changed = true;
           newShape[k] = mapped;
         }
         let newCatchall = def.catchall;
         if (def.catchall) {
-          newCatchall = run7(def.catchall);
+          newCatchall = run8(def.catchall);
           if (newCatchall !== def.catchall)
             changed = true;
         }
         return changed ? clone(s, { ...def, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run7(def.element);
+        const mapped = run8(def.element);
         return mapped === def.element ? s : clone(s, { ...def, element: mapped });
       }
       case "tuple": {
@@ -26916,14 +26916,14 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newItems = [];
         for (const item of oldItems) {
-          const mapped = run7(item);
+          const mapped = run8(item);
           if (mapped !== item)
             changed = true;
           newItems.push(mapped);
         }
         let newRest = def.rest;
         if (def.rest) {
-          newRest = run7(def.rest);
+          newRest = run8(def.rest);
           if (newRest !== def.rest)
             changed = true;
         }
@@ -26931,12 +26931,12 @@ function visit(schema, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run7(def.keyType);
-        const newVal = run7(def.valueType);
+        const newKey = run8(def.keyType);
+        const newVal = run8(def.valueType);
         return newKey === def.keyType && newVal === def.valueType ? s : clone(s, { ...def, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run7(def.valueType);
+        const newVal = run8(def.valueType);
         return newVal === def.valueType ? s : clone(s, { ...def, valueType: newVal });
       }
       case "union": {
@@ -26944,7 +26944,7 @@ function visit(schema, fnOrHandlers) {
         let changed = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run7(opt);
+          const mapped = run8(opt);
           if (mapped !== opt)
             changed = true;
           newOptions.push(mapped);
@@ -26952,8 +26952,8 @@ function visit(schema, fnOrHandlers) {
         return changed ? clone(s, { ...def, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run7(def.left);
-        const newRight = run7(def.right);
+        const newLeft = run8(def.left);
+        const newRight = run8(def.right);
         return newLeft === def.left && newRight === def.right ? s : clone(s, { ...def, left: newLeft, right: newRight });
       }
       case "optional":
@@ -26965,23 +26965,23 @@ function visit(schema, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run7(def.innerType);
+        const newInner = run8(def.innerType);
         return newInner === def.innerType ? s : clone(s, { ...def, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run7(def.in);
-        const newOut = run7(def.out);
+        const newIn = run8(def.in);
+        const newOut = run8(def.out);
         return newIn === def.in && newOut === def.out ? s : clone(s, { ...def, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run7(def.input);
-        const newOutput = run7(def.output);
+        const newInput = run8(def.input);
+        const newOutput = run8(def.output);
         return newInput === def.input && newOutput === def.output ? s : clone(s, { ...def, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def.getter;
         const { _cachedInner, ...rest } = def;
-        return clone(s, { ...rest, getter: () => run7(original()) });
+        return clone(s, { ...rest, getter: () => run8(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -27012,7 +27012,7 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run7(schema);
+  return run8(schema);
 }
 
 // node_modules/zod/v4/classic/deep-partial.js
@@ -28878,7 +28878,8 @@ var ConfigSchema = external_exports.object({
   // releaseKeys 는 브리지 DLL 이 없는 시험 게임이 뒤에 있을 때 비활성 알림을 창마다 한 번만 보내 다른 창에 친 키를 안 받게 한다.
   // 둘은 데몬이 띄운 게임과 Windows 임시 폴더 아래 -profiles 로 직접 띄운 시험 게임을 본다. external 이 false 면 직접 띄운 게임은 뺀다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
-  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
+  // 크래시한 시험 게임이 남긴 Crash Reporter 창도 보고서를 보내지 않고 닫는다. 이것은 returnFocus 처럼 임시 폴더의 시험 게임도 본다.
+  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창과 크래시는 창을 닫든 안 닫든 arma_status 와 실행 결과에 보인다.
   windowTiler: external_exports.object({
     enabled: external_exports.boolean().default(true),
     stacks: external_exports.array(external_exports.string().min(1)).default([]),
@@ -29023,6 +29024,9 @@ function resolveExternalGameRoots(cfg) {
 function resolveTestGameRoots(cfg) {
   return cfg.windowTiler.returnFocus || cfg.windowTiler.releaseKeys ? tempGameRoots(cfg) : [];
 }
+function resolveCrashGameRoots(cfg) {
+  return tempGameRoots(cfg);
+}
 function tempGameRoots(cfg) {
   if (!cfg.windowTiler.external || cfg.pipeName !== DEFAULT_PIPE_NAME) return [];
   const dirs = [tmpdir()];
@@ -29154,9 +29158,9 @@ function loadConfig(configPath, opts = {}) {
 
 // src/daemon/autostart.ts
 import { execFile as execFile7 } from "node:child_process";
-import { closeSync as closeSync5, mkdirSync as mkdirSync14, openSync as openSync5, readFileSync as readFileSync15, readdirSync as readdirSync5 } from "node:fs";
+import { closeSync as closeSync5, mkdirSync as mkdirSync15, openSync as openSync5, readFileSync as readFileSync16, readdirSync as readdirSync6 } from "node:fs";
 import net from "node:net";
-import path36 from "node:path";
+import path40 from "node:path";
 import { promisify as promisify5 } from "node:util";
 
 // src/daemon/token.ts
@@ -31395,9 +31399,9 @@ var util;
     throw new Error();
   }
   util2.assertNever = assertNever2;
-  util2.arrayToEnum = (items) => {
+  util2.arrayToEnum = (items2) => {
     const obj = {};
-    for (const item of items) {
+    for (const item of items2) {
       obj[item] = item;
     }
     return obj;
@@ -31757,8 +31761,8 @@ function getErrorMap2() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path52, errorMaps, issueData } = params;
-  const fullPath = [...path52, ...issueData.path || []];
+  const { data, path: path56, errorMaps, issueData } = params;
+  const fullPath = [...path56, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -31873,11 +31877,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path52, key) {
+  constructor(parent, value, path56, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path52;
+    this._path = path56;
     this._key = key;
   }
   get path() {
@@ -34309,18 +34313,18 @@ var ZodTuple2 = class _ZodTuple extends ZodType2 {
       });
       status.dirty();
     }
-    const items = [...ctx.data].map((item, itemIndex) => {
+    const items2 = [...ctx.data].map((item, itemIndex) => {
       const schema = this._def.items[itemIndex] || this._def.rest;
       if (!schema)
         return null;
       return schema._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
     }).filter((x) => !!x);
     if (ctx.common.async) {
-      return Promise.all(items).then((results) => {
+      return Promise.all(items2).then((results) => {
         return ParseStatus.mergeArray(status, results);
       });
     } else {
-      return ParseStatus.mergeArray(status, items);
+      return ParseStatus.mergeArray(status, items2);
     }
   }
   get items() {
@@ -34624,10 +34628,10 @@ var ZodFunction2 = class _ZodFunction extends ZodType2 {
   returnType() {
     return this._def.returns;
   }
-  args(...items) {
+  args(...items2) {
     return new _ZodFunction({
       ...this._def,
-      args: ZodTuple2.create(items).rest(ZodUnknown2.create())
+      args: ZodTuple2.create(items2).rest(ZodUnknown2.create())
     });
   }
   returns(returnType) {
@@ -35428,11 +35432,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path52) {
-  if (path52.length === 0) {
+function getDotPath(path56) {
+  if (path56.length === 0) {
     return "object root";
   }
-  return path52.reduce((acc, seg, index2) => {
+  return path56.reduce((acc, seg, index2) => {
     if (index2 === 0) {
       return String(seg);
     }
@@ -36536,14 +36540,14 @@ function parsePromiseDef(def, refs) {
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
-  const items = parseDef(def.valueType._def, {
+  const items2 = parseDef(def.valueType._def, {
     ...refs,
     currentPath: [...refs.currentPath, "items"]
   });
   const schema = {
     type: "array",
     uniqueItems: true,
-    items
+    items: items2
   };
   if (def.minSize) {
     setResponseValueAndErrors(schema, "minItems", def.minSize.value, def.minSize.message, refs);
@@ -39442,6 +39446,138 @@ function makeSessionExecContext(deps, onRptCursor = () => {
   };
 }
 
+// src/crash/crashNotice.ts
+var DEAD_RECENT_MS = 30 * 6e4;
+function crashNotice(c) {
+  return {
+    id: c.id,
+    label: c.label,
+    crashedAt: new Date(c.crashedAt).toISOString(),
+    summary: c.summary ?? "\uB364\uD504\uB97C \uD478\uB294 \uC911",
+    next: `arma_crash {"id":"${c.id}"} \uB85C \uD638\uCD9C \uC2A4\uD0DD, \uBAA8\uB4DC DLL, \uC9C1\uC804 RPT \uB97C \uBCF8\uB2E4`
+  };
+}
+function describeCrash(c) {
+  const window = c.window === "open" || c.window === "failed" ? ". Crash Reporter \uCC3D\uC774 \uC5F4\uB824 \uC788\uB2E4" : "";
+  return `\uAC8C\uC784\uC774 \uD06C\uB798\uC2DC\uD568(${c.label}, pid ${c.pid}): ${c.summary ?? "\uB364\uD504\uB97C \uD478\uB294 \uC911"}${window}. \uC790\uC138\uD55C \uB0B4\uC6A9: arma_crash id=${c.id}`;
+}
+function isRecord(v) {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+function failed(json3) {
+  return json3.ok === false || json3.found === false || json3.met === false || json3.error !== void 0 && json3.error !== null && json3.error !== "";
+}
+function mentions(json3, id) {
+  const list2 = Array.isArray(json3.gameCrashes) ? json3.gameCrashes : [];
+  return [...list2, json3.crash].some((c) => isRecord(c) && c.id === id);
+}
+function lastJson(result) {
+  if (!isRecord(result) || !Array.isArray(result.content)) return null;
+  const content = result.content;
+  const block = content.at(-1);
+  if (!isRecord(block) || typeof block.text !== "string") return null;
+  try {
+    const json3 = JSON.parse(block.text);
+    return isRecord(json3) ? { content, block, json: json3 } : null;
+  } catch {
+    return null;
+  }
+}
+function resultFailed(result) {
+  const found = lastJson(result);
+  return found !== null && failed(found.json);
+}
+function withCrashNotice(result, ctx) {
+  const c = ctx.latest;
+  const found = c ? lastJson(result) : null;
+  if (!c || !found) return result;
+  const { block, json: json3 } = found;
+  const fresh = !ctx.told.has(c.id) && c.crashedAt >= ctx.sessionStart;
+  if (mentions(json3, c.id)) {
+    ctx.told.add(c.id);
+    return result;
+  }
+  const because = failed(json3) && !ctx.connected && ctx.dead && ctx.now - c.crashedAt < DEAD_RECENT_MS;
+  if (!fresh && !because) return result;
+  ctx.told.add(c.id);
+  const text = JSON.stringify({ ...json3, gameCrash: crashNotice(c) }, null, block.text.includes("\n") ? 2 : void 0);
+  return { ...result, content: [...found.content.slice(0, -1), { ...block, text }] };
+}
+
+// src/crash/crashState.ts
+var SETTLE_MS = 3e3;
+var WATCH_MS = 300;
+var active = null;
+function setCrashState(state) {
+  active = state;
+}
+function clearCrashState(state) {
+  if (active === state) active = null;
+}
+function crashReports() {
+  return active?.reports ?? null;
+}
+function crashInfo(c) {
+  return { ...c, crashedAt: new Date(c.crashedAt).toISOString() };
+}
+function latestCrash(stack, since) {
+  return active?.reports.list({ stack, ...since !== void 0 ? { since } : {} }).at(-1) ?? null;
+}
+function deadCrash(stack) {
+  if (!active) return null;
+  const crashes = active.reports.list({ stack });
+  const last = crashes.at(-1);
+  if (!last) return null;
+  const alive = active.liveGames(stack).filter((g) => !crashes.some((c) => c.pid === g.pid && c.crashedAt >= g.start)).some((g) => last.role === "client" || g.server);
+  return alive ? null : last;
+}
+async function settledCrash(id, ms = SETTLE_MS) {
+  if (!active) return null;
+  await active.reports.settled(id, ms);
+  return active?.reports.get(id)?.crash ?? null;
+}
+var DROP_RECENT_MS = 3e3;
+var DROP_GRACE_MS = 1500;
+var DROP_BEFORE_MS = 1e4;
+async function crashAfterDrop(stack, droppedAt) {
+  if (!active || Date.now() - droppedAt > DROP_RECENT_MS) return;
+  const until = Date.now() + DROP_GRACE_MS;
+  while (active && !latestCrash(stack, droppedAt - DROP_BEFORE_MS) && Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+function watchCrash(find, intervalMs = WATCH_MS) {
+  const ctrl = new AbortController();
+  let found = null;
+  let stopped = false;
+  let busy = false;
+  const timer = setInterval(() => {
+    if (busy || !active) return;
+    busy = true;
+    void (async () => {
+      const c = await find();
+      if (c && !stopped) {
+        const settled = await settledCrash(c.id) ?? c;
+        if (!stopped) {
+          found = settled;
+          clearInterval(timer);
+          ctrl.abort(new Error(describeCrash(settled)));
+        }
+      }
+    })().catch(() => {
+    }).finally(() => busy = false);
+  }, intervalMs);
+  timer.unref?.();
+  return {
+    signal: ctrl.signal,
+    dispose: () => {
+      stopped = true;
+      clearInterval(timer);
+      return found;
+    }
+  };
+}
+
 // src/stack/stackContext.ts
 import path5 from "node:path";
 
@@ -39464,8 +39600,8 @@ function sqfNumber(n) {
   if (s === "" || s === "-" || s === "-0") return "0";
   return s;
 }
-function sqfStringArray(items) {
-  return "[" + items.map(sqfString).join(",") + "]";
+function sqfStringArray(items2) {
+  return "[" + items2.map(sqfString).join(",") + "]";
 }
 function ackOf(parsedValue) {
   if (typeof parsedValue !== "string") return null;
@@ -40227,8 +40363,8 @@ function namedStackContext(cfg, id, port) {
     templateFor: (template) => suffixTemplate(template, id)
   };
 }
-function withCallerProfile(ctx, profilesDir) {
-  const rptDir = profilesDir ?? ctx.userRptDir ?? ctx.clientRptDir(1);
+function withCallerProfile(ctx, profilesDir2) {
+  const rptDir = profilesDir2 ?? ctx.userRptDir ?? ctx.clientRptDir(1);
   return {
     ...ctx,
     clientProfilesDir: (index2) => index2 <= 1 ? null : ctx.clientProfilesDir(index2),
@@ -40297,8 +40433,27 @@ function onStack(shared, opts, handler) {
   return async (args, extra) => {
     const picked = await resolveStackDeps(shared, args.stack, opts);
     if (!picked.ok) return picked.result;
-    return handler(picked.deps, args, extra);
+    return noticeCrash(shared, picked.deps, await handler(picked.deps, args, extra));
   };
+}
+var toldCrashes = /* @__PURE__ */ new WeakMap();
+async function noticeCrash(shared, deps, result) {
+  if (!crashReports()) return result;
+  const stack = deps.stack?.id ?? DEFAULT_STACK_ID;
+  if (!deps.gateway.isConnected() && resultFailed(result)) await crashAfterDrop(stack, deps.gateway.droppedAt ?? 0);
+  const seen = latestCrash(stack);
+  if (!seen) return result;
+  let told = toldCrashes.get(shared.session);
+  if (!told) toldCrashes.set(shared.session, told = /* @__PURE__ */ new Set());
+  const latest = await settledCrash(seen.id) ?? seen;
+  return withCrashNotice(result, {
+    told,
+    sessionStart: shared.session.connectedAt,
+    connected: deps.gateway.isConnected(),
+    latest,
+    dead: deadCrash(stack)?.id === latest.id,
+    now: Date.now()
+  });
 }
 function withStack(deps, bundle) {
   if (bundle.ctx.isDefault) return deps;
@@ -40832,7 +40987,7 @@ async function searchRpt(rptDir, opts) {
   const ctx = opts.contextLines ?? 2;
   const start = Math.max(0, Math.min(opts.fromOffset ?? 0, target.sizeBytes));
   const matches = [];
-  const recent = [];
+  const recent2 = [];
   let pendingAfter = [];
   let lineNumber = 0;
   let truncated = false;
@@ -40846,7 +41001,7 @@ async function searchRpt(rptDir, opts) {
       pendingAfter = pendingAfter.filter((p) => p.need > 0);
     }
     if (re.test(line)) {
-      const before = recent.slice(Math.max(0, recent.length - ctx));
+      const before = recent2.slice(Math.max(0, recent2.length - ctx));
       const m = {
         lineNumber,
         offset: -1,
@@ -40862,8 +41017,8 @@ async function searchRpt(rptDir, opts) {
       }
     }
     if (ctx > 0) {
-      recent.push(line);
-      if (recent.length > ctx + 1) recent.shift();
+      recent2.push(line);
+      if (recent2.length > ctx + 1) recent2.shift();
     }
   });
   return {
@@ -41520,15 +41675,15 @@ var ProcessIndex = class {
     this.invalidatedAt = this.now();
   }
   /** 창 헬퍼가 이미 읽은 전체 목록을 일반 조회에만 쓴다. 시작·종료 직전의 관찰은 버린다. */
-  observe(images, at, list) {
+  observe(images, at, list2) {
     const now = this.now();
     if (!Number.isFinite(at) || at <= this.invalidatedAt || at > now || now - at >= OBSERVATION_TTL_MS) return;
     const names = imageNames(images);
-    if (list.some((p) => !names.includes(p.image.toLowerCase()))) return;
+    if (list2.some((p) => !names.includes(p.image.toLowerCase()))) return;
     const key = names.join("|");
     const previous = this.listings.get(key);
     if (previous && at <= previous.requestedAt) return;
-    this.listings.set(key, { result: Promise.resolve(list), started: true, requestedAt: at, expires: at + OBSERVATION_TTL_MS });
+    this.listings.set(key, { result: Promise.resolve(list2), started: true, requestedAt: at, expires: at + OBSERVATION_TTL_MS });
   }
   async list(images, force = false) {
     const names = imageNames(images);
@@ -41545,9 +41700,9 @@ var ProcessIndex = class {
       result: Promise.resolve().then(async () => {
         entry.started = true;
         try {
-          const list = await this.query(names);
+          const list2 = await this.query(names);
           entry.expires = this.now() + LIST_TTL_MS;
-          return list;
+          return list2;
         } catch (error62) {
           if (this.listings.get(key) === entry) this.listings.delete(key);
           throw error62;
@@ -41559,8 +41714,8 @@ var ProcessIndex = class {
   }
 };
 var index = new ProcessIndex(queryCim);
-function observeArmaProcesses(images, at, list) {
-  index.observe(images, at, list);
+function observeArmaProcesses(images, at, list2) {
+  index.observe(images, at, list2);
 }
 function invalidateProcessIndex() {
   index.invalidate();
@@ -41793,7 +41948,7 @@ async function listLockables(dir) {
 }
 async function waitPathsWritable(paths, opts) {
   const pollMs = Math.max(10, opts.pollMs ?? 200);
-  const open4 = opts.open ?? ((file2, flags) => fsp.open(file2, flags));
+  const open7 = opts.open ?? ((file2, flags) => fsp.open(file2, flags));
   const startedAt = Date.now();
   const deadline = startedAt + Math.max(0, opts.timeoutMs);
   const waitOne = async (target) => {
@@ -41819,7 +41974,7 @@ async function waitPathsWritable(paths, opts) {
       const still = [];
       for (const file2 of pending) {
         try {
-          const fh = await open4(file2, "r+");
+          const fh = await open7(file2, "r+");
           await fh.close();
         } catch (e) {
           const code = errCode(e);
@@ -42084,16 +42239,16 @@ async function captureWindow(opts, runner) {
   const started = Date.now();
   const timeoutMs = RUN_TIMEOUT_MS + opts.delayMs;
   let exe = "<injected>";
-  let run7 = runner;
-  if (!run7) {
+  let run8 = runner;
+  if (!run8) {
     const h = await ensureHelper();
     if ("error" in h) return { ok: false, error: h.error, stage: "compile" };
     exe = h.exe;
-    run7 = defaultRunner;
+    run8 = defaultRunner;
   }
   let res;
   try {
-    res = await run7(exe, optsToEnv(opts), timeoutMs);
+    res = await run8(exe, optsToEnv(opts), timeoutMs);
   } catch (e) {
     return { ok: false, error: "capture helper spawn failed: " + e.message };
   }
@@ -42564,11 +42719,11 @@ function registerMissionTool(server, shared) {
 }
 
 // src/mcp/tools/status.ts
-import { access, readdir as readdir3 } from "node:fs/promises";
-import path21 from "node:path";
+import { access, readdir as readdir4 } from "node:fs/promises";
+import path24 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.27";
+var ARMA_MCP_VERSION = "0.5.28";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -42774,16 +42929,16 @@ async function readPboPrefix(file2) {
     });
   }
 }
-async function mapLimited(items, fn) {
-  const out2 = new Array(items.length);
+async function mapLimited(items2, fn) {
+  const out2 = new Array(items2.length);
   let next = 0;
   const worker = async () => {
-    while (next < items.length) {
+    while (next < items2.length) {
       const i = next++;
-      out2[i] = await fn(items[i]);
+      out2[i] = await fn(items2[i]);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(READ_CONCURRENCY, items.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(READ_CONCURRENCY, items2.length) }, worker));
   return out2;
 }
 async function listFiles(dir, re) {
@@ -43361,9 +43516,901 @@ function unknownProfileError(name, known) {
 
 // src/tiler/tilerService.ts
 import { spawn } from "node:child_process";
-import { mkdirSync as mkdirSync6, readFileSync as readFileSync6, renameSync as renameSync4, writeFileSync as writeFileSync6 } from "node:fs";
-import path20 from "node:path";
+import { mkdirSync as mkdirSync7, readFileSync as readFileSync7, renameSync as renameSync5, writeFileSync as writeFileSync7 } from "node:fs";
+import path23 from "node:path";
 import { createInterface } from "node:readline";
+
+// src/crash/crashReports.ts
+import { mkdirSync as mkdirSync6, readFileSync as readFileSync6, readdirSync as readdirSync3, renameSync as renameSync4, unlinkSync as unlinkSync3, writeFileSync as writeFileSync6 } from "node:fs";
+import path19 from "node:path";
+
+// src/crash/crashAnalysis.ts
+import { readdir as readdir3, stat as stat4 } from "node:fs/promises";
+import path18 from "node:path";
+
+// src/crash/crashRpt.ts
+import { open as open3 } from "node:fs/promises";
+var TAIL_BYTES = 2 * 1024 * 1024;
+var LAST_LINES = 30;
+var SCRIPT_ERRORS = 3;
+var LINE_MAX = 400;
+var TIMESTAMP_RE = /^\s*\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\s+/;
+var CONTEXT_RE = /➥ Context: (.+)$/;
+var COMMAND_RE = /^== (".*arma3[^"\\]*\.exe".*)$/im;
+var HEAD_BYTES = 64 * 1024;
+var EXEC_RE = /"\[ArmaMCP\] \[EXEC\] mode=/;
+function clip(line) {
+  return line.length > LINE_MAX ? `${line.slice(0, LINE_MAX)}...` : line;
+}
+function lastIndex(lines, re) {
+  let i = lines.length - 1;
+  while (i >= 0 && !re.test(lines[i])) i--;
+  return i;
+}
+function collapse(lines) {
+  const out2 = [];
+  for (const line of lines) {
+    const key = line.replace(TIMESTAMP_RE, "");
+    const prev = out2.at(-1);
+    if (prev?.key === key) prev.count++;
+    else out2.push({ line, key, count: 1 });
+  }
+  return out2.slice(-LAST_LINES).map((x) => clip(x.line) + (x.count > 1 ? ` (${x.count}\uBC88)` : ""));
+}
+function parseCrashRpt(text) {
+  const lines = text.split(/\r?\n/);
+  let at = lastIndex(lines, /^Exception code:/);
+  const block = at < 0 ? [] : lines.slice(at);
+  const field = (name) => {
+    const line = block.find((l) => l.startsWith(`${name}:`) || l.startsWith(`${name} `));
+    return line?.slice(name.length).replace(/^:/, "").trim() || void 0;
+  };
+  while (at > 0 && /^[=-]{5,}$/.test(lines[at - 1])) at--;
+  const before = (at < 0 ? lines : lines.slice(0, at)).filter((l) => l.trim() !== "");
+  const errorAt = lastIndex(before, /\bErrorMessage: /);
+  const error62 = before[errorAt]?.replace(/^.*?\bErrorMessage: /, "").trim();
+  const context = before.slice(Math.max(0, errorAt - 3), Math.max(0, errorAt)).map((l) => CONTEXT_RE.exec(l)?.[1]).filter(Boolean).at(-1);
+  const exec = before[lastIndex(before, EXEC_RE)]?.trim();
+  const out2 = { scriptErrors: [], lastLines: collapse(before) };
+  const set2 = (key, value) => {
+    if (value) out2[key] = clip(value);
+  };
+  set2("exception", field("Exception code"));
+  set2("faultAddress", field("Fault address"));
+  set2("mission", field("file"));
+  set2("world", field("world"));
+  set2("gameVersion", field("Version"));
+  set2("mods", field("Mods"));
+  set2("errorMessage", error62);
+  set2("errorContext", context);
+  set2("lastExec", exec);
+  return out2;
+}
+async function rptCommandLine(file2) {
+  try {
+    const fh = await open3(file2, "r");
+    try {
+      const buf = Buffer.alloc(HEAD_BYTES);
+      const { bytesRead } = await fh.read(buf, 0, buf.length, 0);
+      return COMMAND_RE.exec(buf.toString("utf8", 0, bytesRead))?.[1]?.trim() ?? null;
+    } finally {
+      await fh.close();
+    }
+  } catch {
+    return null;
+  }
+}
+async function readCrashRpt(file2) {
+  const fh = await open3(file2, "r");
+  let start;
+  let text;
+  try {
+    const { size } = await fh.stat();
+    start = Math.max(0, size - TAIL_BYTES);
+    const buf = Buffer.alloc(size - start);
+    const { bytesRead } = await fh.read(buf, 0, buf.length, start);
+    text = buf.toString("utf8", 0, bytesRead);
+  } finally {
+    await fh.close();
+  }
+  if (start > 0) text = text.slice(text.indexOf("\n") + 1);
+  const out2 = parseCrashRpt(text);
+  const { errors } = await extractErrorBlocks(file2, start);
+  out2.scriptErrors = errors.slice(-SCRIPT_ERRORS).map((e) => e.block.map((l) => clip(l.trim())).join("\n"));
+  return out2;
+}
+
+// src/crash/minidump.ts
+import { open as open4 } from "node:fs/promises";
+var STREAM_THREADS = 3;
+var STREAM_MODULES = 4;
+var STREAM_MEMORY = 5;
+var STREAM_EXCEPTION = 6;
+var STREAM_SYSTEM = 7;
+var STREAM_MISC = 15;
+var STREAM_THREAD_NAMES = 24;
+var MODULE_SIZE = 108;
+var THREAD_SIZE = 48;
+var MEMORY_SIZE = 16;
+var MAX_STREAMS = 256;
+var MAX_ITEMS = 65536;
+var MAX_NAME_BYTES = 2048;
+var MAX_CONTEXT = 64 * 1024;
+var MAX_STACK = 16 * 1024 * 1024;
+var ARCH_AMD64 = 9;
+var MISC_PROCESS_TIMES = 2;
+var VERSION_SIGNATURE = 4277077181;
+var DumpError = class extends Error {
+};
+var DumpReader = class _DumpReader {
+  constructor(fh, size) {
+    this.fh = fh;
+    this.size = size;
+  }
+  fh;
+  size;
+  static async open(file2) {
+    const fh = await open4(file2, "r");
+    try {
+      return new _DumpReader(fh, (await fh.stat()).size);
+    } catch (e) {
+      await fh.close();
+      throw e;
+    }
+  }
+  close() {
+    return this.fh.close();
+  }
+  async bytes(loc, max) {
+    if (loc.size > max || loc.rva + loc.size > this.size) throw new DumpError("\uB364\uD504\uAC00 \uC798\uB838\uAC70\uB098 \uAC12\uC774 \uC774\uC0C1\uD558\uB2E4");
+    const buf = Buffer.alloc(loc.size);
+    let done = 0;
+    while (done < buf.length) {
+      const { bytesRead } = await this.fh.read(buf, done, buf.length - done, loc.rva + done);
+      if (bytesRead === 0) throw new DumpError("\uB364\uD504\uAC00 \uC798\uB838\uB2E4");
+      done += bytesRead;
+    }
+    return buf;
+  }
+  context(loc) {
+    return this.bytes(loc, MAX_CONTEXT);
+  }
+  /** 스레드의 스택 메모리. 덤프에 없으면 null. */
+  async stack(dump, thread) {
+    if (thread.stack.rva !== 0) return this.bytes(thread.stack, MAX_STACK);
+    const range = dump.memory.find((m) => thread.stackStart >= m.start && thread.stackStart < m.start + BigInt(m.size));
+    if (!range) return null;
+    const skip = Number(thread.stackStart - range.start);
+    return this.bytes({ rva: range.rva + skip, size: Math.min(thread.stack.size, range.size - skip) }, MAX_STACK);
+  }
+  async parse() {
+    const head = await this.bytes({ rva: 0, size: 32 }, 32);
+    if (head.toString("latin1", 0, 4) !== "MDMP") throw new DumpError("\uBBF8\uB2C8\uB364\uD504\uAC00 \uC544\uB2C8\uB2E4");
+    const count2 = head.readUInt32LE(8);
+    if (count2 > MAX_STREAMS) throw new DumpError("\uB364\uD504\uC758 \uD45C \uC218\uAC00 \uC774\uC0C1\uD558\uB2E4");
+    const dir = await this.bytes({ rva: head.readUInt32LE(12), size: count2 * 12 }, MAX_STREAMS * 12);
+    const streams = /* @__PURE__ */ new Map();
+    for (let i = 0; i < count2; i++) {
+      const type = dir.readUInt32LE(i * 12);
+      if (type !== 0) streams.set(type, { size: dir.readUInt32LE(i * 12 + 4), rva: dir.readUInt32LE(i * 12 + 8) });
+    }
+    const stream = async (type) => {
+      const loc = streams.get(type);
+      return loc ? this.bytes(loc, 4 * 1024 * 1024) : null;
+    };
+    const system = await stream(STREAM_SYSTEM);
+    const fault = exception(await stream(STREAM_EXCEPTION));
+    return {
+      sizeBytes: this.size,
+      time: head.readUInt32LE(20) * 1e3,
+      processStart: processStart(await stream(STREAM_MISC)),
+      x64: system !== null && system.length >= 2 && system.readUInt16LE(0) === ARCH_AMD64,
+      modules: await this.modules(await stream(STREAM_MODULES)),
+      threads: threads(await stream(STREAM_THREADS)),
+      threadName: fault ? await this.threadName(await stream(STREAM_THREAD_NAMES), fault.threadId) : null,
+      memory: memory(await stream(STREAM_MEMORY)),
+      exception: fault
+    };
+  }
+  async text(rva) {
+    const len = (await this.bytes({ rva, size: 4 }, 4)).readUInt32LE(0);
+    return (await this.bytes({ rva: rva + 4, size: len }, MAX_NAME_BYTES)).toString("utf16le");
+  }
+  async threadName(b, id) {
+    const at = items(b, 12).find((i) => b.readUInt32LE(i) === id);
+    return at === void 0 ? null : await this.text(Number(b.readBigUInt64LE(at + 4))) || null;
+  }
+  async modules(b) {
+    const out2 = [];
+    for (const at of items(b, MODULE_SIZE)) {
+      const path56 = await this.text(b.readUInt32LE(at + 20));
+      const ms = b.readUInt32LE(at + 32);
+      const ls = b.readUInt32LE(at + 36);
+      out2.push({
+        name: path56.slice(path56.lastIndexOf("\\") + 1),
+        path: path56,
+        base: b.readBigUInt64LE(at),
+        size: b.readUInt32LE(at + 8),
+        timestamp: b.readUInt32LE(at + 16),
+        version: b.readUInt32LE(at + 24) === VERSION_SIGNATURE ? `${ms >>> 16}.${ms & 65535}.${ls >>> 16}.${ls & 65535}` : null
+      });
+    }
+    return out2;
+  }
+};
+function items(b, size) {
+  if (!b || b.length < 4) return [];
+  const count2 = b.readUInt32LE(0);
+  if (count2 > MAX_ITEMS || 4 + count2 * size > b.length) throw new DumpError("\uB364\uD504\uC758 \uD56D\uBAA9 \uC218\uAC00 \uC774\uC0C1\uD558\uB2E4");
+  return Array.from({ length: count2 }, (_, i) => 4 + i * size);
+}
+function threads(b) {
+  return items(b, THREAD_SIZE).map((at) => ({
+    id: b.readUInt32LE(at),
+    stackStart: b.readBigUInt64LE(at + 24),
+    stack: { size: b.readUInt32LE(at + 32), rva: b.readUInt32LE(at + 36) },
+    context: { size: b.readUInt32LE(at + 40), rva: b.readUInt32LE(at + 44) }
+  }));
+}
+function memory(b) {
+  return items(b, MEMORY_SIZE).map((at) => ({ start: b.readBigUInt64LE(at), size: b.readUInt32LE(at + 8), rva: b.readUInt32LE(at + 12) }));
+}
+function exception(b) {
+  if (!b || b.length < 168) return null;
+  const params = Math.min(b.readUInt32LE(32), 15);
+  return {
+    threadId: b.readUInt32LE(0),
+    code: b.readUInt32LE(8),
+    address: b.readBigUInt64LE(24),
+    params: Array.from({ length: params }, (_, i) => b.readBigUInt64LE(40 + i * 8)),
+    context: { size: b.readUInt32LE(160), rva: b.readUInt32LE(164) }
+  };
+}
+function processStart(b) {
+  if (!b || b.length < 24 || (b.readUInt32LE(4) & MISC_PROCESS_TIMES) === 0) return null;
+  return b.readUInt32LE(12) * 1e3 || null;
+}
+
+// src/crash/peImage.ts
+import { open as open5 } from "node:fs/promises";
+var PE32_PLUS = 523;
+var SECTION_EXECUTE = 536870912;
+var MAX_TABLE = 32 * 1024 * 1024;
+var MAX_EXPORTS = 65536;
+var PeImage = class _PeImage {
+  constructor(fh, sections, functions, exportDir) {
+    this.fh = fh;
+    this.sections = sections;
+    this.functions = functions;
+    this.exportDir = exportDir;
+  }
+  fh;
+  sections;
+  functions;
+  exportDir;
+  exportNames = null;
+  /** 파일이 없거나, x64 가 아니거나, 덤프에 적힌 것과 다른 빌드면 null. */
+  static async open(file2, expect) {
+    let fh = null;
+    try {
+      fh = await open5(file2, "r");
+      const image = await _PeImage.read(fh, expect);
+      if (image) {
+        fh = null;
+        return image;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      await fh?.close();
+    }
+  }
+  static async read(fh, expect) {
+    const head = Buffer.alloc(8192);
+    const { bytesRead } = await fh.read(head, 0, head.length, 0);
+    const h = head.subarray(0, bytesRead);
+    const pe = h.readUInt32LE(60);
+    if (h.toString("latin1", pe, pe + 4) !== "PE\0\0") return null;
+    const opt = pe + 24;
+    if (h.readUInt32LE(pe + 8) !== expect.timestamp || h.readUInt16LE(opt) !== PE32_PLUS) return null;
+    if (h.readUInt32LE(opt + 56) !== expect.size) return null;
+    const table2 = opt + h.readUInt16LE(pe + 20);
+    const sections = [];
+    for (let i = 0; i < h.readUInt16LE(pe + 6); i++) {
+      const at = table2 + i * 40;
+      sections.push({
+        size: h.readUInt32LE(at + 8),
+        rva: h.readUInt32LE(at + 12),
+        rawSize: h.readUInt32LE(at + 16),
+        raw: h.readUInt32LE(at + 20),
+        exec: (h.readUInt32LE(at + 36) & SECTION_EXECUTE) !== 0
+      });
+    }
+    const dir = (i) => ({ rva: h.readUInt32LE(opt + 112 + i * 8), size: h.readUInt32LE(opt + 116 + i * 8) });
+    const pdata = dir(3);
+    const functions = pdata.size > 0 && pdata.size <= MAX_TABLE ? await readRva(fh, sections, pdata.rva, pdata.size) : null;
+    return new _PeImage(fh, sections, functions ?? Buffer.alloc(0), dir(0));
+  }
+  close() {
+    return this.fh.close();
+  }
+  isCode(rva) {
+    return this.sections.some((s) => s.exec && rva >= s.rva && rva < s.rva + s.size);
+  }
+  /** rva 부터 len 바이트. 파일에 없는 자리면 null. */
+  bytes(rva, len) {
+    return readRva(this.fh, this.sections, rva, len);
+  }
+  /** rva 가 든 함수의 항목. 표에 없으면(스택을 안 쓰는 끝 함수) null. */
+  functionAt(rva) {
+    let lo = 0;
+    let hi = Math.floor(this.functions.length / 12) - 1;
+    while (lo <= hi) {
+      const mid = lo + hi >> 1;
+      const at = mid * 12;
+      const begin = this.functions.readUInt32LE(at);
+      const end = this.functions.readUInt32LE(at + 4);
+      if (rva < begin) hi = mid - 1;
+      else if (rva >= end) lo = mid + 1;
+      else return { begin, end, unwind: this.functions.readUInt32LE(at + 8) };
+    }
+    return null;
+  }
+  /** rva 에서 시작하는 내보낸 함수의 이름. */
+  async exportAt(rva) {
+    this.exportNames ??= await this.readExports().catch(() => /* @__PURE__ */ new Map());
+    return this.exportNames.get(rva) ?? null;
+  }
+  async readExports() {
+    const out2 = /* @__PURE__ */ new Map();
+    const { rva, size } = this.exportDir;
+    if (size < 40 || size > MAX_TABLE) return out2;
+    const d = await this.bytes(rva, size);
+    if (!d) return out2;
+    const count2 = Math.min(d.readUInt32LE(24), MAX_EXPORTS);
+    const [functions, names, ordinals] = [d.readUInt32LE(28) - rva, d.readUInt32LE(32) - rva, d.readUInt32LE(36) - rva];
+    for (let i = 0; i < count2; i++) {
+      const nameAt = d.readUInt32LE(names + i * 4) - rva;
+      const target = d.readUInt32LE(functions + d.readUInt16LE(ordinals + i * 2) * 4);
+      const end = d.indexOf(0, nameAt);
+      if (end > nameAt && !out2.has(target)) out2.set(target, d.toString("latin1", nameAt, end));
+    }
+    return out2;
+  }
+};
+async function readRva(fh, sections, rva, len) {
+  const s = sections.find((x) => rva >= x.rva && rva + len <= x.rva + x.rawSize);
+  if (!s) return null;
+  const buf = Buffer.alloc(len);
+  const { bytesRead } = await fh.read(buf, 0, len, s.raw + (rva - s.rva));
+  return bytesRead === len ? buf : null;
+}
+
+// src/crash/stackWalk.ts
+var MAX_FRAMES = 64;
+var MAX_SCANNED = 16;
+var MAX_SCAN_BYTES = 512n * 1024n;
+var LOCAL_PATH_RE = /^[a-z]:\\/i;
+var MAX_CHAIN = 32;
+var CONTEXT_RAX = 120;
+var CONTEXT_RIP = 248;
+var RSP = 4;
+var REGISTER_NAMES = ["rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"];
+function readContext(b) {
+  if (b.length < CONTEXT_RIP + 8) return null;
+  return { rip: b.readBigUInt64LE(CONTEXT_RIP), regs: REGISTER_NAMES.map((_, i) => b.readBigUInt64LE(CONTEXT_RAX + i * 8)) };
+}
+var StackWalker = class {
+  constructor(modules, stackStart, stack, openImage = async (m) => LOCAL_PATH_RE.test(m.path) ? PeImage.open(m.path, m) : null) {
+    this.modules = modules;
+    this.stackStart = stackStart;
+    this.stack = stack;
+    this.openImage = openImage;
+  }
+  modules;
+  stackStart;
+  stack;
+  openImage;
+  images = /* @__PURE__ */ new Map();
+  async close() {
+    for (const image of this.images.values()) await (await image)?.close();
+    this.images.clear();
+  }
+  moduleAt(address) {
+    return this.modules.find((m) => address >= m.base && address < m.base + BigInt(m.size)) ?? null;
+  }
+  async walk(start) {
+    const cpu = { rip: start.rip, regs: [...start.regs] };
+    const frames = [];
+    while (frames.length < MAX_FRAMES && cpu.rip !== 0n) {
+      const module = this.moduleAt(cpu.rip);
+      const before = cpu.regs[RSP];
+      const image = module ? await this.image(module) : null;
+      frames.push(await this.frame(cpu.rip, module, image));
+      let ok;
+      if (!module) {
+        ok = frames.length === 1 && this.popReturn(cpu) && this.moduleAt(cpu.rip) !== null;
+      } else {
+        ok = image !== null && await this.unwind(cpu, module, image);
+      }
+      if (ok && cpu.rip === 0n) break;
+      if (!ok || cpu.regs[RSP] <= before) {
+        frames.push(...await this.scan(before + 8n));
+        break;
+      }
+    }
+    return frames;
+  }
+  image(m) {
+    let image = this.images.get(m);
+    if (!image) this.images.set(m, image = this.openImage(m));
+    return image;
+  }
+  async frame(address, module, image, scanned = false) {
+    const out2 = { address, module, ...scanned ? { scanned: true } : {} };
+    if (!module || !image) return out2;
+    const rva = Number(address - module.base);
+    const fn = image.functionAt(rva);
+    const begin = fn ? await primaryBegin(image, fn) : null;
+    const name = begin === null ? null : await image.exportAt(begin);
+    if (name !== null) out2.symbol = `${name}+0x${(rva - begin).toString(16)}`;
+    return out2;
+  }
+  read(address) {
+    const at = Number(address - this.stackStart);
+    return at >= 0 && at + 8 <= this.stack.length ? this.stack.readBigUInt64LE(at) : null;
+  }
+  popReturn(cpu) {
+    const rip = this.read(cpu.regs[RSP]);
+    if (rip === null) return false;
+    cpu.rip = rip;
+    cpu.regs[RSP] = cpu.regs[RSP] + 8n;
+    return true;
+  }
+  /** 함수 하나를 되돌려 cpu 를 부른 쪽 상태로 바꾼다. 못 하면 false. */
+  async unwind(cpu, module, image) {
+    const rva = Number(cpu.rip - module.base);
+    let fn = image.functionAt(rva);
+    if (!fn) return image.isCode(rva) && this.popReturn(cpu);
+    let offset = rva - fn.begin;
+    for (let depth = 0; depth < MAX_CHAIN; depth++) {
+      const info = await readUnwindInfo(image, fn);
+      if (!info) return false;
+      const { regs } = cpu;
+      const framed = info.frameReg !== 0 && offset >= info.frameSet;
+      const base = framed ? regs[info.frameReg] - info.frameOffset : regs[RSP];
+      for (const c of info.codes) {
+        if (c.at > offset) continue;
+        switch (c.op) {
+          case "push": {
+            const v = this.read(regs[RSP]);
+            if (v === null) return false;
+            regs[c.reg] = v;
+            regs[RSP] = regs[RSP] + 8n;
+            break;
+          }
+          case "alloc":
+            regs[RSP] = regs[RSP] + BigInt(c.size);
+            break;
+          case "frame":
+            regs[RSP] = regs[info.frameReg] - info.frameOffset;
+            break;
+          case "save": {
+            const v = this.read(base + BigInt(c.size));
+            if (v === null) return false;
+            regs[c.reg] = v;
+            break;
+          }
+          case "machine": {
+            const at = regs[RSP] + BigInt(c.size);
+            const rip = this.read(at);
+            const rsp = this.read(at + 24n);
+            if (rip === null || rsp === null) return false;
+            cpu.rip = rip;
+            regs[RSP] = rsp;
+            return true;
+          }
+        }
+      }
+      if (!info.chained) return this.popReturn(cpu);
+      fn = info.chained;
+      offset = Number.MAX_SAFE_INTEGER;
+    }
+    return false;
+  }
+  /** from 위쪽 스택에서 call 바로 뒤를 가리키는 값들. */
+  async scan(from) {
+    const out2 = [];
+    const start = from < this.stackStart ? this.stackStart : from;
+    for (let at = start; out2.length < MAX_SCANNED && at - start < MAX_SCAN_BYTES; at += 8n) {
+      const value = this.read(at);
+      if (value === null) break;
+      const module = this.moduleAt(value);
+      if (!module) continue;
+      const image = await this.image(module);
+      const rva = Number(value - module.base);
+      if (!image || !image.isCode(rva) || !await followsCall(image, rva)) continue;
+      out2.push(await this.frame(value, module, image, true));
+    }
+    return out2;
+  }
+};
+async function followsCall(image, rva) {
+  const b = await image.bytes(rva - 7, 7);
+  if (!b) return false;
+  if (b[2] === 232) return true;
+  for (let len = 2; len <= 7; len++) if (b[7 - len] === 255 && (b[8 - len] >> 3 & 7) === 2) return true;
+  return false;
+}
+function entryAt(b, at) {
+  return { begin: b.readUInt32LE(at), end: b.readUInt32LE(at + 4), unwind: b.readUInt32LE(at + 8) };
+}
+async function resolveEntry(image, fn) {
+  for (let i = 0; i < MAX_CHAIN; i++) {
+    if ((fn.unwind & 1) === 0) return fn;
+    const b = await image.bytes(fn.unwind & ~1, 12);
+    if (!b) return null;
+    fn = entryAt(b, 0);
+  }
+  return null;
+}
+async function readUnwindInfo(image, entry) {
+  const fn = await resolveEntry(image, entry);
+  const head = fn && await image.bytes(fn.unwind, 4);
+  if (!head) return null;
+  const count2 = head[2];
+  const chainedFlag = (head[0] >> 3 & 4) !== 0;
+  const codesSize = (count2 + (count2 & 1)) * 2;
+  const b = await image.bytes(fn.unwind + 4, codesSize + (chainedFlag ? 12 : 0));
+  if (!b) return null;
+  const info = {
+    frameReg: head[3] & 15,
+    frameOffset: BigInt((head[3] >> 4) * 16),
+    frameSet: 0,
+    codes: [],
+    chained: chainedFlag ? entryAt(b, codesSize) : null
+  };
+  for (let i = 0; i < count2; ) {
+    const at = b[i * 2];
+    const code = b[i * 2 + 1] & 15;
+    const arg = b[i * 2 + 1] >> 4;
+    const u16 = () => i + 1 < count2 ? b.readUInt16LE((i + 1) * 2) : 0;
+    const u322 = () => i + 2 < count2 ? b.readUInt32LE((i + 1) * 2) : 0;
+    let slots = 1;
+    switch (code) {
+      case 0:
+        info.codes.push({ at, op: "push", reg: arg, size: 0 });
+        break;
+      case 1:
+        info.codes.push({ at, op: "alloc", size: arg === 0 ? u16() * 8 : u322() });
+        slots = arg === 0 ? 2 : 3;
+        break;
+      case 2:
+        info.codes.push({ at, op: "alloc", size: arg * 8 + 8 });
+        break;
+      case 3:
+        info.codes.push({ at, op: "frame", size: 0 });
+        info.frameSet = at;
+        break;
+      case 4:
+        info.codes.push({ at, op: "save", reg: arg, size: u16() * 8 });
+        slots = 2;
+        break;
+      case 5:
+        info.codes.push({ at, op: "save", reg: arg, size: u322() });
+        slots = 3;
+        break;
+      // 에필로그 표시와 xmm 저장은 스택 풀기와 상관없다. 칸 수만 건너뛴다.
+      case 6:
+      case 8:
+        slots = 2;
+        break;
+      case 7:
+      case 9:
+        slots = 3;
+        break;
+      case 10:
+        info.codes.push({ at, op: "machine", size: arg === 1 ? 8 : 0 });
+        break;
+      default:
+        return null;
+    }
+    i += slots;
+  }
+  return info;
+}
+async function primaryBegin(image, fn) {
+  let begin = fn.begin;
+  let next = fn;
+  for (let i = 0; i < MAX_CHAIN && next; i++) {
+    begin = next.begin;
+    next = (await readUnwindInfo(image, next))?.chained ?? null;
+  }
+  return begin;
+}
+
+// src/crash/crashAnalysis.ts
+var EXCEPTIONS = {
+  2147483651: "BREAKPOINT",
+  3221225477: "ACCESS_VIOLATION",
+  3221225478: "IN_PAGE_ERROR",
+  3221225495: "NO_MEMORY",
+  3221225501: "ILLEGAL_INSTRUCTION",
+  3221225620: "INTEGER_DIVIDE_BY_ZERO",
+  3221225725: "STACK_OVERFLOW",
+  3221226356: "HEAP_CORRUPTION",
+  3221226505: "STACK_BUFFER_OVERRUN",
+  3221227010: "FAIL_FAST",
+  3765269347: "CPP_EXCEPTION",
+  57005: "ENGINE_FATAL_ERROR"
+};
+var ENGINE_FATAL = 57005;
+var ACCESS = { "0": "\uC77D\uAE30", "1": "\uC4F0\uAE30", "8": "\uC2E4\uD589" };
+var hex3 = (v) => `0x${v.toString(16)}`;
+function modDirs(cmd, gameDir) {
+  if (!cmd) return [];
+  return splitCommandLine(cmd).flatMap((arg) => /^-(?:server)?mod=(.*)$/i.exec(arg)?.[1]?.split(";") ?? []).map((d) => d.trim()).filter((d) => d !== "").map((d) => path18.win32.resolve(gameDir, d));
+}
+function under(file2, dir) {
+  return file2.toLowerCase().startsWith(dir.toLowerCase().replace(/[\\/]+$/, "") + "\\");
+}
+function classifier(dump, cmd) {
+  const gameDir = path18.win32.dirname(dump.modules[0]?.path ?? "");
+  const mods = modDirs(cmd, gameDir);
+  const windows = process.env.SystemRoot ?? "C:\\Windows";
+  return (m) => {
+    if (!m) return "unknown";
+    if (mods.some((d) => under(m.path, d)) || /\\(@|!Workshop\\)/i.test(m.path)) return "mod";
+    if (under(m.path, windows)) return "system";
+    return gameDir && under(m.path, gameDir) ? "game" : "other";
+  };
+}
+function frameAt(address, m) {
+  return m ? `${m.name}+${hex3(address - m.base)}` : hex3(address);
+}
+function accessOf(e) {
+  if (e.code !== 3221225477 || e.params.length < 2) return void 0;
+  const what = ACCESS[String(e.params[0])];
+  return what ? `${hex3(e.params[1])} ${what}` : void 0;
+}
+async function analyzeDump(file2, cmd) {
+  const reader = await DumpReader.open(file2);
+  try {
+    const dump = await reader.parse();
+    const kind = classifier(dump, cmd);
+    const ex = dump.exception;
+    const thread = ex ? dump.threads.find((t) => t.id === ex.threadId) : void 0;
+    const cpu = ex && dump.x64 ? readContext(await reader.context(ex.context)) : null;
+    const memory2 = thread ? await reader.stack(dump, thread) : null;
+    let frames = [];
+    if (thread && cpu && memory2) {
+      const walker = new StackWalker(dump.modules, thread.stackStart, memory2);
+      try {
+        frames = await walker.walk(cpu);
+      } finally {
+        await walker.close();
+      }
+    }
+    const faultModule = ex ? dump.modules.find((m) => ex.address >= m.base && ex.address < m.base + BigInt(m.size)) ?? null : null;
+    const access2 = ex ? accessOf(ex) : void 0;
+    return {
+      path: file2,
+      sizeBytes: dump.sizeBytes,
+      exception: ex && {
+        code: hex3(ex.code),
+        name: EXCEPTIONS[ex.code] ?? "UNKNOWN",
+        at: frameAt(ex.address, faultModule),
+        kind: kind(faultModule),
+        ...access2 ? { access: access2 } : {}
+      },
+      thread: ex && { id: ex.threadId, ...dump.threadName ? { name: dump.threadName } : {}, main: dump.threads[0]?.id === ex.threadId },
+      stack: frames.map((f) => ({
+        at: frameAt(f.address, f.module),
+        kind: kind(f.module),
+        ...f.symbol ? { symbol: f.symbol } : {},
+        ...f.scanned ? { guessed: true } : {}
+      })),
+      ...cpu ? { registers: Object.fromEntries([["rip", hex3(cpu.rip)], ...REGISTER_NAMES.map((n, i) => [n, hex3(cpu.regs[i])])]) } : {},
+      ...dump.processStart ? { uptimeSec: Math.max(0, Math.round((dump.time - dump.processStart) / 1e3)) } : {},
+      modules: dump.modules.map((m) => ({ name: m.name, path: m.path, kind: kind(m), ...m.version ? { version: m.version } : {} })).filter((m) => m.kind === "mod" || m.kind === "other").sort((a, b) => a.kind === b.kind ? 0 : a.kind === "mod" ? -1 : 1)
+    };
+  } finally {
+    await reader.close();
+  }
+}
+function describe3(dump, rpt) {
+  const findings = [];
+  const ex = dump?.exception;
+  const fatal = ex?.code === hex3(ENGINE_FATAL) || /^0*DEAD\b/i.test(rpt?.exception ?? "");
+  let summary;
+  if (fatal) {
+    summary = rpt?.errorMessage ? `\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4: ${rpt.errorMessage.replace(/\.$/, "")}` : "\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4(0xdead). RPT \uC5D0\uC11C ErrorMessage \uC904\uC744 \uBABB \uCC3E\uC74C";
+  } else if (ex) {
+    summary = `${ex.name}(${ex.code}): ${ex.at}${ex.access ? ` \uC5D0\uC11C ${ex.access}` : ""}`;
+  } else {
+    summary = rpt?.exception ? `\uC608\uC678 ${rpt.exception}` : "\uC608\uC678\uB97C \uBABB \uC77D\uC74C";
+  }
+  if (fatal && rpt?.errorContext) findings.push(`\uADF8 \uC624\uB958\uB97C \uB0B4\uBA70 \uD558\uB358 \uC77C: ${rpt.errorContext}`);
+  const mod = dump?.stack.find((f) => f.kind === "mod");
+  const pathOf = (at) => dump?.modules.find((m) => at.startsWith(`${m.name}+`))?.path ?? at;
+  if (ex?.kind === "mod") findings.push(`\uC608\uC678\uAC00 \uBAA8\uB4DC DLL \uC548\uC5D0\uC11C \uB0AC\uB2E4: ${ex.at} (${pathOf(ex.at)})`);
+  else if (mod) findings.push(`\uD06C\uB798\uC2DC\uD55C \uC2A4\uB808\uB4DC\uC758 \uD638\uCD9C \uC2A4\uD0DD\uC5D0 \uBAA8\uB4DC DLL \uC774 \uC788\uB2E4: ${mod.at} (${pathOf(mod.at)})${mod.guessed ? ". \uC774\uBBF8 \uB05D\uB09C \uD638\uCD9C\uC77C \uC218 \uC788\uB2E4" : ""}`);
+  else if (dump && dump.stack.length > 0) findings.push("\uD06C\uB798\uC2DC\uD55C \uC2A4\uB808\uB4DC\uC758 \uD638\uCD9C \uC2A4\uD0DD\uC5D0 \uBAA8\uB4DC DLL \uC774 \uC5C6\uB2E4");
+  if (ex?.kind === "unknown") findings.push(`\uBA48\uCD98 \uC8FC\uC18C ${ex.at} \uB294 \uC5B4\uB290 \uBAA8\uB4C8\uC5D0\uB3C4 \uC5C6\uB2E4. \uC798\uBABB\uB41C \uD568\uC218 \uC8FC\uC18C\uB97C \uBD88\uB800\uB2E4`);
+  if (dump?.thread) findings.push(`\uD06C\uB798\uC2DC\uD55C \uC2A4\uB808\uB4DC: ${dump.thread.id}${dump.thread.name ? ` ${dump.thread.name}` : ""}${dump.thread.main ? " (\uBA54\uC778 \uC2A4\uB808\uB4DC)" : ""}`);
+  if (dump?.uptimeSec !== void 0) findings.push(`\uAC8C\uC784\uC744 \uCF20 \uC9C0 ${dump.uptimeSec}\uCD08 \uB4A4\uC5D0 \uD06C\uB798\uC2DC\uD588\uB2E4`);
+  if (rpt?.mission || rpt?.world) findings.push(`\uBBF8\uC158 ${rpt.mission || "(\uC5C6\uC74C)"}, \uB9F5 ${rpt.world || "(\uC5C6\uC74C)"}`);
+  if (rpt?.lastExec) findings.push(`\uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 exec: ${rpt.lastExec}`);
+  if (rpt && rpt.scriptErrors.length > 0) findings.push(`\uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 SQF \uC624\uB958: ${rpt.scriptErrors.at(-1).split("\n").at(-1)}`);
+  return { summary, findings };
+}
+async function analyzeCrash(src) {
+  const problems = [];
+  const attempt = async (what, file2, fn) => {
+    if (!file2) {
+      problems.push(`${what}\uB97C \uCC3E\uC9C0 \uBABB\uD588\uB2E4`);
+      return null;
+    }
+    try {
+      return await fn(file2);
+    } catch (e) {
+      problems.push(`${what}\uB97C \uC77D\uC9C0 \uBABB\uD588\uB2E4(${file2}): ${e.message}`);
+      return null;
+    }
+  };
+  const cmd = src.cmd ?? (src.rpt ? await rptCommandLine(src.rpt) : null);
+  const [dump, rpt] = await Promise.all([
+    attempt("\uB364\uD504", src.mdmp, (f) => analyzeDump(f, cmd)),
+    attempt("RPT", src.rpt, async (f) => ({ path: f, ...await readCrashRpt(f) }))
+  ]);
+  return { ...describe3(dump, rpt), dump, rpt, problems };
+}
+var DUMP_RE = /^arma3.*\.mdmp$/i;
+var FROZEN_RE = /FROZEN\d*\.mdmp$/i;
+var DUMP_WINDOW_MS = 6e4;
+function rptNameOf(dump, names) {
+  const base = dump.toLowerCase();
+  return names.filter((n) => n.toLowerCase().endsWith(".rpt") && base.startsWith(n.slice(0, -4).toLowerCase())).sort((a, b) => b.length - a.length)[0];
+}
+async function rptBeside(mdmp) {
+  const dir = path18.dirname(mdmp);
+  const name = rptNameOf(path18.basename(mdmp), await readdir3(dir).catch(() => []));
+  return name ? path18.join(dir, name) : void 0;
+}
+async function findCrashFiles(dir, crashedAt) {
+  let names;
+  try {
+    names = await readdir3(dir);
+  } catch {
+    return {};
+  }
+  let best = null;
+  for (const name of names) {
+    if (!DUMP_RE.test(name) || FROZEN_RE.test(name)) continue;
+    const at = await stat4(path18.join(dir, name)).then((s) => s.mtimeMs, () => 0);
+    if (Math.abs(crashedAt - at) <= DUMP_WINDOW_MS && (!best || at > best.at)) best = { name, at };
+  }
+  if (!best) return {};
+  const rpt = rptNameOf(best.name, names);
+  return { mdmp: path18.join(dir, best.name), ...rpt ? { rpt: path18.join(dir, rpt) } : {} };
+}
+
+// src/crash/crashReports.ts
+var REPORTS_MAX = 50;
+var FILE_RE = /^\d{8}-\d{6}-[\w.-]+\.json$/;
+var pad = (n, w = 2) => String(n).padStart(w, "0");
+function crashId({ crashedAt, label, role, stack }, taken) {
+  const d = new Date(crashedAt);
+  const name = role === "server" && !label.startsWith("pid ") ? `${stack}_server` : label;
+  const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const base = `${day}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${name.replace(/[^\w.-]+/g, "_")}`;
+  for (let i = 1; ; i++) {
+    const id = i === 1 ? base : `${base}-${i}`;
+    if (!taken(id)) return id;
+  }
+}
+var CrashReports = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.log = opts.log ?? (() => {
+    });
+    this.warn = opts.warn ?? this.log;
+    this.load();
+  }
+  opts;
+  entries = /* @__PURE__ */ new Map();
+  log;
+  warn;
+  add(crash) {
+    const same = [...this.entries.values()].find((e) => e.crash.crashedAt === crash.crashedAt && e.crash.pid === crash.pid && crash.pid !== 0);
+    if (same) return Object.assign(same.crash, { window: crash.window });
+    const rec = { id: crashId(crash, (id) => this.entries.has(id)), ...crash };
+    this.entries.set(rec.id, { crash: rec, analysis: null, work: null });
+    this.warn(`\uAC8C\uC784\uC774 \uD06C\uB798\uC2DC\uD568: ${rec.label}(\uC2A4\uD0DD ${rec.stack}, pid ${rec.pid}), id ${rec.id}`);
+    this.prune();
+    return rec;
+  }
+  /** 덤프와 RPT 를 푼다. 이미 덤프를 풀었거나 푸는 중이면 그대로 둔다. */
+  analyze(id, src) {
+    const e = this.entries.get(id);
+    if (!e) return;
+    const run8 = async () => {
+      if (e.analysis?.dump) return;
+      const found = src.mdmp ? {} : src.dir ? await findCrashFiles(src.dir, e.crash.crashedAt) : {};
+      const files = { rpt: src.rpt, mdmp: src.mdmp, ...found };
+      const analysis = await analyzeCrash({ ...files, cmd: src.cmd });
+      if (e.analysis && !analysis.dump && !analysis.rpt) return;
+      e.analysis = analysis;
+      e.crash.summary = analysis.summary;
+      if (files.rpt) e.crash.rpt = files.rpt;
+      if (files.mdmp) e.crash.mdmp = files.mdmp;
+      this.warn(`\uD06C\uB798\uC2DC \uBD84\uC11D: ${e.crash.label} ${analysis.summary}`);
+      this.save(id);
+    };
+    const work = (e.work ?? Promise.resolve()).then(run8).catch((err) => this.warn(`\uD06C\uB798\uC2DC \uBD84\uC11D \uC2E4\uD328: ${e.crash.label} ${err.message}`));
+    e.work = work;
+  }
+  /** 분석이 끝나거나 ms 가 지날 때까지 기다린다. */
+  async settled(id, ms) {
+    const work = this.entries.get(id)?.work;
+    if (!work) return;
+    let timer;
+    await Promise.race([work, new Promise((r) => timer = setTimeout(r, ms))]);
+    clearTimeout(timer);
+  }
+  /** 크래시들(오래된 것이 앞). since 를 주면 그 뒤에 난 것만이다. */
+  list(filter = {}) {
+    return [...this.entries.values()].map((e) => e.crash).filter((c) => (filter.stack === void 0 || c.stack === filter.stack) && (filter.since === void 0 || c.crashedAt >= filter.since)).sort((a, b) => a.crashedAt - b.crashedAt).map((c) => ({ ...c }));
+  }
+  get(id) {
+    const e = this.entries.get(id);
+    return e ? { crash: { ...e.crash }, analysis: e.analysis } : null;
+  }
+  /** 창 상태처럼 기록이 바뀐 뒤 부른다. 분석 전이면 분석이 끝날 때 함께 쓴다. */
+  save(id) {
+    const e = this.entries.get(id);
+    if (!e?.analysis) return;
+    try {
+      mkdirSync6(this.opts.dir, { recursive: true });
+      const file2 = path19.join(this.opts.dir, `${id}.json`);
+      const tmp = `${file2}.${process.pid}.tmp`;
+      writeFileSync6(tmp, JSON.stringify({ crash: e.crash, analysis: e.analysis }, null, 1), "utf8");
+      renameSync4(tmp, file2);
+    } catch (err) {
+      this.warn(`\uD06C\uB798\uC2DC \uAE30\uB85D \uC4F0\uAE30 \uC2E4\uD328: ${err.message}`);
+    }
+  }
+  load() {
+    for (const name of this.files().slice(-REPORTS_MAX)) {
+      try {
+        const e = JSON.parse(readFileSync6(path19.join(this.opts.dir, name), "utf8"));
+        if (typeof e.crash?.crashedAt !== "number" || `${e.crash.id}.json` !== name) continue;
+        if (e.crash.window === "open" || e.crash.window === "dismissing") e.crash.window = "closed";
+        this.entries.set(e.crash.id, { crash: e.crash, analysis: e.analysis, work: null });
+      } catch (err) {
+        this.warn(`\uD06C\uB798\uC2DC \uAE30\uB85D\uC744 \uBABB \uC77D\uC74C: ${name} ${err.message}`);
+      }
+    }
+  }
+  /** 이름이 시각으로 시작해 이름 순서가 곧 오래된 순서다. */
+  files() {
+    try {
+      return readdirSync3(this.opts.dir).filter((n) => FILE_RE.test(n)).sort();
+    } catch {
+      return [];
+    }
+  }
+  prune() {
+    for (const c of this.list().slice(0, -REPORTS_MAX)) this.entries.delete(c.id);
+    for (const name of this.files().slice(0, -REPORTS_MAX)) {
+      try {
+        unlinkSync3(path19.join(this.opts.dir, name));
+      } catch {
+      }
+    }
+  }
+};
 
 // src/tiler/agentSource.ts
 var TILER_AGENT_CS_SOURCE = String.raw`
@@ -43471,10 +44518,16 @@ static class TilerAgent {
   const int CmdTries = 5;
   const int CmdRetryMs = 2000;
   const string DialogClass = "#32770";
-  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111;
+  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111, WM_CLOSE = 0x10;
   const uint DialogTextTimeoutMs = 200;
   const int DialogTextMax = 4096;
   const int MsgBoxTextId = 0xFFFF;
+  // 크래시한 클라가 띄우는 프로세스와 그 창의 클래스 이름, 보고서 글 컨트롤 id(2.22 실측).
+  const string CrashExe = "CrashReporter";
+  const string CrashClass = "CrashReporter";
+  const int CrashTextId = 103;
+  // 보고서 글에는 게임 명령줄 전체가 들어 있다.
+  const int CrashTextMax = 65536;
   const string GameClass = "Arma 3";
   const uint WM_NULL = 0x0, WM_SIZE = 0x5;
   const int SIZE_RESTORED = 0;
@@ -43515,6 +44568,9 @@ static class TilerAgent {
   // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
   static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
   static readonly HashSet<long> dialogSeen = new HashSet<long>();
+  // 보고서 글을 이미 보낸 Crash Reporter 창.
+  static readonly HashSet<string> crashTold = new HashSet<string>();
+  static readonly Dictionary<int, long> crashParents = new Dictionary<int, long>();
 
   static int Main(string[] args) {
     int tickMs = 250;
@@ -43588,6 +44644,7 @@ static class TilerAgent {
       if ((p.Length == 3 || (p.Length == 4 && p[3] == "nobridge")) && p[0] == "deact") QueueDeactivate(p);
       if (p.Length == 3 && p[0] == "quiet") AddQuiet(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
+      if (p.Length == 3 && p[0] == "crashclose") CloseCrash(p);
       if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
   }
@@ -43983,6 +45040,47 @@ static class TilerAgent {
     Emit("{\"t\":\"dismiss\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
   }
 
+  // Crash Reporter 창에 WM_CLOSE 를 게시한다. 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 Crash Reporter 창일 때만 한다.
+  static void CloseCrash(string[] p) {
+    long h; int pid;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (ClassOf(hwnd) != CrashClass) why = "class";
+    else {
+      ok = PostMessage(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+      if (!ok) why = "post " + Marshal.GetLastWin32Error();
+    }
+    Emit("{\"t\":\"crashClose\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // Crash Reporter 하나. h 는 그 창이고 아직 없으면 0 이다. 보고서 글은 처음 읽은 관찰에만 싣는다.
+  static void AppendCrash(StringBuilder sb, int pid, long start, IntPtr h, HashSet<string> open) {
+    long parent;
+    if (!crashParents.TryGetValue(pid, out parent)) { parent = ParentPid(pid); crashParents[pid] = parent; }
+    if (sb.Length > 0) sb.Append(',');
+    sb.Append("{\"pid\":").Append(pid).Append(",\"start\":").Append(start).Append(",\"ppid\":").Append(parent);
+    if (h != IntPtr.Zero) {
+      sb.Append(",\"h\":").Append(h.ToInt64());
+      string key = pid + ":" + start + ":" + h.ToInt64();
+      open.Add(key);
+      if (!crashTold.Contains(key)) {
+        IntPtr box = GetDlgItem(h, CrashTextId);
+        string text = box == IntPtr.Zero ? null : ControlText(box, CrashTextMax);
+        if (!string.IsNullOrEmpty(text)) {
+          crashTold.Add(key);
+          sb.Append(",\"text\":").Append(Js(text));
+        }
+      }
+    }
+    sb.Append('}');
+  }
+
   // 대화 상자 창의 모양, 제목, 본문, 버튼. 본문을 읽은 메시지 창은 저장해 둔 것을 쓴다.
   // 제목은 최상위 창이라 GetWindowText 가 메시지 없이 읽는다.
   static string DialogJson(IntPtr h, bool caption) {
@@ -44015,11 +45113,11 @@ static class TilerAgent {
     StringBuilder btns = new StringBuilder();
     foreach (IntPtr b in buttons) {
       if (btns.Length > 0) btns.Append(',');
-      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b) ?? "") : "")).Append(']');
+      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b, DialogTextMax) ?? "") : "")).Append(']');
     }
     if (mb) {
       foreach (IntPtr s in statics) {
-        string t = ControlText(s);
+        string t = ControlText(s, DialogTextMax);
         if (!string.IsNullOrEmpty(t)) texts.Add(t);
       }
     }
@@ -44030,12 +45128,12 @@ static class TilerAgent {
   }
 
   // 다른 프로세스 컨트롤의 글. 시간 안에 답이 없으면 null.
-  static string ControlText(IntPtr c) {
+  static string ControlText(IntPtr c, int max) {
     IntPtr len;
     if (SendMessageTimeoutW(c, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out len) == IntPtr.Zero) return null;
     long n = len.ToInt64();
     if (n <= 0) return "";
-    if (n > DialogTextMax) n = DialogTextMax;
+    if (n > max) n = max;
     StringBuilder s = new StringBuilder((int)n + 1);
     IntPtr got;
     if (SendTextMessage(c, WM_GETTEXT, new IntPtr(n + 1), s, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out got) == IntPtr.Zero) return null;
@@ -44097,8 +45195,10 @@ static class TilerAgent {
     List<Process> ps = new List<Process>();
     HashSet<int> servers = new HashSet<int>();
     HashSet<int> aux = new HashSet<int>();
+    Dictionary<int, long> crashes = new Dictionary<int, long>();
     foreach (Process p in Process.GetProcesses()) {
       string name = p.ProcessName;
+      if (string.Equals(name, CrashExe, StringComparison.OrdinalIgnoreCase)) { crashes[p.Id] = StartMs(p); p.Dispose(); continue; }
       if (serverExes.Contains(name)) servers.Add(p.Id);
       else if (auxExes.Contains(name)) aux.Add(p.Id);
       else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
@@ -44107,6 +45207,7 @@ static class TilerAgent {
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
     HashSet<int> pids = new HashSet<int>();
     foreach (Process p in ps) pids.Add(p.Id);
+    pids.UnionWith(crashes.Keys);
     if (pids.Count > 0) {
       EnumWindows(delegate(IntPtr h, IntPtr l) {
         if (!IsWindowVisible(h)) return true;
@@ -44167,7 +45268,19 @@ static class TilerAgent {
       }
       sb.Append("]}");
     }
-    top.Append(main).Append("],\"aux\":[").Append(extra).Append("]}");
+    StringBuilder crash = new StringBuilder();
+    HashSet<string> crashOpen = new HashSet<string>();
+    foreach (KeyValuePair<int, long> c in crashes) {
+      List<IntPtr> hs;
+      IntPtr win = IntPtr.Zero;
+      if (wins.TryGetValue(c.Key, out hs)) foreach (IntPtr h in hs) if (ClassOf(h) == CrashClass) win = h;
+      AppendCrash(crash, c.Key, c.Value, win, crashOpen);
+    }
+    Forget(crashTold, crashOpen);
+    List<int> ended = new List<int>();
+    foreach (int k in crashParents.Keys) if (!crashes.ContainsKey(k)) ended.Add(k);
+    foreach (int k in ended) crashParents.Remove(k);
+    top.Append(main).Append("],\"aux\":[").Append(extra).Append("],\"crash\":[").Append(crash).Append("]}");
     foreach (Process p in ps) p.Dispose();
     Forget(cmdDone, alive);
     List<string> stale = new List<string>();
@@ -44282,6 +45395,22 @@ static class TilerAgent {
     }
   }
 
+  // PROCESS_BASIC_INFORMATION 의 여섯째 칸이 부모 pid 다. 부모가 이미 끝났어도 남아 있다. 못 읽으면 0.
+  static long ParentPid(int pid) {
+    IntPtr proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+    if (proc == IntPtr.Zero) return 0;
+    IntPtr buf = IntPtr.Zero;
+    try {
+      int size = IntPtr.Size * 6, need;
+      buf = Marshal.AllocHGlobal(size);
+      return NtQueryInformationProcess(proc, 0, buf, size, out need) == 0 ? Marshal.ReadIntPtr(buf, IntPtr.Size * 5).ToInt64() : 0;
+    } catch { return 0; }
+    finally {
+      if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+      CloseHandle(proc);
+    }
+  }
+
   static string WmiCommandLine(int pid) {
     try {
       using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT CommandLine FROM Win32_Process WHERE ProcessId = " + pid))
@@ -44317,8 +45446,11 @@ static class TilerAgent {
 }
 `;
 
+// src/tiler/crashGuard.ts
+import path21 from "node:path";
+
 // src/tiler/windowTiler.ts
-import path18 from "node:path";
+import path20 from "node:path";
 
 // src/tiler/resolutionGuard.ts
 var FAST_MS = 200;
@@ -44468,7 +45600,7 @@ function tileAreas(snap) {
   if (mons.length === 0) return [rectOf(snap.area)];
   return [...mons].sort((a, b) => b[4] - a[4] || a[0] - b[0] || a[1] - b[1]).map((m) => ({ l: m[0], t: m[1], r: m[2], b: m[3] }));
 }
-var SETTLE_MS = 8e3;
+var SETTLE_MS2 = 8e3;
 var SETTLE_BUSY_MS = 18e4;
 var SETTLE_GRACE_MS = 2e3;
 var REAPPLY_LIMIT = 6;
@@ -44526,15 +45658,15 @@ function sizeArgs(cmd) {
 }
 function isExternalTestGame(cmd, roots) {
   const profiles = profilesArg(cmd);
-  if (!profiles || !path18.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
+  if (!profiles || !path20.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
   if (!splitCommandLine(cmd).some((arg) => arg.toLowerCase() === "-window")) return false;
-  const dir = path18.resolve(profiles);
-  const client = /^client(\d+)$/i.exec(path18.basename(dir));
-  const daemonName = client ? `${path18.basename(path18.dirname(dir))}_c${client[1]}` : null;
+  const dir = path20.resolve(profiles);
+  const client = /^client(\d+)$/i.exec(path20.basename(dir));
+  const daemonName = client ? `${path20.basename(path20.dirname(dir))}_c${client[1]}` : null;
   return daemonName === null || nameArg(cmd)?.toLowerCase() !== daemonName.toLowerCase();
 }
 function underRoot(dir, root) {
-  const norm2 = (p) => path18.resolve(p).replace(/[\\/]+$/, "").toLowerCase();
+  const norm2 = (p) => path20.resolve(p).replace(/[\\/]+$/, "").toLowerCase();
   const d = norm2(dir);
   const r = norm2(root);
   return d.startsWith(r + "\\") || d.startsWith(r + "/");
@@ -44630,10 +45762,10 @@ var WindowTiler = class {
       return;
     }
     const count2 = this.tracked.size;
-    const active = count2 >= this.minGames();
-    if (active !== this.active) {
-      this.active = active;
-      this.log(active ? `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB124 \uCE78\uC73C\uB85C \uB193\uAE30 \uC2DC\uC791` : `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB193\uAE30 \uC27C${count2 > 0 ? "(\uD558\uB098\uBFD0\uC778 \uCC3D\uC740 \uC190\uB300\uC9C0 \uC54A\uC74C)" : ""}`);
+    const active2 = count2 >= this.minGames();
+    if (active2 !== this.active) {
+      this.active = active2;
+      this.log(active2 ? `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB124 \uCE78\uC73C\uB85C \uB193\uAE30 \uC2DC\uC791` : `\uAC8C\uC784 \uCC3D ${count2}\uAC1C, \uB193\uAE30 \uC27C${count2 > 0 ? "(\uD558\uB098\uBFD0\uC778 \uCC3D\uC740 \uC190\uB300\uC9C0 \uC54A\uC74C)" : ""}`);
     }
     for (const t of this.sorted()) this.observe(t, byPid.get(t.pid)?.wins.find((w) => w.h === t.h));
   }
@@ -44712,13 +45844,13 @@ var WindowTiler = class {
   }
   /** 창이나 타일 배정이 없는 게임도 포함한다. 식별 정보가 하나라도 부족하면 따로 조회한다. */
   processes(snap) {
-    const list = [];
+    const list2 = [];
     for (const p of snap.procs) {
       const commandLine = this.cmds.get(`${p.pid}:${p.start}`);
       if (!p.start || !p.image || !commandLine) return null;
-      list.push({ pid: p.pid, image: p.image, commandLine });
+      list2.push({ pid: p.pid, image: p.image, commandLine });
     }
-    return list;
+    return list2;
   }
   /** 지난 관찰에서 고른 대상 게임 창. onSnapshot 뒤에 부른다. */
   focusTargets(snap) {
@@ -44731,11 +45863,31 @@ var WindowTiler = class {
       ...t.external ? { external: true } : {}
     }));
   }
+  /** 지난 관찰에서 고른 대상 클라와 전용 서버. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
+  knownGames() {
+    const servers = [...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid);
+    return [...this.sorted().filter((t) => !t.external), ...servers].map(({ pid, start, stack, label }) => ({
+      pid,
+      start,
+      stack,
+      label,
+      server: this.servers.has(pid),
+      cmd: this.cmds.get(`${pid}:${start}`) ?? null
+    }));
+  }
+  /** 그 스택에서 떠 있거나 방금 띄워 아직 관찰에 안 보인 게임들. */
+  liveGames(stack) {
+    const seen = this.knownGames().filter((g) => g.stack === stack);
+    const pending = [...this.launched.values()].filter((c) => c.stack === stack && c.start === void 0 && !seen.some((g) => g.pid === c.pid));
+    return [
+      ...seen.map(({ pid, start, server }) => ({ pid, start, server })),
+      ...pending.map((c) => ({ pid: c.pid, start: c.spawnedAt, server: c.role === "server" }))
+    ];
+  }
   /** 지난 관찰에서 고른 대상 클라와 전용 서버, 그 프로세스의 보이는 최상위 창 전부. 직접 띄운 게임은 뺀다. onSnapshot 뒤에 부른다. */
   dialogTargets(snap) {
     const byPid = new Map(snap.procs.map((p) => [p.pid, p]));
-    const games = [...this.sorted().filter((t) => !t.external), ...[...this.servers.values()].sort((a, b) => a.start - b.start || a.pid - b.pid)];
-    return games.map((t) => ({
+    return this.knownGames().map((t) => ({
       key: `${t.pid}:${t.start}`,
       pid: t.pid,
       stack: t.stack,
@@ -44884,7 +46036,7 @@ var WindowTiler = class {
       if (!m) continue;
       for (const entry of m[1].replace(/^"|"$/g, "").split(";")) {
         const dir = entry.trim();
-        if (dir && path18.isAbsolute(dir) && underRoot(dir, this.opts.stacksRoot)) return stackOfProfiles(dir, this.opts.stacksRoot);
+        if (dir && path20.isAbsolute(dir) && underRoot(dir, this.opts.stacksRoot)) return stackOfProfiles(dir, this.opts.stacksRoot);
       }
     }
     return null;
@@ -44989,7 +46141,7 @@ var WindowTiler = class {
       }
       const reached = sameRect(cur, t.target);
       if (!reached && now < t.settleUntil) return;
-      if (!reached && t.busy && now < t.settleUntil - SETTLE_MS + SETTLE_BUSY_MS) return;
+      if (!reached && t.busy && now < t.settleUntil - SETTLE_MS2 + SETTLE_BUSY_MS) return;
       t.settling = false;
       if (reached) {
         this.arrived(t, cur);
@@ -45224,14 +46376,173 @@ var WindowTiler = class {
     this.opts.move({ hwnd: t.h, pid: t.pid, x: target.l, y: target.t, width: target.r - target.l, height: target.b - target.t });
     t.applies.push(now);
     t.settling = true;
-    t.settleUntil = now + SETTLE_MS;
+    t.settleUntil = now + SETTLE_MS2;
     this.changed();
+  }
+};
+
+// src/tiler/crashGuard.ts
+var EXTERNAL_WAIT_MS = 1500;
+var RETRY_MS = 3e3;
+var MAX_CLOSES = 4;
+var FORGET_MS = 10 * 6e4;
+var PARENT_GAP_MS = 1e4;
+function parseCrashReport(text) {
+  const line = (name) => new RegExp(`^${name}:[ \\t]*(\\S.*?)\\s*$`, "m").exec(text)?.[1];
+  const file2 = (ext) => {
+    const found = new RegExp(`^[ \\t]+(\\S.*\\.${ext})\\s*$`, "im").exec(text)?.[1];
+    return found ? path21.normalize(found) : void 0;
+  };
+  const rpt = file2("rpt");
+  const mdmp = file2("mdmp");
+  return {
+    cmd: line("Command line") ?? null,
+    server: /server/i.test(line("Mode") ?? ""),
+    ...rpt ? { rpt } : {},
+    ...mdmp ? { mdmp } : {},
+    forced: /\bforced mode\b/i.test(text)
+  };
+}
+function profilesDir(cmd) {
+  const dir = cmd ? profilesArg(cmd) : null;
+  return dir && path21.isAbsolute(dir) ? dir : null;
+}
+var CrashGuard = class {
+  constructor(opts) {
+    this.opts = opts;
+    this.now = opts.now ?? Date.now;
+    this.log = opts.log ?? (() => {
+    });
+    this.warn = opts.warn ?? this.log;
+  }
+  opts;
+  live = /* @__PURE__ */ new Map();
+  games = /* @__PURE__ */ new Map();
+  now;
+  log;
+  warn;
+  /** crashes 는 지금 떠 있는 Crash Reporter, games 는 지금 떠 있는 데몬 게임이다. */
+  onSnapshot(crashes, games) {
+    const now = this.now();
+    for (const g of games) this.games.set(g.pid, { ...g, lastSeen: now });
+    for (const [pid, g] of this.games) if (now - g.lastSeen > FORGET_MS) this.games.delete(pid);
+    const seen = /* @__PURE__ */ new Set();
+    for (const c of crashes) {
+      const k = `${c.pid}:${c.start}`;
+      seen.add(k);
+      let e = this.live.get(k);
+      if (!e) {
+        e = { rec: null, report: null, windowSeen: 0, hwnd: 0, closes: 0, lastClose: 0, noted: false };
+        this.live.set(k, e);
+        this.fromParent(e, c, now);
+      }
+      if (c.h !== void 0 && e.windowSeen === 0) {
+        e.windowSeen = now;
+        e.hwnd = c.h;
+        this.setWindow(e, "open");
+      }
+      if (c.text && !e.report) this.fromReport(e, c, parseCrashReport(c.text), now);
+      if (e.windowSeen > 0 && c.h === void 0) this.closed(e);
+      else if (e.rec && e.report && c.h !== void 0) this.decide(e, e.rec, e.report, { hwnd: c.h, pid: c.pid }, now);
+    }
+    for (const [k, e] of this.live) {
+      if (seen.has(k)) continue;
+      this.live.delete(k);
+      if (e.windowSeen > 0) this.closed(e);
+    }
+  }
+  /** 헬퍼가 닫기를 게시한 결과. 창이 이미 닫혔으면(owner) 넘어간다. 그 밖의 실패는 남긴다. */
+  onCloseResult(h, ok, why) {
+    if (ok || why === "owner") return;
+    const e = [...this.live.values()].find((x) => x.hwnd === h);
+    this.warn(`Crash Reporter \uCC3D \uB2EB\uAE30 \uC2E4\uD328: ${e?.rec ? e.rec.label : `\uCC3D ${h}`} (${String(why)})`);
+  }
+  setWindow(e, window) {
+    if (!e.rec || e.rec.window === window) return;
+    e.rec.window = window;
+    this.opts.changed?.(e.rec.id);
+  }
+  closed(e) {
+    if (!e.rec || e.rec.window === "closed" || e.rec.window === "dismissed") return;
+    this.setWindow(e, e.closes > 0 ? "dismissed" : "closed");
+    this.log(`Crash Reporter \uCC3D \uB2EB\uD798(${e.closes > 0 ? "\uB370\uBAAC\uC774 \uB2EB\uC74C" : "\uB370\uBAAC\uC774 \uB2EB\uC9C0 \uC54A\uC74C"}): ${e.rec.label} pid ${e.rec.pid}`);
+  }
+  /** 부모가 데몬이 보던 게임이면 창을 기다리지 않고 기록한다. 덤프는 이미 다 써져 있다. */
+  fromParent(e, c, now) {
+    const g = c.ppid ? this.games.get(c.ppid) : void 0;
+    if (!g || c.start && (g.start > c.start || g.lastSeen < c.start - PARENT_GAP_MS)) return;
+    e.rec = this.opts.record({
+      stack: g.stack,
+      label: g.label,
+      role: g.server ? "server" : "client",
+      pid: g.pid,
+      crashedAt: c.start || now,
+      window: "none"
+    });
+    this.opts.analyze(e.rec.id, { cmd: g.cmd, dir: profilesDir(g.cmd) });
+  }
+  fromReport(e, c, report, now) {
+    e.report = report;
+    if (!e.rec) {
+      const owner = this.ownerOf(report);
+      if (!owner) {
+        this.log(`Crash Reporter \uCC3D\uC744 \uADF8\uB300\uB85C \uB460: pid ${c.pid} (\uC774 \uB370\uBAAC\uC774 \uB9E1\uC740 \uC2DC\uD5D8 \uAC8C\uC784\uC774 \uC544\uB2D8)`);
+        return;
+      }
+      e.rec = this.opts.record({
+        stack: owner.stack,
+        label: owner.label ?? `pid ${c.ppid}`,
+        role: report.server ? "server" : "client",
+        pid: c.ppid,
+        crashedAt: c.start || now,
+        window: "open"
+      });
+    }
+    this.opts.analyze(e.rec.id, {
+      cmd: report.cmd,
+      dir: profilesDir(report.cmd),
+      ...report.rpt ? { rpt: report.rpt } : {},
+      ...report.mdmp ? { mdmp: report.mdmp } : {}
+    });
+  }
+  ownerOf(r) {
+    if (!r.cmd) return null;
+    if (!/^arma3/i.test(path21.basename(splitCommandLine(r.cmd)[0] ?? ""))) return null;
+    const log2 = r.rpt ?? r.mdmp;
+    const dir = profilesDir(r.cmd) ?? (log2 ? path21.dirname(log2) : null);
+    if (!dir || !path21.isAbsolute(dir)) return null;
+    if (underRoot(dir, this.opts.stacksRoot)) {
+      const stack = stackOfProfiles(dir, this.opts.stacksRoot);
+      return stackAllowed(stack, this.opts.stacks) ? { stack, label: nameArg(r.cmd) ?? stack } : null;
+    }
+    if (this.opts.roots.some((root) => underRoot(dir, root))) return { stack: EXTERNAL_STACK, label: nameArg(r.cmd) };
+    return null;
+  }
+  decide(e, rec, report, cmd, now) {
+    if (rec.window === "failed") return;
+    const why = this.opts.dismiss === false ? "windowTiler.dismissDialogs \uAC00 false" : report.forced ? "\uB2EB\uC544\uB3C4 \uBCF4\uACE0\uC11C\uB97C \uBCF4\uB0B4\uB294 \uCC3D" : null;
+    if (why) {
+      if (!e.noted) this.warn(`Crash Reporter \uCC3D\uC744 \uB2EB\uC9C0 \uC54A\uC74C(${why}): ${rec.label}`);
+      e.noted = true;
+      return;
+    }
+    if (rec.stack === EXTERNAL_STACK && now - e.windowSeen < EXTERNAL_WAIT_MS) return;
+    if (e.closes > 0 && now - e.lastClose < RETRY_MS) return;
+    if (e.closes >= MAX_CLOSES) {
+      this.setWindow(e, "failed");
+      this.warn(`Crash Reporter \uCC3D\uC774 ${MAX_CLOSES}\uBC88 \uB2EB\uC544\uB3C4 \uC548 \uB2EB\uD798: ${rec.label}`);
+      return;
+    }
+    this.opts.send(cmd);
+    e.closes++;
+    e.lastClose = now;
+    this.setWindow(e, "dismissing");
   }
 };
 
 // src/tiler/dialogGuard.ts
 var TEXT_WAIT_MS = 1e3;
-var RETRY_MS = 1500;
+var RETRY_MS2 = 1500;
 var MAX_PRESSES = 4;
 var PER_GAME_LIMIT = 100;
 var HISTORY_MAX = 50;
@@ -45354,7 +46665,7 @@ var DialogGuard = class {
     if (e.presses === 0 && pressed >= PER_GAME_LIMIT) return notPressing(`\uC774 \uAC8C\uC784\uC5D0\uC11C ${PER_GAME_LIMIT}\uAC1C\uB97C \uB118\uAC8C \uB204\uB984`);
     rec.state = "dismissing";
     if (!rec.text && now - e.firstSeen < TEXT_WAIT_MS) return;
-    if (e.presses > 0 && now - e.lastPress < RETRY_MS) return;
+    if (e.presses > 0 && now - e.lastPress < RETRY_MS2) return;
     if (e.presses >= MAX_PRESSES) {
       rec.state = "failed";
       this.warn(`\uBA54\uC2DC\uC9C0 \uCC3D\uC774 ${MAX_PRESSES}\uBC88 \uB20C\uB7EC\uB3C4 \uC548 \uB2EB\uD798: ${t.label} "${rec.title}" ${oneLine(rec.text)}`);
@@ -45476,11 +46787,11 @@ var StartupFocus = class {
 };
 
 // src/tiler/testGames.ts
-import path19 from "node:path";
+import path22 from "node:path";
 var GAME_CLASS4 = "Arma 3";
 function isTestGameCommand(cmd, server, roots) {
   const profiles = profilesArg(cmd);
-  if (!profiles || !path19.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
+  if (!profiles || !path22.isAbsolute(profiles) || !roots.some((root) => underRoot(profiles, root))) return false;
   return server || splitCommandLine(cmd).some((arg) => arg.toLowerCase() === "-window");
 }
 var TestGames = class {
@@ -45490,15 +46801,18 @@ var TestGames = class {
   opts;
   // 헬퍼는 명령줄을 프로세스마다 한 번만 보낸다. 판정을 남겨 둔다.
   verdicts = /* @__PURE__ */ new Map();
+  cmds = /* @__PURE__ */ new Map();
   /** 관찰 하나에서 시험 게임을 고른다. 창 타일러가 같은 관찰을 받은 뒤에 부른다. */
   list(snap) {
     const procs = [...snap.procs, ...snap.aux ?? []];
     const live = new Set(procs.map((p) => `${p.pid}:${p.start}`));
     for (const k of this.verdicts.keys()) if (!live.has(k)) this.verdicts.delete(k);
+    for (const k of this.cmds.keys()) if (!live.has(k)) this.cmds.delete(k);
     const out2 = [];
     for (const p of procs) {
       const key = `${p.pid}:${p.start}`;
       if (p.cmd !== void 0) {
+        this.cmds.set(key, p.cmd);
         const test = isTestGameCommand(p.cmd, p.srv === true, this.opts.roots);
         this.verdicts.set(key, test ? `${nameOf(p.cmd) ?? (p.srv ? "\uC11C\uBC84" : "\uAC8C\uC784")}` : null);
       }
@@ -45510,6 +46824,7 @@ var TestGames = class {
         start: p.start,
         label,
         server: p.srv === true,
+        cmd: this.cmds.get(key) ?? null,
         win: p.srv ? void 0 : p.wins.find((w) => w.cls === GAME_CLASS4)
       });
     }
@@ -45657,6 +46972,24 @@ var WindowTilerService = class {
       log: (msg) => log.info(`[tiler] ${msg}`),
       warn: (msg) => log.warn(`[tiler] ${msg}`)
     });
+    const reports = new CrashReports({
+      dir: path23.join(path23.dirname(opts.stateFile), "crashes"),
+      log: (msg) => log.info(`[crash] ${msg}`),
+      warn: (msg) => log.warn(`[crash] ${msg}`)
+    });
+    this.crashState = { reports, liveGames: (stack) => this.tiler.liveGames(stack) };
+    this.crashGuard = new CrashGuard({
+      stacksRoot: opts.stacksRoot,
+      stacks: opts.stacks,
+      roots: opts.crashRoots ?? [],
+      dismiss: opts.dismissDialogs !== false,
+      send: (cmd) => this.sendCrashClose(cmd),
+      record: (crash) => reports.add(crash),
+      analyze: (id, src) => reports.analyze(id, src),
+      changed: (id) => reports.save(id),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`)
+    });
     this.resolutionGuard = new ResolutionGuard({
       send: (cmd) => this.sendResize(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`)
@@ -45668,6 +47001,8 @@ var WindowTilerService = class {
   testGames;
   startupFocus;
   dialogGuard;
+  crashGuard;
+  crashState;
   resolutionGuard;
   agent = null;
   stopped = false;
@@ -45676,11 +47011,13 @@ var WindowTilerService = class {
   saveTimer = null;
   start() {
     current = this;
+    setCrashState(this.crashState);
     void this.launch();
   }
   async stop() {
     this.stopped = true;
     if (current === this) current = null;
+    clearCrashState(this.crashState);
     if (this.restartTimer) clearTimeout(this.restartTimer);
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
@@ -45781,8 +47118,8 @@ var WindowTilerService = class {
         const snap = msg;
         this.tiler.onSnapshot(snap);
         if (this.opts.onProcesses && snap.at && !this.stopped) {
-          const list = this.tiler.processes(snap);
-          if (list) this.opts.onProcesses(snap.at, list);
+          const list2 = this.tiler.processes(snap);
+          if (list2) this.opts.onProcesses(snap.at, list2);
         }
         const targets = this.tiler.focusTargets(snap);
         const games = this.testGames.list(snap);
@@ -45790,16 +47127,25 @@ var WindowTilerService = class {
         this.guard?.onSnapshot(snap, this.focusTargets(targets, games));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
+        this.crashGuard.onSnapshot(snap.crash ?? [], this.crashOwners(games));
       } else if (msg.t === "focus") this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "refocus") this.startupFocus?.onRefocus(Number(msg.pid), msg.ok === true, Number(msg.ms), msg.why);
       else if (msg.t === "picked") this.startupFocus?.onPicked(Number(msg.pid));
       else if (msg.t === "size") this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "dismiss") this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === "crashClose") this.crashGuard.onCloseResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === "moved") this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === "error") log.warn(`[tiler] \uCC3D \uD5EC\uD37C: ${String(msg.msg)}`);
     } catch (e) {
       log.warn(`[tiler] \uAD00\uCC30 \uCC98\uB9AC \uC2E4\uD328: ${e.message}`);
     }
+  }
+  /** 크래시를 창 없이도 알아볼 게임. 데몬 게임에 더해, 직접 띄웠거나 다른 데몬이 띄운 시험 게임을 넣는다. */
+  crashOwners(games) {
+    const mine = this.tiler.knownGames();
+    const pids = new Set(mine.map((g) => g.pid));
+    const others = games.filter((g) => !pids.has(g.pid)).map((g) => ({ pid: g.pid, start: g.start, stack: EXTERNAL_STACK, label: g.label, server: g.server, cmd: g.cmd }));
+    return [...mine, ...others];
   }
   /** 포커스 가드가 볼 게임. 직접 켠 focusGuard 는 스택 게임을 늘 맞추고, 그 밖의 시험 게임은 브리지 DLL 이 없을 때 한 번만 맞춘다. */
   focusTargets(tiled, games) {
@@ -45838,6 +47184,12 @@ var WindowTilerService = class {
     stdin.write(`dismiss ${cmd.hwnd} ${cmd.pid} ${cmd.button}
 `);
   }
+  sendCrashClose(cmd) {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`crashclose ${cmd.hwnd} ${cmd.pid}
+`);
+  }
   send(cmd) {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
@@ -45846,7 +47198,7 @@ var WindowTilerService = class {
   }
   load() {
     try {
-      return JSON.parse(readFileSync6(this.opts.stateFile, "utf8"));
+      return JSON.parse(readFileSync7(this.opts.stateFile, "utf8"));
     } catch {
       return null;
     }
@@ -45861,10 +47213,10 @@ var WindowTilerService = class {
   }
   save() {
     try {
-      mkdirSync6(path20.dirname(this.opts.stateFile), { recursive: true });
+      mkdirSync7(path23.dirname(this.opts.stateFile), { recursive: true });
       const tmp = `${this.opts.stateFile}.${process.pid}.tmp`;
-      writeFileSync6(tmp, JSON.stringify(this.tiler.exportState()), "utf8");
-      renameSync4(tmp, this.opts.stateFile);
+      writeFileSync7(tmp, JSON.stringify(this.tiler.exportState()), "utf8");
+      renameSync5(tmp, this.opts.stateFile);
     } catch (e) {
       log.warn(`[tiler] \uC0C1\uD0DC \uD30C\uC77C \uC4F0\uAE30 \uC2E4\uD328: ${e.message}`);
     }
@@ -45910,6 +47262,7 @@ function readinessSatisfied(readiness, waitFor) {
 }
 var DIALOG_RECENT_MS = 30 * 6e4;
 var DIALOG_HINT_MAX = 5;
+var CRASH_BEFORE_WAIT_MS = 6e4;
 async function waitForReadiness(deps, waitFor, timeoutMs, signal) {
   const startedAt = Date.now();
   let lastTelemetryReq = 0;
@@ -45925,6 +47278,17 @@ async function waitForReadiness(deps, waitFor, timeoutMs, signal) {
         aborted: false,
         elapsedMs: Date.now() - startedAt,
         blockedByDialog: blocked
+      };
+    }
+    const crash = waitFor !== "none" ? deadCrash(stackId) : null;
+    if (crash && crash.crashedAt >= startedAt - CRASH_BEFORE_WAIT_MS) {
+      const settled = await settledCrash(crash.id) ?? crash;
+      return {
+        satisfied: false,
+        timedOut: false,
+        aborted: false,
+        elapsedMs: Date.now() - startedAt,
+        crash: crashInfo(settled)
       };
     }
     if (signal.aborted) {
@@ -45976,7 +47340,7 @@ async function exists(file2) {
 }
 async function dirNames(dir, pick2) {
   try {
-    return (await readdir3(dir, { withFileTypes: true })).filter(pick2).map((e) => e.name).sort();
+    return (await readdir4(dir, { withFileTypes: true })).filter(pick2).map((e) => e.name).sort();
   } catch {
     return [];
   }
@@ -45988,7 +47352,7 @@ async function stackSummaries(deps) {
     registry2.list().map(async (b) => {
       const [procs, testMods, overlays] = await Promise.all([
         b.procs.list().catch(() => null),
-        dirNames(path21.join(b.ctx.testModDir, "addons"), (e) => e.isFile() && /\.pbo$/i.test(e.name)),
+        dirNames(path24.join(b.ctx.testModDir, "addons"), (e) => e.isFile() && /\.pbo$/i.test(e.name)),
         dirNames(b.ctx.overlayDir, (e) => e.isDirectory())
       ]);
       const snap = b.telemetry.current();
@@ -46015,7 +47379,7 @@ function registerStatusTool(server, shared) {
     "arma_status",
     {
       title: "Arma MCP \uC0C1\uD0DC",
-      description: "DLL \uC811\uC18D \uC5EC\uBD80/\uACBD\uB85C, \uD604\uC7AC \uBBF8\uC158, \uD154\uB808\uBA54\uD2B8\uB9AC \uC2E0\uC120\uB3C4, pending exec \uC218, Arma \uD074\uB77C/\uB370\uB514 \uC11C\uBC84 \uD504\uB85C\uC138\uC2A4 \uC2E4\uD589 \uC5EC\uBD80, \uCD5C\uC2E0 RPT(\uD074\uB77C/\uC11C\uBC84), \uB370\uBAAC/\uB2E4\uC911 \uC138\uC158/\uC804\uC5ED \uC791\uC5C5 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD55C\uB2E4. waitFor='game'\uC740 raw DLL \uC5F0\uACB0, 'dedicated'\uB294 \uD65C\uC131 \uB370\uB514 \uBBF8\uC158 \uBE0C\uB9AC\uC9C0\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4. operation.owner \uB294 \uC2E4\uD589 lease \uB97C \uC954 \uC138\uC158\uC774\uB2E4. profiles \uB294 arma_play \uC5D0 \uC4F8 \uC218 \uC788\uB294 \uC800\uC7A5\uB41C \uD504\uB85C\uD544 \uC774\uB984\uC774\uB2E4. stack \uC744 \uC8FC\uBA74 \uADF8 \uC2A4\uD0DD\uC758 \uAC8C\uC784 \uC5F0\uACB0\uACFC \uD504\uB85C\uC138\uC2A4\uB97C \uBCF8\uB2E4. stacks \uB294 \uBAA8\uB4E0 \uC2A4\uD0DD\uC758 \uD3EC\uD2B8, \uD30C\uC774\uD504, \uD504\uB85C\uC138\uC2A4, \uAC8C\uC784 \uC5F0\uACB0, \uC2E4\uD589 lease \uC694\uC57D\uC774\uB2E4. windowTiler \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uB294 \uAC8C\uC784 \uCC3D\uACFC \uCE78\uC774\uB2E4. gameDialogs \uB294 \uB370\uBAAC\uC774 \uB744\uC6B4 \uAC8C\uC784\uC5D0 \uB72C Windows \uBA54\uC2DC\uC9C0 \uCC3D(\uC2DC\uC791 \uD654\uBA74\uC758 \uC560\uB4DC\uC628 \uACBD\uACE0 \uB4F1)\uACFC \uB370\uBAAC\uC774 \uB20C\uB7EC \uB2EB\uC558\uB294\uC9C0\uB2E4. waitFor \uB294 \uADF8 \uC2A4\uD0DD\uC758 \uD074\uB77C\uB098 \uC11C\uBC84\uAC00 \uB370\uBAAC\uC774 \uB204\uB974\uC9C0 \uC54A\uB294 \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCD94\uBA74 \uBC14\uB85C \uB05D\uB098\uACE0 wait.blockedByDialog \uC5D0 \uADF8 \uCC3D\uC744 \uC2E3\uB294\uB2E4.",
+      description: "DLL \uC811\uC18D \uC5EC\uBD80/\uACBD\uB85C, \uD604\uC7AC \uBBF8\uC158, \uD154\uB808\uBA54\uD2B8\uB9AC \uC2E0\uC120\uB3C4, pending exec \uC218, Arma \uD074\uB77C/\uB370\uB514 \uC11C\uBC84 \uD504\uB85C\uC138\uC2A4 \uC2E4\uD589 \uC5EC\uBD80, \uCD5C\uC2E0 RPT(\uD074\uB77C/\uC11C\uBC84), \uB370\uBAAC/\uB2E4\uC911 \uC138\uC158/\uC804\uC5ED \uC791\uC5C5 \uC0C1\uD0DC\uB97C \uBC18\uD658\uD55C\uB2E4. waitFor='game'\uC740 raw DLL \uC5F0\uACB0, 'dedicated'\uB294 \uD65C\uC131 \uB370\uB514 \uBBF8\uC158 \uBE0C\uB9AC\uC9C0\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4. operation.owner \uB294 \uC2E4\uD589 lease \uB97C \uC954 \uC138\uC158\uC774\uB2E4. profiles \uB294 arma_play \uC5D0 \uC4F8 \uC218 \uC788\uB294 \uC800\uC7A5\uB41C \uD504\uB85C\uD544 \uC774\uB984\uC774\uB2E4. stack \uC744 \uC8FC\uBA74 \uADF8 \uC2A4\uD0DD\uC758 \uAC8C\uC784 \uC5F0\uACB0\uACFC \uD504\uB85C\uC138\uC2A4\uB97C \uBCF8\uB2E4. stacks \uB294 \uBAA8\uB4E0 \uC2A4\uD0DD\uC758 \uD3EC\uD2B8, \uD30C\uC774\uD504, \uD504\uB85C\uC138\uC2A4, \uAC8C\uC784 \uC5F0\uACB0, \uC2E4\uD589 lease \uC694\uC57D\uC774\uB2E4. windowTiler \uB294 \uCC3D 4\uBD84\uD560\uC774 \uBCF4\uB294 \uAC8C\uC784 \uCC3D\uACFC \uCE78\uC774\uB2E4. gameDialogs \uB294 \uB370\uBAAC\uC774 \uB744\uC6B4 \uAC8C\uC784\uC5D0 \uB72C Windows \uBA54\uC2DC\uC9C0 \uCC3D(\uC2DC\uC791 \uD654\uBA74\uC758 \uC560\uB4DC\uC628 \uACBD\uACE0 \uB4F1)\uACFC \uB370\uBAAC\uC774 \uB20C\uB7EC \uB2EB\uC558\uB294\uC9C0\uB2E4. gameCrashes \uB294 \uCD5C\uADFC \uD06C\uB798\uC2DC\uD55C \uC2DC\uD5D8 \uAC8C\uC784\uC774\uACE0 \uC790\uC138\uD55C \uB0B4\uC6A9\uC740 arma_crash \uB85C \uBCF8\uB2E4. waitFor \uB294 \uADF8 \uC2A4\uD0DD\uC758 \uD074\uB77C\uB098 \uC11C\uBC84\uAC00 \uB370\uBAAC\uC774 \uB204\uB974\uC9C0 \uC54A\uB294 \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCD94\uAC70\uB098 \uD06C\uB798\uC2DC\uD558\uBA74 \uBC14\uB85C \uB05D\uB098\uACE0 wait.blockedByDialog \uB098 wait.crash \uC5D0 \uC2E3\uB294\uB2E4.",
       inputSchema: {
         stack: STACK_INPUT,
         waitFor: external_exports.enum(["none", "game", "dedicated"]).optional().describe("\uC900\uBE44 \uC0C1\uD0DC \uB300\uAE30. \uAE30\uBCF8 'none'."),
@@ -46096,6 +47460,10 @@ function registerStatusTool(server, shared) {
       for (const d of (dialogs ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
         hints.push(describeDialog(d));
       }
+      const crashes = crashReports()?.list({ since: Date.now() - DIALOG_RECENT_MS }) ?? null;
+      for (const c of (crashes ?? []).filter((x) => x.stack === stackId).slice(-DIALOG_HINT_MAX)) {
+        hints.push(describeCrash(c));
+      }
       return jsonContent({
         // 아래 게임 쪽 필드가 가리키는 스택. 모든 스택의 요약은 stacks 에 있다.
         stack: deps.stack?.id ?? "default",
@@ -46104,6 +47472,8 @@ function registerStatusTool(server, shared) {
         windowTiler: tiledWindows(),
         // 최근 30분 동안 데몬이 띄운 게임에 뜬 Windows 메시지 창(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
         gameDialogs: dialogs,
+        // 최근 30분 동안 크래시한 시험 게임(모든 스택). 창 헬퍼가 돌지 않으면 null 이다.
+        gameCrashes: crashes?.map(crashInfo) ?? null,
         daemonVersion: ARMA_MCP_VERSION,
         daemonUptimeMs: Date.now() - deps.serverStartMs,
         daemon: {
@@ -46191,7 +47561,7 @@ function registerStatusTool(server, shared) {
 }
 
 // src/mcp/tools/rpt.ts
-import path22 from "node:path";
+import path25 from "node:path";
 var FROM_OFFSET_NEEDS_FILE = "fromOffset \uC740 file \uC5D0 \uD30C\uC77C\uBA85\uC774\uB098 \uC808\uB300\uACBD\uB85C\uB97C \uD568\uAED8 \uC918\uC57C \uD55C\uB2E4. 'newest' \uC640 'next' \uB294 \uAC00\uB9AC\uD0A4\uB294 \uD30C\uC77C\uC774 \uBC14\uB014 \uC218 \uC788\uC5B4 \uC4F8 \uC218 \uC5C6\uB2E4.";
 function isConcreteRptFile(file2) {
   return file2 !== void 0 && file2 !== "" && file2 !== "newest" && file2 !== "next";
@@ -46202,9 +47572,16 @@ var sourceSchema = external_exports.enum(["auto", "client", "server"]).optional(
 var clientSchema = external_exports.number().int().min(1).max(16).optional().describe("client \uC18C\uC2A4\uC758 \uD074\uB77C \uC21C\uBC88(\uAE30\uBCF8 1). \uD55C \uC2A4\uD0DD\uC5D0 \uD074\uB77C\uB97C \uC5EC\uB7FF \uB744\uC6E0\uC744 \uB54C \uACE0\uB978\uB2E4. \uD074\uB77C\uB9C8\uB2E4 RPT \uD3F4\uB354\uAC00 \uB530\uB85C\uB2E4.");
 function cursorMatchesScope(cursor, scope) {
   if (!cursor) return false;
-  const cursorDir = path22.resolve(path22.dirname(cursor.file)).toLowerCase();
-  const scopeDir = path22.resolve(scope.dir).toLowerCase();
-  return cursorDir === scopeDir && scope.re.test(path22.basename(cursor.file));
+  const cursorDir = path25.resolve(path25.dirname(cursor.file)).toLowerCase();
+  const scopeDir = path25.resolve(scope.dir).toLowerCase();
+  return cursorDir === scopeDir && scope.re.test(path25.basename(cursor.file));
+}
+var RPT_DRAIN_MS = 1e3;
+async function crashOfRpt(stack, dir, file2, scope) {
+  const crash = latestCrash(stack);
+  if (!crash?.rpt || Date.now() - crash.crashedAt < RPT_DRAIN_MS) return null;
+  const target = isConcreteRptFile(file2) ? path25.resolve(dir, file2) : (await locateNewestRpt(scope.dirs ?? dir, scope.re)).file?.path;
+  return target && path25.resolve(target).toLowerCase() === path25.resolve(crash.rpt).toLowerCase() ? crash : null;
 }
 function registerRptTools(server, shared) {
   server.registerTool(
@@ -46395,36 +47772,42 @@ function registerRptTools(server, shared) {
           resolvedSource: scope.source
         });
       }
-      const res = await withAbortSignals(
-        [deps.session.abortController.signal, extra?.signal],
-        (signal) => waitForPattern(
-          args.file && path22.isAbsolute(args.file) ? path22.dirname(args.file) : scope.dir,
-          { ...args, rptRe: scope.re, signal }
-        )
-      );
-      return jsonContent({ ...res, resolvedSource: scope.source });
+      const dir = args.file && path25.isAbsolute(args.file) ? path25.dirname(args.file) : scope.dir;
+      const crashed = watchCrash(() => args.file === "next" ? null : crashOfRpt(deps.stack?.id ?? "default", dir, args.file, scope));
+      try {
+        const res = await withAbortSignals(
+          [deps.session.abortController.signal, extra?.signal, crashed.signal],
+          (signal) => waitForPattern(dir, { ...args, rptRe: scope.re, signal })
+        );
+        const crash = crashed.dispose();
+        if (res.found || !crash) return jsonContent({ ...res, resolvedSource: scope.source });
+        const { aborted: _aborted, ...rest } = res;
+        return jsonContent({ ...rest, error: `\uC774 RPT \uB97C \uC4F0\uB358 \uAC8C\uC784\uC774 \uC8FD\uC5B4 \uB354 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeCrash(crash)}`, resolvedSource: scope.source });
+      } finally {
+        crashed.dispose();
+      }
     })
   );
 }
 
 // src/launch/mpLauncher.ts
-import { mkdirSync as mkdirSync11, existsSync as existsSync13, readFileSync as readFileSync12, statSync as statSync3 } from "node:fs";
-import path30 from "node:path";
+import { mkdirSync as mkdirSync12, existsSync as existsSync13, readFileSync as readFileSync13, statSync as statSync3 } from "node:fs";
+import path33 from "node:path";
 
 // src/launch/stackArgs.ts
-import { existsSync as existsSync10, mkdirSync as mkdirSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
+import { existsSync as existsSync10, mkdirSync as mkdirSync10, readFileSync as readFileSync11, writeFileSync as writeFileSync10 } from "node:fs";
 import { homedir as homedir7, userInfo } from "node:os";
-import path26 from "node:path";
+import path29 from "node:path";
 
 // src/game/steamPaths.ts
 import { execFile as execFile5 } from "node:child_process";
-import { existsSync as existsSync7, readFileSync as readFileSync7 } from "node:fs";
-import path23 from "node:path";
+import { existsSync as existsSync7, readFileSync as readFileSync8 } from "node:fs";
+import path26 from "node:path";
 import { promisify as promisify3 } from "node:util";
 var execFileAsync4 = promisify3(execFile5);
 var ARMA_CLIENT_EXE = "Arma3_x64.exe";
 var ARMA_SERVER_EXE = "arma3server_x64.exe";
-var ARMA_COMMON_DIR = path23.join("steamapps", "common", "Arma 3");
+var ARMA_COMMON_DIR = path26.join("steamapps", "common", "Arma 3");
 function parseRegistryValue(output2) {
   const match = /REG_(?:SZ|EXPAND_SZ)\s+(.+?)\s*$/m.exec(output2);
   return match ? match[1].trim() : null;
@@ -46435,7 +47818,7 @@ function parseLibraryFolders(text) {
   let match;
   while ((match = re.exec(text)) !== null) {
     const value = match[1].replace(/\\\\/g, "\\").trim();
-    if (value) found.push(path23.normalize(value));
+    if (value) found.push(path26.normalize(value));
   }
   return [...new Set(found)];
 }
@@ -46456,22 +47839,22 @@ async function detectArmaPaths(options = {}) {
   const exists2 = options.exists ?? existsSync7;
   const readTextFile2 = options.readTextFile ?? ((target) => {
     try {
-      return readFileSync7(target, "utf8");
+      return readFileSync8(target, "utf8");
     } catch {
       return null;
     }
   });
   const steamRoot = await queryRegistry("HKCU\\Software\\Valve\\Steam", "SteamPath") ?? await queryRegistry("HKLM\\SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath");
   if (!steamRoot) return null;
-  const normalizedRoot = path23.normalize(steamRoot);
+  const normalizedRoot = path26.normalize(steamRoot);
   const roots = [normalizedRoot];
-  const vdf = readTextFile2(path23.join(normalizedRoot, "steamapps", "libraryfolders.vdf"));
+  const vdf = readTextFile2(path26.join(normalizedRoot, "steamapps", "libraryfolders.vdf"));
   if (vdf) roots.push(...parseLibraryFolders(vdf));
   for (const root of [...new Set(roots)]) {
-    const gameDir = path23.join(root, ARMA_COMMON_DIR);
-    const exePath = path23.join(gameDir, ARMA_CLIENT_EXE);
+    const gameDir = path26.join(root, ARMA_COMMON_DIR);
+    const exePath = path26.join(gameDir, ARMA_CLIENT_EXE);
     if (!exists2(exePath)) continue;
-    const serverExePath = path23.join(gameDir, ARMA_SERVER_EXE);
+    const serverExePath = path26.join(gameDir, ARMA_SERVER_EXE);
     return {
       exePath,
       serverExePath: exists2(serverExePath) ? serverExePath : "",
@@ -46482,8 +47865,8 @@ async function detectArmaPaths(options = {}) {
 }
 
 // src/launch/browserConsent.ts
-import { existsSync as existsSync8, mkdirSync as mkdirSync7, readFileSync as readFileSync8, renameSync as renameSync5, rmSync as rmSync3, writeFileSync as writeFileSync7 } from "node:fs";
-import path24 from "node:path";
+import { existsSync as existsSync8, mkdirSync as mkdirSync8, readFileSync as readFileSync9, renameSync as renameSync6, rmSync as rmSync3, writeFileSync as writeFileSync8 } from "node:fs";
+import path27 from "node:path";
 var SP_LINE = "wBrowserSP=1;";
 var SP_RE = /^wBrowserSP=[^;\r\n]*;$/m;
 var MP_RE = /^(class wBrowserMP\r?\n\{\r?\n)((?:\t[0-9a-f]+=[^;\r\n]*;\r?\n)*)\};$/im;
@@ -46518,13 +47901,13 @@ function withBrowserAllowed(text, serverKeys) {
     return line.test(body) ? body.replace(line, `	${key}=1;`) : `${body}	${key}=1;${eol}`;
   }, servers);
   let out2 = hasSp ? text.replace(SP_RE, SP_LINE) : append(text, SP_LINE);
-  if (hasMp) out2 = out2.replace(MP_RE, (_all, open4, servers) => `${open4}${allowKeys(servers)}};`);
+  if (hasMp) out2 = out2.replace(MP_RE, (_all, open7, servers) => `${open7}${allowKeys(servers)}};`);
   else if (serverKeys.length > 0) out2 = append(out2, `class wBrowserMP${eol}{${eol}${allowKeys("")}};`);
   return out2;
 }
 async function allowBrowser(file2, serverKeys, waitUnlocked = waitPathsWritable) {
   const plan = () => {
-    const text = existsSync8(file2) ? readFileSync8(file2, "latin1") : "";
+    const text = existsSync8(file2) ? readFileSync9(file2, "latin1") : "";
     const next2 = withBrowserAllowed(text, serverKeys);
     return next2 === text ? null : next2;
   };
@@ -46534,11 +47917,11 @@ async function allowBrowser(file2, serverKeys, waitUnlocked = waitPathsWritable)
     next = plan();
   }
   if (next === null) return false;
-  mkdirSync7(path24.dirname(file2), { recursive: true });
+  mkdirSync8(path27.dirname(file2), { recursive: true });
   const tmp = `${file2}.${process.pid}.tmp`;
   try {
-    writeFileSync7(tmp, next, "latin1");
-    renameSync5(tmp, file2);
+    writeFileSync8(tmp, next, "latin1");
+    renameSync6(tmp, file2);
   } catch (e) {
     rmSync3(tmp, { force: true });
     throw e;
@@ -46547,8 +47930,8 @@ async function allowBrowser(file2, serverKeys, waitUnlocked = waitPathsWritable)
 }
 
 // src/launch/profileVars.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync9, renameSync as renameSync6, rmSync as rmSync4, writeFileSync as writeFileSync8 } from "node:fs";
-import path25 from "node:path";
+import { existsSync as existsSync9, mkdirSync as mkdirSync9, readFileSync as readFileSync10, renameSync as renameSync7, rmSync as rmSync4, writeFileSync as writeFileSync9 } from "node:fs";
+import path28 from "node:path";
 var WELCOME_VARS = [
   { name: "bis_welcomescreenshown", value: 1 },
   { name: "rhs_welcomeshown", value: true }
@@ -46680,10 +48063,10 @@ function withVar(buf, v) {
   const vars = new RapReader(buf).classAt(buf.readUInt32LE(varsAt));
   const itemsAt = vars.entries.find((e) => e.type === ENTRY_VALUE && e.name === "items")?.valueAt;
   if (itemsAt === void 0) throw new Error("items \uAC00 \uC5C6\uB2E4");
-  const items = buf.readUInt32LE(itemsAt);
-  if (items === 0) return newVars(v);
+  const items2 = buf.readUInt32LE(itemsAt);
+  if (items2 === 0) return newVars(v);
   const end = buf.readUInt32LE(ENUM_OFFSET_AT);
-  const itemName = `Item${items}`;
+  const itemName = `Item${items2}`;
   if (buf.readUInt32LE(root.endAt) !== end || buf.readUInt32LE(vars.endAt) !== end || vars.entries.some((e) => e.name === itemName)) {
     throw new Error("\uBAA8\uB974\uB294 \uAD6C\uC870\uB2E4");
   }
@@ -46702,18 +48085,18 @@ function withVar(buf, v) {
   ]);
   const moved = (at) => at + (at >= vars.endAt ? growth : at >= vars.countEnd ? countGrowth : 0);
   for (const at of reader.offsetsAt) out2.writeUInt32LE(moved(buf.readUInt32LE(at)), moved(at));
-  out2.writeUInt32LE(items + 1, moved(itemsAt));
+  out2.writeUInt32LE(items2 + 1, moved(itemsAt));
   for (const at of [ENUM_OFFSET_AT, root.endAt, vars.endAt]) out2.writeUInt32LE(end + growth + item.length, moved(at));
   return out2;
 }
 function markWelcomeSeen(file2) {
-  const next = withWelcomeSeen(existsSync9(file2) ? readFileSync9(file2) : null);
+  const next = withWelcomeSeen(existsSync9(file2) ? readFileSync10(file2) : null);
   if (!next) return false;
-  mkdirSync8(path25.dirname(file2), { recursive: true });
+  mkdirSync9(path28.dirname(file2), { recursive: true });
   const tmp = `${file2}.${process.pid}.tmp`;
   try {
-    writeFileSync8(tmp, next);
-    renameSync6(tmp, file2);
+    writeFileSync9(tmp, next);
+    renameSync7(tmp, file2);
   } catch (e) {
     rmSync4(tmp, { force: true });
     throw e;
@@ -46814,7 +48197,7 @@ function clientWindowSize(cfg) {
   return { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight };
 }
 function clientArmaCfgPath(dir, user = userInfo().username) {
-  return path26.join(dir, "Users", user, "Arma3.cfg");
+  return path29.join(dir, "Users", user, "Arma3.cfg");
 }
 var WINDOW_KEYS = {
   winWidth: "width",
@@ -46840,10 +48223,10 @@ function withWindowSize(text, size) {
   return lines.join(eol) + eol;
 }
 function clientArma3ProfilePath(dir, name) {
-  return path26.join(dir, "Users", name, `${name}.Arma3Profile`);
+  return path29.join(dir, "Users", name, `${name}.Arma3Profile`);
 }
 function clientProfileVarsPath(dir, name) {
-  return path26.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
+  return path29.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
 }
 var UI_BOX_ASPECT = 4 / 3;
 var FOV_TOP = 0.75;
@@ -46904,14 +48287,14 @@ function withProfileAspect(text, aspect) {
 }
 function forceProfileAspect(dir, name, aspect) {
   const target = clientArma3ProfilePath(dir, name);
-  mkdirSync9(path26.dirname(target), { recursive: true });
-  const text = existsSync10(target) ? readFileSync10(target, "latin1") : "";
+  mkdirSync10(path29.dirname(target), { recursive: true });
+  const text = existsSync10(target) ? readFileSync11(target, "latin1") : "";
   const next = withProfileAspect(text, aspect);
   const left = topLevelNumber(text, "fovLeft");
   const top = topLevelNumber(text, "fovTop");
   const before = left !== null && top ? left / top : null;
   if (next === text) return { changed: false, before };
-  writeFileSync9(target, next, "latin1");
+  writeFileSync10(target, next, "latin1");
   return { changed: true, before };
 }
 async function prepareClientProfile(dir, opts) {
@@ -46945,11 +48328,11 @@ async function prepareClientProfile(dir, opts) {
   }
   try {
     const target = clientArmaCfgPath(dir, opts.user);
-    mkdirSync9(path26.dirname(target), { recursive: true });
+    mkdirSync10(path29.dirname(target), { recursive: true });
     const userCfg = opts.userCfg === void 0 ? await defaultUserArmaCfg() : opts.userCfg;
     const source = userCfg && existsSync10(userCfg) ? userCfg : existsSync10(target) ? target : null;
-    const text = source ? readFileSync10(source, "latin1") : "";
-    writeFileSync9(target, withWindowSize(text, opts.window), "latin1");
+    const text = source ? readFileSync11(source, "latin1") : "";
+    writeFileSync10(target, withWindowSize(text, opts.window), "latin1");
   } catch (e) {
     log.warn(`[launch] \uD074\uB77C profiles \uC900\uBE44 \uC2E4\uD328(${dir}): ${e.message}`);
   }
@@ -46957,8 +48340,8 @@ async function prepareClientProfile(dir, opts) {
 var SHELL_FOLDERS_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders";
 async function defaultUserArmaCfg() {
   const raw = await defaultQueryRegistry(SHELL_FOLDERS_KEY, "Personal");
-  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path26.join(homedir7(), "Documents");
-  return path26.join(documents, "Arma 3", "Arma3.cfg");
+  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path29.join(homedir7(), "Documents");
+  return path29.join(documents, "Arma 3", "Arma3.cfg");
 }
 var MB2 = 1024 * 1024;
 async function planLaunchTestMods(stack, cfg, mods, testMods) {
@@ -47006,19 +48389,19 @@ async function primaryWorkArea() {
 // src/launch/serverCfg.ts
 import {
   cpSync,
-  mkdirSync as mkdirSync10,
+  mkdirSync as mkdirSync11,
   rmSync as rmSync5,
-  writeFileSync as writeFileSync10,
+  writeFileSync as writeFileSync11,
   existsSync as existsSync12,
   realpathSync as realpathSync3,
-  renameSync as renameSync7
+  renameSync as renameSync8
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { homedir as homedir8 } from "node:os";
-import path29 from "node:path";
+import path32 from "node:path";
 
 // src/launch/battlEye.ts
-import path27 from "node:path";
+import path30 from "node:path";
 var BATTLEYE_SETTING_RE = /(?:^|[;{\s])battleye\s*=/i;
 function splitBattlEyeLines(lines) {
   const kept = [];
@@ -47027,14 +48410,14 @@ function splitBattlEyeLines(lines) {
   return { kept, dropped };
 }
 function battlEyeExeProblem(exePath) {
-  const name = path27.win32.basename(exePath);
+  const name = path30.win32.basename(exePath);
   if (!/battleye/i.test(name)) return null;
   return `arma.exePath \uAC00 BattlEye \uC2E4\uD589\uAE30\uB2E4(${name}). MCP \uAC00 \uB744\uC6B0\uB294 \uAC8C\uC784\uC740 BattlEye \uB97C \uB044\uBBC0\uB85C \uAC19\uC740 \uD3F4\uB354\uC758 arma3_x64.exe \uB85C \uBC14\uAFBC\uB2E4`;
 }
 
 // src/launch/autoSlot.ts
-import { existsSync as existsSync11, readFileSync as readFileSync11 } from "node:fs";
-import path28 from "node:path";
+import { existsSync as existsSync11, readFileSync as readFileSync12 } from "node:fs";
+import path31 from "node:path";
 var ROLE_TEXT_MAX = 64;
 var ROLE_ROW_MAX = 999;
 var AUTO_SELECT_LOG = "[ArmaMCP] autoSelectRole";
@@ -47133,10 +48516,10 @@ function parseAutoSelectLines(lines) {
 }
 function missionSkipLobby(missionDir) {
   if (!missionDir) return void 0;
-  const file2 = path28.join(missionDir, "description.ext");
+  const file2 = path31.join(missionDir, "description.ext");
   if (!existsSync11(file2)) return void 0;
   try {
-    const text = readFileSync11(file2, "utf8").replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    const text = readFileSync12(file2, "utf8").replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
     const m = /(?:^|[\s;{}])skipLobby\s*=\s*(\d+)\s*;/i.exec(text);
     return m ? Number(m[1]) : void 0;
   } catch {
@@ -47228,23 +48611,23 @@ function buildServerCfg(opts) {
   if (opts.extraCfgLines?.length) lines.push(...splitBattlEyeLines(opts.extraCfgLines).kept);
   return lines.join("\n") + "\n";
 }
-function writeServerCfg(text, dir = path29.join(homedir8(), ".arma-mcp", "server")) {
-  mkdirSync10(dir, { recursive: true });
-  const cfgPath = path29.join(dir, "server.cfg");
-  writeFileSync10(cfgPath, text, "utf8");
+function writeServerCfg(text, dir = path32.join(homedir8(), ".arma-mcp", "server")) {
+  mkdirSync11(dir, { recursive: true });
+  const cfgPath = path32.join(dir, "server.cfg");
+  writeFileSync11(cfgPath, text, "utf8");
   return cfgPath;
 }
 function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
-  const template = templateName ?? path29.basename(missionPath);
-  const resolvedMpDir = path29.resolve(mpMissionsDir || ".");
-  const source = path29.resolve(missionPath);
-  const dest = path29.join(resolvedMpDir, template);
+  const template = templateName ?? path32.basename(missionPath);
+  const resolvedMpDir = path32.resolve(mpMissionsDir || ".");
+  const source = path32.resolve(missionPath);
+  const dest = path32.join(resolvedMpDir, template);
   const fail = (error62) => ({ ok: false, template, deployedPath: dest, error: error62 });
   if (!mpMissionsDir) return fail("MPMissions \uACBD\uB85C\uB97C \uACB0\uC815\uD558\uC9C0 \uBABB\uD568(serverExePath/mp.mpMissionsDir \uC124\uC815 \uD544\uC694)");
   if (!existsSync12(source)) return fail(`\uBBF8\uC158 \uACBD\uB85C \uC5C6\uC74C: ${source}`);
-  if (path29.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
+  if (path32.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
   try {
-    mkdirSync10(resolvedMpDir, { recursive: true });
+    mkdirSync11(resolvedMpDir, { recursive: true });
   } catch (e) {
     return fail(`MPMissions \uD3F4\uB354 \uC0DD\uC131 \uC2E4\uD328: ${e.message} \u2014 \uAC8C\uC784 \uD3F4\uB354 \uC4F0\uAE30 \uAD8C\uD55C \uBD80\uC5EC \uB610\uB294 mp.mpMissionsDir \uC7AC\uC124\uC815 \uD544\uC694`);
   }
@@ -47254,22 +48637,22 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
     }
   } catch {
   }
-  const staging = path29.join(
+  const staging = path32.join(
     resolvedMpDir,
     `.${template}.arma-mcp-tmp-${process.pid}-${Date.now()}-${nextDeployId++}`
   );
   try {
-    const stage = path29.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
+    const stage = path32.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
     cpSync(source, staging, {
       recursive: true,
       force: true,
       filter: (src) => {
-        const s = path29.resolve(src).toLowerCase();
-        return s !== stage && !s.startsWith(stage + path29.sep);
+        const s = path32.resolve(src).toLowerCase();
+        return s !== stage && !s.startsWith(stage + path32.sep);
       }
     });
     if (existsSync12(dest)) rmSync5(dest, { recursive: true, force: true });
-    renameSync7(staging, dest);
+    renameSync8(staging, dest);
     return { ok: true, template, deployedPath: dest, method: "copy" };
   } catch (e) {
     if (existsSync12(staging)) rmSync5(staging, { recursive: true, force: true });
@@ -47293,7 +48676,7 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
 }
 var nextDeployId = 1;
 function samePath4(a, b) {
-  const normalize2 = (value) => path29.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path32.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 
@@ -47378,12 +48761,12 @@ var MpLauncher = class {
   procs;
   /** launcher.resolveMissionPath 와 동일 규칙(절대경로/구분자 포함 → 그대로, 아니면 missionsDir 하위). */
   resolveMissionPath(mission) {
-    if (path30.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync13(mission) ? path30.resolve(mission) : null;
+    if (path33.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync13(mission) ? path33.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path30.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync13(candidate)) return path30.resolve(candidate);
+      const candidate = path33.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync13(candidate)) return path33.resolve(candidate);
     }
     return null;
   }
@@ -47451,9 +48834,9 @@ var MpLauncher = class {
     const password = opts.password ?? mp.password;
     const autoInit = !!opts.autoInit;
     const serverExePath = resolveServerExePath(this.cfg);
-    const profilesDir = resolveServerProfilesDir(this.cfg);
+    const profilesDir2 = resolveServerProfilesDir(this.cfg);
     const mpMissionsDir = resolveMpMissionsDir(this.cfg);
-    const cfgDir = path30.join(profilesDir, "..");
+    const cfgDir = path33.join(profilesDir2, "..");
     const serverReadyTimeoutMs = opts.serverReadyTimeoutMs ?? 6e4;
     const bridgeReadyTimeoutMs = opts.bridgeReadyTimeoutMs ?? 12e4;
     const clientConnectTimeoutMs = opts.clientConnectTimeoutMs ?? 18e4;
@@ -47465,7 +48848,7 @@ var MpLauncher = class {
       dryRun: !!opts.dryRun,
       mission: {
         source: missionPath ?? opts.mission,
-        template: missionPath ? path30.basename(missionPath) : "",
+        template: missionPath ? path33.basename(missionPath) : "",
         deployedPath: ""
       },
       modSource: "",
@@ -47476,7 +48859,7 @@ var MpLauncher = class {
         exePath: serverExePath,
         port,
         argString: "",
-        profilesDir,
+        profilesDir: profilesDir2,
         ready: false
       },
       missionStarted: false,
@@ -47504,7 +48887,7 @@ var MpLauncher = class {
         return failBase(`\uC2A4\uD0DD ${ctx.id} \uC5D0\uC11C\uB294 \uC2A4\uD0DD\uC774 \uC815\uD558\uB294 \uC778\uC790\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${owned.join(" ")}`);
       }
     }
-    const template = ctx ? ctx.templateFor(path30.basename(missionPath)) : path30.basename(missionPath);
+    const template = ctx ? ctx.templateFor(path33.basename(missionPath)) : path33.basename(missionPath);
     const { modString, modSource, warning } = resolveModset(
       this.cfg,
       this.stack?.modsetRptDir ?? this.clientRptDir,
@@ -47540,11 +48923,11 @@ var MpLauncher = class {
     if (!testPlan.ok) return failBase(testPlan.error);
     const mods = testPlan.plan ? testPlan.plan.mods : baseMods;
     const finalModString = mods.join(";");
-    const plannedCfgPath = path30.join(path30.resolve(cfgDir), "server.cfg");
+    const plannedCfgPath = path33.join(path33.resolve(cfgDir), "server.cfg");
     const serverParts = [
       `-config="${plannedCfgPath}"`,
       `-port=${port}`,
-      `-profiles="${profilesDir}"`
+      `-profiles="${profilesDir2}"`
     ];
     if (autoInit) serverParts.push("-autoInit");
     serverParts.push(
@@ -47644,7 +49027,7 @@ var MpLauncher = class {
       mission: {
         source: missionPath,
         template,
-        deployedPath: path30.join(mpMissionsDir, template)
+        deployedPath: path33.join(mpMissionsDir, template)
       },
       modSource,
       modCount: mods.length,
@@ -47655,7 +49038,7 @@ var MpLauncher = class {
         port,
         argString: serverArgString,
         cfgPath: plannedCfgPath,
-        profilesDir,
+        profilesDir: profilesDir2,
         ready: false
       },
       missionStarted: false,
@@ -47751,8 +49134,8 @@ var MpLauncher = class {
     if (!deploy.ok) return failBase(deploy.error ?? "\uBBF8\uC158 \uBC30\uCE58 \uC2E4\uD328");
     base.mission.deployedPath = deploy.deployedPath;
     base.mission.deployMethod = deploy.method;
-    mkdirSync11(profilesDir, { recursive: true });
-    const cfgPath = writeServerCfg(serverCfgText, path30.resolve(cfgDir));
+    mkdirSync12(profilesDir2, { recursive: true });
+    const cfgPath = writeServerCfg(serverCfgText, path33.resolve(cfgDir));
     base.server.cfgPath = cfgPath;
     const bridgeTracker = autoInit && this.bridgeDeps ? new BridgeReadinessTracker(
       this.bridgeDeps.gateway,
@@ -47761,7 +49144,7 @@ var MpLauncher = class {
       launchStartedAt,
       template
     ) : void 0;
-    const prevServerRpt = newestRpt(profilesDir, SERVER_RPT_RE);
+    const prevServerRpt = newestRpt(profilesDir2, SERVER_RPT_RE);
     const prevServerRptName = prevServerRpt ? prevServerRpt.name : "";
     let serverProcess;
     try {
@@ -47779,23 +49162,28 @@ var MpLauncher = class {
     log.info(`[launchMp] server pid=${base.server.pid} port=${port} mods=${mods.length}`);
     noteLaunchedServer({ pid: base.server.pid, stack: ctx?.id ?? DEFAULT_STACK_ID });
     const dialogBlock = watchBlockingDialog(ctx?.id ?? DEFAULT_STACK_ID);
-    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal);
+    const crashWatch = watchCrash(() => latestCrash(ctx?.id ?? DEFAULT_STACK_ID, launchStartedAt));
+    const serverWait = combineAbortSignals(signal, serverProcess.exitSignal, dialogBlock.signal, crashWatch.signal);
     const finishServerWait = (result2) => {
       serverWait.dispose();
       const blocked = dialogBlock.dispose();
+      const crash = crashWatch.dispose();
+      if (crash && !result2.ok && !result2.aborted) {
+        return { ...result2, error: `\uAC8C\uC784\uC774 \uC8FD\uC5B4 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeCrash(crash)}` };
+      }
       if (blocked && !result2.ok && !result2.aborted) {
         return { ...result2, error: `\uAC8C\uC784\uC774 Windows \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCDB0 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeDialog(blocked)}` };
       }
       return result2;
     };
     const readyDeadline = Date.now() + serverReadyTimeoutMs;
-    let serverRpt = rptAfter(profilesDir, prevServerRptName, SERVER_RPT_RE);
+    let serverRpt = rptAfter(profilesDir2, prevServerRptName, SERVER_RPT_RE);
     {
-      const rptWatcher = createDirWatcher(profilesDir);
+      const rptWatcher = createDirWatcher(profilesDir2);
       try {
         while (!serverRpt && Date.now() < readyDeadline && !serverWait.signal.aborted) {
           await rptWatcher.wait(250, serverWait.signal);
-          serverRpt = rptAfter(profilesDir, prevServerRptName, SERVER_RPT_RE);
+          serverRpt = rptAfter(profilesDir2, prevServerRptName, SERVER_RPT_RE);
         }
       } finally {
         rptWatcher.dispose();
@@ -47819,7 +49207,7 @@ var MpLauncher = class {
       return finishServerWait({
         ...base,
         ok: false,
-        error: `\uC11C\uBC84 RPT \uAC00 ${serverReadyTimeoutMs}ms \uB0B4\uC5D0 \uC0DD\uC131\uB418\uC9C0 \uC54A\uC74C(\uD504\uB85C\uC138\uC2A4 ${alive ? "\uC2E4\uD589 \uC911" : "\uC774\uBBF8 \uC885\uB8CC"}) \u2014 profiles \uACBD\uB85C(${profilesDir}) \uB610\uB294 \uC11C\uBC84 RPT \uB97C arma_rpt_list(source:'server')\uB85C \uD655\uC778`,
+        error: `\uC11C\uBC84 RPT \uAC00 ${serverReadyTimeoutMs}ms \uB0B4\uC5D0 \uC0DD\uC131\uB418\uC9C0 \uC54A\uC74C(\uD504\uB85C\uC138\uC2A4 ${alive ? "\uC2E4\uD589 \uC911" : "\uC774\uBBF8 \uC885\uB8CC"}) \u2014 profiles \uACBD\uB85C(${profilesDir2}) \uB610\uB294 \uC11C\uBC84 RPT \uB97C arma_rpt_list(source:'server')\uB85C \uD655\uC778`,
         readiness: { serverElapsedMs: Date.now() - launchStartedAt, processAlive: alive }
       });
     }
@@ -47828,7 +49216,7 @@ var MpLauncher = class {
     const readyRpt = serverRpt.path;
     const ready = await waitServerReady(
       (readySignal) => waitForPatternOrAbort(
-        profilesDir,
+        profilesDir2,
         {
           pattern: SERVER_READY_PATTERN,
           file: readyRpt,
@@ -48222,7 +49610,7 @@ function waitFailure(requestSignal, primary, primaryLabel, secondary, secondaryL
   return { error: "launch operation aborted" };
 }
 function samePath5(a, b) {
-  const normalize2 = (value) => path30.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path33.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 function missionPersistenceWarning(missionPath) {
@@ -48233,12 +49621,12 @@ function missionPersistenceWarning(missionPath) {
   } catch {
     return "\uBBF8\uC158 persistence \uC124\uC815\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
   }
-  const description = path30.join(missionPath, "description.ext");
+  const description = path33.join(missionPath, "description.ext");
   if (!existsSync13(description)) {
     return "description.ext\uAC00 \uC5C6\uC5B4 \uD50C\uB808\uC774\uC5B4 0\uBA85\uC5D0\uC11C \uBBF8\uC158\uC774 \uC885\uB8CC\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBB34\uC778 \uC804\uC6A9 \uC11C\uBC84\uC5D0\uB294 respawn=2(INSTANT) \uB610\uB294 respawn=3(BASE)\uB97C \uAD8C\uC7A5\uD569\uB2C8\uB2E4.";
   }
   try {
-    const text = readFileSync12(description, "utf8");
+    const text = readFileSync13(description, "utf8");
     const persistentRespawn = /\brespawn\s*=\s*(?:2|3)\s*;/i.test(text) || /\brespawn\s*=\s*"(?:INSTANT|BASE)"\s*;/i.test(text);
     if (persistentRespawn) return void 0;
   } catch {
@@ -48269,7 +49657,7 @@ function operationBusy(deps, busy) {
 
 // src/launch/playFollowUps.ts
 import { createReadStream as createReadStream2 } from "node:fs";
-import path31 from "node:path";
+import path34 from "node:path";
 import { createInterface as createInterface2 } from "node:readline";
 var READY_DEFAULT_TIMEOUT_MS = 6e4;
 var THEN_DEFAULT_TIMEOUT_MS = 1e4;
@@ -48327,7 +49715,7 @@ async function waitReady(spec, files, signal) {
     READY_TIMEOUT_MIN_MS,
     READY_TIMEOUT_MAX_MS
   );
-  const wait = await waitForPattern(path31.dirname(file2), {
+  const wait = await waitForPattern(path34.dirname(file2), {
     pattern: spec.rpt,
     file: file2,
     fromEnd: false,
@@ -48530,9 +49918,9 @@ var PLAY_INPUT = {
 };
 var PlayInputSchema = external_exports.object(PLAY_INPUT);
 function shownArgs(opts) {
-  const shown = { ...opts };
-  if (shown.password !== void 0) shown.password = "(\uC228\uAE40)";
-  return shown;
+  const shown2 = { ...opts };
+  if (shown2.password !== void 0) shown2.password = "(\uC228\uAE40)";
+  return shown2;
 }
 async function handlePlay(deps, args, requestSignal) {
   const { profile: profileNameArg, saveProfile, then, stack: _stack, ...rest } = args;
@@ -48579,10 +49967,13 @@ async function handlePlay(deps, args, requestSignal) {
     requestSignal
   );
   const callStartedAt = Date.now();
+  const crashed = watchCrash(() => latestCrash(deps.stack?.id ?? "default", callStartedAt));
+  const followSignal = combineAbortSignals(combined.signal, crashed.signal);
   try {
     const result = await deps.playOrchestrator.play(playOpts, combined.signal);
     const followStartedAt = Date.now();
-    const follow = result.dryRun ? void 0 : await runPlayFollowUps(deps, result, { ready, then }, combined.signal);
+    const follow = result.dryRun ? void 0 : await runPlayFollowUps(deps, result, { ready, then }, followSignal.signal);
+    const crash = crashed.dispose();
     const out2 = { ...result };
     if (follow) {
       out2.ok = result.ok && follow.ok;
@@ -48592,6 +49983,10 @@ async function handlePlay(deps, args, requestSignal) {
       out2.rpt = follow.rpt;
       if (result.ok && !follow.ok) {
         out2.nextSteps = "\uC778\uAC8C\uC784\uC5D0\uB294 \uB4E4\uC5B4\uAC14\uB2E4. \uAC8C\uC784\uC740 \uADF8\uB300\uB85C \uB450\uC5C8\uB2E4. ready, then, rpt \uB85C \uC6D0\uC778\uC744 \uD655\uC778\uD558\uB77C.";
+      }
+      if (result.ok && !follow.ok && crash) {
+        out2.error = `\uC778\uAC8C\uC784\uC5D0 \uB4E4\uC5B4\uAC04 \uB4A4 \uAC8C\uC784\uC774 \uC8FD\uC5C8\uB2E4. ${describeCrash(crash)}`;
+        out2.nextSteps = "arma_crash \uB85C \uD638\uCD9C \uC2A4\uD0DD\uACFC \uC9C1\uC804 RPT \uB97C \uBCF4\uACE0 \uC6D0\uC778\uC744 \uACE0\uCE5C \uB4A4 \uB2E4\uC2DC \uB744\uC6B4\uB2E4.";
       }
       out2.totalMs = result.totalMs + (Date.now() - followStartedAt);
     }
@@ -48623,6 +50018,8 @@ async function handlePlay(deps, args, requestSignal) {
     if (!result.dryRun) attachGameDialogs(out2, deps.stack?.id ?? "default", callStartedAt);
     return jsonContent(out2);
   } finally {
+    crashed.dispose();
+    followSignal.dispose();
     combined.dispose();
     acquired.lease.release();
   }
@@ -48815,9 +50212,9 @@ function registerLaunchTools(server, shared) {
         return jsonContent({ ok: false, error: "default \uC2A4\uD0DD\uC740 \uC9C0\uC6B8 \uC218 \uC5C6\uB2E4. forget \uC740 \uC774\uB984 \uC788\uB294 \uC2A4\uD0DD\uC5D0\uB9CC \uC4F4\uB2E4" });
       }
       if (args.preempt === false) {
-        const active = deps.operationCoordinator.snapshot();
-        if (active && active.owner?.session !== deps.session.shortId) {
-          return operationBusy(deps, active);
+        const active2 = deps.operationCoordinator.snapshot();
+        if (active2 && active2.owner?.session !== deps.session.shortId) {
+          return operationBusy(deps, active2);
         }
       }
       const acquired = deps.operationCoordinator.preemptWithKill(
@@ -48884,7 +50281,7 @@ function registerScaffoldTool(server, shared) {
     },
     onStack(shared, { create: true }, async (deps, args, extra) => {
       const doLaunch = args.launch ?? true;
-      const run7 = async (signal) => {
+      const run8 = async (signal) => {
         let result;
         try {
           result = scaffoldMission({
@@ -48945,7 +50342,7 @@ function registerScaffoldTool(server, shared) {
         extra?.signal
       );
       try {
-        return await run7(combined.signal);
+        return await run8(combined.signal);
       } finally {
         combined.dispose();
         acquired.lease.release();
@@ -49167,14 +50564,14 @@ function registerWindowTool(server, shared, io) {
 import http from "node:http";
 import {
   promises as fsp4,
-  mkdirSync as mkdirSync12,
+  mkdirSync as mkdirSync13,
   existsSync as existsSync14,
-  writeFileSync as writeFileSync11,
+  writeFileSync as writeFileSync12,
   watch as watch2
 } from "node:fs";
 import { networkInterfaces } from "node:os";
-import path32 from "node:path";
-var RETRY_MS2 = 5e3;
+import path35 from "node:path";
+var RETRY_MS3 = 5e3;
 var DEBOUNCE_MS = 150;
 var SSE_PING_MS = 2e4;
 var MAX_HTML_BYTES = 4 * 1024 * 1024;
@@ -49211,8 +50608,8 @@ function pickLanIp(ifaces = networkInterfaces()) {
   };
   let best = null;
   let bestRank = Infinity;
-  for (const list of Object.values(ifaces)) {
-    for (const addr of list ?? []) {
+  for (const list2 of Object.values(ifaces)) {
+    for (const addr of list2 ?? []) {
       if (addr.family !== "IPv4" || addr.internal) continue;
       const r = rank(addr.address);
       if (r < bestRank) {
@@ -49237,7 +50634,7 @@ var WebServer = class {
   pingTimer = null;
   constructor(web, webRoot) {
     this.cfg = web;
-    this.root = path32.resolve(webRoot);
+    this.root = path35.resolve(webRoot);
   }
   webRoot() {
     return this.root;
@@ -49295,7 +50692,7 @@ var WebServer = class {
       this.state = "disabled";
       return;
     }
-    mkdirSync12(this.root, { recursive: true });
+    mkdirSync13(this.root, { recursive: true });
     this.startWatcher();
     this.listen();
     this.pingTimer = setInterval(() => this.pingSse(), SSE_PING_MS);
@@ -49313,13 +50710,13 @@ var WebServer = class {
     srv.on("error", (e) => {
       if (e.code === "EADDRINUSE") {
         this.state = "port-busy";
-        log.warn(`[web] ${label} \uC0AC\uC6A9 \uC911 \u2014 port-busy, ${RETRY_MS2}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+        log.warn(`[web] ${label} \uC0AC\uC6A9 \uC911 \u2014 port-busy, ${RETRY_MS3}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
         try {
           srv.close();
         } catch {
         }
         if (this.server === srv) this.server = null;
-        this.retryTimer = setTimeout(() => this.listen(), RETRY_MS2);
+        this.retryTimer = setTimeout(() => this.listen(), RETRY_MS3);
         this.retryTimer.unref();
       } else {
         log.error(`[web] server error (${label}): ${e.message}`);
@@ -49392,10 +50789,10 @@ data: ${JSON.stringify({ page })}
     if (bytes > MAX_HTML_BYTES) {
       throw new Error(`html too large: ${bytes} bytes (max ${MAX_HTML_BYTES})`);
     }
-    mkdirSync12(this.root, { recursive: true });
-    const file2 = path32.join(this.root, `${page}.html`);
+    mkdirSync13(this.root, { recursive: true });
+    const file2 = path35.join(this.root, `${page}.html`);
     const isNew = !existsSync14(file2);
-    writeFileSync11(file2, html, "utf8");
+    writeFileSync12(file2, html, "utf8");
     return { file: file2, url: this.pageUrl(page).url, isNew, bytes };
   }
   async onRequest(req, res) {
@@ -49422,10 +50819,10 @@ data: ${JSON.stringify({ page })}
       return;
     }
     const rel = pathname.replace(/^\/+/, "");
-    const candidates = rel === "" ? ["index.html"] : path32.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
+    const candidates = rel === "" ? ["index.html"] : path35.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
     for (const cand of candidates) {
-      const abs = path32.resolve(this.root, cand);
-      if (abs !== this.root && !abs.startsWith(this.root + path32.sep)) continue;
+      const abs = path35.resolve(this.root, cand);
+      if (abs !== this.root && !abs.startsWith(this.root + path35.sep)) continue;
       let real;
       try {
         real = await fsp4.realpath(abs);
@@ -49433,7 +50830,7 @@ data: ${JSON.stringify({ page })}
         continue;
       }
       const realRoot = await fsp4.realpath(this.root);
-      if (real !== realRoot && !real.startsWith(realRoot + path32.sep)) continue;
+      if (real !== realRoot && !real.startsWith(realRoot + path35.sep)) continue;
       const st = await fsp4.stat(real);
       if (!st.isFile()) continue;
       await this.serveFile(res, real, method === "HEAD");
@@ -49442,7 +50839,7 @@ data: ${JSON.stringify({ page })}
     this.notFound(res);
   }
   async serveFile(res, file2, headOnly) {
-    const ext = path32.extname(file2).toLowerCase();
+    const ext = path35.extname(file2).toLowerCase();
     const mime = MIME[ext] ?? "application/octet-stream";
     let body = await fsp4.readFile(file2);
     if (ext === ".html" || ext === ".htm") {
@@ -49621,8 +51018,8 @@ async function runSubtitle(deps, args) {
   const audience = args.audience ?? "all";
   const text = scrubText(args.text ?? "", TEXT_MAX);
   if (text === "") return { ok: false, error: "text is empty (TacMap \uC740 \uBE48 \uC790\uB9C9\uC744 \uBB34\uC2DC\uD55C\uB2E4)" };
-  const hex3 = resolveColor(args.color);
-  if (hex3 === null) {
+  const hex4 = resolveColor(args.color);
+  if (hex4 === null) {
     return {
       ok: false,
       error: `color must be one of ${Object.keys(ZEUS_COLORS).join("|")} or #rrggbb`
@@ -49637,7 +51034,7 @@ async function runSubtitle(deps, args) {
   }
   if (!deps.gateway.isConnected()) return { ok: false, error: "game not connected" };
   const speaker = scrubText(args.speaker ?? "", SPEAKER_MAX);
-  const code = buildSubtitleSqf({ text, speaker, hex: hex3, audience, side: args.side, players });
+  const code = buildSubtitleSqf({ text, speaker, hex: hex4, audience, side: args.side, players });
   const outcome2 = await deps.exec.run({
     code,
     mode: "server",
@@ -49694,7 +51091,7 @@ async function runSubtitle(deps, args) {
     missing: missingRaw === "" || missingRaw === "[]" ? [] : missingRaw,
     speaker,
     text,
-    color: hex3,
+    color: hex4,
     ack,
     zeusToolSfx,
     webChatMirrored: audience === "all",
@@ -49838,8 +51235,8 @@ async function runMark(deps, args) {
     note: joinNotes([...notes, webNote])
   };
 }
-function resolveTacMapUrl(ack, baseUrl, path52, lanIp) {
-  const suffix = path52.startsWith("/") ? path52 : "/" + path52;
+function resolveTacMapUrl(ack, baseUrl, path56, lanIp) {
+  const suffix = path56.startsWith("/") ? path56 : "/" + path56;
   let host = "";
   let port = "8088";
   if (ack !== null) {
@@ -50294,8 +51691,8 @@ async function pickZeusMachine(deps, on, need, ctx) {
   if (!det.value) {
     return { ok: false, error: `Zeus \uAC10\uC9C0\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4: ${det.error ?? "no result"}` };
   }
-  const [isMp, , list] = det.value;
-  const zeus = (Array.isArray(list) ? list : []).filter((e) => Array.isArray(e)).map((e) => ({ name: String(e[0] ?? ""), local: e[1] === true })).filter((e) => e.name !== "");
+  const [isMp, , list2] = det.value;
+  const zeus = (Array.isArray(list2) ? list2 : []).filter((e) => Array.isArray(e)).map((e) => ({ name: String(e[0] ?? ""), local: e[1] === true })).filter((e) => e.name !== "");
   const names = zeus.map((z2) => z2.name);
   if (isMp !== true) {
     return {
@@ -50424,11 +51821,11 @@ function mapMissionRow(r) {
     ...typeof dist === "number" && dist >= 0 ? { dist } : {}
   };
 }
-function groupTemplateExpr(path52) {
-  return ["configFile", '"CfgGroups"', ...path52.split("|").map((p) => sqfString(p))].join(" >> ");
+function groupTemplateExpr(path56) {
+  return ["configFile", '"CfgGroups"', ...path56.split("|").map((p) => sqfString(p))].join(" >> ");
 }
 function mapPaletteRow(r) {
-  const [kind, cls, label, path52, side, flags, score] = r;
+  const [kind, cls, label, path56, side, flags, score] = r;
   const k = asStr(kind);
   const c = asStr(cls);
   const f = asNum(flags);
@@ -50438,7 +51835,7 @@ function mapPaletteRow(r) {
       kind: k,
       label: asStr(label),
       class: isGroup ? c.split("|").pop() ?? c : c,
-      path: asStr(path52),
+      path: asStr(path56),
       side: asStr(side),
       sqf: isGroup ? groupTemplateExpr(c) : sqfString(c)
     }),
@@ -50605,7 +52002,7 @@ async function runZeusModule(deps, args, signal) {
   if (!picked.ok) return { ...picked };
   const machine = picked.machine;
   const key = nextKey(deps.session.shortId, "zm");
-  const run7 = await execValue(
+  const run8 = await execValue(
     deps,
     machine,
     buildModuleRunSqf({ module, target, pos, dryRun: args.dryRun === true, key }),
@@ -50613,16 +52010,16 @@ async function runZeusModule(deps, args, signal) {
     ctx,
     FIND_TIMEOUT_MS
   );
-  const where = machineLabel(machine, run7.machine);
-  if (!run7.value) {
+  const where = machineLabel(machine, run8.machine);
+  if (!run8.value) {
     return {
       ok: false,
       machine: where,
-      error: run7.error,
-      rptErrors: run7.outcome.rptErrors.length > 0 ? run7.outcome.rptErrors : void 0
+      error: run8.error,
+      rptErrors: run8.outcome.rptErrors.length > 0 ? run8.outcome.rptErrors : void 0
     };
   }
-  const v = run7.value;
+  const v = run8.value;
   const tag = v[0];
   if (tag === "NONE") {
     return {
@@ -50731,7 +52128,7 @@ async function runZeusModule(deps, args, signal) {
       attachNote,
       zeusOpen === false ? "Zeus \uD654\uBA74\uC774 \uB2EB\uD600 \uC788\uC5B4 Zeus \uD53C\uB4DC\uBC31 \uBA54\uC2DC\uC9C0\uB294 \uBCF4\uC774\uC9C0 \uC54A\uC558\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4." : void 0
     ]),
-    rptErrors: run7.outcome.rptErrors.length > 0 ? run7.outcome.rptErrors : void 0
+    rptErrors: run8.outcome.rptErrors.length > 0 ? run8.outcome.rptErrors : void 0
   };
 }
 var ON_INPUT = external_exports.string().optional().describe(
@@ -50856,7 +52253,7 @@ function buildSceneSqf(a) {
   ].join(" ");
 }
 function buildClassSqf(a) {
-  const list = "[" + a.classes.map(([c, m]) => `[${sqfString(c)},${sqfString(m)}]`).join(",") + "]";
+  const list2 = "[" + a.classes.map(([c, m]) => `[${sqfString(c)},${sqfString(m)}]`).join(",") + "]";
   return [
     GUARD,
     "private _out = [];",
@@ -50864,7 +52261,7 @@ function buildClassSqf(a) {
     CUT,
     GEOM_STR,
     "private _rows = [];",
-    `{_x params ["_c","_m"]; private _cfg = configFile >> (["CfgVehicles","CfgMarkers"] select (_m == "Marker"));if (!isClass (_cfg >> _c)) then {_rows pushBack [_c, 0, ""]} else {if (_m != "Object") then {_rows pushBack [_c, 2, ""]} else {private _o = createSimpleObject [_c, [0, 0, 2000], true]; if (isNull _o) then {_rows pushBack [_c, 2, ""]} else {private _bb = boundingBoxReal _o; deleteVehicle _o; private _mn = _bb select 0; private _mx = _bb select 1; _rows pushBack [_c, 1, [[((_mx select 0) - (_mn select 0)) / 2, ((_mx select 1) - (_mn select 1)) / 2, ((_mx select 2) - (_mn select 2)) / 2]] call _gstr]}}}} forEach ` + list + ";",
+    `{_x params ["_c","_m"]; private _cfg = configFile >> (["CfgVehicles","CfgMarkers"] select (_m == "Marker"));if (!isClass (_cfg >> _c)) then {_rows pushBack [_c, 0, ""]} else {if (_m != "Object") then {_rows pushBack [_c, 2, ""]} else {private _o = createSimpleObject [_c, [0, 0, 2000], true]; if (isNull _o) then {_rows pushBack [_c, 2, ""]} else {private _bb = boundingBoxReal _o; deleteVehicle _o; private _mn = _bb select 0; private _mx = _bb select 1; _rows pushBack [_c, 1, [[((_mx select 0) - (_mn select 0)) / 2, ((_mx select 1) - (_mn select 1)) / 2, ((_mx select 2) - (_mn select 2)) / 2]] call _gstr]}}}} forEach ` + list2 + ";",
     paginateRows([0, 2]),
     storePages(a.key),
     "_out = [count _rows, count _pages, _pages select 0, []];",
@@ -50890,7 +52287,7 @@ var SETTLE = 'private _settle = {params ["_e","_k","_zk","_zv"]; if (_zk == "kee
 var CENTER = 'private _center = {params ["_e","_k","_w"]; if (count _w < 2 || {!(_e isEqualType objNull)} || {_k in ["trigger","logic"]}) exitWith {}; private _p = [_e, "position", getPosATL _e] call _attr; ([_e] call _meas) params ["_c"]; private _dx = (_w select 0) - (_c select 0); private _dy = (_w select 1) - (_c select 1); if (abs _dx > 0.001 || {abs _dy > 0.001}) then {_e set3DENAttribute ["position", [(_p select 0) + _dx, (_p select 1) + _dy, _p select 2]]}};';
 var ROTATE = 'private _rot = {params ["_e","_k","_d"]; if (_k == "marker") then {_e set3DENAttribute ["rotation", _d]} else {private _r = [_e, "rotation", [0,0,0]] call _attr; if !(_r isEqualType []) then {_r = [0,0,0]}; _e set3DENAttribute ["rotation", [_r param [0, 0], _r param [1, 0], _d]]}};';
 function buildPlaceSqf(a) {
-  const items = "[" + a.items.map(
+  const items2 = "[" + a.items.map(
     (it) => `[${sqfString(it.mode)},${sqfString(it.class)},[${sqfNumber(it.pos[0])},${sqfNumber(it.pos[1])}],${sqfNumber(it.dir)},${zArgs(it.z)},${sqfString(it.name)}]`
   ).join(",") + "]";
   return [
@@ -50902,7 +52299,7 @@ function buildPlaceSqf(a) {
     CENTER,
     ROTATE,
     "private _new = []; private _bad = [];",
-    'collect3DENHistory {{_x params ["_m","_c","_xy","_d","_zk","_zv","_nm"]; private _e = create3DENEntity [_m, _c, [_xy select 0, _xy select 1, 0], true]; if (isNil "_e" || {_e isEqualTo objNull} || {_e isEqualTo ""}) then {_bad pushBack _forEachIndex} else {private _k = [_e] call _kindOf; [_e, _k, _d] call _rot; if (_nm != "" && {_k != "marker"}) then {_e set3DENAttribute ["name", _nm]}; _new pushBack [_e, _k, _zk, _zv, _xy]}} forEach ' + items + '; {_x params ["_e","_k","_zk","_zv","_w"]; [_e, _k, _w] call _center; [_e, _k, _zk, _zv] call _settle} forEach _new;};',
+    'collect3DENHistory {{_x params ["_m","_c","_xy","_d","_zk","_zv","_nm"]; private _e = create3DENEntity [_m, _c, [_xy select 0, _xy select 1, 0], true]; if (isNil "_e" || {_e isEqualTo objNull} || {_e isEqualTo ""}) then {_bad pushBack _forEachIndex} else {private _k = [_e] call _kindOf; [_e, _k, _d] call _rot; if (_nm != "" && {_k != "marker"}) then {_e set3DENAttribute ["name", _nm]}; _new pushBack [_e, _k, _zk, _zv, _xy]}} forEach ' + items2 + '; {_x params ["_e","_k","_zk","_zv","_w"]; [_e, _k, _w] call _center; [_e, _k, _zk, _zv] call _settle} forEach _new;};',
     a.select ? "set3DENSelected (_new apply {_x select 0});" : "",
     "private _T = _new apply {_x select 0};",
     `private _rows = _new apply {[_x select 0, _x select 1, ${RF.target}] call _row};`,
@@ -50971,8 +52368,8 @@ function buildCameraRestoreSqf() {
   return `${GUARD} private _c = get3DENCamera; if (isNull _c || {isNil "AHC_MCP_edenCam"}) exitWith {["NONE"]}; AHC_MCP_edenCam params ["_p","_d","_u"]; _c setPosASL _p; _c setVectorDirAndUp [_d, _u]; AHC_MCP_edenCam = nil; ["OK"]`;
 }
 function buildProjectSqf(points) {
-  const list = "[" + points.map((p) => `[${sqfNumber(Math.trunc(p.id))},[${p.pos.map((n) => sqfNumber(n)).join(",")}]]`).join(",") + "]";
-  return `${GUARD} ["OK", ${list} apply {_x params ["_id","_p"]; private _s = worldToScreen (ASLToAGL _p); if (_s isEqualTo []) then {[_id, "", ""]} else {[_id, (((_s select 0) - safeZoneX) / safeZoneW) toFixed 3, (((_s select 1) - safeZoneY) / safeZoneH) toFixed 3]}}]`;
+  const list2 = "[" + points.map((p) => `[${sqfNumber(Math.trunc(p.id))},[${p.pos.map((n) => sqfNumber(n)).join(",")}]]`).join(",") + "]";
+  return `${GUARD} ["OK", ${list2} apply {_x params ["_id","_p"]; private _s = worldToScreen (ASLToAGL _p); if (_s isEqualTo []) then {[_id, "", ""]} else {[_id, (((_s select 0) - safeZoneX) / safeZoneW) toFixed 3, (((_s select 1) - safeZoneY) / safeZoneH) toFixed 3]}}]`;
 }
 function buildTerrainSqf(x, y) {
   return `${GUARD} ["OK", (getTerrainHeightASL [${sqfNumber(x)},${sqfNumber(y)}]) toFixed 2]`;
@@ -51128,7 +52525,7 @@ var PLACE_TYPE = {
   marker: "marker"
 };
 function mapAssetRow(r) {
-  const [kind, cls, label, path52, side, flags, score] = r;
+  const [kind, cls, label, path56, side, flags, score] = r;
   const k = typeof kind === "string" ? kind : "";
   const c = typeof cls === "string" ? cls : "";
   const f = typeof flags === "number" ? flags : 0;
@@ -51139,7 +52536,7 @@ function mapAssetRow(r) {
   } else {
     out2.class = c;
   }
-  if (typeof path52 === "string" && path52 !== "") out2.path = path52;
+  if (typeof path56 === "string" && path56 !== "") out2.path = path56;
   if (typeof side === "string" && side !== "") out2.side = side;
   if (k === "module") {
     out2.is3DEN = (f & AF.is3DEN) !== 0;
@@ -51338,7 +52735,7 @@ var SERVER = { mode: "server" };
 var DEFAULT_LIMIT2 = 30;
 var MAX_LIMIT2 = 100;
 var DEFAULT_RADIUS = 50;
-var MAX_ITEMS = 20;
+var MAX_ITEMS2 = 20;
 var MAX_OPS = 30;
 var NEIGHBOR_EXTRA = 8;
 var EXEC_TIMEOUT_MS = 15e3;
@@ -51576,8 +52973,8 @@ async function runEdenLook(deps, args, signal, io = {}) {
           ctx,
           5e3
         );
-        const list = pr.value?.[0] === "OK" && Array.isArray(pr.value[1]) ? pr.value[1] : [];
-        labels = list.filter((e) => Array.isArray(e)).map((e) => e[1] === "" ? { id: e[0], onScreen: false } : { id: e[0], x: Number(e[1]), y: Number(e[2]) });
+        const list2 = pr.value?.[0] === "OK" && Array.isArray(pr.value[1]) ? pr.value[1] : [];
+        labels = list2.filter((e) => Array.isArray(e)).map((e) => e[1] === "" ? { id: e[0], onScreen: false } : { id: e[0], x: Number(e[1]), y: Number(e[2]) });
       }
       const shot = await captureForTool(
         deps,
@@ -51617,10 +53014,10 @@ async function runEdenLook(deps, args, signal, io = {}) {
 async function runEdenPlace(deps, args, signal) {
   const problem = editorProblem(deps);
   if (problem) return { ok: false, error: problem };
-  const items = Array.isArray(args.items) ? args.items : [];
-  if (items.length === 0) return { ok: false, error: "items \uAC00 \uD544\uC694\uD569\uB2C8\uB2E4." };
-  if (items.length > MAX_ITEMS) return { ok: false, error: `\uD55C \uBC88\uC5D0 ${MAX_ITEMS}\uAC1C\uAE4C\uC9C0 \uB193\uC2B5\uB2C8\uB2E4. \uB098\uB220\uC11C \uBD80\uB974\uC138\uC694.` };
-  for (const [i, it] of items.entries()) {
+  const items2 = Array.isArray(args.items) ? args.items : [];
+  if (items2.length === 0) return { ok: false, error: "items \uAC00 \uD544\uC694\uD569\uB2C8\uB2E4." };
+  if (items2.length > MAX_ITEMS2) return { ok: false, error: `\uD55C \uBC88\uC5D0 ${MAX_ITEMS2}\uAC1C\uAE4C\uC9C0 \uB193\uC2B5\uB2C8\uB2E4. \uB098\uB220\uC11C \uBD80\uB974\uC138\uC694.` };
+  for (const [i, it] of items2.entries()) {
     if (typeof it.class !== "string" || it.class.trim() === "") return { ok: false, error: `items[${i}].class \uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.` };
     if (it.at === void 0 && it.on === void 0 && it.beside === void 0) {
       return { ok: false, error: `items[${i}] \uC5D0 at, on, beside \uC911 \uD558\uB098\uAC00 \uD544\uC694\uD569\uB2C8\uB2E4.` };
@@ -51628,12 +53025,12 @@ async function runEdenPlace(deps, args, signal) {
     if (it.by !== void 0 || it.turn !== void 0) return { ok: false, error: `items[${i}]: by \uC640 turn \uC740 edit \uC5D0\uC11C\uB9CC \uC501\uB2C8\uB2E4.` };
   }
   const ctx = makeSessionExecContext(deps, void 0, signal);
-  const refs = await boxesById(deps, items.flatMap((it) => refIds(it)), ctx);
+  const refs = await boxesById(deps, items2.flatMap((it) => refIds(it)), ctx);
   if (!refs.ok) return { ok: false, error: `\uCC38\uC870 \uC5D4\uD2F0\uD2F0\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4: ${refs.error}` };
   if (refs.missing.length > 0) {
     return { ok: false, error: `id ${refs.missing.join(", ")} \uB97C \uC5D0\uB514\uD130\uC5D0\uC11C \uCC3E\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. arma_eden_scene \uC73C\uB85C \uB2E4\uC2DC \uCC3E\uC73C\uC138\uC694.` };
   }
-  const pairs = [...new Map(items.map((it) => {
+  const pairs = [...new Map(items2.map((it) => {
     const mode = MODE_OF[it.type ?? "object"];
     return [`${mode}|${it.class.trim()}`, [it.class.trim(), mode]];
   })).values()];
@@ -51670,7 +53067,7 @@ async function runEdenPlace(deps, args, signal) {
   }
   const notes = [];
   const solved = [];
-  for (const [i, it] of items.entries()) {
+  for (const [i, it] of items2.entries()) {
     const c = it.class.trim();
     const half = sizes.get(c) ?? null;
     if (it.beside && !half) notes.push(`items[${i}] ${c} \uC758 \uD06C\uAE30\uB97C \uC7AC\uC9C0 \uBABB\uD574 1 m \uC0C1\uC790\uB85C \uBCF4\uACE0 \uC606\uC5D0 \uB193\uC558\uC2B5\uB2C8\uB2E4.`);
@@ -51904,7 +53301,7 @@ function registerEdenTools(server, shared, io = {}) {
             ...PLACEMENT_FIELDS,
             name: external_exports.string().optional().describe("\uBCC0\uC218 \uC774\uB984.")
           })
-        ).min(1).max(MAX_ITEMS),
+        ).min(1).max(MAX_ITEMS2),
         select: external_exports.boolean().optional().describe("\uB9CC\uB4E0 \uAC83\uC744 \uC5D0\uB514\uD130\uC5D0\uC11C \uC120\uD0DD\uD574 \uC0AC\uC6A9\uC790\uC5D0\uAC8C \uBCF4\uC5EC \uC900\uB2E4. \uAE30\uBCF8 true."),
         check: external_exports.boolean().optional().describe("\uB458\uB808\uC758 \uB9F5 \uBB3C\uCCB4\uC640 \uC5D4\uD2F0\uD2F0\uB85C \uACB9\uCE68\uC744 \uBCF8\uB2E4. \uAE30\uBCF8 true.")
       }
@@ -51952,18 +53349,83 @@ function registerEdenTools(server, shared, io = {}) {
   );
 }
 
+// src/mcp/tools/crash.ts
+import { existsSync as existsSync15 } from "node:fs";
+import path36 from "node:path";
+var RECENT = 10;
+function shown(a, full) {
+  if (full || !a.dump) return { ...a };
+  const { registers: _registers, modules, ...dump } = a.dump;
+  return {
+    ...a,
+    dump: {
+      ...dump,
+      modModules: modules.filter((m) => m.kind === "mod").map(({ name, path: file2, version: version2 }) => ({ name, path: file2, ...version2 ? { version: version2 } : {} })),
+      otherModules: modules.filter((m) => m.kind !== "mod").map((m) => m.name)
+    }
+  };
+}
+function recent() {
+  return (crashReports()?.list() ?? []).slice(-RECENT).reverse().map((c) => ({ id: c.id, stack: c.stack, label: c.label, crashedAt: new Date(c.crashedAt).toISOString(), summary: c.summary ?? null }));
+}
+async function runCrash(stack, args) {
+  if (args.id !== void 0 && args.mdmp !== void 0) return { ok: false, error: "id \uC640 mdmp \uB294 \uD558\uB098\uB9CC \uC900\uB2E4" };
+  if (args.mdmp !== void 0) {
+    if (!path36.isAbsolute(args.mdmp) || !/\.mdmp$/i.test(args.mdmp)) return { ok: false, error: "mdmp \uB294 .mdmp \uD30C\uC77C\uC758 \uC808\uB300 \uACBD\uB85C\uB2E4" };
+    if (!existsSync15(args.mdmp)) return { ok: false, error: `\uB364\uD504 \uD30C\uC77C\uC774 \uC5C6\uB2E4: ${args.mdmp}` };
+    const rpt = await rptBeside(args.mdmp);
+    const analysis2 = await analyzeCrash({ mdmp: args.mdmp, ...rpt ? { rpt } : {} });
+    return { ok: analysis2.dump !== null, ...analysis2.dump ? {} : { error: analysis2.problems.join(". ") }, ...shown(analysis2, args.full === true) };
+  }
+  const reports = crashReports();
+  if (!reports) {
+    return { ok: false, error: "\uCC3D \uD5EC\uD37C\uAC00 \uB3CC\uC9C0 \uC54A\uC544 \uD06C\uB798\uC2DC\uB97C \uAE30\uB85D\uD558\uC9C0 \uC54A\uB294\uB2E4. mdmp \uC5D0 \uB364\uD504 \uACBD\uB85C\uB97C \uC8FC\uBA74 \uADF8 \uD30C\uC77C\uC744 \uD47C\uB2E4" };
+  }
+  const id = args.id ?? latestCrash(stack)?.id;
+  if (id === void 0) return { ok: true, crash: null, note: `\uC2A4\uD0DD ${stack} \uC5D0\uC11C \uBCF8 \uD06C\uB798\uC2DC\uAC00 \uC5C6\uB2E4`, recent: recent() };
+  await settledCrash(id, 1e4);
+  const found = reports.get(id);
+  if (!found) return { ok: false, error: `\uBAA8\uB974\uB294 \uD06C\uB798\uC2DC id: ${id}`, recent: recent() };
+  const { crash, analysis } = found;
+  const gone = [crash.mdmp, crash.rpt].filter((f) => f !== void 0 && !existsSync15(f));
+  return {
+    ok: true,
+    crash: crashInfo(crash),
+    ...analysis ? shown(analysis, args.full === true) : { problems: ["\uB364\uD504\uC640 RPT \uB97C \uD480\uC9C0 \uBABB\uD588\uB2E4"] },
+    ...gone.length > 0 ? { deletedFiles: gone } : {},
+    ...args.id === void 0 ? { recent: recent() } : {}
+  };
+}
+function registerCrashTool(server, shared) {
+  server.registerTool(
+    "arma_crash",
+    {
+      title: "\uAC8C\uC784 \uD06C\uB798\uC2DC \uBCF4\uAE30",
+      description: "\uD06C\uB798\uC2DC\uD55C \uC2DC\uD5D8 \uAC8C\uC784\uC758 \uB364\uD504\uC640 RPT \uB97C \uD47C \uACB0\uACFC\uB97C \uBCF8\uB2E4. \uC608\uC678\uC640 \uBA48\uCD98 \uBAA8\uB4C8, \uD638\uCD9C \uC2A4\uD0DD, \uBD88\uB7EC\uC628 \uBAA8\uB4DC DLL, \uC5D4\uC9C4\uC774 \uC801\uC740 \uCE58\uBA85 \uC624\uB958, \uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 exec \uC640 SQF \uC624\uB958, RPT \uB9C8\uC9C0\uB9C9 \uC904\uC744 \uB3CC\uB824\uC900\uB2E4. \uC778\uC790\uAC00 \uC5C6\uC73C\uBA74 \uADF8 \uC2A4\uD0DD\uC758 \uB9C8\uC9C0\uB9C9 \uD06C\uB798\uC2DC\uB2E4. \uACB0\uACFC\uC5D0 gameCrash \uAC00 \uBD99\uC5C8\uAC70\uB098 \uAC8C\uC784 \uC5F0\uACB0\uC774 \uAC11\uC790\uAE30 \uB04A\uACBC\uC744 \uB54C \uBD80\uB978\uB2E4. \uAC8C\uC784\uC774 \uC4F4 \uD30C\uC77C\uC774 \uC9C0\uC6CC\uC838\uB3C4 \uD47C \uACB0\uACFC\uB294 \uB0A8\uC544 \uC788\uB2E4.",
+      inputSchema: {
+        stack: STACK_INPUT,
+        id: external_exports.string().optional().describe("\uD06C\uB798\uC2DC id. gameCrash.id, arma_status \uC758 gameCrashes, \uC774 \uB3C4\uAD6C\uC758 recent \uC5D0 \uC788\uB2E4."),
+        mdmp: external_exports.string().optional().describe("\uAE30\uB85D\uC5D0 \uC5C6\uB294 \uB364\uD504\uB97C \uD480 \uB54C \uADF8 .mdmp \uD30C\uC77C\uC758 \uC808\uB300 \uACBD\uB85C. \uC606\uC5D0 \uB193\uC778 RPT \uB3C4 \uC77D\uB294\uB2E4."),
+        full: external_exports.boolean().optional().describe("true \uBA74 \uB808\uC9C0\uC2A4\uD130\uC640 \uBAA8\uB4E0 \uBAA8\uB4C8\uC758 \uACBD\uB85C\uAE4C\uC9C0 \uC2E3\uB294\uB2E4.")
+      },
+      annotations: { readOnlyHint: true }
+    },
+    onStack(shared, {}, async (deps, args) => jsonContent(await runCrash(deps.stack?.id ?? "default", args)))
+  );
+}
+
 // src/mcp/tools/recompile.ts
-import path35 from "node:path";
+import path39 from "node:path";
 
 // src/recompile/recompile.ts
 import { randomBytes as randomBytes4 } from "node:crypto";
-import { existsSync as existsSync16, mkdirSync as mkdirSync13, readFileSync as readFileSync14, readdirSync as readdirSync4, rmSync as rmSync6, statSync as statSync5, writeFileSync as writeFileSync12 } from "node:fs";
-import { open as open3 } from "node:fs/promises";
-import path34 from "node:path";
+import { existsSync as existsSync17, mkdirSync as mkdirSync14, readFileSync as readFileSync15, readdirSync as readdirSync5, rmSync as rmSync6, statSync as statSync5, writeFileSync as writeFileSync13 } from "node:fs";
+import { open as open6 } from "node:fs/promises";
+import path38 from "node:path";
 
 // src/recompile/sources.ts
-import { existsSync as existsSync15, readdirSync as readdirSync3, readFileSync as readFileSync13, statSync as statSync4 } from "node:fs";
-import path33 from "node:path";
+import { existsSync as existsSync16, readdirSync as readdirSync4, readFileSync as readFileSync14, statSync as statSync4 } from "node:fs";
+import path37 from "node:path";
 var MAX_FUNCTION_FILES = 200;
 var MAX_COPY_FILES = 600;
 var MAX_COPY_BYTES = 16 * 1024 * 1024;
@@ -51980,9 +53442,9 @@ function planSources(inputs, names) {
   const seen = /* @__PURE__ */ new Set();
   for (let i = 0; i < inputs.length; i++) {
     const raw = (inputs[i] ?? "").trim();
-    if (!path33.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
-    const full = path33.resolve(raw);
-    if (!existsSync15(full)) return { ok: false, error: `\uC5C6\uB294 \uACBD\uB85C: ${full}` };
+    if (!path37.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
+    const full = path37.resolve(raw);
+    if (!existsSync16(full)) return { ok: false, error: `\uC5C6\uB294 \uACBD\uB85C: ${full}` };
     const name = names?.[i]?.trim();
     if (name !== void 0 && !NAME_RE.test(name)) {
       return { ok: false, error: `\uD568\uC218 \uC774\uB984\uC774 SQF \uBCC0\uC218 \uC774\uB984\uC774 \uC544\uB2C8\uB2E4: ${name}` };
@@ -51990,7 +53452,7 @@ function planSources(inputs, names) {
     const entries = [];
     if (statSync4(full).isDirectory()) {
       if (name !== void 0) return { ok: false, error: `functions \uB97C \uC904 \uB54C\uB294 \uD3F4\uB354\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${full}` };
-      const found = readdirSync3(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path33.join(full, f)).filter((f) => statSync4(f).isFile());
+      const found = readdirSync4(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path37.join(full, f)).filter((f) => statSync4(f).isFile());
       if (found.length === 0) return { ok: false, error: `\uD3F4\uB354\uC5D0 fn_*.sqf \uAC00 \uC5C6\uB2E4: ${full}` };
       entries.push(...found);
     } else {
@@ -52021,7 +53483,7 @@ function planSources(inputs, names) {
     }
     let data;
     try {
-      data = readFileSync13(file2);
+      data = readFileSync14(file2);
     } catch (e) {
       return { ok: false, error: `\uC77D\uC9C0 \uBABB\uD588\uB2E4: ${file2}: ${e.message}` };
     }
@@ -52043,9 +53505,9 @@ function planSources(inputs, names) {
         if (!vfs.has(t.toLowerCase())) vfs.set(t.toLowerCase(), t);
         continue;
       }
-      const from = path33.dirname(file2);
-      const resolved = path33.resolve(from, t);
-      if (!existsSync15(resolved) || !statSync4(resolved).isFile()) {
+      const from = path37.dirname(file2);
+      const resolved = path37.resolve(from, t);
+      if (!existsSync16(resolved) || !statSync4(resolved).isFile()) {
         return {
           ok: false,
           error: `${file2} \uC758 #include "${target}" \uB97C \uCC3E\uC9C0 \uBABB\uD588\uB2E4(${resolved}). \uC5C6\uB294 include \uB97C \uAC8C\uC784\uC774 \uC77D\uC73C\uBA74 \uAC8C\uC784\uC774 \uAEBC\uC9C0\uBBC0\uB85C \uCEF4\uD30C\uC77C\uD558\uC9C0 \uC54A\uC558\uB2E4`
@@ -52056,9 +53518,9 @@ function planSources(inputs, names) {
     }
   }
   const all = [...closure.values()];
-  const root = commonDir([...all.map((c) => path33.dirname(c.file)), ...anchors]);
+  const root = commonDir([...all.map((c) => path37.dirname(c.file)), ...anchors]);
   if (!root) return { ok: false, error: "\uD30C\uC77C\uB4E4\uC774 \uC11C\uB85C \uB2E4\uB978 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC788\uC5B4 \uD55C \uD3F4\uB354\uB85C \uBB36\uC9C0 \uBABB\uD588\uB2E4" };
-  const relOf = (f) => path33.relative(root, f).split(path33.sep).join("\\");
+  const relOf = (f) => path37.relative(root, f).split(path37.sep).join("\\");
   const copies = all.map((c) => ({ source: c.file, rel: relOf(c.file), bytes: c.data.length, data: c.data }));
   const files = functionFiles.map((f) => {
     const vfsPath = vfsPathOf(f.source);
@@ -52090,35 +53552,35 @@ function shallowestDir(from, rel) {
   let top = from;
   const parts = rel.split(/[\\/]+/).filter((s) => s !== "" && s !== ".");
   for (const seg of parts.slice(0, -1)) {
-    cur = seg === ".." ? path33.dirname(cur) : path33.join(cur, seg);
+    cur = seg === ".." ? path37.dirname(cur) : path37.join(cur, seg);
     if (cur.length < top.length) top = cur;
   }
   return top;
 }
 function tailOf(file2) {
-  return path33.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
+  return path37.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
 }
 function vfsPathOf(file2) {
-  const full = path33.resolve(file2);
-  let dir = path33.dirname(full);
+  const full = path37.resolve(file2);
+  let dir = path37.dirname(full);
   for (let depth = 0; depth < 16; depth++) {
     for (const name of ["$PBOPREFIX$", "$PBOPREFIX$.txt"]) {
-      const prefixFile = path33.join(dir, name);
-      if (existsSync15(prefixFile)) {
+      const prefixFile = path37.join(dir, name);
+      if (existsSync16(prefixFile)) {
         const prefix = readPboPrefix2(prefixFile);
         if (!prefix) return void 0;
-        return normVfs(prefix + "\\" + path33.relative(dir, full));
+        return normVfs(prefix + "\\" + path37.relative(dir, full));
       }
     }
-    const project = path33.join(dir, ".hemtt", "project.toml");
-    if (existsSync15(project)) {
-      const rel = path33.relative(dir, full).split(path33.sep);
+    const project = path37.join(dir, ".hemtt", "project.toml");
+    if (existsSync16(project)) {
+      const rel = path37.relative(dir, full).split(path37.sep);
       if ((rel[0] ?? "").toLowerCase() !== "addons") return void 0;
       const toml = readTomlPrefix(project);
       if (!toml.prefix) return void 0;
       return normVfs([toml.mainprefix, toml.prefix, ...rel].filter((s) => !!s).join("\\"));
     }
-    const parent = path33.dirname(dir);
+    const parent = path37.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
@@ -52126,7 +53588,7 @@ function vfsPathOf(file2) {
 }
 function readPboPrefix2(file2) {
   try {
-    for (const line of readFileSync13(file2, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    for (const line of readFileSync14(file2, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
       const t = line.trim();
       if (t === "") continue;
       const kv = /^prefix\s*=\s*(.+)$/i.exec(t);
@@ -52140,7 +53602,7 @@ function readPboPrefix2(file2) {
 function readTomlPrefix(file2) {
   const out2 = {};
   try {
-    for (const line of readFileSync13(file2, "utf8").split(/\r?\n/)) {
+    for (const line of readFileSync14(file2, "utf8").split(/\r?\n/)) {
       if (/^\s*\[/.test(line)) break;
       const m = /^\s*(prefix|mainprefix)\s*=\s*"([^"]*)"/i.exec(line);
       if (m) out2[(m[1] ?? "").toLowerCase()] = m[2] ?? "";
@@ -52154,16 +53616,16 @@ function normVfs(p) {
 }
 function commonDir(dirs) {
   if (dirs.length === 0) return null;
-  let parts = path33.resolve(dirs[0]).split(path33.sep);
+  let parts = path37.resolve(dirs[0]).split(path37.sep);
   for (const d of dirs.slice(1)) {
-    const other = path33.resolve(d).split(path33.sep);
+    const other = path37.resolve(d).split(path37.sep);
     let i = 0;
     while (i < parts.length && i < other.length && parts[i].toLowerCase() === other[i].toLowerCase()) i++;
     parts = parts.slice(0, i);
   }
   if (parts.length === 0 || parts[0] === "") return null;
-  const joined = parts.join(path33.sep);
-  return /^[A-Za-z]:$/.test(joined) ? joined + path33.sep : joined;
+  const joined = parts.join(path37.sep);
+  return /^[A-Za-z]:$/.test(joined) ? joined + path37.sep : joined;
 }
 
 // src/recompile/recompile.ts
@@ -52197,11 +53659,11 @@ async function runRecompile(input2, env) {
   const missing = Array.isArray(probed[4]) ? probed[4].map(String) : [];
   const unscanned = Number(probed[5]) === 1;
   if (missionPathRaw === "") return fail("\uAC8C\uC784\uC774 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC54C\uB824 \uC8FC\uC9C0 \uC54A\uC558\uB2E4. \uBBF8\uC158\uC774 \uB3CC\uACE0 \uC788\uB294\uC9C0 arma_mission_info \uB85C \uBCF8\uB2E4");
-  const missionRoot = path34.isAbsolute(missionPathRaw) ? path34.resolve(missionPathRaw) : path34.resolve(env.serverDir, missionPathRaw);
+  const missionRoot = path38.isAbsolute(missionPathRaw) ? path38.resolve(missionPathRaw) : path38.resolve(env.serverDir, missionPathRaw);
   const mission = { path: missionRoot, multiplayer };
   if (allow === 0) {
     let hint = "\uAC12\uC740 \uBBF8\uC158\uC744 \uBD88\uB7EC\uC62C \uB54C \uC77D\uD78C\uB2E4. description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uACE0 \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
-    if (path34.isAbsolute(missionPathRaw) && existsSync16(missionRoot)) {
+    if (path38.isAbsolute(missionPathRaw) && existsSync17(missionRoot)) {
       const ensured = ensureTestMissionRecompile(env.cfg, missionRoot);
       if (ensured.state === "added") {
         hint = "\uC2DC\uD5D8 \uBBF8\uC158 description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uC5B4 \uB450\uC5C8\uB2E4. \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
@@ -52221,21 +53683,21 @@ async function runRecompile(input2, env) {
       { mission }
     );
   }
-  if (!existsSync16(missionRoot) || !statSync5(missionRoot).isDirectory()) {
+  if (!existsSync17(missionRoot) || !statSync5(missionRoot).isDirectory()) {
     return fail(`\uAC8C\uC784\uC774 \uC77D\uB294 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC774 PC \uC5D0\uC11C \uCC3E\uC9C0 \uBABB\uD588\uB2E4: ${missionRoot}`, { mission });
   }
   const id = env.newId?.() ?? `${now().toString(36)}${randomBytes4(3).toString("hex")}`;
-  const stageBase = path34.join(missionRoot, STAGE_DIR);
-  const stageDir = path34.join(stageBase, id);
+  const stageBase = path38.join(missionRoot, STAGE_DIR);
+  const stageDir = path38.join(stageBase, id);
   removeStale(stageBase, now());
   const markerText = JSON.stringify({ expires: now() + STAGE_GRACE_MS + plan.files.length * (timeoutMs + 3e3) * 2 });
   try {
-    mkdirSync13(stageDir, { recursive: true });
-    writeFileSync12(path34.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
+    mkdirSync14(stageDir, { recursive: true });
+    writeFileSync13(path38.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
     for (const c of plan.copies) {
-      const to = path34.join(stageDir, c.rel);
-      mkdirSync13(path34.dirname(to), { recursive: true });
-      writeFileSync12(to, c.data);
+      const to = path38.join(stageDir, c.rel);
+      mkdirSync14(path38.dirname(to), { recursive: true });
+      writeFileSync13(to, c.data);
     }
   } catch (e) {
     removeStage(stageBase, stageDir);
@@ -52300,15 +53762,15 @@ async function runRecompile(input2, env) {
         r.errors = [{ text: `\uAC19\uC740 \uD568\uC218 ${r.function} \uB97C ${group.length}\uAC1C \uD30C\uC77C\uC774 \uBC14\uAFB8\uB824 \uD55C\uB2E4` }];
       }
     }
-    const failed = reports.filter((r) => r.status !== "ok");
-    if (failed.length > 0) {
+    const failed2 = reports.filter((r) => r.status !== "ok");
+    if (failed2.length > 0) {
       return done({
         ok: false,
-        error: `${failed.length}\uAC1C \uD30C\uC77C\uC744 \uBC14\uAFB8\uC9C0 \uBABB\uD574 \uC544\uBB34 \uD568\uC218\uB3C4 \uBC14\uAFB8\uC9C0 \uC54A\uC558\uB2E4`,
+        error: `${failed2.length}\uAC1C \uD30C\uC77C\uC744 \uBC14\uAFB8\uC9C0 \uBABB\uD574 \uC544\uBB34 \uD568\uC218\uB3C4 \uBC14\uAFB8\uC9C0 \uC54A\uC558\uB2E4`,
         mission,
         functions: reports,
         applied: 0,
-        ...failed.some((r) => r.status === "final") ? { hint: "final \uC778 \uD568\uC218\uB294 CBA PREP(CBA_fnc_compileFunction)\uCC98\uB7FC compileFinal \uB85C \uB123\uC740 \uD568\uC218\uB2E4. \uC774 \uB3C4\uAD6C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC5B4 PBO \uB97C \uB2E4\uC2DC \uBE4C\uB4DC\uD558\uACE0 \uAC8C\uC784\uC744 \uB2E4\uC2DC \uB744\uC6B4\uB2E4" } : {}
+        ...failed2.some((r) => r.status === "final") ? { hint: "final \uC778 \uD568\uC218\uB294 CBA PREP(CBA_fnc_compileFunction)\uCC98\uB7FC compileFinal \uB85C \uB123\uC740 \uD568\uC218\uB2E4. \uC774 \uB3C4\uAD6C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uC5B4 PBO \uB97C \uB2E4\uC2DC \uBE4C\uB4DC\uD558\uACE0 \uAC8C\uC784\uC744 \uB2E4\uC2DC \uB744\uC6B4\uB2E4" } : {}
       });
     }
     const applied = await exec(buildApplySqf(staged));
@@ -52579,7 +54041,7 @@ function compileErrorsIn(text, token, root) {
     const rest = fileLine ? fileLine[1] : line.slice(at);
     const i = rest.toLowerCase().indexOf(lower);
     const rel = i >= 0 ? /^[^\s"'<>]+/.exec(rest.slice(i + token.length))?.[0] ?? "" : "";
-    const file2 = rel ? path34.join(root, rel) : root;
+    const file2 = rel ? path38.join(root, rel) : root;
     const where = positionText ? `Error position: <${positionText.slice(0, 120)}>` : "";
     const entry = fileLine ? { file: file2, line: Number(fileLine[2]), text: [reason, where].filter((s) => s !== "").join(" ") || snippet || "Error" } : { file: file2, text: trimmed };
     const key = `${entry.file}|${entry.line ?? ""}|${entry.text}`;
@@ -52594,7 +54056,7 @@ function compileErrorsIn(text, token, root) {
   return out2;
 }
 async function readRptSince(cursor) {
-  const fh = await open3(cursor.file, "r");
+  const fh = await open6(cursor.file, "r");
   try {
     const size = (await fh.stat()).size;
     const start = Math.min(cursor.offset, size);
@@ -52610,26 +54072,26 @@ function removeStage(stageBase, stageDir, marker) {
   try {
     rmSync6(stageDir, { recursive: true, force: true });
   } catch {
-    if (marker !== void 0 && existsSync16(stageDir)) {
+    if (marker !== void 0 && existsSync17(stageDir)) {
       try {
-        writeFileSync12(path34.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
+        writeFileSync13(path38.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
       } catch {
       }
     }
     return false;
   }
   try {
-    if (existsSync16(stageBase) && readdirSync4(stageBase).length === 0) rmSync6(stageBase, { recursive: true, force: true });
+    if (existsSync17(stageBase) && readdirSync5(stageBase).length === 0) rmSync6(stageBase, { recursive: true, force: true });
   } catch {
   }
   return true;
 }
 function removeStale(stageBase, now) {
-  if (!existsSync16(stageBase)) return;
-  for (const name of readdirSync4(stageBase)) {
-    const dir = path34.join(stageBase, name);
+  if (!existsSync17(stageBase)) return;
+  for (const name of readdirSync5(stageBase)) {
+    const dir = path38.join(stageBase, name);
     try {
-      const marker = JSON.parse(readFileSync14(path34.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
+      const marker = JSON.parse(readFileSync15(path38.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
       if (typeof marker.expires === "number" && marker.expires < now) rmSync6(dir, { recursive: true, force: true });
     } catch {
     }
@@ -52669,7 +54131,7 @@ function registerRecompileTool(server, shared) {
           context: () => makeSessionExecContext(deps, void 0, signal),
           // 호출이 취소돼도 게임 안 임시 변수는 비운다.
           cleanupContext: () => makeSessionExecContext(deps, void 0, new AbortController().signal),
-          serverDir: serverExe ? path35.dirname(serverExe) : ""
+          serverDir: serverExe ? path39.dirname(serverExe) : ""
         }
       );
       return jsonContent(result);
@@ -52678,7 +54140,7 @@ function registerRecompileTool(server, shared) {
 }
 
 // src/mcp/server.ts
-var SERVER_INSTRUCTIONS = "Runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. Size windows only with arma_window. SQF needs an active mission bridge; do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
+var SERVER_INSTRUCTIONS = "Runs Arma 3; tools take stack. Call arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. Size windows only with arma_window. SQF needs an active mission bridge; do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
 var ALL_TOOL_NAMES = [
   "arma_exec",
   "arma_recompile",
@@ -52690,6 +54152,7 @@ var ALL_TOOL_NAMES = [
   "arma_rpt_search",
   "arma_rpt_errors",
   "arma_rpt_wait",
+  "arma_crash",
   "arma_launch",
   "arma_launch_mp",
   "arma_launch_server",
@@ -52742,6 +54205,7 @@ function buildMcpServer(deps) {
   registerMissionTool(host, deps);
   registerStatusTool(host, deps);
   registerRptTools(host, deps);
+  registerCrashTool(host, deps);
   registerLaunchTools(host, deps);
   registerScaffoldTool(host, deps);
   registerPlayTool(host, deps);
@@ -52960,11 +54424,11 @@ var McpHttpDaemon = class {
     if (server && closed) {
       const waitMs = Math.max(graceEndsAt - Date.now(), STOP_FORCE_WAIT_MS);
       if (!await settlesWithin(closed, waitMs)) {
-        const open4 = await new Promise(
+        const open7 = await new Promise(
           (resolve) => server.getConnections((error62, count2) => resolve(error62 ? -1 : count2))
         );
         log.warn(
-          `[mcp-daemon] ${open4 < 0 ? "some" : open4} connection(s) still open ${graceMs}ms after stop; closing them`
+          `[mcp-daemon] ${open7 < 0 ? "some" : open7} connection(s) still open ${graceMs}ms after stop; closing them`
         );
         server.closeAllConnections?.();
         if (!await settlesWithin(closed, STOP_FORCE_WAIT_MS)) {
@@ -53317,10 +54781,10 @@ async function isPortOpen(endpoint) {
   const port = Number(endpoint.port || 80);
   return new Promise((resolve) => {
     const socket = net.connect({ host: endpoint.hostname, port });
-    const settle2 = (open4) => {
+    const settle2 = (open7) => {
       socket.removeAllListeners();
       socket.destroy();
-      resolve(open4);
+      resolve(open7);
     };
     socket.setTimeout(PROBE_TIMEOUT_MS);
     socket.once("connect", () => settle2(true));
@@ -53332,7 +54796,7 @@ function isPipeBusy(pipeName) {
   const target = pipeName.replace(/^\\\\[.?]\\pipe\\/i, "").toLowerCase();
   if (!target) return false;
   try {
-    return readdirSync5(PIPE_NAMESPACE).some((name) => name.toLowerCase() === target);
+    return readdirSync6(PIPE_NAMESPACE).some((name) => name.toLowerCase() === target);
   } catch {
     return false;
   }
@@ -53569,12 +55033,12 @@ async function waitForStoppingDaemon(endpoint, token, pipeName, deps) {
 }
 function stateDir(cfg) {
   const dir = resolveStateDir(cfg);
-  mkdirSync14(dir, { recursive: true });
+  mkdirSync15(dir, { recursive: true });
   return dir;
 }
 function logTail(file2, lines = 12) {
   try {
-    const text = readFileSync15(file2, "utf8").trimEnd().split(/\r?\n/);
+    const text = readFileSync16(file2, "utf8").trimEnd().split(/\r?\n/);
     return text.slice(-lines).join("\n");
   } catch {
     return "";
@@ -53599,8 +55063,8 @@ function loaderExecArgv(execArgv = process.execArgv) {
 }
 async function spawnDaemon(cfg, entry, configPath) {
   const dir = stateDir(cfg);
-  const out2 = openSync5(path36.join(dir, "daemon.stdout.log"), "a");
-  const err = openSync5(path36.join(dir, "daemon.log"), "a");
+  const out2 = openSync5(path40.join(dir, "daemon.stdout.log"), "a");
+  const err = openSync5(path40.join(dir, "daemon.log"), "a");
   try {
     return await spawnDetached(
       process.execPath,
@@ -53631,7 +55095,7 @@ async function waitForDaemon(cfg, endpoint, child, timeoutMs) {
       }
     }
     if (child.exitInfo() && !await isPortOpen(endpoint)) {
-      const tail2 = logTail(path36.join(stateDir(cfg), "daemon.log"));
+      const tail2 = logTail(path40.join(stateDir(cfg), "daemon.log"));
       throw new DaemonSetupError(
         "the Arma-MCP daemon exited during startup" + (tail2 ? `:
 ${tail2}` : "")
@@ -53730,8 +55194,8 @@ function connectToCurrent(version2, token) {
 }
 
 // src/daemon/doctor.ts
-import { existsSync as existsSync17 } from "node:fs";
-import path37 from "node:path";
+import { existsSync as existsSync18 } from "node:fs";
+import path41 from "node:path";
 function out(line = "") {
   process.stdout.write(line + "\n");
 }
@@ -53810,7 +55274,7 @@ async function runDoctor(cfg) {
   out(`Arma-MCP doctor ${ARMA_MCP_VERSION}`);
   out(`entry   : ${process.argv[1] ?? "(unknown)"}`);
   const configPath = resolveConfigPath();
-  out(`config  : ${configPath}${existsSync17(configPath) ? "" : " (\uD30C\uC77C \uC5C6\uC74C, \uAE30\uBCF8\uAC12 \uC0AC\uC6A9)"}`);
+  out(`config  : ${configPath}${existsSync18(configPath) ? "" : " (\uD30C\uC77C \uC5C6\uC74C, \uAE30\uBCF8\uAC12 \uC0AC\uC6A9)"}`);
   out(`state   : ${dir}`);
   section("game pipe");
   const pipeBusy = isPipeBusy(cfg.pipeName);
@@ -53834,15 +55298,15 @@ async function runDoctor(cfg) {
     cfg.web.enabled ? `${webUrl.origin} \u2014 ${webOpen ? "LISTENING" : "\uC751\uB2F5 \uC5C6\uC74C"}` : "web.enabled=false \u2014 \uC0AC\uC6A9 \uC548 \uD568"
   );
   section("auth / env");
-  out(`token file : ${tokenFile} \u2014 ${existsSync17(tokenFile) ? "\uC788\uC74C" : "\uC5C6\uC74C"}`);
+  out(`token file : ${tokenFile} \u2014 ${existsSync18(tokenFile) ? "\uC788\uC74C" : "\uC5C6\uC74C"}`);
   out(`ARMA_MCP_TOKEN          : ${process.env.ARMA_MCP_TOKEN ? "\uC124\uC815\uB428" : "\uBBF8\uC124\uC815"}`);
   out(`ARMA_MCP_NO_AUTOSTART   : ${process.env.ARMA_MCP_NO_AUTOSTART ?? "\uBBF8\uC124\uC815"}`);
   out(`\uC790\uB3D9 \uAE30\uB3D9 : ${suppressed ? "\uC5B5\uC81C\uB428" : "\uAC00\uB2A5"}`);
   for (const name of ["daemon.log", "relay.log"]) {
-    const file2 = path37.join(dir, name);
+    const file2 = path41.join(dir, name);
     section(name);
     const tail2 = logTail(file2, 12);
-    out(tail2 || `(${existsSync17(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
+    out(tail2 || `(${existsSync18(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
   }
   const verdict = verdictFor(probe, suppressed);
   section("\uD310\uC815");
@@ -53851,7 +55315,7 @@ async function runDoctor(cfg) {
 }
 
 // src/runtime.ts
-import path43 from "node:path";
+import path47 from "node:path";
 
 // src/daemon/sessionRegistry.ts
 var TRANSPORTS = ["relay", "remote-http", "standalone", "cli"];
@@ -53897,20 +55361,20 @@ var SessionRegistry = class {
 };
 
 // src/game/bridgeMod.ts
-import { existsSync as existsSync18, readFileSync as readFileSync16 } from "node:fs";
-import path38 from "node:path";
+import { existsSync as existsSync19, readFileSync as readFileSync17 } from "node:fs";
+import path42 from "node:path";
 function readReportedModPath(file2) {
   try {
-    const parsed = JSON.parse(readFileSync16(file2, "utf8"));
+    const parsed = JSON.parse(readFileSync17(file2, "utf8"));
     if (typeof parsed.modPath !== "string" || !parsed.modPath) return null;
-    return existsSync18(parsed.modPath) ? parsed.modPath : null;
+    return existsSync19(parsed.modPath) ? parsed.modPath : null;
   } catch {
     return null;
   }
 }
 function resolveSelfModSource(cfg) {
   if (cfg.arma.selfModPath) return "config";
-  const reported = readReportedModPath(path38.join(resolveStateDir(cfg), "bridge-mod.json"));
+  const reported = readReportedModPath(path42.join(resolveStateDir(cfg), "bridge-mod.json"));
   if (!reported) return "none";
   cfg.arma.selfModPath = reported;
   log.info("[config] \uAC8C\uC784\uC774 \uC54C\uB824 \uC900 \uBAA8\uB4DC \uACBD\uB85C: " + reported);
@@ -53919,7 +55383,7 @@ function resolveSelfModSource(cfg) {
 
 // src/stack/bridgeGate.ts
 import { readFile as readFile4 } from "node:fs/promises";
-import path39 from "node:path";
+import path43 from "node:path";
 var MIN_STACK_BRIDGE_VERSION = "0.5.0";
 var VERSION_RE = /ArmaMCP (\d+\.\d+\.\d+)/g;
 function versionInDll(bytes) {
@@ -53933,7 +55397,7 @@ function versionInDll(bytes) {
 }
 async function stackBridgeProblem(selfModPath) {
   if (!selfModPath) return null;
-  const dll = path39.join(selfModPath, "arma_mcp_x64.dll");
+  const dll = path43.join(selfModPath, "arma_mcp_x64.dll");
   let bytes;
   try {
     bytes = await readFile4(dll);
@@ -54002,7 +55466,7 @@ function makeDecoder() {
 }
 
 // src/ipc/gateway.ts
-var RETRY_MS3 = 5e3;
+var RETRY_MS4 = 5e3;
 var Gateway = class extends EventEmitter {
   cfg;
   servers = [];
@@ -54018,6 +55482,8 @@ var Gateway = class extends EventEmitter {
   started = false;
   /** 현재 연결에서 브리지(=미션 SQF)가 살아 있음을 마지막으로 확인한 시각. 0 = 아직 없음. */
   bridgeAliveAt = 0;
+  /** 게임 연결이 마지막으로 끊긴 시각(epoch ms). 끊긴 적이 없으면 0. */
+  droppedAt = 0;
   lastLinkLogAt = 0;
   suppressedLinkLogs = 0;
   constructor(cfg) {
@@ -54083,8 +55549,8 @@ var Gateway = class extends EventEmitter {
             reject(new Error(`[gateway] cannot own ${label}: already in use`));
             return;
           }
-          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 degraded \uBAA8\uB4DC, ${RETRY_MS3}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
-          const t = setTimeout(() => void this.listenPipe(false), RETRY_MS3);
+          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 degraded \uBAA8\uB4DC, ${RETRY_MS4}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+          const t = setTimeout(() => void this.listenPipe(false), RETRY_MS4);
           t.unref();
           this.retryTimers.push(t);
         } else {
@@ -54126,8 +55592,8 @@ var Gateway = class extends EventEmitter {
             reject(new Error(`[gateway] cannot own ${label}: already in use`));
             return;
           }
-          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 ${RETRY_MS3}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
-          const t = setTimeout(() => void this.listenTcp(false), RETRY_MS3);
+          log.warn(`[gateway] ${label} \uC0AC\uC6A9 \uC911 \u2014 ${RETRY_MS4}ms \uD6C4 \uC7AC\uC2DC\uB3C4`);
+          const t = setTimeout(() => void this.listenTcp(false), RETRY_MS4);
           t.unref();
           this.retryTimers.push(t);
         } else {
@@ -54220,6 +55686,7 @@ var Gateway = class extends EventEmitter {
         this.via = "";
         this.connectedAt = 0;
         this.bridgeAliveAt = 0;
+        this.droppedAt = Date.now();
         this.emit("disconnected");
       }
     });
@@ -54595,8 +56062,8 @@ var TelemetryStore = class {
 };
 
 // src/launch/launcher.ts
-import { writeFileSync as writeFileSync13, existsSync as existsSync19 } from "node:fs";
-import path40 from "node:path";
+import { writeFileSync as writeFileSync14, existsSync as existsSync20 } from "node:fs";
+import path44 from "node:path";
 import { tmpdir as tmpdir2 } from "node:os";
 import { createHash as createHash2 } from "node:crypto";
 var DEFAULT_LAUNCHER_PROCS = {
@@ -54616,18 +56083,18 @@ var Launcher = class {
   stack;
   procs;
   resolveMissionPath(mission) {
-    if (path40.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync19(mission) ? path40.resolve(mission) : null;
+    if (path44.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync20(mission) ? path44.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path40.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync19(candidate)) return path40.resolve(candidate);
+      const candidate = path44.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync20(candidate)) return path44.resolve(candidate);
     }
     return null;
   }
   buildAutotestCfg(missionPath) {
-    const missionKey = createHash2("sha256").update(path40.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
-    const cfgPath = path40.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
+    const missionKey = createHash2("sha256").update(path44.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
+    const cfgPath = path44.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
     const escaped = missionPath.replace(/"/g, '""');
     const text = `class TestMissions
 {
@@ -54735,7 +56202,7 @@ var Launcher = class {
     if (opts.signal?.aborted) {
       return { ...base, ok: false, error: abortMessage2(opts.signal) };
     }
-    if (!existsSync19(this.cfg.arma.exePath)) {
+    if (!existsSync20(this.cfg.arma.exePath)) {
       return { ...base, ok: false, error: `Arma3 \uC2E4\uD589\uD30C\uC77C \uC5C6\uC74C: ${this.cfg.arma.exePath}` };
     }
     if (named && this.stack?.bridgeGate) {
@@ -54773,7 +56240,7 @@ var Launcher = class {
     }
     if (autotestCfg) {
       try {
-        writeFileSync13(autotestCfg.path, autotestCfg.text, "ascii");
+        writeFileSync14(autotestCfg.path, autotestCfg.text, "ascii");
       } catch (error62) {
         return {
           ...base,
@@ -54854,7 +56321,7 @@ function abortMessage2(signal) {
 }
 
 // src/launch/playOrchestrator.ts
-import path41 from "node:path";
+import path45 from "node:path";
 var IN_GAME_CLIENT_STATE = 10;
 var AUTO_SLOT_LOG_PATTERN = "autoSelectRole\\||Error, OnSelectRole";
 var AUTO_SLOT_LOG_MAX_MATCHES = 200;
@@ -54864,7 +56331,7 @@ var DEFAULT_SP_BRIDGE_TIMEOUT_MS = 18e4;
 var POLL_INTERVAL_MS = 250;
 var TELEMETRY_NUDGE_INTERVAL_MS = 1e3;
 function expectedWorldFromMission(missionRef) {
-  const base = path41.basename(missionRef.replace(/[\\/]+$/, ""));
+  const base = path45.basename(missionRef.replace(/[\\/]+$/, ""));
   const dot = base.lastIndexOf(".");
   if (dot <= 0 || dot === base.length - 1) return "";
   return base.slice(dot + 1);
@@ -55001,6 +56468,7 @@ function evaluateInGame(snap, expect) {
   }
   return { ...base, playing, inGame: true, evidence };
 }
+var CRASH_NEXT = "arma_crash \uB85C \uD638\uCD9C \uC2A4\uD0DD\uACFC \uC9C1\uC804 RPT \uB97C \uBCF4\uACE0 \uC6D0\uC778\uC744 \uACE0\uCE5C \uB4A4 \uB2E4\uC2DC \uB744\uC6B4\uB2E4.";
 var StepLog = class {
   steps = [];
   mark = Date.now();
@@ -55091,7 +56559,7 @@ var PlayOrchestrator = class {
       return {
         origin: "given",
         ref: opts.mission,
-        template: path41.basename(opts.mission.replace(/[\\/]+$/, "")),
+        template: path45.basename(opts.mission.replace(/[\\/]+$/, "")),
         world: expectedWorldFromMission(opts.mission)
       };
     }
@@ -55111,7 +56579,7 @@ var PlayOrchestrator = class {
       origin: "scaffolded",
       ref: scaffolded.missionPath,
       path: scaffolded.missionPath,
-      template: path41.basename(scaffolded.missionPath),
+      template: path45.basename(scaffolded.missionPath),
       world: scaffolded.world,
       files: scaffolded.files,
       safeSpawn: scaffolded.safeSpawn,
@@ -55177,7 +56645,7 @@ var PlayOrchestrator = class {
       launch,
       aborted: wait.aborted || void 0,
       inGame: { ...wait.verdict, confirmed: wait.verdict.inGame, waitedMs: wait.elapsedMs },
-      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : wait.blockedBy ? "\uAC8C\uC784 \uD654\uBA74\uC758 \uBA54\uC2DC\uC9C0 \uCC3D\uC740 \uC0AC\uB78C\uC774 \uBC84\uD2BC\uC744 \uACE0\uB974\uAC70\uB098 arma_kill \uB85C \uAC8C\uC784\uC744 \uB048\uB2E4. \uCC3D \uB0B4\uC6A9\uC740 gameDialogs \uC5D0 \uC788\uB2E4." : '\uBBF8\uC158\uC774 \uC544\uC9C1 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uB2E4. arma_status(waitFor:"game") \uC640 arma_rpt_read \uB85C \uD655\uC778\uD558\uB77C.'
+      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : wait.blockedBy ? "\uAC8C\uC784 \uD654\uBA74\uC758 \uBA54\uC2DC\uC9C0 \uCC3D\uC740 \uC0AC\uB78C\uC774 \uBC84\uD2BC\uC744 \uACE0\uB974\uAC70\uB098 arma_kill \uB85C \uAC8C\uC784\uC744 \uB048\uB2E4. \uCC3D \uB0B4\uC6A9\uC740 gameDialogs \uC5D0 \uC788\uB2E4." : wait.crash ? CRASH_NEXT : '\uBBF8\uC158\uC774 \uC544\uC9C1 \uC2DC\uC791\uB418\uC9C0 \uC54A\uC558\uB2E4. arma_status(waitFor:"game") \uC640 arma_rpt_read \uB85C \uD655\uC778\uD558\uB77C.'
     });
   }
   async playMp(opts, missionInfo, steps, warnings, finish2, signal) {
@@ -55310,7 +56778,7 @@ var PlayOrchestrator = class {
       },
       inGame: { ...wait.verdict, confirmed: wait.verdict.inGame, waitedMs: wait.elapsedMs },
       humanWait: { waited: wait.verdict.inGame && humanNeeded, waitedMs: wait.elapsedMs },
-      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec(mode:'server') \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : '\uB85C\uBE44\uC5D0\uC11C \uC2AC\uB86F\uC744 \uACE0\uB974\uACE0 OK \uB97C \uB204\uB978 \uB4A4 arma_status(waitFor:"dedicated") \uB85C \uD655\uC778\uD558\uB77C.'
+      nextSteps: wait.verdict.inGame ? "\uC778\uAC8C\uC784 \uD655\uC778\uB428. arma_exec(mode:'server') \uC640 arma_capture \uB97C \uC4F8 \uC218 \uC788\uB2E4." : wait.crash ? CRASH_NEXT : '\uB85C\uBE44\uC5D0\uC11C \uC2AC\uB86F\uC744 \uACE0\uB974\uACE0 OK \uB97C \uB204\uB978 \uB4A4 arma_status(waitFor:"dedicated") \uB85C \uD655\uC778\uD558\uB77C.'
     });
   }
   waitError(wait, timeoutMs) {
@@ -55318,6 +56786,7 @@ var PlayOrchestrator = class {
     if (wait.blockedBy) {
       return `\uAC8C\uC784\uC774 Windows \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCDB0 \uC778\uAC8C\uC784 \uC9C4\uC785\uC744 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeDialog(wait.blockedBy)}`;
     }
+    if (wait.crash) return `\uAC8C\uC784\uC774 \uC8FD\uC5B4 \uC778\uAC8C\uC784 \uC9C4\uC785\uC744 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4. ${describeCrash(wait.crash)}`;
     return `${timeoutMs}ms \uC548\uC5D0 \uC778\uAC8C\uC784 \uC9C4\uC785\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uB2E4 \u2014 ${wait.verdict.reason ?? "\uC0AC\uC720 \uBBF8\uC0C1"} (world=${wait.verdict.world || "(none)"}, mission=${wait.verdict.mission || "(none)"}, playerCount=${wait.verdict.playerCount})`;
   }
   /**
@@ -55353,6 +56822,11 @@ var PlayOrchestrator = class {
       if (blockedBy) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, blockedBy };
       }
+      const crash = latestCrash(this.stack?.id ?? "default", expect.startedAt);
+      if (crash) {
+        const settled = await settledCrash(crash.id) ?? crash;
+        return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, crash: settled };
+      }
       const remaining = timeoutMs - (Date.now() - t0);
       if (remaining <= 0) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: true, aborted: false };
@@ -55381,7 +56855,7 @@ var PlayOrchestrator = class {
     const none = { lines: [], hook: [] };
     if (!serverRptPath) return none;
     try {
-      const found = await searchRpt(path41.dirname(serverRptPath), {
+      const found = await searchRpt(path45.dirname(serverRptPath), {
         pattern: AUTO_SLOT_LOG_PATTERN,
         file: serverRptPath,
         maxMatches: AUTO_SLOT_LOG_MAX_MATCHES,
@@ -55496,12 +56970,12 @@ var OperationCoordinator = class {
   snapshot() {
     return this.active ? this.toSnapshot(this.active) : null;
   }
-  toSnapshot(active) {
+  toSnapshot(active2) {
     return {
-      operation: active.operation,
-      startedAt: active.startedAt,
-      elapsedMs: Math.max(0, Date.now() - active.startedAt),
-      ...active.owner ? { owner: { ...active.owner } } : {}
+      operation: active2.operation,
+      startedAt: active2.startedAt,
+      elapsedMs: Math.max(0, Date.now() - active2.startedAt),
+      ...active2.owner ? { owner: { ...active2.owner } } : {}
     };
   }
 };
@@ -55584,19 +57058,19 @@ function createScopedProcs(opts) {
   const isDefault = opts.stackId === "default";
   const images = () => watchedImages(opts.cfg);
   const canFallBack = () => isDefault && !(opts.othersActive?.() ?? false);
-  const list = async (force = false) => {
+  const list2 = async (force = false) => {
     const raw = await (force ? forcedLister : lister)(images());
     if (raw === null) return null;
     return raw.map((info) => classify(info, opts.stacksRoot)).filter((c) => c.stack === opts.stackId).map((c) => c.process);
   };
   const ofImage = (procs, image) => procs.filter((p) => p.image.toLowerCase() === image.toLowerCase());
   const isRunning = async (image, force = false) => {
-    const procs = await list(force);
+    const procs = await list2(force);
     if (procs === null) return canFallBack() ? isProcRunningAsync(image, force) : false;
     return ofImage(procs, image).length > 0;
   };
   const findServer = async (preferred = "", force = false) => {
-    const procs = await list(force);
+    const procs = await list2(force);
     if (procs === null) return canFallBack() ? findRunningServerImage(preferred, force) : null;
     const servers = procs.filter((p) => p.role === "server");
     if (servers.length === 0) return null;
@@ -55604,7 +57078,7 @@ function createScopedProcs(opts) {
     return (pref ?? servers[0]).image;
   };
   const kill = async (image) => {
-    const procs = await list(true);
+    const procs = await list2(true);
     if (procs === null) {
       if (canFallBack()) return killProcAsync(image);
       return { killed: false, detail: `\uD504\uB85C\uC138\uC2A4 \uBAA9\uB85D\uC744 \uC77D\uC9C0 \uBABB\uD574 ${image} \uB97C \uB044\uC9C0 \uC54A\uC74C` };
@@ -55617,7 +57091,7 @@ function createScopedProcs(opts) {
   };
   const waitGone = async (image, timeoutMs, pollMs = 150, signal) => {
     if (signal?.aborted) return false;
-    const procs = await list(true);
+    const procs = await list2(true);
     if (procs === null) {
       return canFallBack() ? waitProcGone(image, timeoutMs, pollMs, signal) : false;
     }
@@ -55630,7 +57104,7 @@ function createScopedProcs(opts) {
     }
   };
   return {
-    list,
+    list: list2,
     isProcRunningAsync: isRunning,
     findRunningServerImage: findServer,
     killProcAsync: kill,
@@ -55735,7 +57209,7 @@ function createStackBundle(baseCfg, ctx, options = {}) {
 // src/stack/stackRegistry.ts
 import dgram from "node:dgram";
 import { promises as fsp5 } from "node:fs";
-import path42 from "node:path";
+import path46 from "node:path";
 var STACK_FILE = "stack.json";
 var PORT_PROBE_SPAN = 3;
 var PORT_SEARCH_LIMIT = 64;
@@ -55822,7 +57296,7 @@ var StackRegistry = class {
           log.warn(`[stack] stacks.max(${this.cfg.stacks.max}) \uCD08\uACFC\uB85C ${name} \uC744 \uB2E4\uC2DC \uC5F4\uC9C0 \uC54A\uC74C`);
           continue;
         }
-        const record2 = await readRecord(path42.join(this.root(), name));
+        const record2 = await readRecord(path46.join(this.root(), name));
         if (!record2 || record2.id !== name || !validateStackId(name).ok) continue;
         const ctx = namedStackContext(this.cfg, name, record2.port);
         const bundle = this.createBundle(this.cfg, ctx, this.bundleOptions(ctx.id));
@@ -55847,7 +57321,7 @@ var StackRegistry = class {
         return { ok: false, error: "default \uC2A4\uD0DD\uC740 \uC9C0\uC6B8 \uC218 \uC5C6\uB2E4" };
       }
       const bundle = this.bundles.get(check2.id);
-      const root = bundle?.ctx.root ?? path42.join(this.root(), check2.id);
+      const root = bundle?.ctx.root ?? path46.join(this.root(), check2.id);
       if (bundle) {
         this.bundles.delete(check2.id);
         await bundle.stop().catch(() => {
@@ -55903,14 +57377,14 @@ var StackRegistry = class {
 };
 async function writeRecord(root, record2) {
   await fsp5.mkdir(root, { recursive: true });
-  const file2 = path42.join(root, STACK_FILE);
+  const file2 = path46.join(root, STACK_FILE);
   const tmp = `${file2}.tmp-${process.pid}-${Date.now()}`;
   await fsp5.writeFile(tmp, JSON.stringify(record2, null, 2) + "\n", "utf8");
   await fsp5.rename(tmp, file2);
 }
 async function readRecord(root) {
   try {
-    const parsed = JSON.parse(await fsp5.readFile(path42.join(root, STACK_FILE), "utf8"));
+    const parsed = JSON.parse(await fsp5.readFile(path46.join(root, STACK_FILE), "utf8"));
     if (parsed.v !== 1 || typeof parsed.id !== "string" || !Number.isInteger(parsed.port) || (parsed.port ?? 0) <= 0 || (parsed.port ?? 0) > 65535) {
       return null;
     }
@@ -55987,10 +57461,11 @@ async function startSharedRuntime(cfg, options = {}) {
     testRoots: resolveTestGameRoots(cfg),
     auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
     dismissDialogs: cfg.windowTiler.dismissDialogs,
+    crashRoots: resolveCrashGameRoots(cfg),
     // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
     serverImages,
-    onProcesses: (at, list) => observeArmaProcesses(images, at, list),
-    stateFile: path43.join(resolveStateDir(cfg), "window-tiler.json")
+    onProcesses: (at, list2) => observeArmaProcesses(images, at, list2),
+    stateFile: path47.join(resolveStateDir(cfg), "window-tiler.json")
   }) : null;
   tiler?.start();
   const deps = {
@@ -57822,9 +59297,9 @@ function describeError(error62) {
 }
 
 // src/selfupdate/cli.ts
-import { readFileSync as readFileSync18 } from "node:fs";
+import { readFileSync as readFileSync19 } from "node:fs";
 import os2 from "node:os";
-import path46 from "node:path";
+import path50 from "node:path";
 
 // src/selfupdate/plan.ts
 var DEFAULT_COOLDOWN_H = 6;
@@ -57911,15 +59386,15 @@ function urlMismatchNotice(input2) {
 
 // src/selfupdate/run.ts
 import { spawnSync } from "node:child_process";
-import { existsSync as existsSync20, readFileSync as readFileSync17 } from "node:fs";
+import { existsSync as existsSync21, readFileSync as readFileSync18 } from "node:fs";
 import os from "node:os";
-import path45 from "node:path";
+import path49 from "node:path";
 
 // src/selfupdate/hosts.ts
 import { homedir as homedir9 } from "node:os";
-import path44 from "node:path";
+import path48 from "node:path";
 function normalizePath(value) {
-  return path44.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return path48.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 }
 function isUnderPath(child, parent) {
   const c = normalizePath(child);
@@ -57943,15 +59418,15 @@ function segmentsOf(pluginRoot) {
 }
 function readPluginManifest(pluginRoot, manifestDirs, io) {
   for (const dir of manifestDirs) {
-    const manifest = io.readJson(path44.join(pluginRoot, dir, "plugin.json"));
+    const manifest = io.readJson(path48.join(pluginRoot, dir, "plugin.json"));
     if (manifest && typeof manifest.name === "string") return manifest;
   }
   return null;
 }
 function readSnapshotVersion(snapshotRoot, pluginName, io) {
   const candidates = [
-    path44.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
-    path44.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
+    path48.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
+    path48.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
   ];
   for (const file2 of candidates) {
     const manifest = io.readJson(file2);
@@ -57964,10 +59439,10 @@ var claudeAdapter = {
   name: "claude",
   cli: "claude",
   configDir(env) {
-    return env.CLAUDE_CONFIG_DIR || path44.join(homedir9(), ".claude");
+    return env.CLAUDE_CONFIG_DIR || path48.join(homedir9(), ".claude");
   },
   cacheRoot(env) {
-    return path44.join(this.configDir(env), "plugins", "cache");
+    return path48.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -57980,11 +59455,11 @@ var claudeAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".claude-plugin", ".codex-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const pluginsDir = path44.join(this.configDir(env), "plugins");
-    const known = io.readJson(path44.join(pluginsDir, "known_marketplaces.json"));
+    const pluginsDir = path48.join(this.configDir(env), "plugins");
+    const known = io.readJson(path48.join(pluginsDir, "known_marketplaces.json"));
     const entry = known?.[marketplace];
-    const snapshotRoot = entry?.installLocation || path44.join(pluginsDir, "marketplaces", marketplace);
-    const installed = io.readJson(path44.join(pluginsDir, "installed_plugins.json"));
+    const snapshotRoot = entry?.installLocation || path48.join(pluginsDir, "marketplaces", marketplace);
+    const installed = io.readJson(path48.join(pluginsDir, "installed_plugins.json"));
     const scopeRaw = installed?.plugins?.[`${pluginName}@${marketplace}`]?.[0]?.scope ?? null;
     return {
       marketplace,
@@ -58055,10 +59530,10 @@ var codexAdapter = {
   name: "codex",
   cli: "codex",
   configDir(env) {
-    return env.CODEX_HOME || path44.join(homedir9(), ".codex");
+    return env.CODEX_HOME || path48.join(homedir9(), ".codex");
   },
   cacheRoot(env) {
-    return path44.join(this.configDir(env), "plugins", "cache");
+    return path48.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -58071,7 +59546,7 @@ var codexAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".codex-plugin", ".claude-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const toml = io.readText(path44.join(this.configDir(env), "config.toml"));
+    const toml = io.readText(path48.join(this.configDir(env), "config.toml"));
     const entry = toml ? parseCodexMarketplace(toml, marketplace) : null;
     const source = entry?.source ? stripExtendedPrefix(entry.source) : null;
     const isRemote = /^(?:https?|ssh|git):\/\//i.test(source ?? "");
@@ -58146,7 +59621,7 @@ function parseSha(stdout) {
   return SHA_RE.test(first) ? first.toLowerCase() : null;
 }
 function looksLikeDevCheckout(pluginRoot, io) {
-  return io.exists(path45.join(pluginRoot, ".git"));
+  return io.exists(path49.join(pluginRoot, ".git"));
 }
 function performSelfUpdate(input2) {
   const { pluginRoot, env, io, cliHint, force = false } = input2;
@@ -58279,7 +59754,7 @@ function runWithLock(input2) {
 }
 function readJsonFile(file2) {
   try {
-    return JSON.parse(readFileSync17(file2, "utf8"));
+    return JSON.parse(readFileSync18(file2, "utf8"));
   } catch {
     return null;
   }
@@ -58333,12 +59808,12 @@ function createDefaultIo(env = process.env) {
     readJson: readJsonFile,
     readText: (file2) => {
       try {
-        return readFileSync17(file2, "utf8");
+        return readFileSync18(file2, "utf8");
       } catch {
         return null;
       }
     },
-    exists: (file2) => existsSync20(file2),
+    exists: (file2) => existsSync21(file2),
     hostCli: runHostCli,
     git: runGit,
     readCache: () => readSelfUpdateCache(env),
@@ -58420,7 +59895,7 @@ function readInstalledVersion(pluginRoot) {
   for (const dir of [".claude-plugin", ".codex-plugin"]) {
     try {
       const parsed = JSON.parse(
-        readFileSync18(path46.join(pluginRoot, dir, "plugin.json"), "utf8")
+        readFileSync19(path50.join(pluginRoot, dir, "plugin.json"), "utf8")
       );
       const version2 = parsed?.version;
       if (typeof version2 === "string" && version2) return version2;
@@ -58919,8 +60394,8 @@ async function runRelay(cfg, options = {}) {
 }
 
 // src/cli/args.ts
-import { readFileSync as readFileSync19 } from "node:fs";
-import path47 from "node:path";
+import { readFileSync as readFileSync20 } from "node:fs";
+import path51 from "node:path";
 import { parseArgs } from "node:util";
 
 // src/cli/errors.ts
@@ -59032,7 +60507,7 @@ function deadlineOption(values) {
   return ms;
 }
 function normalizePathFlag(value, flag, ctx) {
-  if (ctx.platform !== "win32") return path47.resolve(ctx.cwd, value);
+  if (ctx.platform !== "win32") return path51.resolve(ctx.cwd, value);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
   if (value.startsWith("/")) {
@@ -59040,11 +60515,11 @@ function normalizePathFlag(value, flag, ctx) {
       `${flag} \uACBD\uB85C ${value} \uB294 Windows \uACBD\uB85C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4. cygpath -w \uB85C \uBC14\uAFD4 \uB118\uAE34\uB2E4. \uC608: ${flag} "$(cygpath -w '${value}')"`
     );
   }
-  return path47.win32.resolve(ctx.cwd, value);
+  return path51.win32.resolve(ctx.cwd, value);
 }
 function msysDrivePath(value) {
   const msys = /^\/([A-Za-z])(?:\/(.*))?$/.exec(value);
-  return msys ? path47.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
+  return msys ? path51.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
 }
 function isWindowsAbsolute(value) {
   return /^[A-Za-z]:[\\/]/.test(value) || /^(?:\\\\|\/\/)[^\\/]/.test(value);
@@ -59053,7 +60528,7 @@ function normalizeGamePath(value, flag, ctx) {
   if (!ctx.tunnel) return normalizePathFlag(value, flag, ctx);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
-  if (isWindowsAbsolute(value)) return path47.win32.normalize(value);
+  if (isWindowsAbsolute(value)) return path51.win32.normalize(value);
   throw usageError(
     `${flag} \uACBD\uB85C ${value} \uB294 \uAC8C\uC784 \uAE30\uACC4\uC758 \uC808\uB300 \uACBD\uB85C\uB85C \uC900\uB2E4. \uD130\uB110 \uC5F0\uACB0(ARMA_MCP_TOKEN)\uC5D0\uC11C\uB294 \uC0C1\uB300 \uACBD\uB85C\uB97C \uC774 \uC178 \uAE30\uC900\uC73C\uB85C \uD480\uC9C0 \uC54A\uB294\uB2E4.`
   );
@@ -59063,7 +60538,7 @@ function stripBom(text) {
 }
 function readTextFile(file2, flag) {
   try {
-    return stripBom(readFileSync19(file2, "utf8"));
+    return stripBom(readFileSync20(file2, "utf8"));
   } catch (error62) {
     const code = error62.code ?? String(error62);
     throw usageError(`${flag} \uD30C\uC77C\uC744 \uC77D\uC9C0 \uBABB\uD588\uB2E4: ${file2} (${code})`);
@@ -59083,7 +60558,7 @@ async function readStdin(stdin, what) {
 }
 
 // src/cli/render.ts
-function isRecord(value) {
+function isRecord2(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function readToolResult(result) {
@@ -59103,15 +60578,16 @@ function readToolResult(result) {
 }
 function jsonLine(payload, extra = {}) {
   if (payload.json === void 0) return payload.text.replace(/\r?\n/g, " ");
-  const value = isRecord(payload.json) && Object.keys(extra).length > 0 ? { ...payload.json, ...extra } : payload.json;
+  const value = isRecord2(payload.json) && Object.keys(extra).length > 0 ? { ...payload.json, ...extra } : payload.json;
   return JSON.stringify(value);
 }
 function toolExitCode(payload) {
   if (payload.isError) return EXIT.failure;
   const json3 = payload.json;
-  if (!isRecord(json3)) return EXIT.ok;
-  if (json3.ok === false && isRecord(json3.busy)) return EXIT.busy;
-  if (isRecord(json3.wait) && json3.wait.timedOut === true) return EXIT.timeout;
+  if (!isRecord2(json3)) return EXIT.ok;
+  if (json3.ok === false && isRecord2(json3.busy)) return EXIT.busy;
+  if (isRecord2(json3.wait) && json3.wait.timedOut === true) return EXIT.timeout;
+  if (isRecord2(json3.wait) && json3.wait.satisfied === false) return EXIT.failure;
   if (json3.found === false) return json3.error === void 0 ? EXIT.timeout : EXIT.failure;
   if (json3.met === false && json3.reason === "timeout") return EXIT.timeout;
   if (json3.ok === false) return EXIT.failure;
@@ -59134,7 +60610,7 @@ function str2(value) {
   return typeof value === "string" ? value : "";
 }
 function otherSessions(sessions) {
-  const byTransport = isRecord(sessions) && isRecord(sessions.byTransport) ? sessions.byTransport : {};
+  const byTransport = isRecord2(sessions) && isRecord2(sessions.byTransport) ? sessions.byTransport : {};
   const parts = [];
   for (const [kind, raw] of Object.entries(byTransport)) {
     const count2 = num(raw) - (kind === "cli" ? 1 : 0);
@@ -59146,7 +60622,7 @@ function gameLine(status) {
   const phase = str2(status.linkPhase) || (status.dllConnected === true ? "live" : "none");
   if (phase === "none") return "game     \uC5F0\uACB0 \uC5C6\uC74C";
   if (phase === "pre-bridge") return "game     pre-bridge, DLL \uC740 \uBD99\uC5C8\uACE0 \uBBF8\uC158\uC774 \uC5C6\uB2E4";
-  const mission = isRecord(status.mission) ? status.mission : {};
+  const mission = isRecord2(status.mission) ? status.mission : {};
   const parts = [phase];
   if (str2(mission.world)) parts.push(str2(mission.world));
   if (str2(mission.mission)) parts.push(str2(mission.mission));
@@ -59162,31 +60638,49 @@ function processLine(status) {
   return `process  client ${client}, server ${server}`;
 }
 function operationText(operation) {
-  const owner = isRecord(operation.owner) ? `\uC8FC\uC778 ${str2(operation.owner.transport)} ${str2(operation.owner.session)}` : "\uC8FC\uC778 \uC54C \uC218 \uC5C6\uC74C";
+  const owner = isRecord2(operation.owner) ? `\uC8FC\uC778 ${str2(operation.owner.transport)} ${str2(operation.owner.session)}` : "\uC8FC\uC778 \uC54C \uC218 \uC5C6\uC74C";
   return `${str2(operation.operation)}, ${owner}, ${formatDuration(num(operation.elapsedMs))}\uC9F8`;
 }
 function busyMessage(result, refused) {
-  if (!isRecord(result) || !isRecord(result.busy)) return null;
+  if (!isRecord2(result) || !isRecord2(result.busy)) return null;
   return `\uB2E4\uB978 \uC791\uC5C5\uC774 \uC2E4\uD589 lease \uB97C \uC950\uACE0 \uC788\uC5B4 ${refused}: ${operationText(result.busy)}.`;
 }
 function leaseLine(status) {
   const operation = status.operation;
-  if (!isRecord(operation)) return "lease    \uC5C6\uC74C";
+  if (!isRecord2(operation)) return "lease    \uC5C6\uC74C";
   return `lease    ${operationText(operation)}`;
 }
+function waitStopReason(status) {
+  const wait = isRecord2(status.wait) ? status.wait : {};
+  if (wait.satisfied !== false || wait.timedOut === true) return null;
+  if (isRecord2(wait.crash)) {
+    return `\uAC8C\uC784\uC774 \uD06C\uB798\uC2DC\uD574 \uB354 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4: ${str2(wait.crash.summary) || "\uB364\uD504\uB97C \uD478\uB294 \uC911"}. arma-mcp crash ${str2(wait.crash.id)} \uB85C \uC790\uC138\uD788 \uBCF8\uB2E4.`;
+  }
+  if (isRecord2(wait.blockedByDialog)) return `\uAC8C\uC784\uC774 \uBA54\uC2DC\uC9C0 \uCC3D\uC5D0 \uBA48\uCDB0 \uB354 \uAE30\uB2E4\uB9AC\uC9C0 \uC54A\uC558\uB2E4: ${str2(wait.blockedByDialog.text)}`;
+  return "\uAE30\uB2E4\uB9BC\uC774 \uC911\uB2E8\uB410\uB2E4.";
+}
 function stacksLine(status) {
-  const list = Array.isArray(status.stacks) ? status.stacks.filter(isRecord) : [];
+  const list2 = Array.isArray(status.stacks) ? status.stacks.filter(isRecord2) : [];
   const selected = str2(status.stack) || "default";
-  if (list.length <= 1 && selected === "default") return "";
-  const parts = list.map((s) => {
+  if (list2.length <= 1 && selected === "default") return "";
+  const parts = list2.map((s) => {
     const id = str2(s.id);
     const procs = Array.isArray(s.processes) ? `${s.processes.length} \uD504\uB85C\uC138\uC2A4` : "\uD504\uB85C\uC138\uC2A4 \uBAA8\uB984";
     return `${id === selected ? "*" : ""}${id}(${num(s.port)}, ${str2(s.linkPhase) || "none"}, ${procs})`;
   });
   return `stacks   ${parts.join(", ")}`;
 }
+var CRASH_LINES = 3;
+function clockTime(iso) {
+  const at = new Date(iso);
+  return [at.getHours(), at.getMinutes(), at.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
+}
+function crashLines(status) {
+  const crashes = Array.isArray(status.gameCrashes) ? status.gameCrashes.filter(isRecord2) : [];
+  return crashes.filter((c) => str2(c.stack) === str2(status.stack)).slice(-CRASH_LINES).map((c) => `crash    ${clockTime(str2(c.crashedAt))} ${str2(c.label)}: ${str2(c.summary) || "\uB364\uD504\uB97C \uD478\uB294 \uC911"} (id ${str2(c.id)})`);
+}
 function renderStatus(status) {
-  const daemon = isRecord(status.daemon) ? status.daemon : {};
+  const daemon = isRecord2(status.daemon) ? status.daemon : {};
   const version2 = str2(daemon.version) || str2(status.daemonVersion);
   const uptime = num(daemon.uptimeMs ?? status.daemonUptimeMs);
   const lines = [
@@ -59195,12 +60689,13 @@ function renderStatus(status) {
     processLine(status),
     leaseLine(status)
   ];
-  const wait = isRecord(status.wait) ? status.wait : null;
+  const wait = isRecord2(status.wait) ? status.wait : null;
   if (wait && wait.satisfied === true && str2(wait.requested) !== "none") {
     lines[1] += `, ${formatDuration(num(wait.elapsedMs))} \uAE30\uB2E4\uB9BC`;
   }
   const stacks = stacksLine(status);
   if (stacks) lines.push(stacks);
+  lines.push(...crashLines(status));
   const profiles = Array.isArray(status.profiles) ? status.profiles.map(String) : [];
   if (str2(status.profilesError)) lines.push(`profiles \uC77D\uC9C0 \uBABB\uD568: ${str2(status.profilesError)}`);
   else if (profiles.length > 0) lines.push(`profiles ${profiles.join(", ")}`);
@@ -59226,8 +60721,8 @@ function rawValue(entry) {
 }
 function execEntries(outcome2) {
   if (!Array.isArray(outcome2.results)) return [];
-  return outcome2.results.filter(isRecord).map((entry) => {
-    const parsed = isRecord(entry.parsed) ? entry.parsed : {};
+  return outcome2.results.filter(isRecord2).map((entry) => {
+    const parsed = isRecord2(entry.parsed) ? entry.parsed : {};
     const kind = parsed.kind === "nil" || parsed.kind === "error" ? parsed.kind : "value";
     return {
       machine: str2(entry.machine),
@@ -59242,7 +60737,7 @@ function execEntries(outcome2) {
 }
 function rptSince(outcome2) {
   const cursor = outcome2.rptCursor;
-  if (!isRecord(cursor) || !str2(cursor.file) || !Number.isFinite(num(cursor.offset))) return null;
+  if (!isRecord2(cursor) || !str2(cursor.file) || !Number.isFinite(num(cursor.offset))) return null;
   return `${str2(cursor.file)}:${num(cursor.offset)}`;
 }
 function execExitCode(outcome2) {
@@ -59251,7 +60746,7 @@ function execExitCode(outcome2) {
   if (entries.some((entry) => entry.parsed.kind === "error")) return EXIT.failure;
   const rptErrors = Array.isArray(outcome2.rptErrors) ? outcome2.rptErrors.length : 0;
   if (rptErrors > 0 && entries.some((entry) => entry.parsed.kind === "nil")) return EXIT.failure;
-  if (isRecord(outcome2.verify) && isRecord(outcome2.verify.parsed)) {
+  if (isRecord2(outcome2.verify) && isRecord2(outcome2.verify.parsed)) {
     if (outcome2.verify.parsed.kind === "error") return EXIT.failure;
   }
   return EXIT.ok;
@@ -59265,8 +60760,8 @@ function renderExec(outcome2, mode) {
   for (const entry of entries) {
     out2.stdout.push(many ? `${entry.machine}: ${entry.result}` : entry.result);
   }
-  if (isRecord(outcome2.verify)) out2.stdout.push(`verify: ${str2(outcome2.verify.result)}`);
-  const blocks = Array.isArray(outcome2.rptErrors) ? outcome2.rptErrors.filter(isRecord) : [];
+  if (isRecord2(outcome2.verify)) out2.stdout.push(`verify: ${str2(outcome2.verify.result)}`);
+  const blocks = Array.isArray(outcome2.rptErrors) ? outcome2.rptErrors.filter(isRecord2) : [];
   if (blocks.length > 0) {
     out2.stdout.push(`RPT \uC624\uB958 ${blocks.length}\uAC74`);
     for (const block of blocks.slice(0, RPT_BLOCKS_SHOWN)) {
@@ -59298,7 +60793,7 @@ function renderExecRaw(outcome2) {
       out2.stderr.push("\uACB0\uACFC\uAC00 500\uC790\uC5D0\uC11C \uC798\uB838\uB2E4. \uAE34 \uAC12\uC740 RPT \uB098 \uD30C\uC77C\uB85C \uBC1B\uB294\uB2E4.");
     }
   }
-  if (isRecord(outcome2.verify)) out2.stderr.push(`verify: ${str2(outcome2.verify.result)}`);
+  if (isRecord2(outcome2.verify)) out2.stderr.push(`verify: ${str2(outcome2.verify.result)}`);
   if (outcome2.ok !== true) out2.stderr.push(`exec \uC2E4\uD328: ${str2(outcome2.error) || "\uACB0\uACFC \uC5C6\uC74C"}`);
   return out2;
 }
@@ -59348,7 +60843,7 @@ function parseJsonObject(text, source) {
   } catch (error62) {
     throw usageError(`${source} JSON \uC744 \uC77D\uC9C0 \uBABB\uD588\uB2E4: ${error62.message}`);
   }
-  if (!isRecord(parsed)) throw usageError(`${source} \uB294 JSON \uAC1D\uCCB4\uC5EC\uC57C \uD55C\uB2E4.`);
+  if (!isRecord2(parsed)) throw usageError(`${source} \uB294 JSON \uAC1D\uCCB4\uC5EC\uC57C \uD55C\uB2E4.`);
   return parsed;
 }
 function parseKeyValueValue(text) {
@@ -59418,15 +60913,122 @@ var callCommand = {
   run
 };
 
+// src/cli/commands/crash.ts
+var RPT_LINES = 12;
+var USAGE2 = `arma-mcp crash [ID] [--dump PATH] [--list] [--full] [--json]
+
+\uD06C\uB798\uC2DC\uD55C \uAC8C\uC784\uC758 \uB364\uD504\uC640 RPT \uB97C \uD47C \uACB0\uACFC\uB97C \uCC0D\uB294\uB2E4. ID \uAC00 \uC5C6\uC73C\uBA74 \uACE0\uB978 \uC2A4\uD0DD\uC758 \uB9C8\uC9C0\uB9C9 \uD06C\uB798\uC2DC\uB2E4.
+\uBA48\uCD98 \uBAA8\uB4C8, \uD638\uCD9C \uC2A4\uD0DD, \uC5D4\uC9C4\uC774 \uC801\uC740 \uCE58\uBA85 \uC624\uB958, \uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 exec \uC640 SQF \uC624\uB958, RPT \uB9C8\uC9C0\uB9C9 \uC904\uC774 \uB098\uC628\uB2E4.
+
+  ID            \uD06C\uB798\uC2DC id. status \uC758 crash \uC904\uACFC --list \uC5D0 \uC788\uB2E4
+  --dump PATH   \uAE30\uB85D\uC5D0 \uC5C6\uB294 .mdmp \uD30C\uC77C\uC744 \uD47C\uB2E4. \uAC8C\uC784 \uAE30\uACC4\uC758 \uC808\uB300 \uACBD\uB85C\uB2E4
+  --list        \uCD5C\uADFC \uD06C\uB798\uC2DC\uB97C \uBAA8\uB4E0 \uC2A4\uD0DD\uC5D0\uC11C \uD55C \uC904\uC529 \uCC0D\uB294\uB2E4
+  --full        \uB808\uC9C0\uC2A4\uD130\uC640 \uBD88\uB7EC\uC628 \uBAA8\uB4C8\uC758 \uACBD\uB85C\uAE4C\uC9C0 \uCC0D\uB294\uB2E4
+  --json        \uB3C4\uAD6C JSON \uC744 \uD55C \uC904\uB85C \uCC0D\uB294\uB2E4
+
+\uC885\uB8CC \uCF54\uB4DC\uB294 \uD06C\uB798\uC2DC\uB97C \uCC0D\uC5C8\uC73C\uBA74 0, \uBCF8 \uD06C\uB798\uC2DC\uAC00 \uC5C6\uAC70\uB098 \uC77D\uC9C0 \uBABB\uD588\uC73C\uBA74 1 \uC774\uB2E4. --list \uB294 \uB298 0 \uC774\uB2E4.`;
+var list = (v) => Array.isArray(v) ? v.filter(isRecord2) : [];
+var strings = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+function crashListLines(json3) {
+  return list(json3.recent).map((c) => `${str2(c.id)}  \uC2A4\uD0DD ${str2(c.stack)}  ${str2(c.summary) || "\uB364\uD504\uB97C \uD478\uB294 \uC911"}`);
+}
+function renderCrash(json3) {
+  const lines = [];
+  const crash = isRecord2(json3.crash) ? json3.crash : null;
+  if (crash) lines.push(`crash    ${str2(crash.id)}, \uC2A4\uD0DD ${str2(crash.stack)}, pid ${num(crash.pid)}, ${clockTime(str2(crash.crashedAt))}`);
+  lines.push(`summary  ${str2(json3.summary) || "\uB364\uD504\uC640 RPT \uB97C \uD480\uC9C0 \uBABB\uD588\uB2E4"}`);
+  for (const f of strings(json3.findings)) lines.push(`         ${f}`);
+  const dump = isRecord2(json3.dump) ? json3.dump : null;
+  const frames = list(dump?.stack);
+  if (frames.length > 0) {
+    lines.push("stack");
+    for (const f of frames) {
+      const symbol2 = str2(f.symbol) ? `  ${str2(f.symbol)}` : "";
+      lines.push(`  ${str2(f.kind).padEnd(7)} ${str2(f.at)}${symbol2}${f.guessed === true ? "  (\uCD94\uC815)" : ""}`);
+    }
+  }
+  const mods = [...list(dump?.modModules), ...list(dump?.modules)];
+  if (mods.length > 0) {
+    lines.push("dll");
+    for (const m of mods) lines.push(`  ${str2(m.name)}${str2(m.version) ? ` ${str2(m.version)}` : ""}  ${str2(m.path)}`);
+  }
+  if (isRecord2(dump?.registers)) {
+    lines.push(`regs     ${Object.entries(dump.registers).map(([k, v]) => `${k}=${String(v)}`).join(" ")}`);
+  }
+  const rpt = isRecord2(json3.rpt) ? json3.rpt : null;
+  for (const e of strings(rpt?.scriptErrors)) lines.push("sqf \uC624\uB958", ...e.split("\n").map((l) => `  ${l}`));
+  const last = strings(rpt?.lastLines).slice(-RPT_LINES);
+  if (last.length > 0) lines.push("rpt \uB9C8\uC9C0\uB9C9 \uC904", ...last.map((l) => `  ${l}`));
+  if (dump) lines.push(`mdmp     ${str2(dump.path)}`);
+  if (rpt) lines.push(`rpt      ${str2(rpt.path)}`);
+  for (const f of strings(json3.deletedFiles)) lines.push(`\uC9C0\uC6CC\uC9D0   ${f}`);
+  for (const p of strings(json3.problems)) lines.push(`\uBABB \uC77D\uC74C  ${p}`);
+  return lines;
+}
+async function run2(argv, ctx) {
+  const { values, positionals } = parseCommandArgs("crash", argv, {
+    dump: { type: "string" },
+    list: { type: "boolean" },
+    full: { type: "boolean" },
+    json: { type: "boolean" }
+  });
+  if (flagOption(values, "help")) {
+    ctx.out(USAGE2);
+    return EXIT.ok;
+  }
+  if (positionals.length > 1) throw usageError(`crash \uB294 id \uD558\uB098\uB9CC \uBC1B\uB294\uB2E4: ${positionals.join(" ")}`);
+  const [id] = positionals;
+  const dump = stringOption(values, "dump");
+  const listOnly = flagOption(values, "list");
+  if ([id !== void 0, dump !== void 0, listOnly].filter(Boolean).length > 1) {
+    throw usageError("ID, --dump, --list \uB294 \uD558\uB098\uB9CC \uC4F4\uB2E4.");
+  }
+  const args = {
+    ...id !== void 0 ? { id } : {},
+    ...dump !== void 0 ? { mdmp: normalizeGamePath(dump, "--dump", ctx.gamePaths) } : {},
+    ...flagOption(values, "full") ? { full: true } : {}
+  };
+  return ctx.withSession(async (session) => {
+    const payload = readToolResult(await session.call("arma_crash", args));
+    if (payload.isError || !isRecord2(payload.json)) {
+      ctx.err(`arma_crash \uC2E4\uD328: ${payload.text}`);
+      return EXIT.failure;
+    }
+    const json3 = payload.json;
+    const asJson = flagOption(values, "json");
+    if (asJson) ctx.out(jsonLine(payload));
+    if (listOnly) {
+      const lines = crashListLines(json3);
+      if (!asJson) for (const line of lines.length > 0 ? lines : ["\uBCF8 \uD06C\uB798\uC2DC\uAC00 \uC5C6\uB2E4"]) ctx.out(line);
+      return EXIT.ok;
+    }
+    if (json3.crash === null) {
+      ctx.err(`${str2(json3.note)}.`);
+      for (const line of crashListLines(json3)) ctx.err(`  ${line}`);
+      return EXIT.failure;
+    }
+    const code = toolExitCode(payload);
+    if (code !== EXIT.ok) ctx.err(`crash \uC2E4\uD328: ${str2(json3.error)}`);
+    else if (!asJson) for (const line of renderCrash(json3)) ctx.out(line);
+    return code;
+  });
+}
+var crashCommand = {
+  name: "crash",
+  summary: "\uD06C\uB798\uC2DC\uD55C \uAC8C\uC784\uC758 \uB364\uD504\uC640 RPT \uC694\uC57D\uC744 \uBCF8\uB2E4",
+  usage: USAGE2,
+  run: run2
+};
+
 // src/cli/commands/exec.ts
-import { mkdirSync as mkdirSync15, writeFileSync as writeFileSync14 } from "node:fs";
-import path48 from "node:path";
+import { mkdirSync as mkdirSync16, writeFileSync as writeFileSync15 } from "node:fs";
+import path52 from "node:path";
 var EXEC_MODES = ["server", "all", "client"];
 var TIMEOUT_MIN_MS = 500;
 var TIMEOUT_MAX_MS = 6e5;
 var CAPTURE_DELAY_MAX_MS = 1e4;
 var DEFAULT_LABEL = "cli";
-var USAGE2 = `arma-mcp exec CODE | -f FILE | -  [\uC635\uC158]
+var USAGE3 = `arma-mcp exec CODE | -f FILE | -  [\uC635\uC158]
 
 SQF \uB97C \uAC8C\uC784\uC5D0\uC11C \uC2E4\uD589\uD558\uACE0 \uACB0\uACFC\uB97C \uCC0D\uB294\uB2E4. \uCF54\uB4DC\uAC00 - \uB85C \uC2DC\uC791\uD558\uBA74 -- \uB4A4\uC5D0 \uB454\uB2E4.
 
@@ -59537,7 +61139,7 @@ async function parseRequest(argv, ctx) {
   return { args, mode, raw, json: json3, rpt, capture, shot, out: out2 };
 }
 function shotFormatFor(file2) {
-  const ext = path48.extname(file2).toLowerCase();
+  const ext = path52.extname(file2).toLowerCase();
   if (ext === ".png") return "png";
   if (ext === ".jpg" || ext === ".jpeg") return "jpeg";
   throw usageError(`--shot \uD30C\uC77C\uC740 .jpg, .jpeg, .png \uB85C \uB05D\uB098\uC57C \uD55C\uB2E4: ${file2}`);
@@ -59547,8 +61149,8 @@ function shotFileName(reqId, mimeType) {
   return `shot-${id}.${mimeType === "image/png" ? "png" : "jpg"}`;
 }
 function writeShot(image, file2) {
-  mkdirSync15(path48.dirname(file2), { recursive: true });
-  writeFileSync14(file2, Buffer.from(image.data, "base64"));
+  mkdirSync16(path52.dirname(file2), { recursive: true });
+  writeFileSync15(file2, Buffer.from(image.data, "base64"));
   return file2;
 }
 function writeOutput(ctx, lines, out2) {
@@ -59556,19 +61158,19 @@ function writeOutput(ctx, lines, out2) {
     for (const line of lines) ctx.out(line);
     return;
   }
-  mkdirSync15(path48.dirname(out2), { recursive: true });
-  writeFileSync14(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
+  mkdirSync16(path52.dirname(out2), { recursive: true });
+  writeFileSync15(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
   ctx.out(out2);
 }
-async function run2(argv, ctx) {
+async function run3(argv, ctx) {
   const request = await parseRequest(argv, ctx);
   if (!request) {
-    ctx.out(USAGE2);
+    ctx.out(USAGE3);
     return EXIT.ok;
   }
   return ctx.withSession(async (session) => {
     const payload = readToolResult(await session.call("arma_exec", request.args));
-    if (payload.isError || !isRecord(payload.json)) {
+    if (payload.isError || !isRecord2(payload.json)) {
       ctx.err(`arma_exec \uC2E4\uD328: ${payload.text}`);
       return EXIT.failure;
     }
@@ -59582,10 +61184,10 @@ async function run2(argv, ctx) {
       if (image) {
         shot = writeShot(
           image,
-          request.shot ?? path48.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
+          request.shot ?? path52.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
         );
       } else {
-        const meta3 = isRecord(outcome2.capture) ? outcome2.capture : {};
+        const meta3 = isRecord2(outcome2.capture) ? outcome2.capture : {};
         stderr.push(`\uCEA1\uCC98 \uC2E4\uD328: ${typeof meta3.error === "string" ? meta3.error : "\uC774\uBBF8\uC9C0\uAC00 \uC624\uC9C0 \uC54A\uC558\uB2E4"}`);
         if (code === EXIT.ok) code = EXIT.failure;
       }
@@ -59616,8 +61218,8 @@ async function run2(argv, ctx) {
 var execCommand = {
   name: "exec",
   summary: "SQF \uB97C \uC2E4\uD589\uD558\uACE0 \uACB0\uACFC\uB97C \uCC0D\uB294\uB2E4",
-  usage: USAGE2,
-  run: run2
+  usage: USAGE3,
+  run: run3
 };
 
 // src/cli/commands/help.ts
@@ -59653,7 +61255,7 @@ function helpText(commands, name) {
 var TARGETS = ["all", "client", "server"];
 var KILL_WAIT_MAX_MS = 6e4;
 var UNLOCK_MAX = 32;
-var USAGE3 = `arma-mcp kill [all|client|server] [--unlock PATH]... [--wait 15s] [--preempt] [--json]
+var USAGE4 = `arma-mcp kill [all|client|server] [--unlock PATH]... [--wait 15s] [--preempt] [--json]
 
 Arma \uD504\uB85C\uC138\uC2A4\uB97C \uB05D\uB0B4\uACE0 \uC0AC\uB77C\uC9C8 \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4. \uAE30\uBCF8 \uB300\uC0C1\uC740 all \uC774\uB2E4(\uD074\uB77C\uC774\uC5B8\uD2B8\uC640 \uB370\uB514 \uC11C\uBC84).
 
@@ -59713,12 +61315,12 @@ function renderKill(result) {
   const out2 = { stdout: [], stderr: [] };
   for (const name of ["client", "server"]) {
     const entry = result[name];
-    if (!isRecord(entry)) continue;
-    const { line, failed } = entryLine(name, entry);
+    if (!isRecord2(entry)) continue;
+    const { line, failed: failed2 } = entryLine(name, entry);
     out2.stdout.push(line);
-    if (failed) out2.stderr.push(`${name} \uD504\uB85C\uC138\uC2A4\uAC00 \uC544\uC9C1 \uB0A8\uC544 \uC788\uB2E4${str2(entry.detail) ? `: ${str2(entry.detail)}` : ""}`);
+    if (failed2) out2.stderr.push(`${name} \uD504\uB85C\uC138\uC2A4\uAC00 \uC544\uC9C1 \uB0A8\uC544 \uC788\uB2E4${str2(entry.detail) ? `: ${str2(entry.detail)}` : ""}`);
   }
-  const unlock = Array.isArray(result.unlock) ? result.unlock.filter(isRecord) : [];
+  const unlock = Array.isArray(result.unlock) ? result.unlock.filter(isRecord2) : [];
   for (const item of unlock) {
     const file2 = str2(item.path);
     if (item.ok === true) {
@@ -59729,20 +61331,20 @@ function renderKill(result) {
     out2.stdout.push(`unlock   ${file2} \uC7A0\uAE40${why ? `(${why})` : ""}`);
     out2.stderr.push(`\uC7A0\uAE08\uC774 \uD480\uB9AC\uC9C0 \uC54A\uC558\uB2E4: ${file2}${why ? ` (${why})` : ""}`);
   }
-  if (isRecord(result.interruptedOperation)) {
+  if (isRecord2(result.interruptedOperation)) {
     out2.stdout.push(`\uB04A\uC740 \uC791\uC5C5 ${operationText(result.interruptedOperation)}`);
   }
   return out2;
 }
-async function run3(argv, ctx) {
+async function run4(argv, ctx) {
   const request = parseKillArgs(argv, ctx);
   if (!request) {
-    ctx.out(USAGE3);
+    ctx.out(USAGE4);
     return EXIT.ok;
   }
   return ctx.withSession(async (session) => {
     const payload = readToolResult(await session.call("arma_kill", request.args));
-    if (payload.isError || !isRecord(payload.json)) {
+    if (payload.isError || !isRecord2(payload.json)) {
       ctx.err(`arma_kill \uC2E4\uD328: ${payload.text}`);
       return EXIT.failure;
     }
@@ -59767,14 +61369,14 @@ async function run3(argv, ctx) {
 var killCommand = {
   name: "kill",
   summary: "Arma \uB97C \uB05D\uB0B4\uACE0 \uBAA8\uB4DC \uD3F4\uB354 \uC7A0\uAE08\uC774 \uD480\uB9B4 \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4",
-  usage: USAGE3,
-  run: run3
+  usage: USAGE4,
+  run: run4
 };
 
 // src/cli/commands/play.ts
-import { existsSync as existsSync21, readFileSync as readFileSync20 } from "node:fs";
+import { existsSync as existsSync22, readFileSync as readFileSync21 } from "node:fs";
 import os3 from "node:os";
-import path49 from "node:path";
+import path53 from "node:path";
 var PROFILE_NAME_RE2 = /^[A-Za-z0-9_-]{1,40}$/;
 var ROLE_ROW_MAX2 = 999;
 var ROLE_TEXT_MAX2 = 64;
@@ -59794,7 +61396,7 @@ var THEN_DEFAULT_MS = 1e4;
 var KILL_RESERVE_MS = 15e3;
 var PHASE_FLOOR_MS = 1e3;
 var PLAY_BUDGET_MIN_MS = 3e4;
-var USAGE4 = `arma-mcp play [PROFILE] [\uC635\uC158]
+var USAGE5 = `arma-mcp play [PROFILE] [\uC635\uC158]
 
 arma_play \uD55C \uBC88\uC73C\uB85C \uAC8C\uC784\uC744 \uB744\uC6CC \uC778\uAC8C\uC784\uAE4C\uC9C0 \uB4E4\uC5B4\uAC04\uB2E4. \uC900 \uC635\uC158\uB9CC \uBCF4\uB0B4\uBBC0\uB85C \uD504\uB85C\uD544 \uAC12\uC740 \uC900 \uC635\uC158\uB9CC \uB36E\uC778\uB2E4.
 
@@ -59832,26 +61434,26 @@ function lookupLocalProfile(ctx, name) {
     return { state: "unknown", reason: "\uD130\uB110 \uC5F0\uACB0\uC774\uB77C \uD504\uB85C\uD544 \uD30C\uC77C\uC774 \uAC8C\uC784 \uAE30\uACC4\uC5D0 \uC788\uB2E4" };
   }
   const cfg = ctx.config();
-  const file2 = cfg.arma.profilesFile || path49.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
+  const file2 = cfg.arma.profilesFile || path53.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
   let raw;
   try {
-    const text = readFileSync20(file2, "utf8");
+    const text = readFileSync21(file2, "utf8");
     raw = JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text);
   } catch (error62) {
     if (error62.code === "ENOENT") return { state: "missing" };
     return { state: "unknown", reason: `\uD504\uB85C\uD544 \uD30C\uC77C\uC744 \uC77D\uC9C0 \uBABB\uD588\uB2E4: ${file2}` };
   }
-  const profiles = isRecord(raw) && isRecord(raw.profiles) ? raw.profiles : null;
+  const profiles = isRecord2(raw) && isRecord2(raw.profiles) ? raw.profiles : null;
   if (!profiles) return { state: "unknown", reason: `\uD504\uB85C\uD544 \uD30C\uC77C \uD615\uC2DD\uC774 \uB9DE\uC9C0 \uC54A\uB294\uB2E4: ${file2}` };
   if (!Object.prototype.hasOwnProperty.call(profiles, name)) return { state: "missing" };
   const entry = profiles[name];
-  if (!isRecord(entry)) return { state: "unknown", reason: `\uD504\uB85C\uD544 \uD615\uC2DD\uC774 \uB9DE\uC9C0 \uC54A\uB294\uB2E4: ${name}` };
+  if (!isRecord2(entry)) return { state: "unknown", reason: `\uD504\uB85C\uD544 \uD615\uC2DD\uC774 \uB9DE\uC9C0 \uC54A\uB294\uB2E4: ${name}` };
   const profile = {
     mods: Array.isArray(entry.mods) ? entry.mods.filter((m) => typeof m === "string") : []
   };
   if (entry.mode === "sp" || entry.mode === "mp") profile.mode = entry.mode;
   const ready = entry.ready;
-  if (isRecord(ready) && typeof ready.rpt === "string") {
+  if (isRecord2(ready) && typeof ready.rpt === "string") {
     profile.ready = { rpt: ready.rpt };
     if (ready.source === "client" || ready.source === "server") profile.ready.source = ready.source;
     if (Number.isFinite(num(ready.timeoutMs))) profile.ready.timeoutMs = num(ready.timeoutMs);
@@ -59878,7 +61480,7 @@ function missionValue(value, ctx) {
   if (isBareName(value)) {
     if (ctx.tunnel) return value;
     const local = normalizePathFlag(value, "--mission", ctx.paths);
-    return existsSync21(local) ? local : value;
+    return existsSync22(local) ? local : value;
   }
   return normalizeGamePath(value, "--mission", ctx.gamePaths);
 }
@@ -59907,8 +61509,8 @@ function modsFromFlags(values, ctx) {
     const file2 = normalizePathFlag(modsFile, "--mods-file", ctx.paths);
     const entries = parseModsFile(readTextFile(file2, "--mods-file"));
     if (entries.length === 0) throw usageError(`--mods-file \uC5D0 \uBAA8\uB4DC \uACBD\uB85C\uAC00 \uC5C6\uB2E4: ${file2}`);
-    const base = { ...ctx.gamePaths, cwd: path49.win32.dirname(file2) };
-    if (ctx.io.platform !== "win32") base.cwd = path49.dirname(file2);
+    const base = { ...ctx.gamePaths, cwd: path53.win32.dirname(file2) };
+    if (ctx.io.platform !== "win32") base.cwd = path53.dirname(file2);
     for (const entry of entries) mods.push(normalizeGamePath(entry, "--mods-file", base));
   }
   for (const value of stringListOption(values, "mod")) {
@@ -60108,7 +61710,7 @@ function parsePlayArgs(argv, ctx) {
   return { args, profile, json: flagOption(values, "json"), deadlineMs };
 }
 function inGameMs(result) {
-  const steps = Array.isArray(result.steps) ? result.steps.filter(isRecord) : [];
+  const steps = Array.isArray(result.steps) ? result.steps.filter(isRecord2) : [];
   let total = 0;
   for (const step of steps) {
     const elapsed = num(step.elapsedMs);
@@ -60118,20 +61720,20 @@ function inGameMs(result) {
   return total > 0 ? total : num(result.totalMs);
 }
 function launchDetail(result, mode) {
-  const launch = isRecord(result.launch) ? result.launch : {};
-  const mission = isRecord(result.mission) ? result.mission : {};
+  const launch = isRecord2(result.launch) ? result.launch : {};
+  const mission = isRecord2(result.mission) ? result.mission : {};
   const parts = [];
   if (str2(mission.world)) parts.push(str2(mission.world));
   if (Number.isFinite(num(launch.modCount))) parts.push(`${num(launch.modCount)} mods`);
-  const client = isRecord(launch.client) ? launch.client : {};
+  const client = isRecord2(launch.client) ? launch.client : {};
   const pid = mode === "mp" ? num(client.pid) : num(launch.pid);
   if (Number.isFinite(pid)) parts.push(`pid ${pid}`);
   return parts.length > 0 ? ` (${parts.join(", ")})` : "";
 }
 function rptLine(rpt) {
-  if (!isRecord(rpt)) return null;
+  if (!isRecord2(rpt)) return null;
   const parts = [];
-  const keys = ["client", "server"].filter((key) => isRecord(rpt[key]));
+  const keys = ["client", "server"].filter((key) => isRecord2(rpt[key]));
   for (const key of keys) {
     const summary = rpt[key];
     const count2 = str2(summary.error) ? "\uC77D\uC9C0 \uBABB\uD568" : String(num(summary.errorBlocks));
@@ -60140,8 +61742,8 @@ function rptLine(rpt) {
   return parts.length > 0 ? `rpt errors ${parts.join(", ")}` : null;
 }
 function slotLine(autoSlot, dryRun) {
-  if (!isRecord(autoSlot) || autoSlot.requested !== true || !Array.isArray(autoSlot.clients)) return null;
-  const parts = autoSlot.clients.filter(isRecord).map((c) => {
+  if (!isRecord2(autoSlot) || autoSlot.requested !== true || !Array.isArray(autoSlot.clients)) return null;
+  const parts = autoSlot.clients.filter(isRecord2).map((c) => {
     if (dryRun) return `${num(c.index)} ${str2(c.requested)}`;
     const role = typeof c.role === "string" ? ` ${JSON.stringify(c.role)}` : "";
     return `${num(c.index)} ${str2(c.state)}${role}`;
@@ -60157,20 +61759,20 @@ function renderPlay(result, profile) {
   const mode = str2(result.mode) || "sp";
   const head = `play${profile ? ` ${profile}` : ""} ${mode}:`;
   const detail = launchDetail(result, mode);
-  const launch = isRecord(result.launch) ? result.launch : {};
+  const launch = isRecord2(result.launch) ? result.launch : {};
   if (result.dryRun === true) {
     out2.stdout.push(`${head} dry-run${detail}`);
     if (mode === "mp") {
-      if (isRecord(launch.server) && str2(launch.server.argString)) {
+      if (isRecord2(launch.server) && str2(launch.server.argString)) {
         out2.stdout.push(`server ${str2(launch.server.argString)}`);
       }
-      if (isRecord(launch.client) && str2(launch.client.argString)) {
+      if (isRecord2(launch.client) && str2(launch.client.argString)) {
         out2.stdout.push(`client ${str2(launch.client.argString)}`);
       }
     } else if (str2(launch.argString)) {
       out2.stdout.push(`args ${str2(launch.argString)}`);
     }
-  } else if (isRecord(result.inGame) && result.inGame.confirmed === true) {
+  } else if (isRecord2(result.inGame) && result.inGame.confirmed === true) {
     out2.stdout.push(`${head} in-game ${formatDuration(inGameMs(result))}${detail}`);
   } else {
     out2.stdout.push(
@@ -60179,7 +61781,7 @@ function renderPlay(result, profile) {
   }
   const slot = slotLine(result.autoSlot, result.dryRun === true);
   if (slot) out2.stdout.push(slot);
-  const ready = isRecord(result.ready) ? result.ready : null;
+  const ready = isRecord2(result.ready) ? result.ready : null;
   if (ready) {
     const label = `ready "${str2(ready.pattern)}"`;
     if (ready.ok === true) out2.stdout.push(`${label} ${formatDuration(num(ready.elapsedMs))}`);
@@ -60188,9 +61790,9 @@ function renderPlay(result, profile) {
   }
   const rpt = rptLine(result.rpt);
   if (rpt) out2.stdout.push(rpt);
-  const then = isRecord(result.then) ? result.then : null;
+  const then = isRecord2(result.then) ? result.then : null;
   if (then) {
-    const exec = isRecord(then.exec) ? then.exec : null;
+    const exec = isRecord2(then.exec) ? then.exec : null;
     const entries = exec ? execEntries(exec) : [];
     for (const entry of entries) {
       out2.stdout.push(entries.length > 1 ? `then ${entry.machine}: ${entry.result}` : `then ${entry.result}`);
@@ -60200,7 +61802,7 @@ function renderPlay(result, profile) {
       out2.stderr.push(`then \uC2E4\uD328: ${str2(then.reason) || str2(exec?.error) || "\uACB0\uACFC\uAC00 \uC624\uB958\uB2E4"}`);
     }
   }
-  const section2 = isRecord(result.profile) ? result.profile : null;
+  const section2 = isRecord2(result.profile) ? result.profile : null;
   if (section2 && str2(section2.saved)) out2.stdout.push(`profile ${str2(section2.saved)} \uC800\uC7A5`);
   if (section2 && str2(section2.notSaved)) out2.stderr.push(`\uD504\uB85C\uD544\uC744 \uC800\uC7A5\uD558\uC9C0 \uC54A\uC558\uB2E4: ${str2(section2.notSaved)}`);
   if (result.ok === false) {
@@ -60211,11 +61813,11 @@ function renderPlay(result, profile) {
   for (const warning of warnings) out2.stderr.push(`\uACBD\uACE0: ${warning}`);
   return out2;
 }
-async function run4(argv, ctx) {
+async function run5(argv, ctx) {
   const startedAt = Date.now();
   const request = parsePlayArgs(argv, ctx);
   if (!request) {
-    ctx.out(USAGE4);
+    ctx.out(USAGE5);
     return EXIT.ok;
   }
   return ctx.withSession(async (session) => {
@@ -60234,7 +61836,7 @@ async function run4(argv, ctx) {
       }
       throw error62;
     }
-    if (payload.isError || !isRecord(payload.json)) {
+    if (payload.isError || !isRecord2(payload.json)) {
       ctx.err(`arma_play \uC2E4\uD328: ${payload.text}`);
       return EXIT.failure;
     }
@@ -60254,14 +61856,14 @@ async function run4(argv, ctx) {
 var playCommand = {
   name: "play",
   summary: "\uAC8C\uC784\uC744 \uB744\uC6CC \uC778\uAC8C\uC784\uAE4C\uC9C0 \uB4E4\uC5B4\uAC04\uB2E4(arma_play)",
-  usage: USAGE4,
-  run: run4
+  usage: USAGE5,
+  run: run5
 };
 
 // src/cli/commands/status.ts
 var STATUS_WAIT_DEFAULT_MS = 9e4;
 var STATUS_WAIT_MAX_MS = 6e5;
-var USAGE5 = `arma-mcp status [--wait game|dedicated] [--timeout 90s] [--json]
+var USAGE6 = `arma-mcp status [--wait game|dedicated] [--timeout 90s] [--json]
 
 \uB370\uBAAC, \uAC8C\uC784 \uC5F0\uACB0, \uD504\uB85C\uC138\uC2A4, \uC2E4\uD589 lease, \uC800\uC7A5\uB41C \uD504\uB85C\uD544\uC744 \uBA87 \uC904\uB85C \uBCF4\uC5EC\uC900\uB2E4.
 
@@ -60269,14 +61871,14 @@ var USAGE5 = `arma-mcp status [--wait game|dedicated] [--timeout 90s] [--json]
   --wait dedicated   \uB370\uB514 \uBBF8\uC158 \uBE0C\uB9AC\uC9C0\uAC00 \uC124 \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9B0\uB2E4
   --timeout 90s      \uB300\uAE30 \uD55C\uB3C4(\uAE30\uBCF8 90s, \uCD5C\uB300 10m). \uB118\uAE30\uBA74 \uC885\uB8CC \uCF54\uB4DC 5
   --json             \uB3C4\uAD6C JSON \uC744 \uD55C \uC904\uB85C \uCC0D\uB294\uB2E4`;
-async function run5(argv, ctx) {
+async function run6(argv, ctx) {
   const { values, positionals } = parseCommandArgs("status", argv, {
     wait: { type: "string" },
     timeout: { type: "string" },
     json: { type: "boolean" }
   });
   if (flagOption(values, "help")) {
-    ctx.out(USAGE5);
+    ctx.out(USAGE6);
     return EXIT.ok;
   }
   if (positionals.length > 0) {
@@ -60297,7 +61899,7 @@ async function run5(argv, ctx) {
   const args = wait ? { waitFor: wait, timeoutMs } : {};
   return ctx.withSession(async (session) => {
     const payload = readToolResult(await session.call("arma_status", args));
-    if (payload.isError || !isRecord(payload.json)) {
+    if (payload.isError || !isRecord2(payload.json)) {
       ctx.err(`arma_status \uC2E4\uD328: ${payload.text}`);
       return EXIT.failure;
     }
@@ -60308,14 +61910,16 @@ async function run5(argv, ctx) {
     if (code === EXIT.timeout) {
       ctx.err(`${wait} \uC900\uBE44\uB97C ${formatDuration(timeoutMs)} \uAE30\uB2E4\uB838\uC9C0\uB9CC \uC624\uC9C0 \uC54A\uC558\uB2E4.`);
     }
+    const stopped = waitStopReason(status);
+    if (stopped) ctx.err(stopped);
     return code;
   });
 }
 var statusCommand = {
   name: "status",
   summary: "\uB370\uBAAC, \uAC8C\uC784 \uC5F0\uACB0, \uD504\uB85C\uC138\uC2A4, lease \uB97C \uBA87 \uC904\uB85C \uBCF8\uB2E4",
-  usage: USAGE5,
-  run: run5
+  usage: USAGE6,
+  run: run6
 };
 
 // src/cli/commands/wait.ts
@@ -60336,7 +61940,7 @@ var KIND_OPTIONS = {
   dedicated: [],
   sqf: ["sample", "interval"]
 };
-var USAGE6 = `arma-mcp wait rpt PATTERN [--source client|server] [--file NAME] [--since FILE:OFFSET]
+var USAGE7 = `arma-mcp wait rpt PATTERN [--source client|server] [--file NAME] [--since FILE:OFFSET]
 arma-mcp wait game|dedicated
 arma-mcp wait sqf COND [--sample EXPR] [--interval 250]
 \uACF5\uD1B5 \uC635\uC158: [--timeout 100s] [--deadline DURATION] [--json]
@@ -60477,7 +62081,7 @@ function failTool(ctx, tool, payload) {
 async function waitRpt(ctx, session, request) {
   const args = rptWaitArgs(request);
   const payload = readToolResult(await session.call("arma_rpt_wait", args));
-  if (payload.isError || !isRecord(payload.json)) return failTool(ctx, "arma_rpt_wait", payload);
+  if (payload.isError || !isRecord2(payload.json)) return failTool(ctx, "arma_rpt_wait", payload);
   const res = payload.json;
   const pattern = request.target;
   if (request.json) ctx.out(jsonLine(payload));
@@ -60513,18 +62117,20 @@ async function waitReady2(ctx, session, request) {
   const payload = readToolResult(
     await session.call("arma_status", { waitFor: request.kind, timeoutMs: request.timeoutMs })
   );
-  if (payload.isError || !isRecord(payload.json)) return failTool(ctx, "arma_status", payload);
+  if (payload.isError || !isRecord2(payload.json)) return failTool(ctx, "arma_status", payload);
   if (request.json) ctx.out(jsonLine(payload));
   else ctx.out(renderStatus(payload.json)[1]);
   const code = toolExitCode(payload);
   if (code === EXIT.timeout) {
     ctx.err(`${request.kind} \uC900\uBE44\uB97C ${formatDuration(request.timeoutMs)} \uAE30\uB2E4\uB838\uC9C0\uB9CC \uC624\uC9C0 \uC54A\uC558\uB2E4.`);
   }
+  const stopped = waitStopReason(payload.json);
+  if (stopped) ctx.err(stopped);
   return code;
 }
 function watchExitCode(payload) {
   const json3 = payload.json;
-  if (payload.isError || !isRecord(json3) || json3.ok === false) return EXIT.failure;
+  if (payload.isError || !isRecord2(json3) || json3.ok === false) return EXIT.failure;
   if (json3.met === true) return EXIT.ok;
   return json3.reason === "timeout" ? EXIT.timeout : EXIT.failure;
 }
@@ -60559,14 +62165,14 @@ async function waitSqf(ctx, session, request) {
       throw error62;
     }
     slices += 1;
-    const res2 = isRecord(payload.json) ? payload.json : {};
+    const res2 = isRecord2(payload.json) ? payload.json : {};
     if (Number.isFinite(num(res2.iterations))) iterations += num(res2.iterations);
     const continues = !payload.isError && res2.ok !== false && res2.met === false && res2.reason === "timeout";
     spentMs += sliceMs;
     if (!continues || remainingMs() < WATCH_SLICE_MIN_MS) break;
   }
   const elapsedMs = Date.now() - startedAt;
-  if (payload.isError || !isRecord(payload.json)) return failTool(ctx, "arma_watch", payload);
+  if (payload.isError || !isRecord2(payload.json)) return failTool(ctx, "arma_watch", payload);
   const res = payload.json;
   const code = watchExitCode(payload);
   if (request.json) {
@@ -60588,7 +62194,7 @@ async function waitSqf(ctx, session, request) {
       ctx.err(`\uC870\uAC74\uC2DD\uC774 \uC2E4\uD328\uD588\uB2E4: ${str2(res.reason)}`);
     }
     if (str2(res.note)) ctx.err(str2(res.note));
-    const blocks = Array.isArray(res.rptErrors) ? res.rptErrors.filter(isRecord) : [];
+    const blocks = Array.isArray(res.rptErrors) ? res.rptErrors.filter(isRecord2) : [];
     for (const block of blocks.slice(0, 1)) {
       const lines = Array.isArray(block.block) ? block.block.map(String) : [];
       for (const line of lines.slice(0, 6)) ctx.err(`  ${line.trim()}`);
@@ -60596,10 +62202,10 @@ async function waitSqf(ctx, session, request) {
   }
   return code;
 }
-async function run6(argv, ctx) {
+async function run7(argv, ctx) {
   const request = parseWaitArgs(argv);
   if (!request) {
-    ctx.out(USAGE6);
+    ctx.out(USAGE7);
     return EXIT.ok;
   }
   if (request.kind === "rpt") rptWaitArgs(request);
@@ -60613,13 +62219,13 @@ async function run6(argv, ctx) {
 var waitCommand = {
   name: "wait",
   summary: "RPT \uC904, \uAC8C\uC784 \uC5F0\uACB0, \uAC8C\uC784 \uC548 \uC870\uAC74\uC744 \uAE30\uB2E4\uB9B0\uB2E4",
-  usage: USAGE6,
-  run: run6
+  usage: USAGE7,
+  run: run7
 };
 
 // src/cli/context.ts
 import os4 from "node:os";
-import path50 from "node:path";
+import path54 from "node:path";
 
 // src/cli/session.ts
 import http4 from "node:http";
@@ -61263,8 +62869,8 @@ var Client = class extends Protocol {
         return;
       }
       try {
-        const items = await fetcher();
-        onChanged(null, items);
+        const items2 = await fetcher();
+        onChanged(null, items2);
       } catch (e) {
         const error62 = e instanceof Error ? e : new Error(String(e));
         onChanged(error62, null);
@@ -61504,6 +63110,24 @@ function withStack2(session, stack) {
     close: () => session.close()
   };
 }
+function withCrashNotice2(session, err) {
+  const told = /* @__PURE__ */ new Set();
+  return {
+    endpoint: session.endpoint,
+    call: async (name, args, opts) => {
+      const result = await session.call(name, args, opts);
+      const { json: json3 } = readToolResult(result);
+      const crash = isRecord2(json3) && isRecord2(json3.gameCrash) ? json3.gameCrash : null;
+      const id = str2(crash?.id);
+      if (crash && !told.has(id) && !(isRecord2(json3) && str2(json3.error).includes(id))) {
+        told.add(id);
+        err(`\uAC8C\uC784\uC774 \uD06C\uB798\uC2DC\uD568(${str2(crash.label)}): ${str2(crash.summary)}. arma-mcp crash ${id} \uB85C \uC790\uC138\uD788 \uBCF8\uB2E4.`);
+      }
+      return result;
+    },
+    close: () => session.close()
+  };
+}
 var CliContext = class {
   constructor(io) {
     this.io = io;
@@ -61546,7 +63170,7 @@ var CliContext = class {
     const opts = { signal: this.io.interrupt };
     const session = this.io.openSession ? await this.io.openSession(opts) : await openCliSession(this.config(), this.io.env, opts);
     try {
-      return await fn(withStack2(session, this.stack));
+      return await fn(withCrashNotice2(withStack2(session, this.stack), (line) => this.err(line)));
     } finally {
       await session.close();
     }
@@ -61554,7 +63178,7 @@ var CliContext = class {
   /** CLI 가 기본으로 파일을 쓰는 곳. 작업 트리가 아니라 %TEMP%\arma-mcp 다. */
   tempDir() {
     const env = this.io.env;
-    return path50.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
+    return path54.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
   }
 };
 
@@ -61584,6 +63208,7 @@ var COMMANDS = [
   waitCommand,
   killCommand,
   playCommand,
+  crashCommand,
   callCommand,
   doctorCommand
 ];
@@ -61706,7 +63331,7 @@ function resolveLogFile(cfg, mode) {
   if (cfg.logFile) return cfg.logFile;
   if (mode !== "relay") return "";
   try {
-    return path51.join(stateDir(cfg), "relay.log");
+    return path55.join(stateDir(cfg), "relay.log");
   } catch {
     return "";
   }

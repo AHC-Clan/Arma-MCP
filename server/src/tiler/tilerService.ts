@@ -1,5 +1,5 @@
-// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 켜지는 게임의 앞 창 되돌리기, 렌더 해상도 맞춤, 메시지 창 처리를 돌린다.
-// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, testGames.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts 에 넘긴다.
+// tilerService.ts: 데몬 안에서 창 타일러, 포커스 가드, 켜지는 게임의 앞 창 되돌리기, 렌더 해상도 맞춤, 메시지 창과 Crash Reporter 창 처리를 돌린다.
+// C# 헬퍼를 띄우고 그 관찰을 windowTiler.ts, testGames.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts, crashGuard.ts 에 넘긴다.
 //
 // 데몬 하나에 하나만 돈다(runtime.ts 가 게임 파이프를 가진 뒤에 시작한다). 런처는 클라를 띄울 때마다
 // noteLaunchedClient 로 pid 를 알린다. 이 알림과 칸 배정은 상태 파일에 남아 데몬이 다시 떠도 이어받는다.
@@ -10,9 +10,12 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { ensureCsHelper } from '../csHelper.js';
+import { CrashReports } from '../crash/crashReports.js';
+import { clearCrashState, setCrashState, type CrashSourceState } from '../crash/crashState.js';
 import { log } from '../log.js';
 import type { ArmaProcessInfo } from '../stack/processIndex.js';
 import { TILER_AGENT_CS_SOURCE } from './agentSource.js';
+import { CrashGuard, type CloseCommand } from './crashGuard.js';
 import { DialogGuard, type DismissCommand, type GameDialog } from './dialogGuard.js';
 import { FocusGuard, type FocusCommand, type FocusTarget } from './focusGuard.js';
 import { ResolutionGuard, type ResizeCommand } from './resolutionGuard.js';
@@ -20,10 +23,12 @@ import { StartupFocus, type QuietCommand } from './startupFocus.js';
 import { TestGames, type TestGame } from './testGames.js';
 import type { Size, TilePlan } from './tileGeometry.js';
 import {
+  EXTERNAL_STACK,
   WindowTiler,
   type AgentSnapshot,
   type HeldWindow,
   type HoldResult,
+  type KnownGame,
   type MoveCommand,
   type TiledWindowInfo,
   type TilerState,
@@ -55,12 +60,17 @@ export interface TilerServiceOptions {
   testRoots?: readonly string[];
   /** 헬퍼가 칸에 놓지 않고 보기만 할 다른 클라 이미지 이름(프로파일링 exe). */
   auxImages?: readonly string[];
-  /** 게임에 뜬 버튼 하나짜리 메시지 창을 누른다(windowTiler.dismissDialogs). 기본 true. false 면 알리기만 한다. */
+  /**
+   * 게임에 뜬 버튼 하나짜리 메시지 창을 누르고 크래시한 게임의 Crash Reporter 창을 닫는다(windowTiler.dismissDialogs).
+   * 기본 true. false 면 알리기만 한다.
+   */
   dismissDialogs?: boolean;
+  /** Crash Reporter 창을 닫을, 이 데몬의 스택이 아닌 시험 게임의 -profiles 가 놓이는 상위 폴더들. 비면 스택 게임만이다. */
+  crashRoots?: readonly string[];
   /** 헬퍼가 볼 전용 서버 이미지 이름. 없으면 헬퍼가 알려진 이름을 쓴다. */
   serverImages?: readonly string[];
   onProcesses?: (at: number, list: ArmaProcessInfo[]) => void;
-  /** 칸 배정과 띄운 클라를 남기는 파일. */
+  /** 칸 배정과 띄운 클라를 남기는 파일. 크래시 기록은 그 옆 crashes 폴더에 남긴다. */
   stateFile: string;
   /** 시험에서 헬퍼 대신 쓴다. */
   spawnAgent?: () => Promise<ChildProcess | { error: string }>;
@@ -225,6 +235,8 @@ export class WindowTilerService {
   private readonly testGames: TestGames;
   private readonly startupFocus: StartupFocus | null;
   private readonly dialogGuard: DialogGuard;
+  private readonly crashGuard: CrashGuard;
+  private readonly crashState: CrashSourceState;
   private readonly resolutionGuard: ResolutionGuard;
   private agent: ChildProcess | null = null;
   private stopped = false;
@@ -266,6 +278,24 @@ export class WindowTilerService {
       log: (msg) => log.info(`[tiler] ${msg}`),
       warn: (msg) => log.warn(`[tiler] ${msg}`),
     });
+    const reports = new CrashReports({
+      dir: path.join(path.dirname(opts.stateFile), 'crashes'),
+      log: (msg) => log.info(`[crash] ${msg}`),
+      warn: (msg) => log.warn(`[crash] ${msg}`),
+    });
+    this.crashState = { reports, liveGames: (stack) => this.tiler.liveGames(stack) };
+    this.crashGuard = new CrashGuard({
+      stacksRoot: opts.stacksRoot,
+      stacks: opts.stacks,
+      roots: opts.crashRoots ?? [],
+      dismiss: opts.dismissDialogs !== false,
+      send: (cmd) => this.sendCrashClose(cmd),
+      record: (crash) => reports.add(crash),
+      analyze: (id, src) => reports.analyze(id, src),
+      changed: (id) => reports.save(id),
+      log: (msg) => log.info(`[tiler] ${msg}`),
+      warn: (msg) => log.warn(`[tiler] ${msg}`),
+    });
     this.resolutionGuard = new ResolutionGuard({
       send: (cmd) => this.sendResize(cmd),
       log: (msg) => log.info(`[tiler] ${msg}`),
@@ -274,12 +304,14 @@ export class WindowTilerService {
 
   start(): void {
     current = this;
+    setCrashState(this.crashState);
     void this.launch();
   }
 
   async stop(): Promise<void> {
     this.stopped = true;
     if (current === this) current = null;
+    clearCrashState(this.crashState);
     if (this.restartTimer) clearTimeout(this.restartTimer);
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = null;
@@ -400,16 +432,28 @@ export class WindowTilerService {
         this.guard?.onSnapshot(snap, this.focusTargets(targets, games));
         this.resolutionGuard.onSnapshot(snap, targets);
         this.dialogGuard.onSnapshot(this.tiler.dialogTargets(snap));
+        this.crashGuard.onSnapshot(snap.crash ?? [], this.crashOwners(games));
       } else if (msg.t === 'focus') this.guard?.onResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'refocus') this.startupFocus?.onRefocus(Number(msg.pid), msg.ok === true, Number(msg.ms), msg.why);
       else if (msg.t === 'picked') this.startupFocus?.onPicked(Number(msg.pid));
       else if (msg.t === 'size') this.onResizeResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'dismiss') this.dialogGuard.onDismissResult(Number(msg.h), msg.ok === true, msg.why);
+      else if (msg.t === 'crashClose') this.crashGuard.onCloseResult(Number(msg.h), msg.ok === true, msg.why);
       else if (msg.t === 'moved') this.tiler.onMoved(Number(msg.h), msg.ok === true, Number(msg.err));
       else if (msg.t === 'error') log.warn(`[tiler] 창 헬퍼: ${String(msg.msg)}`);
     } catch (e) {
       log.warn(`[tiler] 관찰 처리 실패: ${(e as Error).message}`);
     }
+  }
+
+  /** 크래시를 창 없이도 알아볼 게임. 데몬 게임에 더해, 직접 띄웠거나 다른 데몬이 띄운 시험 게임을 넣는다. */
+  private crashOwners(games: readonly TestGame[]): KnownGame[] {
+    const mine = this.tiler.knownGames();
+    const pids = new Set(mine.map((g) => g.pid));
+    const others = games
+      .filter((g) => !pids.has(g.pid))
+      .map((g) => ({ pid: g.pid, start: g.start, stack: EXTERNAL_STACK, label: g.label, server: g.server, cmd: g.cmd }));
+    return [...mine, ...others];
   }
 
   /** 포커스 가드가 볼 게임. 직접 켠 focusGuard 는 스택 게임을 늘 맞추고, 그 밖의 시험 게임은 브리지 DLL 이 없을 때 한 번만 맞춘다. */
@@ -451,6 +495,12 @@ export class WindowTilerService {
     const stdin = this.agent?.stdin;
     if (!stdin || stdin.destroyed) return;
     stdin.write(`dismiss ${cmd.hwnd} ${cmd.pid} ${cmd.button}\n`);
+  }
+
+  private sendCrashClose(cmd: CloseCommand): void {
+    const stdin = this.agent?.stdin;
+    if (!stdin || stdin.destroyed) return;
+    stdin.write(`crashclose ${cmd.hwnd} ${cmd.pid}\n`);
   }
 
   private send(cmd: MoveCommand): void {

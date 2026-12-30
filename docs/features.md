@@ -28,6 +28,7 @@
 | 기능 | 도구 | 설명 |
 |---|---|---|
 | RPT 로그 | `arma_rpt_read`, `arma_rpt_search`, `arma_rpt_errors`, `arma_rpt_wait` | 읽기, 검색, 오류 블록, 패턴 대기를 한다 |
+| 크래시 | `arma_crash` | 게임이 크래시하면 데몬이 덤프와 RPT 를 풀어 두고 다음 호출에서 알린다. 멈춘 모듈, 호출 스택, 직전 SQF 를 본다. 남은 Crash Reporter 창은 보고서를 보내지 않고 닫는다. [자세히](tools.md#arma_crash-크래시한-게임-보기) |
 | 화면 캡처 | `arma_capture` | 게임 창을 이미지로 돌려준다. 메인 화면과 로딩처럼 SQF 를 못 쓰는 상태에서도 된다 |
 | 창 크기 | `arma_window` | 게임 창은 4분할 칸에 둔다. 특정 해상도가 필요한 시험은 정한 시간만 그 크기로 두고 칸으로 되돌린다. [자세히](tools.md#arma_window-게임-창-크기-잠깐-바꾸기) |
 | 조건 대기 | `arma_watch` | 게임 안 조건이 찰 때까지 기다린다 |

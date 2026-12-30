@@ -763,6 +763,36 @@ class CfgPatches {
   `arma_status(waitFor:"dedicated", timeoutMs:20000)` 는 `elapsedMs:0` 으로 끝나고 `blockedByDialog` 를 실었다.
 - 같은 PC 에 다른 스택 게임 여섯이 떠 있었다. 격리 데몬은 `stacks` 패턴 밖이라 그 창을 보지 않았다.
 
+## 실게임 E2E: 게임 크래시
+
+daemon 이 크래시를 알리고, 덤프를 풀고, Crash Reporter 창을 닫는지 본다. 공유 데몬을 두고 격리 데몬 하나로 한다.
+격리 데몬 설정의 `windowTiler` 는 `{ "enabled": false, "stacks": ["<시험 스택 패턴>"], "external": false }` 로 둔다.
+
+1. SP 로 띄우고 미션 폴더에 `#include "no_such_file.hpp"` 한 줄이 든 `bad.sqf` 를 둔 뒤 `cli exec 'preprocessFile "bad.sqf"' --timeout 30s` 를 부른다.
+   엔진이 스스로 멈춘다. exec 가 30초를 기다리지 않고 종료 코드 1 로 끝나고 stderr 에 없는 파일의 이름이 나와야 한다.
+   `cli crash` 의 요약에 `ErrorMessage` 줄이, 그다음 줄에 `Preprocessing file: ...bad.sqf at 1` 이 있고, 호출 스택이 `RtlUserFiberStart` 까지 이어져야 한다.
+2. 몇 초 뒤 화면에 Crash Reporter 창이 없고 `cli crash --json` 의 `window` 가 `dismissed` 여야 한다.
+   클라 폴더의 `CrashReporter.log` 끝이 `User canceled Crash Report!` 이고 `Sending Crash Report!` 가 없어야 한다.
+3. 로딩 중에 크래시시킨다. 시험이 띄운 게임 프로세스에 `CreateRemoteThread` 로 주소 `0x10` 을 실행하게 하면 된다. 다른 게임의 pid 를 넣지 않게 명령줄을 먼저 확인한다.
+   `cli play` 가 `--deadline` 을 기다리지 않고 끝나고 오류에 크래시 요약이 있어야 한다.
+4. mp 로 띄우고 `cli wait rpt <안 뜨는 패턴> --source server` 와 `cli wait sqf false` 를 거는 동안 서버를 크래시시킨다.
+   둘 다 바로 종료 코드 1 로 끝나고 크래시를 알려야 한다. 서버는 창이 없어 `window` 가 `none` 이다. 클라가 남아 있어도 그 뒤 `exec` 실패에 크래시가 붙어야 한다.
+5. 떠 있는 MCP 세션에서 그 스택에 아무 도구나 두 번 부른다. 첫 결과에만 `gameCrash` 가 있어야 한다.
+6. 데몬 없이 `-window -profiles=<임시 폴더 아래>` 로 띄운 게임을 크래시시킨다. 기본 파이프를 가진 daemon 이 1.5초 뒤 창을 닫고 스택 `~external` 로 기록해야 한다.
+7. 사람이 켠 게임과 다른 데몬이 맡은 게임의 창은 `그대로 둠` 이 남고 닫히지 않아야 한다.
+
+2026-12-30 실측(Arma 3 2.22, 격리 데몬, `--modset none` 에 브리지 모드 하나, VR). 다른 세션의 게임 셋에서 다섯이 함께 떠 있었다.
+
+- 1번: exec 가 3.4초에 끝났다. 요약은 `게임 엔진이 치명 오류로 스스로 멈춤: Include file ...\no_such_file.hpp not found` 였고 호출 스택 22칸이 모두 풀렸다.
+- 2번: `CrashReporter.exe` 는 뜨고 3~6초 뒤에야 창을 보였다. 창은 0.2~0.3초 보였다 사라졌다. mdmp 는 그 프로세스가 뜨기 전에 다 써져 있었다.
+  창은 뜰 때 앞 창을 빼앗았고, 닫히자 앞 창이 원래 창으로 돌아갔다.
+- 3번: 크래시시킨 뒤 2.1초에 `play` 가 끝났다. 고치기 전 빌드는 죽은 게임을 한도인 35초까지 기다렸다.
+- 4번: `wait rpt` 는 3.5초, `wait sqf` 는 1.6초 만에 끝났다. 서버 크래시는 창 없이 0.3초 만에 기록됐고 덤프를 푸는 데 0.03초 걸렸다.
+  서버의 Crash Reporter 는 스스로 보고서를 보냈다(`Report Result: - SUCCESS`). daemon 이 막지 않는다.
+- 6번: 데몬 대신 범위를 시험 폴더로 좁힌 `WindowTilerService` 스크립트로 했다. 공유 데몬이 이전 버전이고 다른 세션의 게임이 떠 있었기 때문이다. 공유 데몬으로는 확인하지 않았다.
+- 7번: 격리 데몬은 다른 데몬 게임의 창 2개를 그대로 뒀다. 사람이 켠 게임은 단위 시험으로만 확인했다.
+- 앞서 다른 시험에서 난 크래시의 덤프도 풀었다. 시험용 DLL 이 낸 것은 `tstfix_x64.dll+0x154b` 와 직전 `callExtension` 이, DirectX 오류로 멈춘 것은 `CreateRenderTargetView failed` 가 나왔다.
+
 ## 실게임 E2E: 메인 화면 연결 창
 
 호스트 CLI 설정을 건드리지 않도록 `CLAUDE_CONFIG_DIR` 과 `CODEX_HOME` 을 임시 폴더로 준 환경에서 게임을 직접 띄운다. 그 환경은 DLL 이 실행하는 CLI 까지 이어진다.

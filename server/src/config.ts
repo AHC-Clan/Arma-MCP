@@ -115,7 +115,8 @@ const ConfigSchema = z.object({
   // releaseKeys 는 브리지 DLL 이 없는 시험 게임이 뒤에 있을 때 비활성 알림을 창마다 한 번만 보내 다른 창에 친 키를 안 받게 한다.
   // 둘은 데몬이 띄운 게임과 Windows 임시 폴더 아래 -profiles 로 직접 띄운 시험 게임을 본다. external 이 false 면 직접 띄운 게임은 뺀다.
   // dismissDialogs 는 같은 대상 게임에 뜬 버튼 하나짜리 Windows 메시지 창(시작 화면의 애드온 경고 등)을 눌러 닫는다.
-  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창은 누르든 안 누르든 arma_status 와 실행 결과에 보인다.
+  // 크래시한 시험 게임이 남긴 Crash Reporter 창도 보고서를 보내지 않고 닫는다. 이것은 returnFocus 처럼 임시 폴더의 시험 게임도 본다.
+  // 이 가운데 하나라도 켜져 있으면 창 헬퍼가 돌고, 메시지 창과 크래시는 창을 닫든 안 닫든 arma_status 와 실행 결과에 보인다.
   windowTiler: z
     .object({
       enabled: z.boolean().default(true),
@@ -305,6 +306,11 @@ export function resolveExternalGameRoots(cfg: Config): string[] {
 /** 앞 창 되돌리기와 키 놓기(windowTiler.returnFocus, releaseKeys)가 볼 상위 폴더들. 칸 놓기를 꺼도 본다. */
 export function resolveTestGameRoots(cfg: Config): string[] {
   return cfg.windowTiler.returnFocus || cfg.windowTiler.releaseKeys ? tempGameRoots(cfg) : [];
+}
+
+/** 크래시한 시험 게임의 Crash Reporter 창(windowTiler.dismissDialogs)을 찾을 상위 폴더들. 닫기를 꺼도 기록하려고 본다. */
+export function resolveCrashGameRoots(cfg: Config): string[] {
+  return tempGameRoots(cfg);
 }
 
 function tempGameRoots(cfg: Config): string[] {

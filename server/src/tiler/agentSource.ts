@@ -1,15 +1,18 @@
 // agentSource.ts: 창 타일러가 쓰는 Win32 관찰 헬퍼의 C# 소스.
 //
-// 헬퍼는 어느 게임을 다룰지 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
+// 헬퍼는 어느 게임을 다룰지 판단하지 않는다. 데몬(windowTiler.ts, focusGuard.ts, startupFocus.ts, resolutionGuard.ts, dialogGuard.ts, crashGuard.ts)이 무엇을 할지 정하고 헬퍼는 보고 옮기고 알리기만 한다.
 // 앞 창 되돌리기만은 헬퍼가 바로 한다. 데몬에 물어보고 오는 사이에 사람이 친 키가 게임으로 들어가기 때문이다. 대상 게임은 데몬이 quiet 로 알려 준다.
 //   stdout: 한 줄에 JSON 하나.
 //     {"t":"snap","at":<열거 시작 epoch ms>,"area":[l,t,r,b],"mons":[[l,t,r,b,<주 모니터면 1>],...],
-//      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...],"aux":[...]}
+//      "fg":<앞 창>,"fgPid":<앞 창 pid, 없으면 0>,"btn":<지금 마우스 단추가 눌려 있다>,"procs":[...],"aux":[...],"crash":[...]}
 //       area 는 주 모니터 작업 영역이고 mons 는 모든 모니터의 작업 영역이다. 칸을 채울 모니터 순서는 데몬이 정한다.
 //       procs 항목 {"pid","image","start":<시작 시각 epoch ms>,"srv"?:true,"cmd"?:<명령줄, 처음 한 번>,"cmdFail"?:true,"wins":[...]}
 //       procs 는 클라(arma3_x64)와 전용 서버(--server 로 받은 이미지, 없으면 알려진 서버 이미지)다. srv 는 서버 프로세스다.
 //       전용 서버도 시작 중에 애드온 경고를 메시지 창으로 띄우고 멈춘다(2.22 실측).
 //       aux 는 --aux 로 받은 다른 클라 이미지(프로파일링 exe)이고 항목 모양은 procs 와 같다. 칸에 놓지 않고 키 입력을 막는 데만 쓴다.
+//       crash 는 떠 있는 CrashReporter.exe 다. 항목 {"pid","start","ppid":<부모 pid>,"h"?:<Crash Reporter 창>,"text"?:<보고서 글>}
+//       부모가 크래시한 게임이다. 창은 프로세스보다 몇 초 늦게 뜨고, 전용 서버가 띄운 것은 창이 없다.
+//       text 는 창마다 글을 처음 읽은 관찰에 한 번만 보낸다.
 //       wins 항목 {"h","cls","r":[l,t,r,b],"cap":<제목 표시줄>,"min","max","mv":<끌거나 크기를 바꾸는 중>,"c"?:[클라이언트 영역 l,t,r,b],
 //                  "hu"?:<사람이 이 창의 자리나 크기를 만진 뒤 ms>,"rsp"?:<WM_NULL 에 답한 ms, 시간 안에 못 답하면 -1>,"dlg"?:{...}}
 //       hu 는 이 창의 제목 표시줄이나 테두리에서 누른 마우스 왼쪽 단추, 이 창이 앞에 있을 때 누른 Win 키, Windows 스냅 화면을 누른 것만 센다.
@@ -22,6 +25,7 @@
 //       text 는 글이 있는 Static 컨트롤을 줄바꿈으로 이은 것이다.
 //     {"t":"moved","h","ok","err"}
 //     {"t":"dismiss","h","ok","why":<안 보낸 까닭, 보냈으면 null>}
+//     {"t":"crashClose","h","ok","why":<안 보낸 까닭, 보냈으면 null>}
 //     {"t":"focus","op":"deact","h","ok","why":<안 보냈거나 처리를 못 본 까닭, 처리됐으면 null>}
 //     {"t":"refocus","pid","h":<앞으로 나온 게임 창>,"to":<되돌린 창, 없으면 0>,"ok","ms":<나온 것을 본 뒤 되돌리기까지>,"why":<안 되돌린 까닭, 되돌렸으면 null>}
 //     {"t":"picked","pid"} 는 사람이 그 게임 창을 골라 앞으로 가져왔다는 뜻이다. 그 게임은 더 되돌리지 않는다.
@@ -35,6 +39,7 @@
 //       그 DLL 은 뒤에 있는 게임이 키를 못 받게 스스로 막는다(extension/src/InputGuard.cpp).
 //     "quiet <pid> <start>" 는 켜지는 중인 시험 게임이다. 시작한 뒤 3분 동안 그 게임 창이 저절로 앞으로 나오면 직전 창으로 되돌린다(--keep-focus 일 때만).
 //     "dismiss <hwnd> <pid> <id>" 는 그 창이 대화 상자이고 id 버튼이 있을 때 그 버튼을 누른 것과 같은 WM_COMMAND 를 게시한다.
+//     "crashclose <hwnd> <pid>" 는 그 창이 Crash Reporter 창일 때 WM_CLOSE 를 게시한다. 보내기 버튼은 누르지 않는다.
 //     stdin 이 닫히면(데몬이 죽으면) 헬퍼도 끝난다.
 //
 // 좌표계: 매니페스트 없는 exe 는 DPI 를 인식하지 않는다. Arma 도 DPI 를 인식하지 않아 배율이 100% 를 넘으면
@@ -167,10 +172,16 @@ static class TilerAgent {
   const int CmdTries = 5;
   const int CmdRetryMs = 2000;
   const string DialogClass = "#32770";
-  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111;
+  const uint WM_GETTEXT = 0xD, WM_GETTEXTLENGTH = 0xE, WM_COMMAND = 0x111, WM_CLOSE = 0x10;
   const uint DialogTextTimeoutMs = 200;
   const int DialogTextMax = 4096;
   const int MsgBoxTextId = 0xFFFF;
+  // 크래시한 클라가 띄우는 프로세스와 그 창의 클래스 이름, 보고서 글 컨트롤 id(2.22 실측).
+  const string CrashExe = "CrashReporter";
+  const string CrashClass = "CrashReporter";
+  const int CrashTextId = 103;
+  // 보고서 글에는 게임 명령줄 전체가 들어 있다.
+  const int CrashTextMax = 65536;
   const string GameClass = "Arma 3";
   const uint WM_NULL = 0x0, WM_SIZE = 0x5;
   const int SIZE_RESTORED = 0;
@@ -211,6 +222,9 @@ static class TilerAgent {
   // 대화 상자 창에서 읽은 내용(JSON). 본문을 읽은 창만 남기고, 관찰에서 사라진 창은 지운다.
   static readonly Dictionary<long, string> dialogCache = new Dictionary<long, string>();
   static readonly HashSet<long> dialogSeen = new HashSet<long>();
+  // 보고서 글을 이미 보낸 Crash Reporter 창.
+  static readonly HashSet<string> crashTold = new HashSet<string>();
+  static readonly Dictionary<int, long> crashParents = new Dictionary<int, long>();
 
   static int Main(string[] args) {
     int tickMs = 250;
@@ -284,6 +298,7 @@ static class TilerAgent {
       if ((p.Length == 3 || (p.Length == 4 && p[3] == "nobridge")) && p[0] == "deact") QueueDeactivate(p);
       if (p.Length == 3 && p[0] == "quiet") AddQuiet(p);
       if (p.Length == 4 && p[0] == "dismiss") Dismiss(p);
+      if (p.Length == 3 && p[0] == "crashclose") CloseCrash(p);
       if (p.Length == 3 && p[0] == "size") PostSize(p);
     }
   }
@@ -679,6 +694,47 @@ static class TilerAgent {
     Emit("{\"t\":\"dismiss\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
   }
 
+  // Crash Reporter 창에 WM_CLOSE 를 게시한다. 앞 창과 포커스는 바꾸지 않는다.
+  // 창 핸들은 다시 쓰일 수 있다. 지금 주인이 그 pid 이고 Crash Reporter 창일 때만 한다.
+  static void CloseCrash(string[] p) {
+    long h; int pid;
+    if (!long.TryParse(p[1], out h) || !int.TryParse(p[2], out pid)) return;
+    IntPtr hwnd = new IntPtr(h);
+    uint owner = 0;
+    if (IsWindow(hwnd)) GetWindowThreadProcessId(hwnd, out owner);
+    string why = null;
+    bool ok = false;
+    if (owner == 0 || (int)owner != pid) why = "owner";
+    else if (ClassOf(hwnd) != CrashClass) why = "class";
+    else {
+      ok = PostMessage(hwnd, WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+      if (!ok) why = "post " + Marshal.GetLastWin32Error();
+    }
+    Emit("{\"t\":\"crashClose\",\"h\":" + h + ",\"ok\":" + (ok ? "true" : "false") + ",\"why\":" + Js(why) + "}");
+  }
+
+  // Crash Reporter 하나. h 는 그 창이고 아직 없으면 0 이다. 보고서 글은 처음 읽은 관찰에만 싣는다.
+  static void AppendCrash(StringBuilder sb, int pid, long start, IntPtr h, HashSet<string> open) {
+    long parent;
+    if (!crashParents.TryGetValue(pid, out parent)) { parent = ParentPid(pid); crashParents[pid] = parent; }
+    if (sb.Length > 0) sb.Append(',');
+    sb.Append("{\"pid\":").Append(pid).Append(",\"start\":").Append(start).Append(",\"ppid\":").Append(parent);
+    if (h != IntPtr.Zero) {
+      sb.Append(",\"h\":").Append(h.ToInt64());
+      string key = pid + ":" + start + ":" + h.ToInt64();
+      open.Add(key);
+      if (!crashTold.Contains(key)) {
+        IntPtr box = GetDlgItem(h, CrashTextId);
+        string text = box == IntPtr.Zero ? null : ControlText(box, CrashTextMax);
+        if (!string.IsNullOrEmpty(text)) {
+          crashTold.Add(key);
+          sb.Append(",\"text\":").Append(Js(text));
+        }
+      }
+    }
+    sb.Append('}');
+  }
+
   // 대화 상자 창의 모양, 제목, 본문, 버튼. 본문을 읽은 메시지 창은 저장해 둔 것을 쓴다.
   // 제목은 최상위 창이라 GetWindowText 가 메시지 없이 읽는다.
   static string DialogJson(IntPtr h, bool caption) {
@@ -711,11 +767,11 @@ static class TilerAgent {
     StringBuilder btns = new StringBuilder();
     foreach (IntPtr b in buttons) {
       if (btns.Length > 0) btns.Append(',');
-      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b) ?? "") : "")).Append(']');
+      btns.Append('[').Append(GetDlgCtrlID(b)).Append(',').Append(Js(mb ? (ControlText(b, DialogTextMax) ?? "") : "")).Append(']');
     }
     if (mb) {
       foreach (IntPtr s in statics) {
-        string t = ControlText(s);
+        string t = ControlText(s, DialogTextMax);
         if (!string.IsNullOrEmpty(t)) texts.Add(t);
       }
     }
@@ -726,12 +782,12 @@ static class TilerAgent {
   }
 
   // 다른 프로세스 컨트롤의 글. 시간 안에 답이 없으면 null.
-  static string ControlText(IntPtr c) {
+  static string ControlText(IntPtr c, int max) {
     IntPtr len;
     if (SendMessageTimeoutW(c, WM_GETTEXTLENGTH, IntPtr.Zero, IntPtr.Zero, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out len) == IntPtr.Zero) return null;
     long n = len.ToInt64();
     if (n <= 0) return "";
-    if (n > DialogTextMax) n = DialogTextMax;
+    if (n > max) n = max;
     StringBuilder s = new StringBuilder((int)n + 1);
     IntPtr got;
     if (SendTextMessage(c, WM_GETTEXT, new IntPtr(n + 1), s, SMTO_ABORTIFHUNG, DialogTextTimeoutMs, out got) == IntPtr.Zero) return null;
@@ -793,8 +849,10 @@ static class TilerAgent {
     List<Process> ps = new List<Process>();
     HashSet<int> servers = new HashSet<int>();
     HashSet<int> aux = new HashSet<int>();
+    Dictionary<int, long> crashes = new Dictionary<int, long>();
     foreach (Process p in Process.GetProcesses()) {
       string name = p.ProcessName;
+      if (string.Equals(name, CrashExe, StringComparison.OrdinalIgnoreCase)) { crashes[p.Id] = StartMs(p); p.Dispose(); continue; }
       if (serverExes.Contains(name)) servers.Add(p.Id);
       else if (auxExes.Contains(name)) aux.Add(p.Id);
       else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
@@ -803,6 +861,7 @@ static class TilerAgent {
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
     HashSet<int> pids = new HashSet<int>();
     foreach (Process p in ps) pids.Add(p.Id);
+    pids.UnionWith(crashes.Keys);
     if (pids.Count > 0) {
       EnumWindows(delegate(IntPtr h, IntPtr l) {
         if (!IsWindowVisible(h)) return true;
@@ -863,7 +922,19 @@ static class TilerAgent {
       }
       sb.Append("]}");
     }
-    top.Append(main).Append("],\"aux\":[").Append(extra).Append("]}");
+    StringBuilder crash = new StringBuilder();
+    HashSet<string> crashOpen = new HashSet<string>();
+    foreach (KeyValuePair<int, long> c in crashes) {
+      List<IntPtr> hs;
+      IntPtr win = IntPtr.Zero;
+      if (wins.TryGetValue(c.Key, out hs)) foreach (IntPtr h in hs) if (ClassOf(h) == CrashClass) win = h;
+      AppendCrash(crash, c.Key, c.Value, win, crashOpen);
+    }
+    Forget(crashTold, crashOpen);
+    List<int> ended = new List<int>();
+    foreach (int k in crashParents.Keys) if (!crashes.ContainsKey(k)) ended.Add(k);
+    foreach (int k in ended) crashParents.Remove(k);
+    top.Append(main).Append("],\"aux\":[").Append(extra).Append("],\"crash\":[").Append(crash).Append("]}");
     foreach (Process p in ps) p.Dispose();
     Forget(cmdDone, alive);
     List<string> stale = new List<string>();
@@ -972,6 +1043,22 @@ static class TilerAgent {
       UNICODE_STRING s = (UNICODE_STRING)Marshal.PtrToStructure(buf, typeof(UNICODE_STRING));
       return s.Length == 0 || s.Buffer == IntPtr.Zero ? null : Marshal.PtrToStringUni(s.Buffer, s.Length / 2);
     } catch { return null; }
+    finally {
+      if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
+      CloseHandle(proc);
+    }
+  }
+
+  // PROCESS_BASIC_INFORMATION 의 여섯째 칸이 부모 pid 다. 부모가 이미 끝났어도 남아 있다. 못 읽으면 0.
+  static long ParentPid(int pid) {
+    IntPtr proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+    if (proc == IntPtr.Zero) return 0;
+    IntPtr buf = IntPtr.Zero;
+    try {
+      int size = IntPtr.Size * 6, need;
+      buf = Marshal.AllocHGlobal(size);
+      return NtQueryInformationProcess(proc, 0, buf, size, out need) == 0 ? Marshal.ReadIntPtr(buf, IntPtr.Size * 5).ToInt64() : 0;
+    } catch { return 0; }
     finally {
       if (buf != IntPtr.Zero) Marshal.FreeHGlobal(buf);
       CloseHandle(proc);

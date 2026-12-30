@@ -17,14 +17,15 @@ import { registerWindowTool } from './tools/window.js';
 import { registerTacMapTools } from './tools/tacmap.js';
 import { registerZeusTools } from './tools/zeus.js';
 import { registerEdenTools } from './tools/eden.js';
+import { registerCrashTool } from './tools/crash.js';
 import { registerRecompileTool } from './tools/recompile.js';
 import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
 export const SERVER_INSTRUCTIONS =
-  "Runs Arma 3 stacks; tools take stack (default 'default'). Call arma_status first unless fresh. " +
+  'Runs Arma 3; tools take stack. Call arma_status first unless fresh. ' +
   'Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, ' +
-  'arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence. Size windows only with arma_window. SQF needs an active mission bridge; ' +
+  'arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. Size windows only with arma_window. SQF needs an active mission bridge; ' +
   'do not launch or mutate for source-only work. ' +
   BROADCAST_POLICY_EN;
 
@@ -40,6 +41,7 @@ export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_rpt_search',
   'arma_rpt_errors',
   'arma_rpt_wait',
+  'arma_crash',
   'arma_launch',
   'arma_launch_mp',
   'arma_launch_server',
@@ -104,6 +106,7 @@ export function buildMcpServer(deps: Deps): McpServer {
   registerMissionTool(host, deps);
   registerStatusTool(host, deps);
   registerRptTools(host, deps);
+  registerCrashTool(host, deps);
   registerLaunchTools(host, deps);
   registerScaffoldTool(host, deps);
   registerPlayTool(host, deps);

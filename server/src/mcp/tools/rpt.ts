@@ -14,6 +14,8 @@ import {
   generalErrorRegex,
   type RptCursor,
 } from '../../rpt/rptReader.js';
+import { describeCrash } from '../../crash/crashNotice.js';
+import { latestCrash, watchCrash } from '../../crash/crashState.js';
 import type { RptScope } from '../../rpt/rptSource.js';
 import { withAbortSignals } from '../abort.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
@@ -48,6 +50,17 @@ function cursorMatchesScope(cursor: RptCursor | null, scope: RptScope): cursor i
   const cursorDir = path.resolve(path.dirname(cursor.file)).toLowerCase();
   const scopeDir = path.resolve(scope.dir).toLowerCase();
   return cursorDir === scopeDir && scope.re.test(path.basename(cursor.file));
+}
+
+/** 게임은 크래시 내용을 다 쓴 뒤 Crash Reporter 를 띄운다. 대기 루프가 그 끝까지 읽을 틈을 준다. */
+const RPT_DRAIN_MS = 1000;
+
+/** 기다리는 RPT 를 쓰던 게임이 크래시했으면 그 크래시. 게임을 다시 띄워 새 RPT 가 생겼으면 null. */
+async function crashOfRpt(stack: string, dir: string, file: string | undefined, scope: RptScope) {
+  const crash = latestCrash(stack);
+  if (!crash?.rpt || Date.now() - crash.crashedAt < RPT_DRAIN_MS) return null;
+  const target = isConcreteRptFile(file) ? path.resolve(dir, file!) : (await locateNewestRpt(scope.dirs ?? dir, scope.re)).file?.path;
+  return target && path.resolve(target).toLowerCase() === path.resolve(crash.rpt).toLowerCase() ? crash : null;
 }
 
 export function registerRptTools(server: ToolHost, shared: Deps): void {
@@ -278,12 +291,20 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
           resolvedSource: scope.source,
         });
       }
-      const res = await withAbortSignals(
-        [deps.session.abortController.signal, extra?.signal],
-        (signal) => waitForPattern(args.file && path.isAbsolute(args.file) ? path.dirname(args.file) : scope.dir,
-          { ...args, rptRe: scope.re, signal }),
-      );
-      return jsonContent({ ...res, resolvedSource: scope.source });
+      const dir = args.file && path.isAbsolute(args.file) ? path.dirname(args.file) : scope.dir;
+      const crashed = watchCrash(() => (args.file === 'next' ? null : crashOfRpt(deps.stack?.id ?? 'default', dir, args.file, scope)));
+      try {
+        const res = await withAbortSignals(
+          [deps.session.abortController.signal, extra?.signal, crashed.signal],
+          (signal) => waitForPattern(dir, { ...args, rptRe: scope.re, signal }),
+        );
+        const crash = crashed.dispose();
+        if (res.found || !crash) return jsonContent({ ...res, resolvedSource: scope.source });
+        const { aborted: _aborted, ...rest } = res;
+        return jsonContent({ ...rest, error: `이 RPT 를 쓰던 게임이 죽어 더 기다리지 않았다. ${describeCrash(crash)}`, resolvedSource: scope.source });
+      } finally {
+        crashed.dispose();
+      }
     }),
   );
 }

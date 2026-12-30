@@ -62,6 +62,8 @@ export function toolExitCode(payload: ToolPayload): ExitCode {
   if (!isRecord(json)) return EXIT.ok;
   if (json.ok === false && isRecord(json.busy)) return EXIT.busy;
   if (isRecord(json.wait) && json.wait.timedOut === true) return EXIT.timeout;
+  // 게임이 크래시했거나 메시지 창에 멈춰 기다림을 일찍 끝냈다.
+  if (isRecord(json.wait) && json.wait.satisfied === false) return EXIT.failure;
   // arma_rpt_wait 는 ok 없이 found 만 준다. error 가 있으면 기다리지도 못한 것이다.
   if (json.found === false) return json.error === undefined ? EXIT.timeout : EXIT.failure;
   if (json.met === false && json.reason === 'timeout') return EXIT.timeout;
@@ -147,6 +149,17 @@ function leaseLine(status: Json): string {
   return `lease    ${operationText(operation)}`;
 }
 
+/** arma_status 의 waitFor 가 시간 제한 전에 실패로 끝난 까닭. 아니면 null. */
+export function waitStopReason(status: Json): string | null {
+  const wait = isRecord(status.wait) ? status.wait : {};
+  if (wait.satisfied !== false || wait.timedOut === true) return null;
+  if (isRecord(wait.crash)) {
+    return `게임이 크래시해 더 기다리지 않았다: ${str(wait.crash.summary) || '덤프를 푸는 중'}. arma-mcp crash ${str(wait.crash.id)} 로 자세히 본다.`;
+  }
+  if (isRecord(wait.blockedByDialog)) return `게임이 메시지 창에 멈춰 더 기다리지 않았다: ${str(wait.blockedByDialog.text)}`;
+  return '기다림이 중단됐다.';
+}
+
 /** arma_status 결과를 4줄, 프로필이 있으면 5줄로 요약한다. */
 /**
  * 스택이 default 하나뿐이면 줄을 더하지 않는다. 여럿이면 고른 스택에 * 을 달고
@@ -162,6 +175,24 @@ function stacksLine(status: Json): string {
     return `${id === selected ? '*' : ''}${id}(${num(s.port)}, ${str(s.linkPhase) || 'none'}, ${procs})`;
   });
   return `stacks   ${parts.join(', ')}`;
+}
+
+/** crash 줄에 찍는 최근 크래시 수. */
+const CRASH_LINES = 3;
+
+/** ISO 시각을 이 기계의 HH:MM:SS 로. */
+export function clockTime(iso: string): string {
+  const at = new Date(iso);
+  return [at.getHours(), at.getMinutes(), at.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+/** 이 스택에서 최근 크래시한 게임을 하나에 한 줄로. Crash Reporter 창은 데몬이 닫으므로 화면에는 남지 않는다. */
+function crashLines(status: Json): string[] {
+  const crashes = Array.isArray(status.gameCrashes) ? status.gameCrashes.filter(isRecord) : [];
+  return crashes
+    .filter((c) => str(c.stack) === str(status.stack))
+    .slice(-CRASH_LINES)
+    .map((c) => `crash    ${clockTime(str(c.crashedAt))} ${str(c.label)}: ${str(c.summary) || '덤프를 푸는 중'} (id ${str(c.id)})`);
 }
 
 export function renderStatus(status: Json): string[] {
@@ -180,6 +211,7 @@ export function renderStatus(status: Json): string[] {
   }
   const stacks = stacksLine(status);
   if (stacks) lines.push(stacks);
+  lines.push(...crashLines(status));
   const profiles = Array.isArray(status.profiles) ? status.profiles.map(String) : [];
   if (str(status.profilesError)) lines.push(`profiles 읽지 못함: ${str(status.profilesError)}`);
   else if (profiles.length > 0) lines.push(`profiles ${profiles.join(', ')}`);

@@ -12,6 +12,8 @@ import { combineAbortSignals } from '../abort.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
 import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import type { PlayResult } from '../../launch/playOrchestrator.js';
+import { describeCrash } from '../../crash/crashNotice.js';
+import { latestCrash, watchCrash } from '../../crash/crashState.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
 import { ROLE_ROW_MAX, ROLE_TEXT_MAX } from '../../launch/autoSlot.js';
 import {
@@ -281,12 +283,16 @@ export async function handlePlay(
     requestSignal,
   );
   const callStartedAt = Date.now();
+  // 인게임에 들어간 뒤 ready 나 then 을 기다리다 게임이 크래시하면 바로 끝낸다. 그 앞은 실행 코드가 스스로 본다.
+  const crashed = watchCrash(() => latestCrash(deps.stack?.id ?? 'default', callStartedAt));
+  const followSignal = combineAbortSignals(combined.signal, crashed.signal);
   try {
     const result = await deps.playOrchestrator.play(playOpts, combined.signal);
     const followStartedAt = Date.now();
     const follow = result.dryRun
       ? undefined
-      : await runPlayFollowUps(deps, result, { ready, then }, combined.signal);
+      : await runPlayFollowUps(deps, result, { ready, then }, followSignal.signal);
+    const crash = crashed.dispose();
 
     const out: Record<string, unknown> = { ...result };
     if (follow) {
@@ -298,6 +304,10 @@ export async function handlePlay(
       if (result.ok && !follow.ok) {
         out.nextSteps =
           '인게임에는 들어갔다. 게임은 그대로 두었다. ready, then, rpt 로 원인을 확인하라.';
+      }
+      if (result.ok && !follow.ok && crash) {
+        out.error = `인게임에 들어간 뒤 게임이 죽었다. ${describeCrash(crash)}`;
+        out.nextSteps = 'arma_crash 로 호출 스택과 직전 RPT 를 보고 원인을 고친 뒤 다시 띄운다.';
       }
       out.totalMs = result.totalMs + (Date.now() - followStartedAt);
     }
@@ -330,6 +340,8 @@ export async function handlePlay(
     if (!result.dryRun) attachGameDialogs(out, deps.stack?.id ?? 'default', callStartedAt);
     return jsonContent(out);
   } finally {
+    crashed.dispose();
+    followSignal.dispose();
     combined.dispose();
     acquired.lease.release();
   }

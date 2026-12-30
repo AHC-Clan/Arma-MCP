@@ -36,6 +36,9 @@ import {
   type ServerPlayer,
 } from './autoSlot.js';
 import { log } from '../log.js';
+import { describeCrash } from '../crash/crashNotice.js';
+import type { GameCrash } from '../crash/crashReports.js';
+import { latestCrash, settledCrash } from '../crash/crashState.js';
 import { blockingDialog, describeDialog, type GameDialogInfo } from '../tiler/tilerService.js';
 
 export type PlayMode = 'sp' | 'mp';
@@ -408,6 +411,8 @@ type PlayTail = Omit<
   'steps' | 'totalMs' | 'warnings' | 'mode' | 'dryRun' | 'mission'
 >;
 
+const CRASH_NEXT = 'arma_crash 로 호출 스택과 직전 RPT 를 보고 원인을 고친 뒤 다시 띄운다.';
+
 interface InGameWait {
   verdict: InGameVerdict;
   bridgeElapsedMs: number | null;
@@ -416,6 +421,8 @@ interface InGameWait {
   aborted: boolean;
   /** 게임이 데몬이 누르지 않는 Windows 메시지 창에 멈춰 대기를 끝냈다. */
   blockedBy?: GameDialogInfo;
+  /** 기다리는 동안 이번 실행의 게임이 크래시했다. */
+  crash?: GameCrash;
 }
 
 class StepLog {
@@ -623,6 +630,8 @@ export class PlayOrchestrator {
         ? '인게임 확인됨. arma_exec 와 arma_capture 를 쓸 수 있다.'
         : wait.blockedBy
           ? '게임 화면의 메시지 창은 사람이 버튼을 고르거나 arma_kill 로 게임을 끈다. 창 내용은 gameDialogs 에 있다.'
+          : wait.crash
+          ? CRASH_NEXT
           : '미션이 아직 시작되지 않았다. arma_status(waitFor:"game") 와 arma_rpt_read 로 확인하라.',
     });
   }
@@ -791,7 +800,9 @@ export class PlayOrchestrator {
       humanWait: { waited: wait.verdict.inGame && humanNeeded, waitedMs: wait.elapsedMs },
       nextSteps: wait.verdict.inGame
         ? "인게임 확인됨. arma_exec(mode:'server') 와 arma_capture 를 쓸 수 있다."
-        : '로비에서 슬롯을 고르고 OK 를 누른 뒤 arma_status(waitFor:"dedicated") 로 확인하라.',
+        : wait.crash
+          ? CRASH_NEXT
+          : '로비에서 슬롯을 고르고 OK 를 누른 뒤 arma_status(waitFor:"dedicated") 로 확인하라.',
     });
   }
 
@@ -800,6 +811,7 @@ export class PlayOrchestrator {
     if (wait.blockedBy) {
       return `게임이 Windows 메시지 창에 멈춰 인게임 진입을 기다리지 않았다. ${describeDialog(wait.blockedBy)}`;
     }
+    if (wait.crash) return `게임이 죽어 인게임 진입을 기다리지 않았다. ${describeCrash(wait.crash)}`;
     return (
       `${timeoutMs}ms 안에 인게임 진입을 확인하지 못했다 — ${wait.verdict.reason ?? '사유 미상'}` +
       ` (world=${wait.verdict.world || '(none)'}, mission=${wait.verdict.mission || '(none)'},` +
@@ -851,6 +863,11 @@ export class PlayOrchestrator {
       const blockedBy = blockingDialog(this.stack?.id ?? 'default');
       if (blockedBy) {
         return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, blockedBy };
+      }
+      const crash = latestCrash(this.stack?.id ?? 'default', expect.startedAt);
+      if (crash) {
+        const settled = (await settledCrash(crash.id)) ?? crash;
+        return { verdict, bridgeElapsedMs, elapsedMs: Date.now() - t0, timedOut: false, aborted: false, crash: settled };
       }
       const remaining = timeoutMs - (Date.now() - t0);
       if (remaining <= 0) {

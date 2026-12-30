@@ -13,6 +13,7 @@ import {
   resolveServerImage,
   resolveServerProfilesDir,
   resolveMpMissionsDir,
+  resolveCrashGameRoots,
   resolveExternalGameRoots,
   resolveTestGameRoots,
 } from '../src/config.js';
@@ -60,6 +61,11 @@ test('직접 띄운 시험 게임은 기본 게임 파이프를 가진 데몬만
   assert.deepEqual(roots({ external: false }), []);
   assert.deepEqual(roots({ returnFocus: false, releaseKeys: false }), []);
   assert.deepEqual(resolveTestGameRoots(loadConfig(tmpConfig({ pipeName: '\\\\.\\pipe\\custom' }))), []);
+  // Crash Reporter 창은 칸 놓기, 앞 창 되돌리기, 키 놓기를 모두 꺼도 본다.
+  const crash = (raw: object) => resolveCrashGameRoots(loadConfig(tmpConfig(raw)));
+  assert.ok(crash({ windowTiler: { enabled: false, returnFocus: false, releaseKeys: false } }).includes(path.resolve(tmpdir())));
+  assert.deepEqual(crash({ windowTiler: { external: false } }), []);
+  assert.deepEqual(crash({ pipeName: '\\\\.\\pipe\\custom' }), []);
 });
 
 test('file values parsed', () => {

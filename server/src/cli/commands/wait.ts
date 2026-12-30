@@ -25,6 +25,7 @@ import {
   renderStatus,
   str,
   toolExitCode,
+  waitStopReason,
   type ToolPayload,
 } from '../render.js';
 import type { CliSession } from '../session.js';
@@ -276,6 +277,8 @@ async function waitReady(ctx: CliContext, session: CliSession, request: WaitRequ
   if (code === EXIT.timeout) {
     ctx.err(`${request.kind} 준비를 ${formatDuration(request.timeoutMs)} 기다렸지만 오지 않았다.`);
   }
+  const stopped = waitStopReason(payload.json);
+  if (stopped) ctx.err(stopped);
   return code;
 }
 
