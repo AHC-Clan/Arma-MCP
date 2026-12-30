@@ -12,6 +12,7 @@ import { defaultQueryRegistry } from '../game/steamPaths.js';
 import { withCallerProfile, type StackContext } from '../stack/stackContext.js';
 import { profilesArg } from '../stack/processIndex.js';
 import { planTestMods, type TestModPlan } from '../stack/testMods.js';
+import { allowBrowser } from './browserConsent.js';
 import { markWelcomeSeen } from './profileVars.js';
 import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient, type TilePlan } from '../tiler/tileGeometry.js';
 import { log } from '../log.js';
@@ -230,6 +231,8 @@ export interface ClientProfileOptions {
   name?: string | null;
   /** 프로필에 적을 화면 비율(stacks.windowWidth:windowHeight). 주지 않으면 16:9 다. */
   aspect?: ClientWindowSize;
+  /** 이 클라가 들어갈 서버의 웹 브라우저 동의 키(browserConsent.ts 의 launchConsentKeys). */
+  consentKeys?: readonly string[];
   /** 화면 설정을 가져올 사용자 Arma3.cfg. 주지 않으면 문서 폴더에서 찾고, null 이면 가져오지 않는다. */
   userCfg?: string | null;
   /** Windows 사용자 이름. Arma 는 -profiles 아래 Users\<이 이름>\Arma3.cfg 를 읽는다. */
@@ -379,6 +382,7 @@ function forceProfileAspect(dir: string, name: string, aspect: ClientWindowSize)
  * name 을 주면 그 프로필의 화면 비율도 aspect(기본 16:9)로 맞춘다. Arma 는 새 프로필의 화면 비율을
  * 그때 창 크기로 정하고 그 뒤로 바꾸지 않아, 창 비율이 다를 때 만든 프로필은 화면이 늘어나 보인다.
  * 그 프로필에 환영 창도 이미 본 것으로 적는다(profileVars.ts). 새 프로필은 메인 메뉴에 환영 창이 먼저 뜬다.
+ * 게임 내장 웹 브라우저 사용도 허용으로 적는다(browserConsent.ts). 안 적으면 허용을 묻는 창이 화면을 가린다.
  * 실패해도 실행은 막지 않는다. Arma 는 파일이 없으면 기본값 1024x768 로 만든다.
  */
 export async function prepareClientProfile(dir: string | null, opts: ClientProfileOptions): Promise<void> {
@@ -401,6 +405,13 @@ export async function prepareClientProfile(dir: string | null, opts: ClientProfi
       }
     } catch (e) {
       log.warn(`[launch] 환영 창 막기 실패(${opts.name}): ${(e as Error).message}`);
+    }
+    try {
+      if (await allowBrowser(clientArma3ProfilePath(dir, opts.name), opts.consentKeys ?? [])) {
+        log.info(`[launch] 웹 브라우저 허용을 묻는 창이 뜨지 않게 프로필에 적음: ${opts.name}`);
+      }
+    } catch (e) {
+      log.warn(`[launch] 웹 브라우저 허용 적기 실패(${opts.name}): ${(e as Error).message}`);
     }
   }
   try {

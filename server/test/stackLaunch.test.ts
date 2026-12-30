@@ -374,18 +374,21 @@ test('prepareClientProfile: name 을 주면 Users\\<name>\\<name>.Arma3Profile �
   assert.equal(profile, path.join(dir, 'Users', 'b_c1', 'b_c1.Arma3Profile'));
   // 프로필이 없으면 비율 줄만 담아 만든다.
   await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1' });
-  assert.equal(readFileSync(profile, 'latin1'), 'fovTop=0.75;\r\nfovLeft=1.3333333;\r\n');
+  assert.equal(readFileSync(profile, 'latin1'), 'fovTop=0.75;\r\nfovLeft=1.3333333;\r\nwBrowserSP=1;\r\n');
   // 새 프로필에 환영 창이 뜨지 않게 이미 본 것으로 적는다.
   const vars = clientProfileVarsPath(dir, 'b_c1');
   assert.equal(vars, path.join(dir, 'Users', 'b_c1', 'b_c1.vars.Arma3Profile'));
   assert.ok(readFileSync(vars, 'latin1').includes('bis_welcomescreenshown'));
   assert.ok(readFileSync(vars, 'latin1').includes('rhs_welcomeshown'));
   writeFileSync(profile, 'version=2;\r\nfovTop=0.75;\r\nfovLeft=1;\r\nIGUIScale=0.85;\r\n', 'latin1');
-  await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1', aspect: { width: 1600, height: 900 } });
+  const consentKeys = ['00000000000000000100007FFFFF0000096c'];
+  await prepareClientProfile(dir, { window, userCfg: null, user: 'me', name: 'b_c1', aspect: { width: 1600, height: 900 }, consentKeys });
   const text = readFileSync(profile, 'latin1');
   assert.match(text, /fovLeft=1\.3333333;/);
   assert.match(text, /uiTopLeftX=0\.18125;/);
   assert.match(text, /IGUIScale=0\.85;/);
+  // 웹 브라우저 허용을 묻는 창이 뜨지 않게 싱글과 이 스택 서버를 허용으로 적는다.
+  assert.match(text, /\r\nwBrowserSP=1;\r\nclass wBrowserMP\r\n\{\r\n\t00000000000000000100007FFFFF0000096c=1;\r\n\};\r\n$/);
   // name 이 없으면 프로필을 건드리지 않는다.
   const other = path.join(s.base, 'stacks', 'c', 'client1');
   await prepareClientProfile(other, { window, userCfg: null, user: 'me' });

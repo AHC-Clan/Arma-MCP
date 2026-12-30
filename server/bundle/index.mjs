@@ -33,9 +33,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../Arma-MCP/server/node_modules/content-type/index.js
+// node_modules/content-type/index.js
 var require_content_type = __commonJS({
-  "../../Arma-MCP/server/node_modules/content-type/index.js"(exports) {
+  "node_modules/content-type/index.js"(exports) {
     "use strict";
     var PARAM_REGEXP = /; *([!#$%&'*+.^_`|~0-9A-Za-z-]+) *= *("(?:[\u000b\u0020\u0021\u0023-\u005b\u005d-\u007e\u0080-\u00ff]|\\[\u000b\u0020-\u00ff])*"|[!#$%&'*+.^_`|~0-9A-Za-z-]+) */g;
     var TEXT_REGEXP = /^[\u000b\u0020-\u007e\u0080-\u00ff]+$/;
@@ -137,9 +137,9 @@ var require_content_type = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/code.js
+// node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -291,9 +291,9 @@ var require_code = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/scope.js
+// node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -436,9 +436,9 @@ var require_scope = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/index.js
+// node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1156,9 +1156,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/util.js
+// node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/util.js"(exports) {
+  "node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1323,9 +1323,9 @@ var require_util = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/names.js
+// node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/names.js"(exports) {
+  "node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1362,9 +1362,9 @@ var require_names = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/errors.js
+// node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/errors.js"(exports) {
+  "node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1484,9 +1484,9 @@ var require_errors = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/boolSchema.js
+// node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1535,9 +1535,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/rules.js
+// node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/rules.js"(exports) {
+  "node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1566,9 +1566,9 @@ var require_rules = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/applicability.js
+// node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1589,9 +1589,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/dataType.js
+// node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1773,9 +1773,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/defaults.js
+// node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1810,9 +1810,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/code.js
+// node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1943,9 +1943,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/keyword.js
+// node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -2061,9 +2061,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/subschema.js
+// node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2144,9 +2144,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/fast-deep-equal/index.js
+// node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "../../Arma-MCP/server/node_modules/fast-deep-equal/index.js"(exports, module) {
+  "node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2179,9 +2179,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/json-schema-traverse/index.js
+// node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "../../Arma-MCP/server/node_modules/json-schema-traverse/index.js"(exports, module) {
+  "node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2267,9 +2267,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/resolve.js
+// node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2423,9 +2423,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/index.js
+// node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2931,9 +2931,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/validation_error.js
+// node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2947,9 +2947,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/ref_error.js
+// node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2964,9 +2964,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/compile/index.js
+// node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/compile/index.js"(exports) {
+  "node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3188,9 +3188,9 @@ var require_compile = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/refs/data.json
+// node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3207,9 +3207,9 @@ var require_data = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/fast-uri/lib/utils.js
+// node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "../../Arma-MCP/server/node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3366,8 +3366,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path51) {
-      let input2 = path51;
+    function removeDotSegments(path52) {
+      let input2 = path52;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3441,11 +3441,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path51) {
-      if (path51 === "" || path51[0] === "/") {
-        return removeDotSegments(path51);
+    function removeDotSegmentsRelative(path52) {
+      if (path52 === "" || path52[0] === "/") {
+        return removeDotSegments(path52);
       }
-      const segments = path51.split("/");
+      const segments = path52.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3741,9 +3741,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/fast-uri/lib/schemes.js
+// node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "../../Arma-MCP/server/node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3808,8 +3808,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path51 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path51 && path51 !== "/" ? path51 : void 0;
+        const path52 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path52 && path52 !== "/" ? path52 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -3952,9 +3952,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/fast-uri/index.js
+// node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "../../Arma-MCP/server/node_modules/fast-uri/index.js"(exports, module) {
+  "node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4382,9 +4382,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/uri.js
+// node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4393,9 +4393,9 @@ var require_uri = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/core.js
+// node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/core.js"(exports) {
+  "node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -5004,9 +5004,9 @@ var require_core = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/id.js
+// node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -5019,9 +5019,9 @@ var require_id = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/ref.js
+// node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5141,9 +5141,9 @@ var require_ref = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/index.js
+// node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5162,9 +5162,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5194,9 +5194,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5222,9 +5222,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/ucs2length.js
+// node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str3) {
@@ -5248,9 +5248,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5280,9 +5280,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/pattern.js
+// node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5317,9 +5317,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5346,9 +5346,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/required.js
+// node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5428,9 +5428,9 @@ var require_required = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5457,9 +5457,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/runtime/equal.js
+// node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5468,9 +5468,9 @@ var require_equal = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5535,9 +5535,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/const.js
+// node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5564,9 +5564,9 @@ var require_const = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/enum.js
+// node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5613,9 +5613,9 @@ var require_enum = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/index.js
+// node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5651,9 +5651,9 @@ var require_validation = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5704,9 +5704,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items.js
+// node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5761,9 +5761,9 @@ var require_items = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5778,9 +5778,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5813,9 +5813,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/contains.js
+// node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5907,9 +5907,9 @@ var require_contains = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -6001,9 +6001,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6044,9 +6044,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6150,9 +6150,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/properties.js
+// node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6208,9 +6208,9 @@ var require_properties = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6282,9 +6282,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/not.js
+// node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6313,9 +6313,9 @@ var require_not = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6330,9 +6330,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6388,9 +6388,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6415,9 +6415,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/if.js
+// node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6484,9 +6484,9 @@ var require_if = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6502,9 +6502,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/index.js
+// node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6550,9 +6550,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/format.js
+// node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6640,9 +6640,9 @@ var require_format = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/index.js
+// node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6651,9 +6651,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/metadata.js
+// node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6674,9 +6674,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/draft7.js
+// node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6696,9 +6696,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/types.js
+// node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6710,9 +6710,9 @@ var require_types = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/index.js
+// node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6815,9 +6815,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/refs/json-schema-draft-07.json
+// node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6972,9 +6972,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv/dist/ajv.js
+// node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv/dist/ajv.js"(exports, module) {
+  "node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -7042,9 +7042,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv-formats/dist/formats.js
+// node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv-formats/dist/formats.js"(exports) {
+  "node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7245,9 +7245,9 @@ var require_formats = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv-formats/dist/limit.js
+// node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv-formats/dist/limit.js"(exports) {
+  "node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7317,9 +7317,9 @@ var require_limit = __commonJS({
   }
 });
 
-// ../../Arma-MCP/server/node_modules/ajv-formats/dist/index.js
+// node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "../../Arma-MCP/server/node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7360,12 +7360,12 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
-import path50 from "node:path";
+import path51 from "node:path";
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/external.js
+// node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -7628,7 +7628,7 @@ __export(external_exports, {
   xor: () => xor
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/index.js
+// node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -7945,7 +7945,7 @@ __export(core_exports2, {
   withParser: () => withParser
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/util.js
+// node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -8182,10 +8182,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path51) {
-  if (!path51)
+function getElementAtPath(obj, path52) {
+  if (!path52)
     return obj;
-  return path51.reduce((acc, key) => acc?.[key], obj);
+  return path52.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8525,11 +8525,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path51, issues) {
+function prefixIssues(path52, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path51);
+    iss.path.unshift(path52);
     return iss;
   });
 }
@@ -8801,7 +8801,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/core.js
+// node_modules/zod/v4/core/core.js
 var _a;
 var NEVER = /* @__PURE__ */ Object.freeze({
   status: "aborted"
@@ -8923,7 +8923,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/errors.js
+// node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -8991,16 +8991,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path51 = []) => {
+  const processError = (error63, path52 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path52, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
       } else {
-        const fullpath = [...path51, ...issue2.path];
+        const fullpath = [...path52, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9039,17 +9039,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path51 = []) => {
+  const processError = (error63, path52 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path51, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path52, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path51, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path52, ...issue2.path]);
       } else {
-        const fullpath = [...path51, ...issue2.path];
+        const fullpath = [...path52, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9088,8 +9088,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path51 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path51) {
+  const path52 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path52) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -9115,7 +9115,7 @@ function prettifyError(error62) {
   return lines.join("\n");
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/parse.js
+// node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -9275,7 +9275,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/regexes.js
+// node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   anyString: () => anyString,
@@ -9447,7 +9447,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/checks.js
+// node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -9923,7 +9923,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/doc.js
+// node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -9964,14 +9964,14 @@ ${content.join("\n")}
   }
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/versions.js
+// node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/schemas.js
+// node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -12413,7 +12413,7 @@ function handleRefineResult(result, payload, input2, inst) {
   }
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/memoizer.js
+// node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -12690,7 +12690,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/index.js
+// node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -12758,7 +12758,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ar.js
+// node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -12870,7 +12870,7 @@ function ar_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/az.js
+// node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -12981,7 +12981,7 @@ function az_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/be.js
+// node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -13150,7 +13150,7 @@ function be_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/bg.js
+// node_modules/zod/v4/locales/bg.js
 var error4 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -13276,7 +13276,7 @@ function bg_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/bn.js
+// node_modules/zod/v4/locales/bn.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -13390,7 +13390,7 @@ function bn_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ca.js
+// node_modules/zod/v4/locales/ca.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -13504,7 +13504,7 @@ function ca_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ckb.js
+// node_modules/zod/v4/locales/ckb.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -13637,7 +13637,7 @@ function ckb_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/cs.js
+// node_modules/zod/v4/locales/cs.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -13754,7 +13754,7 @@ function cs_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/da.js
+// node_modules/zod/v4/locales/da.js
 var error9 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -13875,7 +13875,7 @@ function da_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/de.js
+// node_modules/zod/v4/locales/de.js
 var error10 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -13989,7 +13989,7 @@ function de_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/el.js
+// node_modules/zod/v4/locales/el.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -14102,7 +14102,7 @@ function el_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/en.js
+// node_modules/zod/v4/locales/en.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -14227,7 +14227,7 @@ function en_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/eo.js
+// node_modules/zod/v4/locales/eo.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "karaktrojn", verb: "havi" },
@@ -14342,7 +14342,7 @@ function eo_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/es.js
+// node_modules/zod/v4/locales/es.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -14479,7 +14479,7 @@ function es_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/fa.js
+// node_modules/zod/v4/locales/fa.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -14599,7 +14599,7 @@ function fa_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/fi.js
+// node_modules/zod/v4/locales/fi.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -14717,7 +14717,7 @@ function fi_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/fr.js
+// node_modules/zod/v4/locales/fr.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14847,7 +14847,7 @@ function fr_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/fr-CA.js
+// node_modules/zod/v4/locales/fr-CA.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -14960,7 +14960,7 @@ function fr_CA_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/gu.js
+// node_modules/zod/v4/locales/gu.js
 var error19 = () => {
   const Sizable = {
     string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -15074,7 +15074,7 @@ function gu_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/he.js
+// node_modules/zod/v4/locales/he.js
 var error20 = () => {
   const TypeNames = {
     string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -15276,7 +15276,7 @@ function he_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/hi.js
+// node_modules/zod/v4/locales/hi.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -15388,7 +15388,7 @@ function hi_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/hr.js
+// node_modules/zod/v4/locales/hr.js
 var error22 = () => {
   const Sizable = {
     string: { unit: "znakova", verb: "imati" },
@@ -15515,7 +15515,7 @@ function hr_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/hu.js
+// node_modules/zod/v4/locales/hu.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -15629,7 +15629,7 @@ function hu_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/hy.js
+// node_modules/zod/v4/locales/hy.js
 function getArmenianPlural(count2, one, many) {
   return Math.abs(count2) === 1 ? one : many;
 }
@@ -15788,7 +15788,7 @@ function hy_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/id.js
+// node_modules/zod/v4/locales/id.js
 var error25 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -15900,7 +15900,7 @@ function id_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/is.js
+// node_modules/zod/v4/locales/is.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -16015,7 +16015,7 @@ function is_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/it.js
+// node_modules/zod/v4/locales/it.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -16129,7 +16129,7 @@ function it_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ja.js
+// node_modules/zod/v4/locales/ja.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -16242,7 +16242,7 @@ function ja_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ka.js
+// node_modules/zod/v4/locales/ka.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -16360,7 +16360,7 @@ function ka_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/km.js
+// node_modules/zod/v4/locales/km.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -16476,12 +16476,12 @@ function km_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/kh.js
+// node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/kn.js
+// node_modules/zod/v4/locales/kn.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -16597,7 +16597,7 @@ function kn_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ko.js
+// node_modules/zod/v4/locales/ko.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -16714,7 +16714,7 @@ function ko_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/lt.js
+// node_modules/zod/v4/locales/lt.js
 var capitalizeFirstCharacter = (text) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
@@ -16922,7 +16922,7 @@ function lt_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/mk.js
+// node_modules/zod/v4/locales/mk.js
 var error34 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -17037,7 +17037,7 @@ function mk_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ms.js
+// node_modules/zod/v4/locales/ms.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -17150,7 +17150,7 @@ function ms_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ne.js
+// node_modules/zod/v4/locales/ne.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -17262,7 +17262,7 @@ function ne_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/nl.js
+// node_modules/zod/v4/locales/nl.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "tekens", verb: "heeft" },
@@ -17378,7 +17378,7 @@ function nl_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/nn.js
+// node_modules/zod/v4/locales/nn.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "teikn", verb: "\xE5 ha" },
@@ -17492,7 +17492,7 @@ function nn_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/no.js
+// node_modules/zod/v4/locales/no.js
 var error39 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -17606,7 +17606,7 @@ function no_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ota.js
+// node_modules/zod/v4/locales/ota.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -17721,7 +17721,7 @@ function ota_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ps.js
+// node_modules/zod/v4/locales/ps.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -17841,7 +17841,7 @@ function ps_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/pl.js
+// node_modules/zod/v4/locales/pl.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -17956,7 +17956,7 @@ function pl_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/pt.js
+// node_modules/zod/v4/locales/pt.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -18100,7 +18100,7 @@ function pt_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/pt-BR.js
+// node_modules/zod/v4/locales/pt-BR.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "caracteres" },
@@ -18245,7 +18245,7 @@ function pt_BR_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ro.js
+// node_modules/zod/v4/locales/ro.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -18368,7 +18368,7 @@ function ro_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ru.js
+// node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count2, one, few, many) {
   const absCount = Math.abs(count2);
   const lastDigit = absCount % 10;
@@ -18537,7 +18537,7 @@ function ru_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/sk.js
+// node_modules/zod/v4/locales/sk.js
 var error47 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "ma\u0165" },
@@ -18654,7 +18654,7 @@ function sk_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/sl.js
+// node_modules/zod/v4/locales/sl.js
 var error48 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -18769,7 +18769,7 @@ function sl_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/sv.js
+// node_modules/zod/v4/locales/sv.js
 var error49 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -18885,7 +18885,7 @@ function sv_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ta.js
+// node_modules/zod/v4/locales/ta.js
 var error50 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -19001,7 +19001,7 @@ function ta_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/tg.js
+// node_modules/zod/v4/locales/tg.js
 var error51 = () => {
   const Sizable = {
     string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -19118,7 +19118,7 @@ function tg_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/th.js
+// node_modules/zod/v4/locales/th.js
 var error52 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -19234,7 +19234,7 @@ function th_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/tk.js
+// node_modules/zod/v4/locales/tk.js
 var error53 = () => {
   const Sizable = {
     string: { unit: "simwol", verb: "bolmaly" },
@@ -19342,7 +19342,7 @@ function tk_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/tr.js
+// node_modules/zod/v4/locales/tr.js
 var error54 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "olmal\u0131" },
@@ -19453,7 +19453,7 @@ function tr_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/uk.js
+// node_modules/zod/v4/locales/uk.js
 var error55 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -19567,12 +19567,12 @@ function uk_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ua.js
+// node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/ur.js
+// node_modules/zod/v4/locales/ur.js
 var error56 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -19688,7 +19688,7 @@ function ur_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/uz.js
+// node_modules/zod/v4/locales/uz.js
 var error57 = () => {
   const Sizable = {
     string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -19802,7 +19802,7 @@ function uz_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/vi.js
+// node_modules/zod/v4/locales/vi.js
 var error58 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -19916,7 +19916,7 @@ function vi_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/zh-CN.js
+// node_modules/zod/v4/locales/zh-CN.js
 var error59 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -20031,7 +20031,7 @@ function zh_CN_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/zh-TW.js
+// node_modules/zod/v4/locales/zh-TW.js
 var error60 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -20144,7 +20144,7 @@ function zh_TW_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/locales/yo.js
+// node_modules/zod/v4/locales/yo.js
 var error61 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -20257,7 +20257,7 @@ function yo_default() {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/registries.js
+// node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = /* @__PURE__ */ Symbol("ZodOutput");
 var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -20307,7 +20307,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/compile.js
+// node_modules/zod/v4/core/compile.js
 var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
 var ZodCompileAsyncError = class extends Error {
@@ -21917,7 +21917,7 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
   return accessor;
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/api.js
+// node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -22976,7 +22976,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/to-json-schema.js
+// node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -23506,7 +23506,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema-processors.js
+// node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -24254,7 +24254,7 @@ function toJSONSchema(input2, params) {
   return finalize(ctx, input2);
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema-generator.js
+// node_modules/zod/v4/core/json-schema-generator.js
 var JSONSchemaGenerator = class {
   /** @deprecated Access via ctx instead */
   get metadataRegistry() {
@@ -24332,10 +24332,10 @@ var JSONSchemaGenerator = class {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/json-schema.js
+// node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/schemas.js
+// node_modules/zod/v4/classic/schemas.js
 var schemas_exports2 = {};
 __export(schemas_exports2, {
   ZodAny: () => ZodAny,
@@ -24516,7 +24516,7 @@ __export(schemas_exports2, {
   xor: () => xor
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/checks.js
+// node_modules/zod/v4/classic/checks.js
 var checks_exports2 = {};
 __export(checks_exports2, {
   endsWith: () => _endsWith,
@@ -24551,7 +24551,7 @@ __export(checks_exports2, {
   uppercase: () => _uppercase
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/errors.js
+// node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -24597,7 +24597,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/parse.js
+// node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -24611,7 +24611,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/schemas.js
+// node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -26076,7 +26076,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/compat.js
+// node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -26102,7 +26102,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind3) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/iso.js
+// node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -26127,7 +26127,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/from-json-schema.js
+// node_modules/zod/v4/classic/from-json-schema.js
 var z = {
   ...schemas_exports2,
   ...checks_exports2,
@@ -26227,13 +26227,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path51 = ref.slice(1).split("/").filter(Boolean);
-  if (path51.length === 0) {
+  const path52 = ref.slice(1).split("/").filter(Boolean);
+  if (path52.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path51[0] === defsKey) {
-    const key = path51[1] === void 0 ? void 0 : decodeJSONPointerSegment(path51[1]);
+  if (path52[0] === defsKey) {
+    const key = path52[1] === void 0 ? void 0 : decodeJSONPointerSegment(path52[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -26860,7 +26860,7 @@ function fromJSONSchema(schema, params) {
   return convertSchema(normalized, ctx);
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/core/visit.js
+// node_modules/zod/v4/core/visit.js
 var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
 function visit(schema, fnOrHandlers) {
   const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -27015,7 +27015,7 @@ function visit(schema, fnOrHandlers) {
   return run7(schema);
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/deep-partial.js
+// node_modules/zod/v4/classic/deep-partial.js
 function deepPartial(schema) {
   return visit(schema, {
     object: (s) => s.partial(),
@@ -27027,7 +27027,7 @@ function deepPartial(schema) {
   });
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/in-out.js
+// node_modules/zod/v4/classic/in-out.js
 function withChecks(side, checks) {
   if (!checks?.length)
     return side;
@@ -27057,7 +27057,7 @@ function output(schema) {
   });
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v4/classic/coerce.js
+// node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -27082,7 +27082,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
@@ -28616,7 +28616,7 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -28653,7 +28653,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -29154,9 +29154,9 @@ function loadConfig(configPath, opts = {}) {
 
 // src/daemon/autostart.ts
 import { execFile as execFile7 } from "node:child_process";
-import { closeSync as closeSync5, mkdirSync as mkdirSync13, openSync as openSync5, readFileSync as readFileSync14, readdirSync as readdirSync5 } from "node:fs";
+import { closeSync as closeSync5, mkdirSync as mkdirSync14, openSync as openSync5, readFileSync as readFileSync15, readdirSync as readdirSync5 } from "node:fs";
 import net from "node:net";
-import path35 from "node:path";
+import path36 from "node:path";
 import { promisify as promisify5 } from "node:util";
 
 // src/daemon/token.ts
@@ -29227,15 +29227,15 @@ function ensureMcpToken(cfg) {
 import http2 from "node:http";
 import { randomUUID as randomUUID2, timingSafeEqual } from "node:crypto";
 
-// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
+// node_modules/@hono/node-server/dist/constants-BLSFu_RU.mjs
 var X_ALREADY_SENT = "x-hono-already-sent";
 
-// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/index.mjs
+// node_modules/@hono/node-server/dist/index.mjs
 import { STATUS_CODES, ServerResponse, createServer } from "node:http";
 import { Http2ServerRequest, constants } from "node:http2";
 import { Readable } from "node:stream";
 
-// ../../Arma-MCP/server/node_modules/hono/dist/helper/websocket/index.js
+// node_modules/hono/dist/helper/websocket/index.js
 var defineWebSocketHelper = (handler) => {
   return ((...args) => {
     if (typeof args[0] === "function") {
@@ -29256,7 +29256,7 @@ var defineWebSocketHelper = (handler) => {
   });
 };
 
-// ../../Arma-MCP/server/node_modules/@hono/node-server/dist/index.mjs
+// node_modules/@hono/node-server/dist/index.mjs
 var RequestError = class extends Error {
   constructor(message, options) {
     super(message, options);
@@ -30442,7 +30442,7 @@ var upgradeWebSocket = defineWebSocketHelper(async (c, events, options) => {
   return new Response();
 });
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/mediaType.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/mediaType.js
 var import_content_type = __toESM(require_content_type(), 1);
 function mediaTypeEssence(header) {
   if (!header) {
@@ -30465,7 +30465,7 @@ function isJsonContentType(header) {
   return mediaTypeEssence(header) === "application/json";
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/requestBody.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/requestBody.js
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 var MAX_BATCH_SIZE = 100;
 function requestBodyTooLargeMessage(maxBytes) {
@@ -30509,7 +30509,7 @@ async function readRequestBody(request, maxBytes = DEFAULT_MAX_REQUEST_BODY_SIZE
   return { tooLarge: false, text: text + decoder.decode() };
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/sseKeepAlive.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/sseKeepAlive.js
 var DEFAULT_SSE_KEEP_ALIVE_MS = 15e3;
 var MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 function armSseKeepAlive(intervalMs, onTick) {
@@ -30521,7 +30521,7 @@ function armSseKeepAlive(intervalMs, onTick) {
   return timer;
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.js
 var WebStandardStreamableHTTPServerTransport = class {
   constructor(options = {}) {
     this._started = false;
@@ -31264,7 +31264,7 @@ data:
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/streamableHttp.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/streamableHttp.js
 var StreamableHTTPServerTransport = class {
   constructor(options = {}) {
     this._requestContext = /* @__PURE__ */ new WeakMap();
@@ -31383,7 +31383,7 @@ function imageContent(base643, mimeType, meta3) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v3/helpers/util.js
+// node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -31517,7 +31517,7 @@ var getParsedType2 = (data) => {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 var ZodIssueCode2 = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -31646,7 +31646,7 @@ ZodError2.create = (issues) => {
   return error62;
 };
 
-// ../../Arma-MCP/server/node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -31749,16 +31749,16 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default2 = errorMap;
 
-// ../../Arma-MCP/server/node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default2;
 function getErrorMap2() {
   return overrideErrorMap;
 }
 
-// ../../Arma-MCP/server/node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path51, errorMaps, issueData } = params;
-  const fullPath = [...path51, ...issueData.path || []];
+  const { data, path: path52, errorMaps, issueData } = params;
+  const fullPath = [...path52, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -31864,20 +31864,20 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../Arma-MCP/server/node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../Arma-MCP/server/node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path51, key) {
+  constructor(parent, value, path52, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path51;
+    this._path = path52;
     this._key = key;
   }
   get path() {
@@ -35278,7 +35278,7 @@ var nullableType = ZodNullable2.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
 
-// ../../Arma-MCP/server/node_modules/zod/v4/mini/schemas.js
+// node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -35344,7 +35344,7 @@ function object2(shape, params) {
   return new ZodMiniObject(def);
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -35428,11 +35428,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path51) {
-  if (path51.length === 0) {
+function getDotPath(path52) {
+  if (path52.length === 0) {
     return "object root";
   }
-  return path51.reduce((acc, seg, index2) => {
+  return path52.reduce((acc, seg, index2) => {
     if (index2 === 0) {
       return String(seg);
     }
@@ -35504,12 +35504,12 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/Options.js
+// node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -35543,7 +35543,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/Refs.js
+// node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -35564,7 +35564,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -35580,7 +35580,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -35590,7 +35590,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -35606,7 +35606,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -35630,7 +35630,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -35676,24 +35676,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -35752,7 +35752,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -35760,12 +35760,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -35773,7 +35773,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -35815,7 +35815,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -35835,7 +35835,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -36160,7 +36160,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -36212,7 +36212,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -36237,7 +36237,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -36251,7 +36251,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -36261,7 +36261,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -36271,7 +36271,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -36339,7 +36339,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -36371,7 +36371,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -36420,7 +36420,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -36490,7 +36490,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -36509,7 +36509,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -36529,12 +36529,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -36554,7 +36554,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -36582,24 +36582,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind2.ZodString:
@@ -36675,7 +36675,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -36731,7 +36731,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../Arma-MCP/server/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -36793,7 +36793,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -36835,7 +36835,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -37812,7 +37812,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -37880,7 +37880,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -38093,7 +38093,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -38128,7 +38128,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -38499,7 +38499,7 @@ var Server = class extends Protocol {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -38513,7 +38513,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name) {
   const warnings = [];
@@ -38571,7 +38571,7 @@ function validateAndWarnToolName(name) {
   return result.isValid;
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -38586,7 +38586,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count2 = 0;
   const stack = [value];
@@ -42568,7 +42568,7 @@ import { access, readdir as readdir3 } from "node:fs/promises";
 import path21 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.26";
+var ARMA_MCP_VERSION = "0.5.27";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -46408,13 +46408,13 @@ function registerRptTools(server, shared) {
 }
 
 // src/launch/mpLauncher.ts
-import { mkdirSync as mkdirSync10, existsSync as existsSync12, readFileSync as readFileSync11, statSync as statSync3 } from "node:fs";
-import path29 from "node:path";
+import { mkdirSync as mkdirSync11, existsSync as existsSync13, readFileSync as readFileSync12, statSync as statSync3 } from "node:fs";
+import path30 from "node:path";
 
 // src/launch/stackArgs.ts
-import { existsSync as existsSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync9, writeFileSync as writeFileSync8 } from "node:fs";
+import { existsSync as existsSync10, mkdirSync as mkdirSync9, readFileSync as readFileSync10, writeFileSync as writeFileSync9 } from "node:fs";
 import { homedir as homedir7, userInfo } from "node:os";
-import path25 from "node:path";
+import path26 from "node:path";
 
 // src/game/steamPaths.ts
 import { execFile as execFile5 } from "node:child_process";
@@ -46481,9 +46481,74 @@ async function detectArmaPaths(options = {}) {
   return null;
 }
 
-// src/launch/profileVars.ts
+// src/launch/browserConsent.ts
 import { existsSync as existsSync8, mkdirSync as mkdirSync7, readFileSync as readFileSync8, renameSync as renameSync5, rmSync as rmSync3, writeFileSync as writeFileSync7 } from "node:fs";
 import path24 from "node:path";
+var SP_LINE = "wBrowserSP=1;";
+var SP_RE = /^wBrowserSP=[^;\r\n]*;$/m;
+var MP_RE = /^(class wBrowserMP\r?\n\{\r?\n)((?:\t[0-9a-f]+=[^;\r\n]*;\r?\n)*)\};$/im;
+var TOP_RE = /^(?:class\s+)?wBrowser[SM]P\b/gim;
+var DEFAULT_GAME_PORT = 2302;
+var UNLOCK_WAIT_MS = 5e3;
+function serverConsentKey(host, port) {
+  const parts = (host.toLowerCase() === "localhost" ? "127.0.0.1" : host).split(".");
+  if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255)) return null;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  const address = parts.reverse().map((p) => Number(p).toString(16).toUpperCase().padStart(2, "0")).join("");
+  return `${"0".repeat(16)}${address}FFFF0000${port.toString(16).padStart(4, "0")}`;
+}
+function launchConsentKeys(stackPort, argString) {
+  const args = splitCommandLine(argString);
+  const valueOf = (flag) => args.filter((a) => a.toLowerCase().startsWith(flag)).at(-1)?.slice(flag.length);
+  const connect = valueOf("-connect=");
+  const keys = [
+    serverConsentKey("127.0.0.1", stackPort),
+    connect ? serverConsentKey(connect, Number(valueOf("-port=") || DEFAULT_GAME_PORT)) : null
+  ];
+  return [...new Set(keys.filter((k) => k !== null))];
+}
+function withBrowserAllowed(text, serverKeys) {
+  const eol = text.includes("\r\n") || !text.includes("\n") ? "\r\n" : "\n";
+  const hasSp = SP_RE.test(text);
+  const hasMp = MP_RE.test(text);
+  if ((text.match(TOP_RE)?.length ?? 0) !== Number(hasSp) + Number(hasMp)) throw new Error("wBrowserSP \uB098 wBrowserMP \uAC00 \uBAA8\uB974\uB294 \uAF34\uC774\uB2E4");
+  const append = (body, block) => body + (body === "" || body.endsWith("\n") ? "" : eol) + block + eol;
+  const allowKeys = (servers) => serverKeys.reduce((body, key) => {
+    const line = new RegExp(`^\\t${key}=[^;\\r\\n]*;$`, "im");
+    return line.test(body) ? body.replace(line, `	${key}=1;`) : `${body}	${key}=1;${eol}`;
+  }, servers);
+  let out2 = hasSp ? text.replace(SP_RE, SP_LINE) : append(text, SP_LINE);
+  if (hasMp) out2 = out2.replace(MP_RE, (_all, open4, servers) => `${open4}${allowKeys(servers)}};`);
+  else if (serverKeys.length > 0) out2 = append(out2, `class wBrowserMP${eol}{${eol}${allowKeys("")}};`);
+  return out2;
+}
+async function allowBrowser(file2, serverKeys, waitUnlocked = waitPathsWritable) {
+  const plan = () => {
+    const text = existsSync8(file2) ? readFileSync8(file2, "latin1") : "";
+    const next2 = withBrowserAllowed(text, serverKeys);
+    return next2 === text ? null : next2;
+  };
+  let next = plan();
+  if (next !== null && existsSync8(file2)) {
+    await waitUnlocked([file2], { timeoutMs: UNLOCK_WAIT_MS });
+    next = plan();
+  }
+  if (next === null) return false;
+  mkdirSync7(path24.dirname(file2), { recursive: true });
+  const tmp = `${file2}.${process.pid}.tmp`;
+  try {
+    writeFileSync7(tmp, next, "latin1");
+    renameSync5(tmp, file2);
+  } catch (e) {
+    rmSync3(tmp, { force: true });
+    throw e;
+  }
+  return true;
+}
+
+// src/launch/profileVars.ts
+import { existsSync as existsSync9, mkdirSync as mkdirSync8, readFileSync as readFileSync9, renameSync as renameSync6, rmSync as rmSync4, writeFileSync as writeFileSync8 } from "node:fs";
+import path25 from "node:path";
 var WELCOME_VARS = [
   { name: "bis_welcomescreenshown", value: 1 },
   { name: "rhs_welcomeshown", value: true }
@@ -46642,15 +46707,15 @@ function withVar(buf, v) {
   return out2;
 }
 function markWelcomeSeen(file2) {
-  const next = withWelcomeSeen(existsSync8(file2) ? readFileSync8(file2) : null);
+  const next = withWelcomeSeen(existsSync9(file2) ? readFileSync9(file2) : null);
   if (!next) return false;
-  mkdirSync7(path24.dirname(file2), { recursive: true });
+  mkdirSync8(path25.dirname(file2), { recursive: true });
   const tmp = `${file2}.${process.pid}.tmp`;
   try {
-    writeFileSync7(tmp, next);
-    renameSync5(tmp, file2);
+    writeFileSync8(tmp, next);
+    renameSync6(tmp, file2);
   } catch (e) {
-    rmSync3(tmp, { force: true });
+    rmSync4(tmp, { force: true });
     throw e;
   }
   return true;
@@ -46749,7 +46814,7 @@ function clientWindowSize(cfg) {
   return { width: cfg.stacks.windowWidth, height: cfg.stacks.windowHeight };
 }
 function clientArmaCfgPath(dir, user = userInfo().username) {
-  return path25.join(dir, "Users", user, "Arma3.cfg");
+  return path26.join(dir, "Users", user, "Arma3.cfg");
 }
 var WINDOW_KEYS = {
   winWidth: "width",
@@ -46775,10 +46840,10 @@ function withWindowSize(text, size) {
   return lines.join(eol) + eol;
 }
 function clientArma3ProfilePath(dir, name) {
-  return path25.join(dir, "Users", name, `${name}.Arma3Profile`);
+  return path26.join(dir, "Users", name, `${name}.Arma3Profile`);
 }
 function clientProfileVarsPath(dir, name) {
-  return path25.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
+  return path26.join(dir, "Users", name, `${name}.vars.Arma3Profile`);
 }
 var UI_BOX_ASPECT = 4 / 3;
 var FOV_TOP = 0.75;
@@ -46839,14 +46904,14 @@ function withProfileAspect(text, aspect) {
 }
 function forceProfileAspect(dir, name, aspect) {
   const target = clientArma3ProfilePath(dir, name);
-  mkdirSync8(path25.dirname(target), { recursive: true });
-  const text = existsSync9(target) ? readFileSync9(target, "latin1") : "";
+  mkdirSync9(path26.dirname(target), { recursive: true });
+  const text = existsSync10(target) ? readFileSync10(target, "latin1") : "";
   const next = withProfileAspect(text, aspect);
   const left = topLevelNumber(text, "fovLeft");
   const top = topLevelNumber(text, "fovTop");
   const before = left !== null && top ? left / top : null;
   if (next === text) return { changed: false, before };
-  writeFileSync8(target, next, "latin1");
+  writeFileSync9(target, next, "latin1");
   return { changed: true, before };
 }
 async function prepareClientProfile(dir, opts) {
@@ -46870,14 +46935,21 @@ async function prepareClientProfile(dir, opts) {
     } catch (e) {
       log.warn(`[launch] \uD658\uC601 \uCC3D \uB9C9\uAE30 \uC2E4\uD328(${opts.name}): ${e.message}`);
     }
+    try {
+      if (await allowBrowser(clientArma3ProfilePath(dir, opts.name), opts.consentKeys ?? [])) {
+        log.info(`[launch] \uC6F9 \uBE0C\uB77C\uC6B0\uC800 \uD5C8\uC6A9\uC744 \uBB3B\uB294 \uCC3D\uC774 \uB728\uC9C0 \uC54A\uAC8C \uD504\uB85C\uD544\uC5D0 \uC801\uC74C: ${opts.name}`);
+      }
+    } catch (e) {
+      log.warn(`[launch] \uC6F9 \uBE0C\uB77C\uC6B0\uC800 \uD5C8\uC6A9 \uC801\uAE30 \uC2E4\uD328(${opts.name}): ${e.message}`);
+    }
   }
   try {
     const target = clientArmaCfgPath(dir, opts.user);
-    mkdirSync8(path25.dirname(target), { recursive: true });
+    mkdirSync9(path26.dirname(target), { recursive: true });
     const userCfg = opts.userCfg === void 0 ? await defaultUserArmaCfg() : opts.userCfg;
-    const source = userCfg && existsSync9(userCfg) ? userCfg : existsSync9(target) ? target : null;
-    const text = source ? readFileSync9(source, "latin1") : "";
-    writeFileSync8(target, withWindowSize(text, opts.window), "latin1");
+    const source = userCfg && existsSync10(userCfg) ? userCfg : existsSync10(target) ? target : null;
+    const text = source ? readFileSync10(source, "latin1") : "";
+    writeFileSync9(target, withWindowSize(text, opts.window), "latin1");
   } catch (e) {
     log.warn(`[launch] \uD074\uB77C profiles \uC900\uBE44 \uC2E4\uD328(${dir}): ${e.message}`);
   }
@@ -46885,8 +46957,8 @@ async function prepareClientProfile(dir, opts) {
 var SHELL_FOLDERS_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders";
 async function defaultUserArmaCfg() {
   const raw = await defaultQueryRegistry(SHELL_FOLDERS_KEY, "Personal");
-  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path25.join(homedir7(), "Documents");
-  return path25.join(documents, "Arma 3", "Arma3.cfg");
+  const documents = raw ? raw.replace(/%([^%]+)%/g, (m, name) => process.env[name] ?? m) : path26.join(homedir7(), "Documents");
+  return path26.join(documents, "Arma 3", "Arma3.cfg");
 }
 var MB2 = 1024 * 1024;
 async function planLaunchTestMods(stack, cfg, mods, testMods) {
@@ -46934,19 +47006,19 @@ async function primaryWorkArea() {
 // src/launch/serverCfg.ts
 import {
   cpSync,
-  mkdirSync as mkdirSync9,
-  rmSync as rmSync4,
-  writeFileSync as writeFileSync9,
-  existsSync as existsSync11,
+  mkdirSync as mkdirSync10,
+  rmSync as rmSync5,
+  writeFileSync as writeFileSync10,
+  existsSync as existsSync12,
   realpathSync as realpathSync3,
-  renameSync as renameSync6
+  renameSync as renameSync7
 } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { homedir as homedir8 } from "node:os";
-import path28 from "node:path";
+import path29 from "node:path";
 
 // src/launch/battlEye.ts
-import path26 from "node:path";
+import path27 from "node:path";
 var BATTLEYE_SETTING_RE = /(?:^|[;{\s])battleye\s*=/i;
 function splitBattlEyeLines(lines) {
   const kept = [];
@@ -46955,14 +47027,14 @@ function splitBattlEyeLines(lines) {
   return { kept, dropped };
 }
 function battlEyeExeProblem(exePath) {
-  const name = path26.win32.basename(exePath);
+  const name = path27.win32.basename(exePath);
   if (!/battleye/i.test(name)) return null;
   return `arma.exePath \uAC00 BattlEye \uC2E4\uD589\uAE30\uB2E4(${name}). MCP \uAC00 \uB744\uC6B0\uB294 \uAC8C\uC784\uC740 BattlEye \uB97C \uB044\uBBC0\uB85C \uAC19\uC740 \uD3F4\uB354\uC758 arma3_x64.exe \uB85C \uBC14\uAFBC\uB2E4`;
 }
 
 // src/launch/autoSlot.ts
-import { existsSync as existsSync10, readFileSync as readFileSync10 } from "node:fs";
-import path27 from "node:path";
+import { existsSync as existsSync11, readFileSync as readFileSync11 } from "node:fs";
+import path28 from "node:path";
 var ROLE_TEXT_MAX = 64;
 var ROLE_ROW_MAX = 999;
 var AUTO_SELECT_LOG = "[ArmaMCP] autoSelectRole";
@@ -47061,10 +47133,10 @@ function parseAutoSelectLines(lines) {
 }
 function missionSkipLobby(missionDir) {
   if (!missionDir) return void 0;
-  const file2 = path27.join(missionDir, "description.ext");
-  if (!existsSync10(file2)) return void 0;
+  const file2 = path28.join(missionDir, "description.ext");
+  if (!existsSync11(file2)) return void 0;
   try {
-    const text = readFileSync10(file2, "utf8").replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    const text = readFileSync11(file2, "utf8").replace(/\/\/[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
     const m = /(?:^|[\s;{}])skipLobby\s*=\s*(\d+)\s*;/i.exec(text);
     return m ? Number(m[1]) : void 0;
   } catch {
@@ -47156,58 +47228,58 @@ function buildServerCfg(opts) {
   if (opts.extraCfgLines?.length) lines.push(...splitBattlEyeLines(opts.extraCfgLines).kept);
   return lines.join("\n") + "\n";
 }
-function writeServerCfg(text, dir = path28.join(homedir8(), ".arma-mcp", "server")) {
-  mkdirSync9(dir, { recursive: true });
-  const cfgPath = path28.join(dir, "server.cfg");
-  writeFileSync9(cfgPath, text, "utf8");
+function writeServerCfg(text, dir = path29.join(homedir8(), ".arma-mcp", "server")) {
+  mkdirSync10(dir, { recursive: true });
+  const cfgPath = path29.join(dir, "server.cfg");
+  writeFileSync10(cfgPath, text, "utf8");
   return cfgPath;
 }
 function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
-  const template = templateName ?? path28.basename(missionPath);
-  const resolvedMpDir = path28.resolve(mpMissionsDir || ".");
-  const source = path28.resolve(missionPath);
-  const dest = path28.join(resolvedMpDir, template);
+  const template = templateName ?? path29.basename(missionPath);
+  const resolvedMpDir = path29.resolve(mpMissionsDir || ".");
+  const source = path29.resolve(missionPath);
+  const dest = path29.join(resolvedMpDir, template);
   const fail = (error62) => ({ ok: false, template, deployedPath: dest, error: error62 });
   if (!mpMissionsDir) return fail("MPMissions \uACBD\uB85C\uB97C \uACB0\uC815\uD558\uC9C0 \uBABB\uD568(serverExePath/mp.mpMissionsDir \uC124\uC815 \uD544\uC694)");
-  if (!existsSync11(source)) return fail(`\uBBF8\uC158 \uACBD\uB85C \uC5C6\uC74C: ${source}`);
-  if (path28.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
+  if (!existsSync12(source)) return fail(`\uBBF8\uC158 \uACBD\uB85C \uC5C6\uC74C: ${source}`);
+  if (path29.dirname(dest) !== resolvedMpDir) return fail("\uC548\uC804\uD558\uC9C0 \uC54A\uC740 \uBBF8\uC158 template \uACBD\uB85C");
   try {
-    mkdirSync9(resolvedMpDir, { recursive: true });
+    mkdirSync10(resolvedMpDir, { recursive: true });
   } catch (e) {
     return fail(`MPMissions \uD3F4\uB354 \uC0DD\uC131 \uC2E4\uD328: ${e.message} \u2014 \uAC8C\uC784 \uD3F4\uB354 \uC4F0\uAE30 \uAD8C\uD55C \uBD80\uC5EC \uB610\uB294 mp.mpMissionsDir \uC7AC\uC124\uC815 \uD544\uC694`);
   }
   try {
-    if (samePath4(source, dest) || existsSync11(dest) && samePath4(realpathSync3(source), realpathSync3(dest))) {
+    if (samePath4(source, dest) || existsSync12(dest) && samePath4(realpathSync3(source), realpathSync3(dest))) {
       return { ok: true, template, deployedPath: dest, method: "in-place" };
     }
   } catch {
   }
-  const staging = path28.join(
+  const staging = path29.join(
     resolvedMpDir,
     `.${template}.arma-mcp-tmp-${process.pid}-${Date.now()}-${nextDeployId++}`
   );
   try {
-    const stage = path28.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
+    const stage = path29.join(source, RECOMPILE_STAGE_DIR).toLowerCase();
     cpSync(source, staging, {
       recursive: true,
       force: true,
       filter: (src) => {
-        const s = path28.resolve(src).toLowerCase();
-        return s !== stage && !s.startsWith(stage + path28.sep);
+        const s = path29.resolve(src).toLowerCase();
+        return s !== stage && !s.startsWith(stage + path29.sep);
       }
     });
-    if (existsSync11(dest)) rmSync4(dest, { recursive: true, force: true });
-    renameSync6(staging, dest);
+    if (existsSync12(dest)) rmSync5(dest, { recursive: true, force: true });
+    renameSync7(staging, dest);
     return { ok: true, template, deployedPath: dest, method: "copy" };
   } catch (e) {
-    if (existsSync11(staging)) rmSync4(staging, { recursive: true, force: true });
+    if (existsSync12(staging)) rmSync5(staging, { recursive: true, force: true });
     const code = e.code;
     if (code !== "EPERM" && code !== "EACCES") {
       return fail(`\uBBF8\uC158 \uBCF5\uC0AC \uC2E4\uD328: ${e.message}`);
     }
   }
   try {
-    if (existsSync11(dest)) rmSync4(dest, { recursive: true, force: true });
+    if (existsSync12(dest)) rmSync5(dest, { recursive: true, force: true });
     execFileSync("cmd", ["/c", "mklink", "/J", dest, source], {
       stdio: "ignore",
       windowsHide: true
@@ -47221,7 +47293,7 @@ function deployMissionToMpMissions(missionPath, mpMissionsDir, templateName) {
 }
 var nextDeployId = 1;
 function samePath4(a, b) {
-  const normalize2 = (value) => path28.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path29.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 
@@ -47306,12 +47378,12 @@ var MpLauncher = class {
   procs;
   /** launcher.resolveMissionPath 와 동일 규칙(절대경로/구분자 포함 → 그대로, 아니면 missionsDir 하위). */
   resolveMissionPath(mission) {
-    if (path29.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync12(mission) ? path29.resolve(mission) : null;
+    if (path30.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync13(mission) ? path30.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path29.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync12(candidate)) return path29.resolve(candidate);
+      const candidate = path30.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync13(candidate)) return path30.resolve(candidate);
     }
     return null;
   }
@@ -47381,7 +47453,7 @@ var MpLauncher = class {
     const serverExePath = resolveServerExePath(this.cfg);
     const profilesDir = resolveServerProfilesDir(this.cfg);
     const mpMissionsDir = resolveMpMissionsDir(this.cfg);
-    const cfgDir = path29.join(profilesDir, "..");
+    const cfgDir = path30.join(profilesDir, "..");
     const serverReadyTimeoutMs = opts.serverReadyTimeoutMs ?? 6e4;
     const bridgeReadyTimeoutMs = opts.bridgeReadyTimeoutMs ?? 12e4;
     const clientConnectTimeoutMs = opts.clientConnectTimeoutMs ?? 18e4;
@@ -47393,7 +47465,7 @@ var MpLauncher = class {
       dryRun: !!opts.dryRun,
       mission: {
         source: missionPath ?? opts.mission,
-        template: missionPath ? path29.basename(missionPath) : "",
+        template: missionPath ? path30.basename(missionPath) : "",
         deployedPath: ""
       },
       modSource: "",
@@ -47432,7 +47504,7 @@ var MpLauncher = class {
         return failBase(`\uC2A4\uD0DD ${ctx.id} \uC5D0\uC11C\uB294 \uC2A4\uD0DD\uC774 \uC815\uD558\uB294 \uC778\uC790\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${owned.join(" ")}`);
       }
     }
-    const template = ctx ? ctx.templateFor(path29.basename(missionPath)) : path29.basename(missionPath);
+    const template = ctx ? ctx.templateFor(path30.basename(missionPath)) : path30.basename(missionPath);
     const { modString, modSource, warning } = resolveModset(
       this.cfg,
       this.stack?.modsetRptDir ?? this.clientRptDir,
@@ -47468,7 +47540,7 @@ var MpLauncher = class {
     if (!testPlan.ok) return failBase(testPlan.error);
     const mods = testPlan.plan ? testPlan.plan.mods : baseMods;
     const finalModString = mods.join(";");
-    const plannedCfgPath = path29.join(path29.resolve(cfgDir), "server.cfg");
+    const plannedCfgPath = path30.join(path30.resolve(cfgDir), "server.cfg");
     const serverParts = [
       `-config="${plannedCfgPath}"`,
       `-port=${port}`,
@@ -47572,7 +47644,7 @@ var MpLauncher = class {
       mission: {
         source: missionPath,
         template,
-        deployedPath: path29.join(mpMissionsDir, template)
+        deployedPath: path30.join(mpMissionsDir, template)
       },
       modSource,
       modCount: mods.length,
@@ -47610,15 +47682,15 @@ var MpLauncher = class {
         ...plannedClients.length > 1 ? { clients: plannedClients } : {}
       };
     }
-    if (!serverExePath || !existsSync12(serverExePath)) {
+    if (!serverExePath || !existsSync13(serverExePath)) {
       return failBase(`\uB370\uB514 \uC11C\uBC84 \uC2E4\uD589\uD30C\uC77C \uC5C6\uC74C: ${serverExePath || "(\uBBF8\uC124\uC815)"} \u2014 arma.serverExePath \uC124\uC815 \uD544\uC694`);
     }
-    if (!opts.serverOnly && !existsSync12(this.cfg.arma.exePath)) {
+    if (!opts.serverOnly && !existsSync13(this.cfg.arma.exePath)) {
       return failBase(`Arma3 \uD074\uB77C \uC2E4\uD589\uD30C\uC77C \uC5C6\uC74C: ${this.cfg.arma.exePath}`);
     }
     if (autoInit) {
       const selfModPath = this.cfg.arma.selfModPath;
-      if (!selfModPath || !existsSync12(selfModPath)) {
+      if (!selfModPath || !existsSync13(selfModPath)) {
         return failBase(
           `MCP \uC560\uB4DC\uC628 \uACBD\uB85C \uC5C6\uC74C: ${selfModPath || "(\uBBF8\uC124\uC815)"} \u2014 arma.selfModPath \uB97C \uC11C\uBC84\uC5D0\uC11C \uC77D\uC744 \uC218 \uC788\uB294 @arma_mcp \uACBD\uB85C\uB85C \uC124\uC815`
         );
@@ -47679,8 +47751,8 @@ var MpLauncher = class {
     if (!deploy.ok) return failBase(deploy.error ?? "\uBBF8\uC158 \uBC30\uCE58 \uC2E4\uD328");
     base.mission.deployedPath = deploy.deployedPath;
     base.mission.deployMethod = deploy.method;
-    mkdirSync10(profilesDir, { recursive: true });
-    const cfgPath = writeServerCfg(serverCfgText, path29.resolve(cfgDir));
+    mkdirSync11(profilesDir, { recursive: true });
+    const cfgPath = writeServerCfg(serverCfgText, path30.resolve(cfgDir));
     base.server.cfgPath = cfgPath;
     const bridgeTracker = autoInit && this.bridgeDeps ? new BridgeReadinessTracker(
       this.bridgeDeps.gateway,
@@ -47848,7 +47920,8 @@ var MpLauncher = class {
         await prepareClientProfile(ctx.clientProfilesDir(index2), {
           window: clientWindowOf(index2),
           name: ctx.clientName(index2),
-          aspect: configuredWindow
+          aspect: configuredWindow,
+          consentKeys: launchConsentKeys(port, client.argString)
         });
       }
       let clientProcess;
@@ -48149,7 +48222,7 @@ function waitFailure(requestSignal, primary, primaryLabel, secondary, secondaryL
   return { error: "launch operation aborted" };
 }
 function samePath5(a, b) {
-  const normalize2 = (value) => path29.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
+  const normalize2 = (value) => path30.resolve(value).replace(/[\\/]+$/, "").toLowerCase();
   return normalize2(a) === normalize2(b);
 }
 function missionPersistenceWarning(missionPath) {
@@ -48160,12 +48233,12 @@ function missionPersistenceWarning(missionPath) {
   } catch {
     return "\uBBF8\uC158 persistence \uC124\uC815\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
   }
-  const description = path29.join(missionPath, "description.ext");
-  if (!existsSync12(description)) {
+  const description = path30.join(missionPath, "description.ext");
+  if (!existsSync13(description)) {
     return "description.ext\uAC00 \uC5C6\uC5B4 \uD50C\uB808\uC774\uC5B4 0\uBA85\uC5D0\uC11C \uBBF8\uC158\uC774 \uC885\uB8CC\uB420 \uC218 \uC788\uC2B5\uB2C8\uB2E4. \uBB34\uC778 \uC804\uC6A9 \uC11C\uBC84\uC5D0\uB294 respawn=2(INSTANT) \uB610\uB294 respawn=3(BASE)\uB97C \uAD8C\uC7A5\uD569\uB2C8\uB2E4.";
   }
   try {
-    const text = readFileSync11(description, "utf8");
+    const text = readFileSync12(description, "utf8");
     const persistentRespawn = /\brespawn\s*=\s*(?:2|3)\s*;/i.test(text) || /\brespawn\s*=\s*"(?:INSTANT|BASE)"\s*;/i.test(text);
     if (persistentRespawn) return void 0;
   } catch {
@@ -48196,7 +48269,7 @@ function operationBusy(deps, busy) {
 
 // src/launch/playFollowUps.ts
 import { createReadStream as createReadStream2 } from "node:fs";
-import path30 from "node:path";
+import path31 from "node:path";
 import { createInterface as createInterface2 } from "node:readline";
 var READY_DEFAULT_TIMEOUT_MS = 6e4;
 var THEN_DEFAULT_TIMEOUT_MS = 1e4;
@@ -48254,7 +48327,7 @@ async function waitReady(spec, files, signal) {
     READY_TIMEOUT_MIN_MS,
     READY_TIMEOUT_MAX_MS
   );
-  const wait = await waitForPattern(path30.dirname(file2), {
+  const wait = await waitForPattern(path31.dirname(file2), {
     pattern: spec.rpt,
     file: file2,
     fromEnd: false,
@@ -49094,13 +49167,13 @@ function registerWindowTool(server, shared, io) {
 import http from "node:http";
 import {
   promises as fsp4,
-  mkdirSync as mkdirSync11,
-  existsSync as existsSync13,
-  writeFileSync as writeFileSync10,
+  mkdirSync as mkdirSync12,
+  existsSync as existsSync14,
+  writeFileSync as writeFileSync11,
   watch as watch2
 } from "node:fs";
 import { networkInterfaces } from "node:os";
-import path31 from "node:path";
+import path32 from "node:path";
 var RETRY_MS2 = 5e3;
 var DEBOUNCE_MS = 150;
 var SSE_PING_MS = 2e4;
@@ -49164,7 +49237,7 @@ var WebServer = class {
   pingTimer = null;
   constructor(web, webRoot) {
     this.cfg = web;
-    this.root = path31.resolve(webRoot);
+    this.root = path32.resolve(webRoot);
   }
   webRoot() {
     return this.root;
@@ -49222,7 +49295,7 @@ var WebServer = class {
       this.state = "disabled";
       return;
     }
-    mkdirSync11(this.root, { recursive: true });
+    mkdirSync12(this.root, { recursive: true });
     this.startWatcher();
     this.listen();
     this.pingTimer = setInterval(() => this.pingSse(), SSE_PING_MS);
@@ -49319,10 +49392,10 @@ data: ${JSON.stringify({ page })}
     if (bytes > MAX_HTML_BYTES) {
       throw new Error(`html too large: ${bytes} bytes (max ${MAX_HTML_BYTES})`);
     }
-    mkdirSync11(this.root, { recursive: true });
-    const file2 = path31.join(this.root, `${page}.html`);
-    const isNew = !existsSync13(file2);
-    writeFileSync10(file2, html, "utf8");
+    mkdirSync12(this.root, { recursive: true });
+    const file2 = path32.join(this.root, `${page}.html`);
+    const isNew = !existsSync14(file2);
+    writeFileSync11(file2, html, "utf8");
     return { file: file2, url: this.pageUrl(page).url, isNew, bytes };
   }
   async onRequest(req, res) {
@@ -49349,10 +49422,10 @@ data: ${JSON.stringify({ page })}
       return;
     }
     const rel = pathname.replace(/^\/+/, "");
-    const candidates = rel === "" ? ["index.html"] : path31.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
+    const candidates = rel === "" ? ["index.html"] : path32.posix.basename(rel).includes(".") ? [rel] : [`${rel}.html`, `${rel}/index.html`];
     for (const cand of candidates) {
-      const abs = path31.resolve(this.root, cand);
-      if (abs !== this.root && !abs.startsWith(this.root + path31.sep)) continue;
+      const abs = path32.resolve(this.root, cand);
+      if (abs !== this.root && !abs.startsWith(this.root + path32.sep)) continue;
       let real;
       try {
         real = await fsp4.realpath(abs);
@@ -49360,7 +49433,7 @@ data: ${JSON.stringify({ page })}
         continue;
       }
       const realRoot = await fsp4.realpath(this.root);
-      if (real !== realRoot && !real.startsWith(realRoot + path31.sep)) continue;
+      if (real !== realRoot && !real.startsWith(realRoot + path32.sep)) continue;
       const st = await fsp4.stat(real);
       if (!st.isFile()) continue;
       await this.serveFile(res, real, method === "HEAD");
@@ -49369,7 +49442,7 @@ data: ${JSON.stringify({ page })}
     this.notFound(res);
   }
   async serveFile(res, file2, headOnly) {
-    const ext = path31.extname(file2).toLowerCase();
+    const ext = path32.extname(file2).toLowerCase();
     const mime = MIME[ext] ?? "application/octet-stream";
     let body = await fsp4.readFile(file2);
     if (ext === ".html" || ext === ".htm") {
@@ -49765,8 +49838,8 @@ async function runMark(deps, args) {
     note: joinNotes([...notes, webNote])
   };
 }
-function resolveTacMapUrl(ack, baseUrl, path51, lanIp) {
-  const suffix = path51.startsWith("/") ? path51 : "/" + path51;
+function resolveTacMapUrl(ack, baseUrl, path52, lanIp) {
+  const suffix = path52.startsWith("/") ? path52 : "/" + path52;
   let host = "";
   let port = "8088";
   if (ack !== null) {
@@ -50351,11 +50424,11 @@ function mapMissionRow(r) {
     ...typeof dist === "number" && dist >= 0 ? { dist } : {}
   };
 }
-function groupTemplateExpr(path51) {
-  return ["configFile", '"CfgGroups"', ...path51.split("|").map((p) => sqfString(p))].join(" >> ");
+function groupTemplateExpr(path52) {
+  return ["configFile", '"CfgGroups"', ...path52.split("|").map((p) => sqfString(p))].join(" >> ");
 }
 function mapPaletteRow(r) {
-  const [kind, cls, label, path51, side, flags, score] = r;
+  const [kind, cls, label, path52, side, flags, score] = r;
   const k = asStr(kind);
   const c = asStr(cls);
   const f = asNum(flags);
@@ -50365,7 +50438,7 @@ function mapPaletteRow(r) {
       kind: k,
       label: asStr(label),
       class: isGroup ? c.split("|").pop() ?? c : c,
-      path: asStr(path51),
+      path: asStr(path52),
       side: asStr(side),
       sqf: isGroup ? groupTemplateExpr(c) : sqfString(c)
     }),
@@ -51055,7 +51128,7 @@ var PLACE_TYPE = {
   marker: "marker"
 };
 function mapAssetRow(r) {
-  const [kind, cls, label, path51, side, flags, score] = r;
+  const [kind, cls, label, path52, side, flags, score] = r;
   const k = typeof kind === "string" ? kind : "";
   const c = typeof cls === "string" ? cls : "";
   const f = typeof flags === "number" ? flags : 0;
@@ -51066,7 +51139,7 @@ function mapAssetRow(r) {
   } else {
     out2.class = c;
   }
-  if (typeof path51 === "string" && path51 !== "") out2.path = path51;
+  if (typeof path52 === "string" && path52 !== "") out2.path = path52;
   if (typeof side === "string" && side !== "") out2.side = side;
   if (k === "module") {
     out2.is3DEN = (f & AF.is3DEN) !== 0;
@@ -51880,17 +51953,17 @@ function registerEdenTools(server, shared, io = {}) {
 }
 
 // src/mcp/tools/recompile.ts
-import path34 from "node:path";
+import path35 from "node:path";
 
 // src/recompile/recompile.ts
 import { randomBytes as randomBytes4 } from "node:crypto";
-import { existsSync as existsSync15, mkdirSync as mkdirSync12, readFileSync as readFileSync13, readdirSync as readdirSync4, rmSync as rmSync5, statSync as statSync5, writeFileSync as writeFileSync11 } from "node:fs";
+import { existsSync as existsSync16, mkdirSync as mkdirSync13, readFileSync as readFileSync14, readdirSync as readdirSync4, rmSync as rmSync6, statSync as statSync5, writeFileSync as writeFileSync12 } from "node:fs";
 import { open as open3 } from "node:fs/promises";
-import path33 from "node:path";
+import path34 from "node:path";
 
 // src/recompile/sources.ts
-import { existsSync as existsSync14, readdirSync as readdirSync3, readFileSync as readFileSync12, statSync as statSync4 } from "node:fs";
-import path32 from "node:path";
+import { existsSync as existsSync15, readdirSync as readdirSync3, readFileSync as readFileSync13, statSync as statSync4 } from "node:fs";
+import path33 from "node:path";
 var MAX_FUNCTION_FILES = 200;
 var MAX_COPY_FILES = 600;
 var MAX_COPY_BYTES = 16 * 1024 * 1024;
@@ -51907,9 +51980,9 @@ function planSources(inputs, names) {
   const seen = /* @__PURE__ */ new Set();
   for (let i = 0; i < inputs.length; i++) {
     const raw = (inputs[i] ?? "").trim();
-    if (!path32.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
-    const full = path32.resolve(raw);
-    if (!existsSync14(full)) return { ok: false, error: `\uC5C6\uB294 \uACBD\uB85C: ${full}` };
+    if (!path33.isAbsolute(raw)) return { ok: false, error: `\uC808\uB300 \uACBD\uB85C\uAC00 \uC544\uB2C8\uB2E4: ${raw}` };
+    const full = path33.resolve(raw);
+    if (!existsSync15(full)) return { ok: false, error: `\uC5C6\uB294 \uACBD\uB85C: ${full}` };
     const name = names?.[i]?.trim();
     if (name !== void 0 && !NAME_RE.test(name)) {
       return { ok: false, error: `\uD568\uC218 \uC774\uB984\uC774 SQF \uBCC0\uC218 \uC774\uB984\uC774 \uC544\uB2C8\uB2E4: ${name}` };
@@ -51917,7 +51990,7 @@ function planSources(inputs, names) {
     const entries = [];
     if (statSync4(full).isDirectory()) {
       if (name !== void 0) return { ok: false, error: `functions \uB97C \uC904 \uB54C\uB294 \uD3F4\uB354\uB97C \uC904 \uC218 \uC5C6\uB2E4: ${full}` };
-      const found = readdirSync3(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path32.join(full, f)).filter((f) => statSync4(f).isFile());
+      const found = readdirSync3(full).filter((f) => /^fn_.+\.sqf$/i.test(f)).sort().map((f) => path33.join(full, f)).filter((f) => statSync4(f).isFile());
       if (found.length === 0) return { ok: false, error: `\uD3F4\uB354\uC5D0 fn_*.sqf \uAC00 \uC5C6\uB2E4: ${full}` };
       entries.push(...found);
     } else {
@@ -51948,7 +52021,7 @@ function planSources(inputs, names) {
     }
     let data;
     try {
-      data = readFileSync12(file2);
+      data = readFileSync13(file2);
     } catch (e) {
       return { ok: false, error: `\uC77D\uC9C0 \uBABB\uD588\uB2E4: ${file2}: ${e.message}` };
     }
@@ -51970,9 +52043,9 @@ function planSources(inputs, names) {
         if (!vfs.has(t.toLowerCase())) vfs.set(t.toLowerCase(), t);
         continue;
       }
-      const from = path32.dirname(file2);
-      const resolved = path32.resolve(from, t);
-      if (!existsSync14(resolved) || !statSync4(resolved).isFile()) {
+      const from = path33.dirname(file2);
+      const resolved = path33.resolve(from, t);
+      if (!existsSync15(resolved) || !statSync4(resolved).isFile()) {
         return {
           ok: false,
           error: `${file2} \uC758 #include "${target}" \uB97C \uCC3E\uC9C0 \uBABB\uD588\uB2E4(${resolved}). \uC5C6\uB294 include \uB97C \uAC8C\uC784\uC774 \uC77D\uC73C\uBA74 \uAC8C\uC784\uC774 \uAEBC\uC9C0\uBBC0\uB85C \uCEF4\uD30C\uC77C\uD558\uC9C0 \uC54A\uC558\uB2E4`
@@ -51983,9 +52056,9 @@ function planSources(inputs, names) {
     }
   }
   const all = [...closure.values()];
-  const root = commonDir([...all.map((c) => path32.dirname(c.file)), ...anchors]);
+  const root = commonDir([...all.map((c) => path33.dirname(c.file)), ...anchors]);
   if (!root) return { ok: false, error: "\uD30C\uC77C\uB4E4\uC774 \uC11C\uB85C \uB2E4\uB978 \uB4DC\uB77C\uC774\uBE0C\uC5D0 \uC788\uC5B4 \uD55C \uD3F4\uB354\uB85C \uBB36\uC9C0 \uBABB\uD588\uB2E4" };
-  const relOf = (f) => path32.relative(root, f).split(path32.sep).join("\\");
+  const relOf = (f) => path33.relative(root, f).split(path33.sep).join("\\");
   const copies = all.map((c) => ({ source: c.file, rel: relOf(c.file), bytes: c.data.length, data: c.data }));
   const files = functionFiles.map((f) => {
     const vfsPath = vfsPathOf(f.source);
@@ -52017,35 +52090,35 @@ function shallowestDir(from, rel) {
   let top = from;
   const parts = rel.split(/[\\/]+/).filter((s) => s !== "" && s !== ".");
   for (const seg of parts.slice(0, -1)) {
-    cur = seg === ".." ? path32.dirname(cur) : path32.join(cur, seg);
+    cur = seg === ".." ? path33.dirname(cur) : path33.join(cur, seg);
     if (cur.length < top.length) top = cur;
   }
   return top;
 }
 function tailOf(file2) {
-  return path32.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
+  return path33.resolve(file2).toLowerCase().split(/[\\/]+/).filter((s) => s !== "").reverse().slice(0, TAIL_SEGMENTS);
 }
 function vfsPathOf(file2) {
-  const full = path32.resolve(file2);
-  let dir = path32.dirname(full);
+  const full = path33.resolve(file2);
+  let dir = path33.dirname(full);
   for (let depth = 0; depth < 16; depth++) {
     for (const name of ["$PBOPREFIX$", "$PBOPREFIX$.txt"]) {
-      const prefixFile = path32.join(dir, name);
-      if (existsSync14(prefixFile)) {
+      const prefixFile = path33.join(dir, name);
+      if (existsSync15(prefixFile)) {
         const prefix = readPboPrefix2(prefixFile);
         if (!prefix) return void 0;
-        return normVfs(prefix + "\\" + path32.relative(dir, full));
+        return normVfs(prefix + "\\" + path33.relative(dir, full));
       }
     }
-    const project = path32.join(dir, ".hemtt", "project.toml");
-    if (existsSync14(project)) {
-      const rel = path32.relative(dir, full).split(path32.sep);
+    const project = path33.join(dir, ".hemtt", "project.toml");
+    if (existsSync15(project)) {
+      const rel = path33.relative(dir, full).split(path33.sep);
       if ((rel[0] ?? "").toLowerCase() !== "addons") return void 0;
       const toml = readTomlPrefix(project);
       if (!toml.prefix) return void 0;
       return normVfs([toml.mainprefix, toml.prefix, ...rel].filter((s) => !!s).join("\\"));
     }
-    const parent = path32.dirname(dir);
+    const parent = path33.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
@@ -52053,7 +52126,7 @@ function vfsPathOf(file2) {
 }
 function readPboPrefix2(file2) {
   try {
-    for (const line of readFileSync12(file2, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    for (const line of readFileSync13(file2, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
       const t = line.trim();
       if (t === "") continue;
       const kv = /^prefix\s*=\s*(.+)$/i.exec(t);
@@ -52067,7 +52140,7 @@ function readPboPrefix2(file2) {
 function readTomlPrefix(file2) {
   const out2 = {};
   try {
-    for (const line of readFileSync12(file2, "utf8").split(/\r?\n/)) {
+    for (const line of readFileSync13(file2, "utf8").split(/\r?\n/)) {
       if (/^\s*\[/.test(line)) break;
       const m = /^\s*(prefix|mainprefix)\s*=\s*"([^"]*)"/i.exec(line);
       if (m) out2[(m[1] ?? "").toLowerCase()] = m[2] ?? "";
@@ -52081,16 +52154,16 @@ function normVfs(p) {
 }
 function commonDir(dirs) {
   if (dirs.length === 0) return null;
-  let parts = path32.resolve(dirs[0]).split(path32.sep);
+  let parts = path33.resolve(dirs[0]).split(path33.sep);
   for (const d of dirs.slice(1)) {
-    const other = path32.resolve(d).split(path32.sep);
+    const other = path33.resolve(d).split(path33.sep);
     let i = 0;
     while (i < parts.length && i < other.length && parts[i].toLowerCase() === other[i].toLowerCase()) i++;
     parts = parts.slice(0, i);
   }
   if (parts.length === 0 || parts[0] === "") return null;
-  const joined = parts.join(path32.sep);
-  return /^[A-Za-z]:$/.test(joined) ? joined + path32.sep : joined;
+  const joined = parts.join(path33.sep);
+  return /^[A-Za-z]:$/.test(joined) ? joined + path33.sep : joined;
 }
 
 // src/recompile/recompile.ts
@@ -52124,11 +52197,11 @@ async function runRecompile(input2, env) {
   const missing = Array.isArray(probed[4]) ? probed[4].map(String) : [];
   const unscanned = Number(probed[5]) === 1;
   if (missionPathRaw === "") return fail("\uAC8C\uC784\uC774 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC54C\uB824 \uC8FC\uC9C0 \uC54A\uC558\uB2E4. \uBBF8\uC158\uC774 \uB3CC\uACE0 \uC788\uB294\uC9C0 arma_mission_info \uB85C \uBCF8\uB2E4");
-  const missionRoot = path33.isAbsolute(missionPathRaw) ? path33.resolve(missionPathRaw) : path33.resolve(env.serverDir, missionPathRaw);
+  const missionRoot = path34.isAbsolute(missionPathRaw) ? path34.resolve(missionPathRaw) : path34.resolve(env.serverDir, missionPathRaw);
   const mission = { path: missionRoot, multiplayer };
   if (allow === 0) {
     let hint = "\uAC12\uC740 \uBBF8\uC158\uC744 \uBD88\uB7EC\uC62C \uB54C \uC77D\uD78C\uB2E4. description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uACE0 \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
-    if (path33.isAbsolute(missionPathRaw) && existsSync15(missionRoot)) {
+    if (path34.isAbsolute(missionPathRaw) && existsSync16(missionRoot)) {
       const ensured = ensureTestMissionRecompile(env.cfg, missionRoot);
       if (ensured.state === "added") {
         hint = "\uC2DC\uD5D8 \uBBF8\uC158 description.ext \uC5D0 allowFunctionsRecompile = 1; \uC744 \uB123\uC5B4 \uB450\uC5C8\uB2E4. \uBBF8\uC158\uC744 \uB2E4\uC2DC \uB744\uC6B4 \uB4A4 \uB2E4\uC2DC \uBD80\uB978\uB2E4";
@@ -52148,21 +52221,21 @@ async function runRecompile(input2, env) {
       { mission }
     );
   }
-  if (!existsSync15(missionRoot) || !statSync5(missionRoot).isDirectory()) {
+  if (!existsSync16(missionRoot) || !statSync5(missionRoot).isDirectory()) {
     return fail(`\uAC8C\uC784\uC774 \uC77D\uB294 \uBBF8\uC158 \uD3F4\uB354\uB97C \uC774 PC \uC5D0\uC11C \uCC3E\uC9C0 \uBABB\uD588\uB2E4: ${missionRoot}`, { mission });
   }
   const id = env.newId?.() ?? `${now().toString(36)}${randomBytes4(3).toString("hex")}`;
-  const stageBase = path33.join(missionRoot, STAGE_DIR);
-  const stageDir = path33.join(stageBase, id);
+  const stageBase = path34.join(missionRoot, STAGE_DIR);
+  const stageDir = path34.join(stageBase, id);
   removeStale(stageBase, now());
   const markerText = JSON.stringify({ expires: now() + STAGE_GRACE_MS + plan.files.length * (timeoutMs + 3e3) * 2 });
   try {
-    mkdirSync12(stageDir, { recursive: true });
-    writeFileSync11(path33.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
+    mkdirSync13(stageDir, { recursive: true });
+    writeFileSync12(path34.join(stageDir, RECOMPILE_STAGE_MARKER), markerText, "utf8");
     for (const c of plan.copies) {
-      const to = path33.join(stageDir, c.rel);
-      mkdirSync12(path33.dirname(to), { recursive: true });
-      writeFileSync11(to, c.data);
+      const to = path34.join(stageDir, c.rel);
+      mkdirSync13(path34.dirname(to), { recursive: true });
+      writeFileSync12(to, c.data);
     }
   } catch (e) {
     removeStage(stageBase, stageDir);
@@ -52506,7 +52579,7 @@ function compileErrorsIn(text, token, root) {
     const rest = fileLine ? fileLine[1] : line.slice(at);
     const i = rest.toLowerCase().indexOf(lower);
     const rel = i >= 0 ? /^[^\s"'<>]+/.exec(rest.slice(i + token.length))?.[0] ?? "" : "";
-    const file2 = rel ? path33.join(root, rel) : root;
+    const file2 = rel ? path34.join(root, rel) : root;
     const where = positionText ? `Error position: <${positionText.slice(0, 120)}>` : "";
     const entry = fileLine ? { file: file2, line: Number(fileLine[2]), text: [reason, where].filter((s) => s !== "").join(" ") || snippet || "Error" } : { file: file2, text: trimmed };
     const key = `${entry.file}|${entry.line ?? ""}|${entry.text}`;
@@ -52535,29 +52608,29 @@ async function readRptSince(cursor) {
 }
 function removeStage(stageBase, stageDir, marker) {
   try {
-    rmSync5(stageDir, { recursive: true, force: true });
+    rmSync6(stageDir, { recursive: true, force: true });
   } catch {
-    if (marker !== void 0 && existsSync15(stageDir)) {
+    if (marker !== void 0 && existsSync16(stageDir)) {
       try {
-        writeFileSync11(path33.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
+        writeFileSync12(path34.join(stageDir, RECOMPILE_STAGE_MARKER), marker, "utf8");
       } catch {
       }
     }
     return false;
   }
   try {
-    if (existsSync15(stageBase) && readdirSync4(stageBase).length === 0) rmSync5(stageBase, { recursive: true, force: true });
+    if (existsSync16(stageBase) && readdirSync4(stageBase).length === 0) rmSync6(stageBase, { recursive: true, force: true });
   } catch {
   }
   return true;
 }
 function removeStale(stageBase, now) {
-  if (!existsSync15(stageBase)) return;
+  if (!existsSync16(stageBase)) return;
   for (const name of readdirSync4(stageBase)) {
-    const dir = path33.join(stageBase, name);
+    const dir = path34.join(stageBase, name);
     try {
-      const marker = JSON.parse(readFileSync13(path33.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
-      if (typeof marker.expires === "number" && marker.expires < now) rmSync5(dir, { recursive: true, force: true });
+      const marker = JSON.parse(readFileSync14(path34.join(dir, RECOMPILE_STAGE_MARKER), "utf8"));
+      if (typeof marker.expires === "number" && marker.expires < now) rmSync6(dir, { recursive: true, force: true });
     } catch {
     }
   }
@@ -52596,7 +52669,7 @@ function registerRecompileTool(server, shared) {
           context: () => makeSessionExecContext(deps, void 0, signal),
           // 호출이 취소돼도 게임 안 임시 변수는 비운다.
           cleanupContext: () => makeSessionExecContext(deps, void 0, new AbortController().signal),
-          serverDir: serverExe ? path34.dirname(serverExe) : ""
+          serverDir: serverExe ? path35.dirname(serverExe) : ""
         }
       );
       return jsonContent(result);
@@ -53496,12 +53569,12 @@ async function waitForStoppingDaemon(endpoint, token, pipeName, deps) {
 }
 function stateDir(cfg) {
   const dir = resolveStateDir(cfg);
-  mkdirSync13(dir, { recursive: true });
+  mkdirSync14(dir, { recursive: true });
   return dir;
 }
 function logTail(file2, lines = 12) {
   try {
-    const text = readFileSync14(file2, "utf8").trimEnd().split(/\r?\n/);
+    const text = readFileSync15(file2, "utf8").trimEnd().split(/\r?\n/);
     return text.slice(-lines).join("\n");
   } catch {
     return "";
@@ -53526,8 +53599,8 @@ function loaderExecArgv(execArgv = process.execArgv) {
 }
 async function spawnDaemon(cfg, entry, configPath) {
   const dir = stateDir(cfg);
-  const out2 = openSync5(path35.join(dir, "daemon.stdout.log"), "a");
-  const err = openSync5(path35.join(dir, "daemon.log"), "a");
+  const out2 = openSync5(path36.join(dir, "daemon.stdout.log"), "a");
+  const err = openSync5(path36.join(dir, "daemon.log"), "a");
   try {
     return await spawnDetached(
       process.execPath,
@@ -53558,7 +53631,7 @@ async function waitForDaemon(cfg, endpoint, child, timeoutMs) {
       }
     }
     if (child.exitInfo() && !await isPortOpen(endpoint)) {
-      const tail2 = logTail(path35.join(stateDir(cfg), "daemon.log"));
+      const tail2 = logTail(path36.join(stateDir(cfg), "daemon.log"));
       throw new DaemonSetupError(
         "the Arma-MCP daemon exited during startup" + (tail2 ? `:
 ${tail2}` : "")
@@ -53657,8 +53730,8 @@ function connectToCurrent(version2, token) {
 }
 
 // src/daemon/doctor.ts
-import { existsSync as existsSync16 } from "node:fs";
-import path36 from "node:path";
+import { existsSync as existsSync17 } from "node:fs";
+import path37 from "node:path";
 function out(line = "") {
   process.stdout.write(line + "\n");
 }
@@ -53737,7 +53810,7 @@ async function runDoctor(cfg) {
   out(`Arma-MCP doctor ${ARMA_MCP_VERSION}`);
   out(`entry   : ${process.argv[1] ?? "(unknown)"}`);
   const configPath = resolveConfigPath();
-  out(`config  : ${configPath}${existsSync16(configPath) ? "" : " (\uD30C\uC77C \uC5C6\uC74C, \uAE30\uBCF8\uAC12 \uC0AC\uC6A9)"}`);
+  out(`config  : ${configPath}${existsSync17(configPath) ? "" : " (\uD30C\uC77C \uC5C6\uC74C, \uAE30\uBCF8\uAC12 \uC0AC\uC6A9)"}`);
   out(`state   : ${dir}`);
   section("game pipe");
   const pipeBusy = isPipeBusy(cfg.pipeName);
@@ -53761,15 +53834,15 @@ async function runDoctor(cfg) {
     cfg.web.enabled ? `${webUrl.origin} \u2014 ${webOpen ? "LISTENING" : "\uC751\uB2F5 \uC5C6\uC74C"}` : "web.enabled=false \u2014 \uC0AC\uC6A9 \uC548 \uD568"
   );
   section("auth / env");
-  out(`token file : ${tokenFile} \u2014 ${existsSync16(tokenFile) ? "\uC788\uC74C" : "\uC5C6\uC74C"}`);
+  out(`token file : ${tokenFile} \u2014 ${existsSync17(tokenFile) ? "\uC788\uC74C" : "\uC5C6\uC74C"}`);
   out(`ARMA_MCP_TOKEN          : ${process.env.ARMA_MCP_TOKEN ? "\uC124\uC815\uB428" : "\uBBF8\uC124\uC815"}`);
   out(`ARMA_MCP_NO_AUTOSTART   : ${process.env.ARMA_MCP_NO_AUTOSTART ?? "\uBBF8\uC124\uC815"}`);
   out(`\uC790\uB3D9 \uAE30\uB3D9 : ${suppressed ? "\uC5B5\uC81C\uB428" : "\uAC00\uB2A5"}`);
   for (const name of ["daemon.log", "relay.log"]) {
-    const file2 = path36.join(dir, name);
+    const file2 = path37.join(dir, name);
     section(name);
     const tail2 = logTail(file2, 12);
-    out(tail2 || `(${existsSync16(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
+    out(tail2 || `(${existsSync17(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
   }
   const verdict = verdictFor(probe, suppressed);
   section("\uD310\uC815");
@@ -53778,7 +53851,7 @@ async function runDoctor(cfg) {
 }
 
 // src/runtime.ts
-import path42 from "node:path";
+import path43 from "node:path";
 
 // src/daemon/sessionRegistry.ts
 var TRANSPORTS = ["relay", "remote-http", "standalone", "cli"];
@@ -53824,20 +53897,20 @@ var SessionRegistry = class {
 };
 
 // src/game/bridgeMod.ts
-import { existsSync as existsSync17, readFileSync as readFileSync15 } from "node:fs";
-import path37 from "node:path";
+import { existsSync as existsSync18, readFileSync as readFileSync16 } from "node:fs";
+import path38 from "node:path";
 function readReportedModPath(file2) {
   try {
-    const parsed = JSON.parse(readFileSync15(file2, "utf8"));
+    const parsed = JSON.parse(readFileSync16(file2, "utf8"));
     if (typeof parsed.modPath !== "string" || !parsed.modPath) return null;
-    return existsSync17(parsed.modPath) ? parsed.modPath : null;
+    return existsSync18(parsed.modPath) ? parsed.modPath : null;
   } catch {
     return null;
   }
 }
 function resolveSelfModSource(cfg) {
   if (cfg.arma.selfModPath) return "config";
-  const reported = readReportedModPath(path37.join(resolveStateDir(cfg), "bridge-mod.json"));
+  const reported = readReportedModPath(path38.join(resolveStateDir(cfg), "bridge-mod.json"));
   if (!reported) return "none";
   cfg.arma.selfModPath = reported;
   log.info("[config] \uAC8C\uC784\uC774 \uC54C\uB824 \uC900 \uBAA8\uB4DC \uACBD\uB85C: " + reported);
@@ -53846,7 +53919,7 @@ function resolveSelfModSource(cfg) {
 
 // src/stack/bridgeGate.ts
 import { readFile as readFile4 } from "node:fs/promises";
-import path38 from "node:path";
+import path39 from "node:path";
 var MIN_STACK_BRIDGE_VERSION = "0.5.0";
 var VERSION_RE = /ArmaMCP (\d+\.\d+\.\d+)/g;
 function versionInDll(bytes) {
@@ -53860,7 +53933,7 @@ function versionInDll(bytes) {
 }
 async function stackBridgeProblem(selfModPath) {
   if (!selfModPath) return null;
-  const dll = path38.join(selfModPath, "arma_mcp_x64.dll");
+  const dll = path39.join(selfModPath, "arma_mcp_x64.dll");
   let bytes;
   try {
     bytes = await readFile4(dll);
@@ -54522,8 +54595,8 @@ var TelemetryStore = class {
 };
 
 // src/launch/launcher.ts
-import { writeFileSync as writeFileSync12, existsSync as existsSync18 } from "node:fs";
-import path39 from "node:path";
+import { writeFileSync as writeFileSync13, existsSync as existsSync19 } from "node:fs";
+import path40 from "node:path";
 import { tmpdir as tmpdir2 } from "node:os";
 import { createHash as createHash2 } from "node:crypto";
 var DEFAULT_LAUNCHER_PROCS = {
@@ -54543,18 +54616,18 @@ var Launcher = class {
   stack;
   procs;
   resolveMissionPath(mission) {
-    if (path39.isAbsolute(mission) || /[\\/]/.test(mission)) {
-      return existsSync18(mission) ? path39.resolve(mission) : null;
+    if (path40.isAbsolute(mission) || /[\\/]/.test(mission)) {
+      return existsSync19(mission) ? path40.resolve(mission) : null;
     }
     if (this.cfg.arma.missionsDir) {
-      const candidate = path39.join(this.cfg.arma.missionsDir, mission);
-      if (existsSync18(candidate)) return path39.resolve(candidate);
+      const candidate = path40.join(this.cfg.arma.missionsDir, mission);
+      if (existsSync19(candidate)) return path40.resolve(candidate);
     }
     return null;
   }
   buildAutotestCfg(missionPath) {
-    const missionKey = createHash2("sha256").update(path39.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
-    const cfgPath = path39.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
+    const missionKey = createHash2("sha256").update(path40.resolve(missionPath).toLowerCase()).digest("hex").slice(0, 16);
+    const cfgPath = path40.join(tmpdir2(), `arma-mcp-autotest-${missionKey}.cfg`);
     const escaped = missionPath.replace(/"/g, '""');
     const text = `class TestMissions
 {
@@ -54662,7 +54735,7 @@ var Launcher = class {
     if (opts.signal?.aborted) {
       return { ...base, ok: false, error: abortMessage2(opts.signal) };
     }
-    if (!existsSync18(this.cfg.arma.exePath)) {
+    if (!existsSync19(this.cfg.arma.exePath)) {
       return { ...base, ok: false, error: `Arma3 \uC2E4\uD589\uD30C\uC77C \uC5C6\uC74C: ${this.cfg.arma.exePath}` };
     }
     if (named && this.stack?.bridgeGate) {
@@ -54688,7 +54761,8 @@ var Launcher = class {
       await prepareClientProfile(ownProfile, {
         window: tile ?? clientWindowSize(this.cfg),
         name: ctx.clientName(1),
-        aspect: clientWindowSize(this.cfg)
+        aspect: clientWindowSize(this.cfg),
+        consentKeys: launchConsentKeys(ctx.port, argString)
       });
     }
     if (missionPath) {
@@ -54699,7 +54773,7 @@ var Launcher = class {
     }
     if (autotestCfg) {
       try {
-        writeFileSync12(autotestCfg.path, autotestCfg.text, "ascii");
+        writeFileSync13(autotestCfg.path, autotestCfg.text, "ascii");
       } catch (error62) {
         return {
           ...base,
@@ -54780,7 +54854,7 @@ function abortMessage2(signal) {
 }
 
 // src/launch/playOrchestrator.ts
-import path40 from "node:path";
+import path41 from "node:path";
 var IN_GAME_CLIENT_STATE = 10;
 var AUTO_SLOT_LOG_PATTERN = "autoSelectRole\\||Error, OnSelectRole";
 var AUTO_SLOT_LOG_MAX_MATCHES = 200;
@@ -54790,7 +54864,7 @@ var DEFAULT_SP_BRIDGE_TIMEOUT_MS = 18e4;
 var POLL_INTERVAL_MS = 250;
 var TELEMETRY_NUDGE_INTERVAL_MS = 1e3;
 function expectedWorldFromMission(missionRef) {
-  const base = path40.basename(missionRef.replace(/[\\/]+$/, ""));
+  const base = path41.basename(missionRef.replace(/[\\/]+$/, ""));
   const dot = base.lastIndexOf(".");
   if (dot <= 0 || dot === base.length - 1) return "";
   return base.slice(dot + 1);
@@ -55017,7 +55091,7 @@ var PlayOrchestrator = class {
       return {
         origin: "given",
         ref: opts.mission,
-        template: path40.basename(opts.mission.replace(/[\\/]+$/, "")),
+        template: path41.basename(opts.mission.replace(/[\\/]+$/, "")),
         world: expectedWorldFromMission(opts.mission)
       };
     }
@@ -55037,7 +55111,7 @@ var PlayOrchestrator = class {
       origin: "scaffolded",
       ref: scaffolded.missionPath,
       path: scaffolded.missionPath,
-      template: path40.basename(scaffolded.missionPath),
+      template: path41.basename(scaffolded.missionPath),
       world: scaffolded.world,
       files: scaffolded.files,
       safeSpawn: scaffolded.safeSpawn,
@@ -55307,7 +55381,7 @@ var PlayOrchestrator = class {
     const none = { lines: [], hook: [] };
     if (!serverRptPath) return none;
     try {
-      const found = await searchRpt(path40.dirname(serverRptPath), {
+      const found = await searchRpt(path41.dirname(serverRptPath), {
         pattern: AUTO_SLOT_LOG_PATTERN,
         file: serverRptPath,
         maxMatches: AUTO_SLOT_LOG_MAX_MATCHES,
@@ -55661,7 +55735,7 @@ function createStackBundle(baseCfg, ctx, options = {}) {
 // src/stack/stackRegistry.ts
 import dgram from "node:dgram";
 import { promises as fsp5 } from "node:fs";
-import path41 from "node:path";
+import path42 from "node:path";
 var STACK_FILE = "stack.json";
 var PORT_PROBE_SPAN = 3;
 var PORT_SEARCH_LIMIT = 64;
@@ -55748,7 +55822,7 @@ var StackRegistry = class {
           log.warn(`[stack] stacks.max(${this.cfg.stacks.max}) \uCD08\uACFC\uB85C ${name} \uC744 \uB2E4\uC2DC \uC5F4\uC9C0 \uC54A\uC74C`);
           continue;
         }
-        const record2 = await readRecord(path41.join(this.root(), name));
+        const record2 = await readRecord(path42.join(this.root(), name));
         if (!record2 || record2.id !== name || !validateStackId(name).ok) continue;
         const ctx = namedStackContext(this.cfg, name, record2.port);
         const bundle = this.createBundle(this.cfg, ctx, this.bundleOptions(ctx.id));
@@ -55773,7 +55847,7 @@ var StackRegistry = class {
         return { ok: false, error: "default \uC2A4\uD0DD\uC740 \uC9C0\uC6B8 \uC218 \uC5C6\uB2E4" };
       }
       const bundle = this.bundles.get(check2.id);
-      const root = bundle?.ctx.root ?? path41.join(this.root(), check2.id);
+      const root = bundle?.ctx.root ?? path42.join(this.root(), check2.id);
       if (bundle) {
         this.bundles.delete(check2.id);
         await bundle.stop().catch(() => {
@@ -55829,14 +55903,14 @@ var StackRegistry = class {
 };
 async function writeRecord(root, record2) {
   await fsp5.mkdir(root, { recursive: true });
-  const file2 = path41.join(root, STACK_FILE);
+  const file2 = path42.join(root, STACK_FILE);
   const tmp = `${file2}.tmp-${process.pid}-${Date.now()}`;
   await fsp5.writeFile(tmp, JSON.stringify(record2, null, 2) + "\n", "utf8");
   await fsp5.rename(tmp, file2);
 }
 async function readRecord(root) {
   try {
-    const parsed = JSON.parse(await fsp5.readFile(path41.join(root, STACK_FILE), "utf8"));
+    const parsed = JSON.parse(await fsp5.readFile(path42.join(root, STACK_FILE), "utf8"));
     if (parsed.v !== 1 || typeof parsed.id !== "string" || !Number.isInteger(parsed.port) || (parsed.port ?? 0) <= 0 || (parsed.port ?? 0) > 65535) {
       return null;
     }
@@ -55916,7 +55990,7 @@ async function startSharedRuntime(cfg, options = {}) {
     // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
     serverImages,
     onProcesses: (at, list) => observeArmaProcesses(images, at, list),
-    stateFile: path42.join(resolveStateDir(cfg), "window-tiler.json")
+    stateFile: path43.join(resolveStateDir(cfg), "window-tiler.json")
   }) : null;
   tiler?.start();
   const deps = {
@@ -55961,7 +56035,7 @@ async function startSharedRuntime(cfg, options = {}) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/transport.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/transport.js
 function normalizeHeaders(headers) {
   if (!headers)
     return {};
@@ -56050,7 +56124,7 @@ function unfollowedRedirect(response, requestUrl) {
   return `Redirect to ${target.href} not followed`;
 }
 
-// ../../Arma-MCP/server/node_modules/pkce-challenge/dist/index.node.js
+// node_modules/pkce-challenge/dist/index.node.js
 var crypto2;
 crypto2 = globalThis.crypto?.webcrypto ?? // Node.js [18-16] REPL
 globalThis.crypto ?? // Node.js >18
@@ -56093,7 +56167,7 @@ async function pkceChallenge(length) {
   };
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth.js
 var SafeUrlSchema = url().superRefine((val, ctx) => {
   if (!URL.canParse(val)) {
     ctx.addIssue({
@@ -56247,7 +56321,7 @@ var OAuthTokenRevocationRequestSchema = object({
   token_type_hint: string2().optional()
 }).strip();
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/shared/auth-utils.js
 function resourceUrlFromServerUrl(url2) {
   const resourceURL = typeof url2 === "string" ? new URL(url2) : new URL(url2.href);
   resourceURL.hash = "";
@@ -56267,7 +56341,7 @@ function checkResourceAllowed({ requestedResource, configuredResource }) {
   return requestedPath.startsWith(configuredPath);
 }
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
 var OAuthError = class extends Error {
   constructor(message, errorUri) {
     super(message);
@@ -56362,7 +56436,7 @@ var OAUTH_ERRORS = {
   [InvalidTargetError.errorCode]: InvalidTargetError
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/auth.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/client/auth.js
 var UnauthorizedError = class extends Error {
   constructor(message) {
     super(message ?? "Unauthorized");
@@ -56954,7 +57028,7 @@ async function registerClient(authorizationServerUrl, { metadata, clientMetadata
   return RegistrationResponseSchema.parse(await response.json());
 }
 
-// ../../Arma-MCP/server/node_modules/eventsource-parser/dist/index.js
+// node_modules/eventsource-parser/dist/index.js
 var ParseError = class extends Error {
   constructor(message, options) {
     super(message), this.name = "ParseError", this.type = options.type, this.field = options.field, this.value = options.value, this.line = options.line;
@@ -57130,7 +57204,7 @@ function isEventPrefix(chunk, i, firstCharCode) {
   return firstCharCode === 101 && chunk.charCodeAt(i + 1) === 118 && chunk.charCodeAt(i + 2) === 101 && chunk.charCodeAt(i + 3) === 110 && chunk.charCodeAt(i + 4) === 116 && chunk.charCodeAt(i + 5) === 58;
 }
 
-// ../../Arma-MCP/server/node_modules/eventsource-parser/dist/stream.js
+// node_modules/eventsource-parser/dist/stream.js
 var EventSourceParserStream = class extends TransformStream {
   constructor({ onError, onRetry, onComment, maxBufferSize } = {}) {
     let parser;
@@ -57155,7 +57229,7 @@ var EventSourceParserStream = class extends TransformStream {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js
 var DEFAULT_STREAMABLE_HTTP_RECONNECTION_OPTIONS = {
   initialReconnectionDelay: 1e3,
   maxReconnectionDelay: 3e4,
@@ -57748,9 +57822,9 @@ function describeError(error62) {
 }
 
 // src/selfupdate/cli.ts
-import { readFileSync as readFileSync17 } from "node:fs";
+import { readFileSync as readFileSync18 } from "node:fs";
 import os2 from "node:os";
-import path45 from "node:path";
+import path46 from "node:path";
 
 // src/selfupdate/plan.ts
 var DEFAULT_COOLDOWN_H = 6;
@@ -57837,15 +57911,15 @@ function urlMismatchNotice(input2) {
 
 // src/selfupdate/run.ts
 import { spawnSync } from "node:child_process";
-import { existsSync as existsSync19, readFileSync as readFileSync16 } from "node:fs";
+import { existsSync as existsSync20, readFileSync as readFileSync17 } from "node:fs";
 import os from "node:os";
-import path44 from "node:path";
+import path45 from "node:path";
 
 // src/selfupdate/hosts.ts
 import { homedir as homedir9 } from "node:os";
-import path43 from "node:path";
+import path44 from "node:path";
 function normalizePath(value) {
-  return path43.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return path44.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 }
 function isUnderPath(child, parent) {
   const c = normalizePath(child);
@@ -57869,15 +57943,15 @@ function segmentsOf(pluginRoot) {
 }
 function readPluginManifest(pluginRoot, manifestDirs, io) {
   for (const dir of manifestDirs) {
-    const manifest = io.readJson(path43.join(pluginRoot, dir, "plugin.json"));
+    const manifest = io.readJson(path44.join(pluginRoot, dir, "plugin.json"));
     if (manifest && typeof manifest.name === "string") return manifest;
   }
   return null;
 }
 function readSnapshotVersion(snapshotRoot, pluginName, io) {
   const candidates = [
-    path43.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
-    path43.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
+    path44.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
+    path44.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
   ];
   for (const file2 of candidates) {
     const manifest = io.readJson(file2);
@@ -57890,10 +57964,10 @@ var claudeAdapter = {
   name: "claude",
   cli: "claude",
   configDir(env) {
-    return env.CLAUDE_CONFIG_DIR || path43.join(homedir9(), ".claude");
+    return env.CLAUDE_CONFIG_DIR || path44.join(homedir9(), ".claude");
   },
   cacheRoot(env) {
-    return path43.join(this.configDir(env), "plugins", "cache");
+    return path44.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -57906,11 +57980,11 @@ var claudeAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".claude-plugin", ".codex-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const pluginsDir = path43.join(this.configDir(env), "plugins");
-    const known = io.readJson(path43.join(pluginsDir, "known_marketplaces.json"));
+    const pluginsDir = path44.join(this.configDir(env), "plugins");
+    const known = io.readJson(path44.join(pluginsDir, "known_marketplaces.json"));
     const entry = known?.[marketplace];
-    const snapshotRoot = entry?.installLocation || path43.join(pluginsDir, "marketplaces", marketplace);
-    const installed = io.readJson(path43.join(pluginsDir, "installed_plugins.json"));
+    const snapshotRoot = entry?.installLocation || path44.join(pluginsDir, "marketplaces", marketplace);
+    const installed = io.readJson(path44.join(pluginsDir, "installed_plugins.json"));
     const scopeRaw = installed?.plugins?.[`${pluginName}@${marketplace}`]?.[0]?.scope ?? null;
     return {
       marketplace,
@@ -57981,10 +58055,10 @@ var codexAdapter = {
   name: "codex",
   cli: "codex",
   configDir(env) {
-    return env.CODEX_HOME || path43.join(homedir9(), ".codex");
+    return env.CODEX_HOME || path44.join(homedir9(), ".codex");
   },
   cacheRoot(env) {
-    return path43.join(this.configDir(env), "plugins", "cache");
+    return path44.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -57997,7 +58071,7 @@ var codexAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".codex-plugin", ".claude-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const toml = io.readText(path43.join(this.configDir(env), "config.toml"));
+    const toml = io.readText(path44.join(this.configDir(env), "config.toml"));
     const entry = toml ? parseCodexMarketplace(toml, marketplace) : null;
     const source = entry?.source ? stripExtendedPrefix(entry.source) : null;
     const isRemote = /^(?:https?|ssh|git):\/\//i.test(source ?? "");
@@ -58072,7 +58146,7 @@ function parseSha(stdout) {
   return SHA_RE.test(first) ? first.toLowerCase() : null;
 }
 function looksLikeDevCheckout(pluginRoot, io) {
-  return io.exists(path44.join(pluginRoot, ".git"));
+  return io.exists(path45.join(pluginRoot, ".git"));
 }
 function performSelfUpdate(input2) {
   const { pluginRoot, env, io, cliHint, force = false } = input2;
@@ -58205,7 +58279,7 @@ function runWithLock(input2) {
 }
 function readJsonFile(file2) {
   try {
-    return JSON.parse(readFileSync16(file2, "utf8"));
+    return JSON.parse(readFileSync17(file2, "utf8"));
   } catch {
     return null;
   }
@@ -58259,12 +58333,12 @@ function createDefaultIo(env = process.env) {
     readJson: readJsonFile,
     readText: (file2) => {
       try {
-        return readFileSync16(file2, "utf8");
+        return readFileSync17(file2, "utf8");
       } catch {
         return null;
       }
     },
-    exists: (file2) => existsSync19(file2),
+    exists: (file2) => existsSync20(file2),
     hostCli: runHostCli,
     git: runGit,
     readCache: () => readSelfUpdateCache(env),
@@ -58346,7 +58420,7 @@ function readInstalledVersion(pluginRoot) {
   for (const dir of [".claude-plugin", ".codex-plugin"]) {
     try {
       const parsed = JSON.parse(
-        readFileSync17(path45.join(pluginRoot, dir, "plugin.json"), "utf8")
+        readFileSync18(path46.join(pluginRoot, dir, "plugin.json"), "utf8")
       );
       const version2 = parsed?.version;
       if (typeof version2 === "string" && version2) return version2;
@@ -58845,8 +58919,8 @@ async function runRelay(cfg, options = {}) {
 }
 
 // src/cli/args.ts
-import { readFileSync as readFileSync18 } from "node:fs";
-import path46 from "node:path";
+import { readFileSync as readFileSync19 } from "node:fs";
+import path47 from "node:path";
 import { parseArgs } from "node:util";
 
 // src/cli/errors.ts
@@ -58958,7 +59032,7 @@ function deadlineOption(values) {
   return ms;
 }
 function normalizePathFlag(value, flag, ctx) {
-  if (ctx.platform !== "win32") return path46.resolve(ctx.cwd, value);
+  if (ctx.platform !== "win32") return path47.resolve(ctx.cwd, value);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
   if (value.startsWith("/")) {
@@ -58966,11 +59040,11 @@ function normalizePathFlag(value, flag, ctx) {
       `${flag} \uACBD\uB85C ${value} \uB294 Windows \uACBD\uB85C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4. cygpath -w \uB85C \uBC14\uAFD4 \uB118\uAE34\uB2E4. \uC608: ${flag} "$(cygpath -w '${value}')"`
     );
   }
-  return path46.win32.resolve(ctx.cwd, value);
+  return path47.win32.resolve(ctx.cwd, value);
 }
 function msysDrivePath(value) {
   const msys = /^\/([A-Za-z])(?:\/(.*))?$/.exec(value);
-  return msys ? path46.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
+  return msys ? path47.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
 }
 function isWindowsAbsolute(value) {
   return /^[A-Za-z]:[\\/]/.test(value) || /^(?:\\\\|\/\/)[^\\/]/.test(value);
@@ -58979,7 +59053,7 @@ function normalizeGamePath(value, flag, ctx) {
   if (!ctx.tunnel) return normalizePathFlag(value, flag, ctx);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
-  if (isWindowsAbsolute(value)) return path46.win32.normalize(value);
+  if (isWindowsAbsolute(value)) return path47.win32.normalize(value);
   throw usageError(
     `${flag} \uACBD\uB85C ${value} \uB294 \uAC8C\uC784 \uAE30\uACC4\uC758 \uC808\uB300 \uACBD\uB85C\uB85C \uC900\uB2E4. \uD130\uB110 \uC5F0\uACB0(ARMA_MCP_TOKEN)\uC5D0\uC11C\uB294 \uC0C1\uB300 \uACBD\uB85C\uB97C \uC774 \uC178 \uAE30\uC900\uC73C\uB85C \uD480\uC9C0 \uC54A\uB294\uB2E4.`
   );
@@ -58989,7 +59063,7 @@ function stripBom(text) {
 }
 function readTextFile(file2, flag) {
   try {
-    return stripBom(readFileSync18(file2, "utf8"));
+    return stripBom(readFileSync19(file2, "utf8"));
   } catch (error62) {
     const code = error62.code ?? String(error62);
     throw usageError(`${flag} \uD30C\uC77C\uC744 \uC77D\uC9C0 \uBABB\uD588\uB2E4: ${file2} (${code})`);
@@ -59345,8 +59419,8 @@ var callCommand = {
 };
 
 // src/cli/commands/exec.ts
-import { mkdirSync as mkdirSync14, writeFileSync as writeFileSync13 } from "node:fs";
-import path47 from "node:path";
+import { mkdirSync as mkdirSync15, writeFileSync as writeFileSync14 } from "node:fs";
+import path48 from "node:path";
 var EXEC_MODES = ["server", "all", "client"];
 var TIMEOUT_MIN_MS = 500;
 var TIMEOUT_MAX_MS = 6e5;
@@ -59463,7 +59537,7 @@ async function parseRequest(argv, ctx) {
   return { args, mode, raw, json: json3, rpt, capture, shot, out: out2 };
 }
 function shotFormatFor(file2) {
-  const ext = path47.extname(file2).toLowerCase();
+  const ext = path48.extname(file2).toLowerCase();
   if (ext === ".png") return "png";
   if (ext === ".jpg" || ext === ".jpeg") return "jpeg";
   throw usageError(`--shot \uD30C\uC77C\uC740 .jpg, .jpeg, .png \uB85C \uB05D\uB098\uC57C \uD55C\uB2E4: ${file2}`);
@@ -59473,8 +59547,8 @@ function shotFileName(reqId, mimeType) {
   return `shot-${id}.${mimeType === "image/png" ? "png" : "jpg"}`;
 }
 function writeShot(image, file2) {
-  mkdirSync14(path47.dirname(file2), { recursive: true });
-  writeFileSync13(file2, Buffer.from(image.data, "base64"));
+  mkdirSync15(path48.dirname(file2), { recursive: true });
+  writeFileSync14(file2, Buffer.from(image.data, "base64"));
   return file2;
 }
 function writeOutput(ctx, lines, out2) {
@@ -59482,8 +59556,8 @@ function writeOutput(ctx, lines, out2) {
     for (const line of lines) ctx.out(line);
     return;
   }
-  mkdirSync14(path47.dirname(out2), { recursive: true });
-  writeFileSync13(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
+  mkdirSync15(path48.dirname(out2), { recursive: true });
+  writeFileSync14(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
   ctx.out(out2);
 }
 async function run2(argv, ctx) {
@@ -59508,7 +59582,7 @@ async function run2(argv, ctx) {
       if (image) {
         shot = writeShot(
           image,
-          request.shot ?? path47.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
+          request.shot ?? path48.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
         );
       } else {
         const meta3 = isRecord(outcome2.capture) ? outcome2.capture : {};
@@ -59698,9 +59772,9 @@ var killCommand = {
 };
 
 // src/cli/commands/play.ts
-import { existsSync as existsSync20, readFileSync as readFileSync19 } from "node:fs";
+import { existsSync as existsSync21, readFileSync as readFileSync20 } from "node:fs";
 import os3 from "node:os";
-import path48 from "node:path";
+import path49 from "node:path";
 var PROFILE_NAME_RE2 = /^[A-Za-z0-9_-]{1,40}$/;
 var ROLE_ROW_MAX2 = 999;
 var ROLE_TEXT_MAX2 = 64;
@@ -59758,10 +59832,10 @@ function lookupLocalProfile(ctx, name) {
     return { state: "unknown", reason: "\uD130\uB110 \uC5F0\uACB0\uC774\uB77C \uD504\uB85C\uD544 \uD30C\uC77C\uC774 \uAC8C\uC784 \uAE30\uACC4\uC5D0 \uC788\uB2E4" };
   }
   const cfg = ctx.config();
-  const file2 = cfg.arma.profilesFile || path48.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
+  const file2 = cfg.arma.profilesFile || path49.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
   let raw;
   try {
-    const text = readFileSync19(file2, "utf8");
+    const text = readFileSync20(file2, "utf8");
     raw = JSON.parse(text.charCodeAt(0) === 65279 ? text.slice(1) : text);
   } catch (error62) {
     if (error62.code === "ENOENT") return { state: "missing" };
@@ -59804,7 +59878,7 @@ function missionValue(value, ctx) {
   if (isBareName(value)) {
     if (ctx.tunnel) return value;
     const local = normalizePathFlag(value, "--mission", ctx.paths);
-    return existsSync20(local) ? local : value;
+    return existsSync21(local) ? local : value;
   }
   return normalizeGamePath(value, "--mission", ctx.gamePaths);
 }
@@ -59833,8 +59907,8 @@ function modsFromFlags(values, ctx) {
     const file2 = normalizePathFlag(modsFile, "--mods-file", ctx.paths);
     const entries = parseModsFile(readTextFile(file2, "--mods-file"));
     if (entries.length === 0) throw usageError(`--mods-file \uC5D0 \uBAA8\uB4DC \uACBD\uB85C\uAC00 \uC5C6\uB2E4: ${file2}`);
-    const base = { ...ctx.gamePaths, cwd: path48.win32.dirname(file2) };
-    if (ctx.io.platform !== "win32") base.cwd = path48.dirname(file2);
+    const base = { ...ctx.gamePaths, cwd: path49.win32.dirname(file2) };
+    if (ctx.io.platform !== "win32") base.cwd = path49.dirname(file2);
     for (const entry of entries) mods.push(normalizeGamePath(entry, "--mods-file", base));
   }
   for (const value of stringListOption(values, "mod")) {
@@ -60545,12 +60619,12 @@ var waitCommand = {
 
 // src/cli/context.ts
 import os4 from "node:os";
-import path49 from "node:path";
+import path50 from "node:path";
 
 // src/cli/session.ts
 import http4 from "node:http";
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/client.js
 var ExperimentalClientTasks = class {
   constructor(_client) {
     this._client = _client;
@@ -60704,7 +60778,7 @@ var ExperimentalClientTasks = class {
   }
 };
 
-// ../../Arma-MCP/server/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
+// node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js
 function applyElicitationDefaults(schema, data) {
   if (!schema || data === null || typeof data !== "object")
     return;
@@ -61480,7 +61554,7 @@ var CliContext = class {
   /** CLI 가 기본으로 파일을 쓰는 곳. 작업 트리가 아니라 %TEMP%\arma-mcp 다. */
   tempDir() {
     const env = this.io.env;
-    return path49.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
+    return path50.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
   }
 };
 
@@ -61632,7 +61706,7 @@ function resolveLogFile(cfg, mode) {
   if (cfg.logFile) return cfg.logFile;
   if (mode !== "relay") return "";
   try {
-    return path50.join(stateDir(cfg), "relay.log");
+    return path51.join(stateDir(cfg), "relay.log");
   } catch {
     return "";
   }

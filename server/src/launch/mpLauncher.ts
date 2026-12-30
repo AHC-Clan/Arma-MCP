@@ -72,6 +72,7 @@ import {
   type PlayRole,
 } from './autoSlot.js';
 import { battlEyeExeProblem, splitBattlEyeLines } from './battlEye.js';
+import { launchConsentKeys } from './browserConsent.js';
 import { log } from '../log.js';
 import type { Gateway, GatewayFrame } from '../ipc/gateway.js';
 import type { MissionSnapshot, TelemetryStore } from '../game/telemetry.js';
@@ -983,6 +984,7 @@ export class MpLauncher {
           window: clientWindowOf(index),
           name: ctx.clientName(index),
           aspect: configuredWindow,
+          consentKeys: launchConsentKeys(port, client.argString),
         });
       }
       let clientProcess: DetachedProcess;

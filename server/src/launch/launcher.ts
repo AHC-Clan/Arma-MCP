@@ -25,6 +25,7 @@ import {
 import type { MpProcFns } from './mpLauncher.js';
 import { resolveModset } from './mods.js';
 import { battlEyeExeProblem } from './battlEye.js';
+import { launchConsentKeys } from './browserConsent.js';
 import {
   clientStackArgs,
   clientWindowSize,
@@ -278,6 +279,7 @@ export class Launcher {
         window: tile ?? clientWindowSize(this.cfg),
         name: ctx.clientName(1),
         aspect: clientWindowSize(this.cfg),
+        consentKeys: launchConsentKeys(ctx.port, argString),
       });
     }
 
