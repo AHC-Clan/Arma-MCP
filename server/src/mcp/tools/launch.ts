@@ -1,5 +1,6 @@
 // launch.ts — arma_launch / arma_launch_mp / arma_kill 툴 등록.
 
+import path from 'node:path';
 import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
@@ -8,6 +9,9 @@ import { operationBusy, operationOwner } from '../operationOwner.js';
 import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import { ROLE_INPUT } from './play.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
+import { SLOT_INPUT, editedMission, inSlot, leaveSlot, spawnedAny, stackHasGame, type LaunchOutcome } from '../slotGate.js';
+import type { LaunchResult } from '../../launch/launcher.js';
+import type { MpLaunchResult } from '../../launch/mpLauncher.js';
 
 const AUTO_SLOT_INPUT = z
   .boolean()
@@ -16,6 +20,31 @@ const AUTO_SLOT_INPUT = z
     '서버가 로비 역할을 배정해 클라가 슬롯 선택 없이 들어가게 한다. autoInit 서버면 기본 true. ' +
       '데몬이 만드는 server.cfg 에 skipLobby = 1 과 OnAutoSelectRole 훅을 넣는다. false 면 로비에서 사람이 고른다.',
   );
+
+/** 실행 인자에서 자리를 정할 때 쓰는 것. */
+function needOf(
+  deps: Deps,
+  args: { mission?: string; modset?: 'rpt' | 'explicit' | 'none'; mods?: string[]; killRunning?: boolean },
+  refusedBy: 'client' | 'any',
+): { mods: string[] | null; title: string; killRunning: boolean; refusedBy: 'client' | 'any' } {
+  return {
+    mods: deps.launcher.plannedMods?.(args) ?? null,
+    title: args.mission ? path.basename(args.mission.replace(/[\\/]+$/, '')) : '게임 실행',
+    killRunning: args.killRunning === true,
+    refusedBy,
+  };
+}
+
+interface Answer {
+  content: ReturnType<typeof jsonContent>;
+  /** 실행기의 답. 실행하지 않았으면 없다. */
+  launch?: LaunchResult | MpLaunchResult;
+}
+
+/** 이 도구들은 인게임까지 확인하지 않는다. 다 떴는지는 관제가 시간으로 본다. */
+function launchedAs(deps: Deps, args: { mission?: string }, a: Answer): LaunchOutcome<ReturnType<typeof jsonContent>> {
+  return { result: a.content, launched: spawnedAny(a.launch), ready: false, ...editedMission(deps, a.launch, args.mission) };
+}
 
 export function registerLaunchTools(server: ToolHost, shared: Deps): void {
   server.registerTool(
@@ -28,6 +57,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         'mission 지정 시 -autotest 로 자동 로드. dryRun 으로 인자만 확인 가능. 실행 후 새 RPT 감지.',
       inputSchema: {
         stack: STACK_INPUT,
+        slot: SLOT_INPUT,
         mission: z
           .string()
           .optional()
@@ -45,13 +75,23 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         testMods: TEST_MODS_INPUT,
       },
     },
-    onStack(shared, { create: true }, async (deps, args, extra) => {
+    onStack(shared, { create: true }, async (deps, { slot, ...args }, extra) => {
       if (args.dryRun) return jsonContent(await deps.launcher.launch(args));
+      const need = { clients: 1, servers: 0, ...needOf(deps, args, 'client') };
+      return inSlot(deps, need, slot, extra?.signal, async () => launchedAs(deps, args, await runLaunch(deps, args, extra)));
+    }),
+  );
+
+  const runLaunch = async (
+    deps: Deps,
+    args: Parameters<Deps['launcher']['launch']>[0],
+    extra?: { signal?: AbortSignal },
+  ): Promise<Answer> => {
       const acquired = deps.operationCoordinator.tryAcquire(
         'arma_launch',
         operationOwner(deps),
       );
-      if (!acquired.acquired) return operationBusy(deps, acquired.busy);
+      if (!acquired.acquired) return { content: operationBusy(deps, acquired.busy) };
       const combined = combineAbortSignals(
         acquired.lease.signal,
         deps.session.abortController.signal,
@@ -60,13 +100,12 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
       const callStartedAt = Date.now();
       try {
         const res = await deps.launcher.launch({ ...args, signal: combined.signal });
-        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt));
+        return { content: jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt)), launch: res };
       } finally {
         combined.dispose();
         acquired.lease.release();
       }
-    }),
-  );
+  };
 
   server.registerTool(
     'arma_launch_mp',
@@ -83,6 +122,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         '서버 로그는 arma_rpt_*(source:"server") 로 조회.',
       inputSchema: {
         stack: STACK_INPUT,
+        slot: SLOT_INPUT,
         mission: z.string().describe('언팩 미션 폴더 절대경로 또는 missionsDir 하위 이름(필수).'),
         modset: z
           .enum(['rpt', 'explicit', 'none'])
@@ -123,14 +163,24 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
       },
     },
     onStack(shared, { create: true }, async (deps, rawArgs, extra) => {
-      const { roles, ...rest } = rawArgs;
+      const { roles, slot, ...rest } = rawArgs;
       const args = { ...rest, ...(roles ? { autoSlotRoles: roles } : {}) };
       if (args.dryRun) return jsonContent(await deps.mpLauncher.launchMp(args));
+      const need = { clients: args.serverOnly ? 0 : (args.clients ?? 1), servers: 1, ...needOf(deps, args, 'any') };
+      return inSlot(deps, need, slot, extra?.signal, async () => launchedAs(deps, args, await runLaunchMp(deps, args, extra)));
+    }),
+  );
+
+  const runLaunchMp = async (
+    deps: Deps,
+    args: Parameters<Deps['mpLauncher']['launchMp']>[0],
+    extra?: { signal?: AbortSignal },
+  ): Promise<Answer> => {
       const acquired = deps.operationCoordinator.tryAcquire(
         'arma_launch_mp',
         operationOwner(deps),
       );
-      if (!acquired.acquired) return operationBusy(deps, acquired.busy);
+      if (!acquired.acquired) return { content: operationBusy(deps, acquired.busy) };
       const combined = combineAbortSignals(
         acquired.lease.signal,
         deps.session.abortController.signal,
@@ -139,13 +189,12 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
       const callStartedAt = Date.now();
       try {
         const res = await deps.mpLauncher.launchMp(args, combined.signal);
-        return jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt));
+        return { content: jsonContent(attachGameDialogs({ ...res }, deps.stack?.id ?? 'default', callStartedAt)), launch: res };
       } finally {
         combined.dispose();
         acquired.lease.release();
       }
-    }),
-  );
+  };
 
   server.registerTool(
     'arma_launch_server',
@@ -160,6 +209,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         '준비 타임아웃에도 서버는 진단을 위해 실행 상태로 둔다.',
       inputSchema: {
         stack: STACK_INPUT,
+        slot: SLOT_INPUT,
         mission: z.string().describe('언팩 미션 폴더 절대경로 또는 missionsDir 하위 이름(필수).'),
         modset: z
           .enum(['rpt', 'explicit', 'none'])
@@ -180,13 +230,23 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         testMods: TEST_MODS_INPUT,
       },
     },
-    onStack(shared, { create: true }, async (deps, args, extra) => {
+    onStack(shared, { create: true }, async (deps, { slot, ...args }, extra) => {
       if (args.dryRun) return jsonContent(await deps.mpLauncher.launchServer(args));
+      const need = { clients: 0, servers: 1, ...needOf(deps, args, 'any') };
+      return inSlot(deps, need, slot, extra?.signal, async () => launchedAs(deps, args, await runLaunchServer(deps, args, extra)));
+    }),
+  );
+
+  const runLaunchServer = async (
+    deps: Deps,
+    args: Parameters<Deps['mpLauncher']['launchServer']>[0],
+    extra?: { signal?: AbortSignal },
+  ): Promise<Answer> => {
       const acquired = deps.operationCoordinator.tryAcquire(
         'arma_launch_server',
         operationOwner(deps),
       );
-      if (!acquired.acquired) return operationBusy(deps, acquired.busy);
+      if (!acquired.acquired) return { content: operationBusy(deps, acquired.busy) };
       const combined = combineAbortSignals(
         acquired.lease.signal,
         deps.session.abortController.signal,
@@ -194,13 +254,12 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
       );
       try {
         const res = await deps.mpLauncher.launchServer(args, combined.signal);
-        return jsonContent(res);
+        return { content: jsonContent(res), launch: res };
       } finally {
         combined.dispose();
         acquired.lease.release();
       }
-    }),
-  );
+  };
 
   server.registerTool(
     'arma_kill',
@@ -281,6 +340,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
           signal: combined.signal,
         });
         const killed = killSucceeded(res);
+        if (killed && !(await stackHasGame(deps, false))) await leaveSlot(deps, 'killed');
         let forgot: { ok: boolean; error?: string; removed?: string } | undefined;
         if (forgetting) {
           forgot =

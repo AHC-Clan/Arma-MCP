@@ -11,6 +11,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,6 +25,7 @@ import {
   type PlanInput,
 } from '../src/stack/testMods.js';
 import { stripStackMods } from '../src/launch/mods.js';
+import { assertPlainPath, farOverlayDir, forgetFarOverlays, isFarOverlay, recordFarOverlays } from '../src/stack/farOverlay.js';
 
 /** 헤더 확장에 prefix 만 있는 PBO 모양 바이트. */
 function pboBytes(prefix: string | null, body = 'data'): Buffer {
@@ -146,6 +148,80 @@ test('planTestMods: 다른 드라이브의 기본 모드는 상한 안이면 복
   const refused = await planTestMods(far(1));
   assert.equal(refused.ok, false);
   assert.match(!refused.ok ? refused.error : '', /stacks\.root/);
+});
+
+test('다른 드라이브의 큰 모드는 그 드라이브에 하드링크로 엮고, 안 쓰게 되면 치운다', async (t) => {
+  const w = world();
+  const far = farOverlayDir(w.big, w.stackRoot, 'b')!;
+  assert.ok(isFarOverlay(path.join(far, '@big')));
+  assert.equal(isFarOverlay('D:\\mods\\.arma-mcp\\overlays\\@big'), false);
+  const testModDir = path.join(w.stackRoot, '@arma_mcp_test');
+  // 겹치는 모드만 드라이브가 다르다고 하려고 오버레이 자리를 없는 드라이브로 준다.
+  const planned = await planTestMods(input(w, [path.join(w.build, 'addons', 'big_core.pbo')], { overlayDir: 'Z:\\stacks\\b\\overlay', overlayCopyMaxBytes: 1, stack: { root: w.stackRoot, id: 'b' } }));
+  assert.ok(planned.ok);
+  const o = planned.plan.overlays[0]!;
+  assert.equal(o.path, path.join(far, '@big'));
+  assert.equal(o.method, 'hardlink');
+  try {
+    mkdirSync(far, { recursive: true });
+  } catch {
+    t.skip('드라이브 맨 위에 폴더를 만들 수 없는 PC');
+    return;
+  }
+  try {
+    const staged = await stageTestMods(planned.plan, { stackRoot: w.stackRoot });
+    assert.equal(staged.error, undefined);
+    assert.equal(statSync(path.join(o.path, 'addons', 'big_ui.pbo')).ino, statSync(path.join(w.big, 'addons', 'big_ui.pbo')).ino);
+    assert.equal(existsSync(path.join(o.path, 'addons', 'big_core.pbo')), false);
+    assert.equal(stripStackMods(`${o.path};${w.other}`, path.dirname(w.stackRoot)).modString, `${w.big};${w.other}`, '다음 실행의 모드 목록에 오버레이가 남았다');
+    const plain = await planTestMods(input(w, [path.join(w.build, 'addons', 'newthing.pbo')], { testModDir, stack: { root: w.stackRoot, id: 'b' } }));
+    assert.ok(plain.ok);
+    assert.equal((await stageTestMods(plain.plan, { stackRoot: w.stackRoot })).ok, true);
+    assert.equal(existsSync(o.path), false, '안 쓰는 오버레이가 남았다');
+    assert.equal(readFileSync(path.join(w.big, 'addons', 'big_ui.pbo')).includes('UI'), true);
+    assert.equal((await stageTestMods(planned.plan, { stackRoot: w.stackRoot })).ok, true);
+    await forgetFarOverlays(w.stackRoot);
+    assert.equal(existsSync(far), false);
+  } finally {
+    rmSync(far, { recursive: true, force: true });
+  }
+});
+
+test('다른 스택 폴더에서 복사해 온 기록과 링크가 낀 자리는 건드리지 않는다', async (t) => {
+  const w = world();
+  const far = farOverlayDir(w.big, w.stackRoot, 'b')!;
+  const copied = path.join(w.base, 'elsewhere', 'b');
+  try {
+    mkdirSync(path.join(far, '@big'), { recursive: true });
+  } catch {
+    t.skip('드라이브 맨 위에 폴더를 만들 수 없는 PC');
+    return;
+  }
+  try {
+    writeFileSync(path.join(far, '@big', 'x.txt'), '1');
+    mkdirSync(copied, { recursive: true });
+    writeFileSync(path.join(copied, 'far-overlays.json'), JSON.stringify([{ path: path.join(far, '@big'), root: far }]));
+    await forgetFarOverlays(copied);
+    assert.ok(existsSync(path.join(far, '@big', 'x.txt')), '남의 오버레이를 지웠다');
+    rmSync(far, { recursive: true, force: true });
+    symlinkSync(path.dirname(w.big), far, 'junction');
+    await assert.rejects(assertPlainPath(path.join(far, '@big')), /링크가 있어/);
+    mkdirSync(w.stackRoot, { recursive: true });
+    writeFileSync(path.join(w.stackRoot, 'far-overlays.json'), JSON.stringify([{ path: path.join(far, '@big'), root: far }]));
+    await assert.rejects(forgetFarOverlays(w.stackRoot), /링크가 있어/);
+    assert.ok(existsSync(path.join(w.big, 'addons', 'big_ui.pbo')), '정션을 따라가 원본을 지웠다');
+  } finally {
+    rmSync(far, { recursive: true, force: true });
+  }
+});
+
+test('far-overlays.json 에 엉뚱한 경로가 적혀 있어도 지우지 않는다', async () => {
+  const w = world();
+  mkdirSync(w.stackRoot, { recursive: true });
+  writeFileSync(path.join(w.stackRoot, 'far-overlays.json'), JSON.stringify([{ path: w.big, root: path.dirname(w.big) }]));
+  await recordFarOverlays(w.stackRoot, []);
+  await forgetFarOverlays(w.stackRoot);
+  assert.ok(existsSync(path.join(w.big, 'addons', 'big_ui.pbo')));
 });
 
 test('planTestMods: 테스트 애드온 원본 폴더를 기본 모드로도 주면 기본 모드에서 뺀다', async () => {

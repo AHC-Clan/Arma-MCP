@@ -100,6 +100,11 @@ export function tiledWindows(): TiledWindowInfo[] | null {
   return current ? current.windows() : null;
 }
 
+/** pid 게임 창의 핸들. 창 헬퍼가 그 창을 보고 있지 않으면 null. */
+export function gameWindowHandle(pid: number): number | null {
+  return current?.windowHandle(pid) ?? null;
+}
+
 const TILER_OFF: HoldResult = { ok: false, error: '창 타일러가 돌지 않아 크기를 정하지 못한다' };
 
 /** pid 게임 창을 ms 동안 정한 크기로 둔다(WindowTiler.holdSize). */
@@ -230,6 +235,13 @@ async function defaultSpawnAgent(opts: TilerServiceOptions): Promise<ChildProces
 }
 
 export class WindowTilerService {
+  /** 마지막 관찰에서 본 게임 창들. */
+  private readonly handles = new Map<number, number>();
+
+  windowHandle(pid: number): number | null {
+    return this.handles.get(pid) ?? null;
+  }
+
   private readonly tiler: WindowTiler;
   private readonly guard: FocusGuard | null;
   private readonly testGames: TestGames;
@@ -422,6 +434,11 @@ export class WindowTilerService {
       if (msg.t === 'snap') {
         const snap = msg as unknown as AgentSnapshot;
         this.tiler.onSnapshot(snap);
+        this.handles.clear();
+        for (const p of snap.procs) {
+          const win = p.wins.find((w) => w.cls === 'Arma 3');
+          if (win) this.handles.set(p.pid, win.h);
+        }
         if (this.opts.onProcesses && snap.at && !this.stopped) {
           const list = this.tiler.processes(snap);
           if (list) this.opts.onProcesses(snap.at, list);

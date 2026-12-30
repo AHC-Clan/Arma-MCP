@@ -7,12 +7,13 @@
 // 새 PBO 가 기본 모드에 이미 있는 PBO 를 고친 것이면(같은 prefix 나 같은 파일 이름) 둘이 함께
 // 로드되지 않게 그 기본 모드를 <스택>\overlay\<모드 폴더명> 으로 다시 엮는다. 폴더는 새로
 // 만들고 파일은 하드링크로 잇되 겹친 PBO 와 그 서명과 DLL 은 뺀다. 같은 드라이브면 복사가
-// 없다. 다른 드라이브면 작은 모드만 복사하고 큰 모드는 거절한다.
+// 없다. 다른 드라이브면 작은 모드는 복사하고, 큰 모드는 그 모드의 드라이브에 엮는다(farOverlay.ts).
 
 import { constants as fsConstants, promises as fsp } from 'node:fs';
 import path from 'node:path';
 import { waitPathsWritable } from '../procs.js';
 import { removeTreeNoFollow } from './fsSafe.js';
+import { assertPlainPath, farOverlayDir, recordFarOverlays } from './farOverlay.js';
 import { log } from '../log.js';
 
 /** 오버레이 폴더에 남기는 표시. RPT 헤더에서 오버레이 경로를 원래 모드로 되돌릴 때 읽는다. */
@@ -36,6 +37,8 @@ export interface OverlayPlan {
   /** base 기준 상대 경로(소문자). 이 파일들은 오버레이에 넣지 않는다. */
   exclude: string[];
   method: 'hardlink' | 'copy';
+  /** 기본 모드의 드라이브에 엮은 것. 하드링크가 안 되면 복사하지 않고 실패한다. 값은 지워도 되는 상위 폴더다. */
+  far?: string;
 }
 
 export interface TestModPlan {
@@ -56,6 +59,8 @@ export interface PlanInput {
   mods: readonly string[];
   testModDir: string;
   overlayDir: string;
+  /** 스택 폴더와 이름. 다른 드라이브의 큰 모드를 엮을 자리를 정한다. 없으면 그런 모드를 거절한다. */
+  stack?: { root: string; id: string };
   maxBytes: number;
   overlayCopyMaxBytes: number;
 }
@@ -272,11 +277,14 @@ export async function planTestMods(input: PlanInput): Promise<PlanResult> {
     let folder = path.basename(path.resolve(base));
     for (let n = 2; usedNames.has(folder.toLowerCase()); n++) folder = `${path.basename(base)}_${n}`;
     usedNames.add(folder.toLowerCase());
-    const target = path.join(input.overlayDir, folder);
+    let target = path.join(input.overlayDir, folder);
     let method: OverlayPlan['method'] = 'hardlink';
+    let far: string | undefined;
     if (driveOf(base) !== driveOf(target)) {
       const bytes = await treeBytes(base);
-      if (bytes > input.overlayCopyMaxBytes) {
+      far = bytes > input.overlayCopyMaxBytes && input.stack ? farOverlayDir(base, input.stack.root, input.stack.id) : undefined;
+      if (far) target = path.join(far, folder);
+      else if (bytes > input.overlayCopyMaxBytes) {
         return {
           ok: false,
           error:
@@ -285,9 +293,9 @@ export async function planTestMods(input: PlanInput): Promise<PlanResult> {
             `설정 stacks.root 를 ${driveOf(base).toUpperCase()} 드라이브에 두면 복사 없이 된다`,
         };
       }
-      method = 'copy';
+      else method = 'copy';
     }
-    overlays.push({ base: path.resolve(base), path: target, exclude, method });
+    overlays.push({ base: path.resolve(base), path: target, exclude, method, ...(far ? { far } : {}) });
     mods.push(target);
   }
   mods.push(input.testModDir);
@@ -345,7 +353,7 @@ async function mirror(
         counter.files += 1;
         continue;
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EXDEV') throw error;
+        if ((error as NodeJS.ErrnoException).code !== 'EXDEV' || plan.far) throw error;
         // 같은 드라이브 문자라도 마운트 경계면 하드링크가 안 된다. 이후는 복사한다.
         counter.method = 'copy';
       }
@@ -387,11 +395,15 @@ export async function stageTestMods(
     return { ...out, ok: false, error: `테스트 애드온을 만들지 못했다: ${(error as Error).message}` };
   }
 
+  await recordFarOverlays(opts.stackRoot, plan.overlays.flatMap((o) => (o.far ? [{ path: o.path, root: o.far }] : []))).catch((error: Error) =>
+    log.warn(`[stack] 앞서 엮은 오버레이를 치우지 못했다: ${error.message}`),
+  );
   for (let i = 0; i < plan.overlays.length; i++) {
     const o = plan.overlays[i]!;
     const counter = { files: 0, method: o.method };
     try {
-      await removeTreeNoFollow(o.path, opts.stackRoot);
+      if (o.far) await assertPlainPath(o.path);
+      await removeTreeNoFollow(o.path, o.far ?? opts.stackRoot);
       await mirror(o.base, o.path, '', o, counter);
       await fsp.writeFile(
         path.join(o.path, OVERLAY_MARKER),

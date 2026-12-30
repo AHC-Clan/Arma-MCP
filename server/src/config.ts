@@ -138,6 +138,48 @@ const ConfigSchema = z.object({
       releaseKeys: true,
       dismissDialogs: true,
     }),
+  // 시험 자리. 이 PC 의 모든 데몬이 파일 하나(dir)를 함께 보며 시험 게임을 차례대로 띄운다(slots/).
+  // dir '' → %LOCALAPPDATA%\Arma-MCP\slots. 데몬마다 상태 폴더가 달라도 여기는 같아야 한 줄에 선다.
+  // maxGames 0 은 수를 정하지 않고 그래픽 메모리, 램, CPU 만 본다는 뜻이다. 서버도 하나로 센다.
+  // vramOvercommit 은 게임들이 바라는 그래픽 메모리의 합을 카드 용량의 몇 배까지 허락하는지다.
+  // idleMinutes 동안 게임에 아무것도 안 시키면 알리고 graceMinutes 뒤에 끈다. 기다리는 시험이 없으면 idleAloneMinutes 를 쓴다.
+  // closeOvertime 은 말한 시간을 overtimeGraceMinutes 넘긴 시험 게임을 끈다. 'own' 은 데몬이 띄운 것만, 'all' 은 자리를 받아 직접 띄운 것까지다.
+  // closeIdle false 면 알리기만 한다. waitWhilePlaying 은 사람이 게임하는 동안 새 시험을 미룬다.
+  testSlots: z
+    .object({
+      enabled: z.boolean().default(true),
+      dir: z.string().default(''),
+      maxGames: z.number().int().min(0).max(32).default(0),
+      vramOvercommit: z.number().min(0.5).max(3).default(1.35),
+      defaultMinutes: z.number().min(1).max(240).default(15),
+      claimMinutes: z.number().min(1).max(30).default(3),
+      idleMinutes: z.number().min(1).max(240).default(5),
+      idleAloneMinutes: z.number().min(1).max(1440).default(15),
+      graceMinutes: z.number().min(0.5).max(60).default(2),
+      closeIdle: z.boolean().default(true),
+      closeOvertime: z.enum(['off', 'own', 'all']).default('off'),
+      overtimeGraceMinutes: z.number().min(0).max(60).default(1),
+      waitWhilePlaying: z.boolean().default(true),
+    })
+    .default({
+      enabled: true,
+      dir: '',
+      maxGames: 0,
+      vramOvercommit: 1.35,
+      defaultMinutes: 15,
+      claimMinutes: 3,
+      idleMinutes: 5,
+      idleAloneMinutes: 15,
+      graceMinutes: 2,
+      closeIdle: true,
+      closeOvertime: 'off',
+      overtimeGraceMinutes: 1,
+      waitWhilePlaying: true,
+    }),
+  // 녹화와 그림판(arma_batch 의 record, arma_video, arma_measure)이 쓰는 ffmpeg. '' → PATH 에서 찾는다.
+  media: z
+    .object({ ffmpegPath: z.string().default('') })
+    .default({ ffmpegPath: '' }),
   exec: z
     .object({
       defaultTimeoutMs: z.number().int().positive().default(5000),
@@ -324,6 +366,24 @@ function tempGameRoots(cfg: Config): string[] {
   return [...new Set(dirs.map((dir) => path.resolve(dir)))];
 }
 
+/** 시험 자리의 상태 폴더. '' → %LOCALAPPDATA%\Arma-MCP\slots. 토큰 폴더와 달리 데몬마다 갈리지 않는다. */
+export function resolveSlotsDir(cfg: Config): string {
+  if (cfg.testSlots.dir) return path.resolve(cfg.testSlots.dir);
+  const localAppData = process.env.LOCALAPPDATA ?? path.join(homedir(), 'AppData', 'Local');
+  return path.join(localAppData, 'Arma-MCP', 'slots');
+}
+
+/** 데몬과 상관없이 시험 게임의 -profiles 가 놓이는 폴더들. 자리 없이 뜬 게임이 시험인지 사람의 것인지 가린다. */
+export function resolveSlotTestRoots(cfg: Config): string[] {
+  const dirs = [tmpdir(), path.join(homedir(), '.arma-mcp', 'stacks'), resolveStacksRoot(cfg)];
+  try {
+    dirs.push(realpathSync.native(tmpdir()));
+  } catch {
+    /* 임시 폴더를 못 읽으면 적힌 이름만 본다 */
+  }
+  return [...new Set(dirs.map((dir) => path.resolve(dir)))];
+}
+
 /** Canonical local endpoint used by the stdio relay and SSH port forwards. */
 export function resolveMcpEndpoint(cfg: Config): URL {
   return new URL(`http://127.0.0.1:${cfg.mcp.port}${cfg.mcp.path}`);
@@ -421,6 +481,10 @@ function applyEnvOverrides(
   if (env.ARMA_MCP_TOKEN_FILE) {
     const mcp = (typeof out.mcp === 'object' && out.mcp) || {};
     out.mcp = { ...mcp, tokenFile: env.ARMA_MCP_TOKEN_FILE };
+  }
+  if (env.ARMA_MCP_SLOTS_DIR) {
+    const slots = (typeof out.testSlots === 'object' && out.testSlots) || {};
+    out.testSlots = { ...slots, dir: env.ARMA_MCP_SLOTS_DIR };
   }
   if (env.ARMA_MCP_ALLOWED_ORIGINS) {
     const mcp = (typeof out.mcp === 'object' && out.mcp) || {};

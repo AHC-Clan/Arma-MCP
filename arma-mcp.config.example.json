@@ -38,6 +38,22 @@
     "windowHeight": 900
   },
   "windowTiler": { "enabled": true, "stacks": [], "single": false, "external": true, "focusGuard": false, "returnFocus": true, "releaseKeys": true, "dismissDialogs": true },
+  "testSlots": {
+    "enabled": true,
+    "dir": "",
+    "maxGames": 0,
+    "vramOvercommit": 1.35,
+    "defaultMinutes": 15,
+    "claimMinutes": 3,
+    "idleMinutes": 5,
+    "idleAloneMinutes": 15,
+    "graceMinutes": 2,
+    "closeIdle": true,
+    "closeOvertime": "off",
+    "overtimeGraceMinutes": 1,
+    "waitWhilePlaying": true
+  },
+  "media": { "ffmpegPath": "" },
   "exec": { "defaultTimeoutMs": 5000, "maxCodeBytes": 131072 },
   "capture": { "dir": "", "keepMax": 100 },
   "mcp": {

@@ -209,6 +209,10 @@ export function renderStatus(status: Json): string[] {
   if (wait && wait.satisfied === true && str(wait.requested) !== 'none') {
     lines[1] += `, ${formatDuration(num(wait.elapsedMs))} 기다림`;
   }
+  const slots = isRecord(status.slots) ? status.slots : null;
+  if (slots && (num(slots.running) > 0 || num(slots.waiting) > 0)) {
+    lines.push(`slots    시험 ${num(slots.running)}개가 돌고 ${num(slots.waiting)}개가 기다림(arma-mcp slot)`);
+  }
   const stacks = stacksLine(status);
   if (stacks) lines.push(stacks);
   lines.push(...crashLines(status));

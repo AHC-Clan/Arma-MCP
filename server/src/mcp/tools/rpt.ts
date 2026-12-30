@@ -76,7 +76,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
         client: clientSchema,
       },
     },
-    onStack(shared, {}, async (deps, args) => {
+    onStack(shared, { passive: true }, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
       const { dir, files } = await listRptFilesAsync(scope.dirs ?? scope.dir, scope.re);
       const newest = files.length ? files[files.length - 1]! : null;
@@ -113,7 +113,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
         client: clientSchema,
       },
     },
-    onStack(shared, {}, async (deps, args) => {
+    onStack(shared, { passive: true }, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
       const res = await readRpt(scope.dirs ?? scope.dir, {
         file: args.file,
@@ -150,7 +150,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
         client: clientSchema,
       },
     },
-    onStack(shared, {}, async (deps, args) => {
+    onStack(shared, { passive: true }, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
       const res = await searchRpt(scope.dirs ?? scope.dir, { ...args, rptRe: scope.re });
       if (!res) {
@@ -184,7 +184,7 @@ export function registerRptTools(server: ToolHost, shared: Deps): void {
         client: clientSchema,
       },
     },
-    onStack(shared, {}, async (deps, args) => {
+    onStack(shared, { passive: true }, async (deps, args) => {
       const scope = deps.rptSources.resolve(args.source, args.client);
       const since = args.since ?? 'lastExec';
       let filePath: string | undefined;

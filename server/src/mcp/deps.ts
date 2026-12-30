@@ -26,6 +26,8 @@ import type { RptSourceResolver } from '../rpt/rptSource.js';
 import type { StackContext } from '../stack/stackContext.js';
 import type { StackRegistry } from '../stack/stackRegistry.js';
 import type { ScopedProcs } from '../stack/processScope.js';
+import type { SlotControl } from '../slots/control.js';
+import type { BatchManager } from '../batch/manager.js';
 
 export interface MissionMarker {
   /** 현재 미션 접속 시점의 RPT 커서(없으면 null). */
@@ -60,6 +62,10 @@ export interface SharedDeps {
   procs?: ScopedProcs;
   /** 데몬이 아는 모든 스택. 도구는 mcp/stackDeps.ts 의 resolveStackDeps 로 고른다. */
   stacks?: StackRegistry;
+  /** 이 PC 의 시험 자리 관제. 없으면 실행 도구가 자리를 묻지 않는다. */
+  slots?: SlotControl;
+  /** 맡은 시험 묶음들. 데몬에만 있다. */
+  batches?: BatchManager;
 }
 
 export interface Deps extends SharedDeps {

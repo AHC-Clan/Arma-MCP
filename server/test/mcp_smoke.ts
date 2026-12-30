@@ -71,6 +71,7 @@ async function main(): Promise<void> {
         profilesFile: path.join(smokeRoot, 'launch-profiles.json'),
       },
       stacks: { root: path.join(smokeRoot, 'stacks') },
+      testSlots: { dir: path.join(smokeRoot, 'slots') },
       web: { enabled: false },
       // 격리 데몬이 사용자 화면의 게임 창을 보지 않게 한다.
       windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
@@ -110,7 +111,7 @@ async function main(): Promise<void> {
   check(names.includes('arma_zeus_module'), 'arma_zeus_module 등록됨');
   check(names.includes('arma_eden_find'), 'arma_eden_find 등록됨');
   check(names.includes('arma_crash'), 'arma_crash 등록됨');
-  check(names.length === 31, `툴 31개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
+  check(names.length === 35, `툴 35개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
 
   // 플레이어 눈에 보이는 툴은 전부 "요청받았을 때만" 규칙을 달고 나가야 한다.
   const BROADCAST_TOOLS = [
@@ -566,6 +567,7 @@ async function daemonPhase(): Promise<void> {
         profilesFile: path.join(root, 'launch-profiles.json'),
       },
       stacks: { root: path.join(root, 'stacks') },
+      testSlots: { dir: path.join(root, 'slots') },
       web: { enabled: false },
       windowTiler: { enabled: false, focusGuard: false, returnFocus: false, releaseKeys: false, dismissDialogs: false },
       mcp: { port, tokenFile },

@@ -261,7 +261,8 @@ unlock   D:\Mods\@my_mod 풀림, 420ms
 ```
 arma-mcp play [PROFILE] [--mode sp|mp] [--mission PATH] [--mod PATH]... [--mods-file FILE]
               [--modset rpt|none] [--test-mod PATH]... [--clients N] [--role ROLE]... [--kill] [--ready PATTERN] [--ready-source client|server]
-              [--ready-timeout 60s] [--setup FILE] [--save NAME] [--dry-run] [--deadline D] [--json]
+              [--ready-timeout 60s] [--setup FILE] [--save NAME] [--dry-run] [--deadline D]
+              [--wait 50m | --now] [--who NAME] [--title TEXT] [--minutes N] [--priority P] [--blocking] [--exclusive] [--json]
 ```
 
 `arma_play` 한 번으로 게임을 띄워 인게임까지 들어간다.
@@ -286,6 +287,9 @@ arma-mcp play [PROFILE] [--mode sp|mp] [--mission PATH] [--mod PATH]... [--mods-
 | `--save NAME` | 인게임과 ready 가 성공하면 이 이름으로 프로필을 저장한다 |
 | `--dry-run` | 띄우지 않고 인자만 계산한다. 미션 폴더는 실제로 만든다 |
 | `--deadline D` | 이 시간 안에 돌아오도록 데몬의 대기 한도를 줄여 보낸다. 그래도 넘기면 호출을 끊는다 |
+| `--wait 50m` | [시험 자리](slots.md)가 없으면 차례가 올 때까지 기다렸다가 띄운다. 없으면 줄에 세우고 종료 코드 6 으로 끝난다. `--deadline` 과 함께 쓰지 않는다 |
+| `--now` | 자리를 기다리지 않고 띄운다. 사람이 지금 띄우라고 했을 때만 쓴다 |
+| `--who`, `--title`, `--minutes`, `--priority`, `--blocking`, `--exclusive` | 시험 자리에 적을 것이다. 누구의 무슨 시험인지, 몇 분인지, 급한 정도, 다른 일이 기다리는지, 혼자 돌아야 하는지다 |
 | `--json` | 도구 JSON 을 한 줄로 찍는다 |
 
 `--mods-file` 의 항목이 먼저 오고 `--mod` 값이 그 뒤에 붙는다.
@@ -313,6 +317,58 @@ slot 1 assigned "OPFOR Rifleman", 2 assigned "Alpha Rifleman"
 ```
 
 mp 의 rpt 줄은 `rpt errors client 0, server 2` 처럼 나온다. 경고와 실패 사유, 다음 조치는 stderr 로 간다.
+
+### slot
+
+```
+arma-mcp slot
+arma-mcp slot take [--clients N] [--servers N] [--profiles DIR] [--wait 50m] [--who NAME] [--title TEXT] [--minutes N] [--priority P] [--blocking] [--exclusive]
+arma-mcp slot wait ID [--timeout 50m]
+arma-mcp slot watch ID [--timeout 50m]
+arma-mcp slot done|cancel|front|back|pause|resume ID
+arma-mcp slot keep|extend ID 10m
+arma-mcp slot pause all [--close] [--who NAME] [--title TEXT]
+arma-mcp slot resume all
+arma-mcp slot quiet 60s
+arma-mcp slot page FILE
+```
+
+이 PC 의 여러 세션이 시험 게임을 차례대로 띄우게 하는 자리를 보고 옮긴다. 규칙은 [시험 자리 문서](slots.md)에 있다.
+
+- `take` 는 게임을 직접 띄우는 스크립트가 쓴다. 자리를 받으면 번호를 찍고 0, 못 받으면 번호를 찍고 6 으로 끝난다. 받은 자리만 쓰는 포트 10개를 stderr 에 알린다.
+- `wait` 은 차례가 오면 0 으로 끝난다. 시간이 다 되면 5, 자리가 끝났으면 1 이다. 셸의 백그라운드 실행으로 돌려 두면 차례가 왔을 때 알 수 있다.
+- `watch` 는 자리의 주인이 알아야 할 일이 생기면 끝난다. 노는 게임이라 곧 끄거나, 말한 시간이 지났는데 기다리는 시험이 있거나, 자리가 끝났을 때다.
+- `pause all` 은 풀 때까지 새 게임을 하나도 띄우지 않는다. 떠 있는 게임과 줄은 그대로다. `--close` 를 붙이면 데몬들이 띄운 시험 게임도 끈다. `resume all` 로 푼다.
+- `page` 는 현황 화면을 HTML 파일로 쓴다.
+- 기다리는 명령은 몇 초마다 짧은 세션으로 묻는다. 여럿이 오래 기다려도 데몬의 cli 자리를 채우지 않고, 데몬이 업데이트로 바뀌어도 이어 기다린다.
+- `--stack` 은 보지 않는다. 자리는 PC 전체에 하나의 줄이다.
+
+```
+PC       그래픽 메모리 12.9/15.6 GB, 램 64.9/95.6 GB, CPU 55%
+도는 중  s8f966e 5번 "휴대폰 넣기" 싱글, 4분 남음
+기다림 1 s4f76c8 14번 "접속자 둘" 접속자 둘, 서버 12분, 약 5분 뒤. 그래픽 메모리가 모자란다. 12.4 GB 가 더 있어야 하고 7.1 GB 를 쓸 수 있다
+```
+
+### batch
+
+```
+arma-mcp batch run SPEC.json [--wait] [--who NAME] [--title TEXT] [--minutes N] [--priority P]
+arma-mcp batch run --test A.sqf [--test B.sqf]... [--setup FILE]... [--profile NAME] [--mission PATH] [--test-mod PATH]...
+                   [--timeout-sec N] [--fps 25,45,60] [--record] [--keep-open] [--all] [--wait]
+arma-mcp batch plan SPEC.json [--all]
+arma-mcp batch
+arma-mcp batch result|cancel ID
+arma-mcp batch wait ID [--timeout 90m]
+```
+
+[시험 묶음](slots.md#시험-묶음)을 맡긴다. 차례가 오면 데몬이 띄우고, 돌리고, 결과를 모으고, 끈다.
+
+- `SPEC.json` 은 `arma_batch` 의 인자와 같다. 그 안의 `file` 과 `covers` 는 SPEC 이 있는 폴더를 기준으로 푼다.
+- 지난번에 맞았고 그 뒤로 바뀐 것이 없는 시험은 건너뛴다. 돌릴 것이 없으면 게임을 띄우지 않고 0 으로 끝난다. `--all` 은 모두 돌린다.
+- `plan` 은 게임을 띄우지 않고 무엇을 왜 돌릴지와 걸릴 시간을 찍는다.
+- `--fps` 는 같은 시험을 그 초당 장수들로 늦춰 가며 되풀이한다.
+- 이 명령이 끊겨도 묶음은 계속 돈다. `batch wait ID` 로 이어 기다린다.
+- `--wait`, `batch wait`, 끝난 묶음의 `batch result` 는 시험이 모두 맞으면 0, 하나라도 틀리거나 돌리지 못했으면 1, 시간이 다 되면 5 다.
 
 ### crash
 
@@ -403,7 +459,8 @@ arma-mcp --version
 | 2 | 사용법 오류 | 모르는 옵션, 잘못된 시간 값, call 이 거부한 도구, 풀 수 없는 경로 |
 | 3 | 데몬 연결 문제 | 아무도 듣지 않음, 30초 안에 initialize 응답이 없음, 401 토큰 불일치, 409 버전 차이, 429 세션 상한, 503 데몬 종료 중, 명령 도중 끊긴 연결 |
 | 4 | lease 사용 중 | 다른 세션의 launch 나 play 가 돌고 있다 |
-| 5 | 대기 시간 초과 | wait 한도, `status --wait` 한도, play 의 `--deadline` |
+| 5 | 대기 시간 초과 | wait 한도, `status --wait` 한도, play 의 `--deadline`, `slot wait` 과 `batch wait` 의 한도 |
+| 6 | 시험 자리를 기다리는 중 | `--wait` 없는 play 와 `slot take`. 게임은 안 떴고 줄에는 섰다 |
 | 70 | 내부 오류 | CLI 버그다. stderr 줄을 이슈에 붙인다 |
 | 130 | 중단 | Ctrl+C 나 SIGTERM. 두 번째 신호나 3초 뒤에는 곧바로 끝낸다 |
 

@@ -19,7 +19,7 @@ import { RptSourceResolver } from '../rpt/rptSource.js';
 import type { RptCursor } from '../rpt/rptReader.js';
 import type { MissionMarker } from '../mcp/deps.js';
 import { defaultStackContext, stackCfg, type StackContext } from './stackContext.js';
-import { createScopedProcs, type ScopedProcs } from './processScope.js';
+import { createScopedProcs, type ForeignGames, type ScopedProcs } from './processScope.js';
 
 /**
  * 텔레메트리 스냅샷으로 all 모드 exec 의 기대 응답 머신 수를 유도한다. 서버는 항상
@@ -61,6 +61,8 @@ export interface StackBundle {
 export interface StackBundleOptions {
   /** 다른 스택이 게임을 돌리는 중인지. 프로세스 조회가 실패했을 때 쓴다. */
   othersActive?: () => boolean;
+  /** 다른 데몬이나 다른 자리의 게임. default 스택이 제 것으로 세지 않게 한다. */
+  foreign?: () => Promise<ForeignGames>;
   /** 테스트에서 프로세스 함수를 바꿔 끼운다. */
   procs?: ScopedProcs;
 }
@@ -79,6 +81,7 @@ export function createStackBundle(
       stackId: ctx.id,
       stacksRoot: resolveStacksRoot(baseCfg),
       othersActive: options.othersActive,
+      foreign: options.foreign,
     });
 
   const gateway = new Gateway(cfg);

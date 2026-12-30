@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, linkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, linkSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -164,9 +164,11 @@ test('suffixTemplate: world 앞에 스택 이름을 넣는다', () => {
 
 // ── 목록 ──
 
-function fakeBundle(cfg: Config, ctx: StackContext, log: string[]): StackBundle {
+function fakeBundle(cfg: Config, ctx: StackContext, log: string[], playing: Set<string> = new Set()): StackBundle {
   return {
     ctx,
+    gateway: { isConnected: () => false },
+    procs: { list: async () => (playing.has(ctx.id) ? [{ pid: 1 }] : []) },
     cfg: stackCfg(cfg, ctx),
     rptDir: ctx.clientRptDir(1),
     operationCoordinator: new OperationCoordinator(),
@@ -179,7 +181,7 @@ function fakeBundle(cfg: Config, ctx: StackContext, log: string[]): StackBundle 
   } as unknown as StackBundle;
 }
 
-function registryFor(cfg: Config, opts: { busy?: number[] } = {}) {
+function registryFor(cfg: Config, opts: { busy?: number[]; playing?: Set<string>; live?: string[] } = {}) {
   const log: string[] = [];
   const probed: number[] = [];
   const main = fakeBundle(cfg, defaultStackContext(cfg), log);
@@ -188,7 +190,8 @@ function registryFor(cfg: Config, opts: { busy?: number[] } = {}) {
       probed.push(port);
       return !(opts.busy ?? []).includes(port);
     },
-    createBundle: (c, ctx) => fakeBundle(c, ctx, log),
+    createBundle: (c, ctx) => fakeBundle(c, ctx, log, opts.playing),
+    liveStacks: async () => new Set(opts.live ?? []),
   });
   return { registry, log, probed, main };
 }
@@ -215,7 +218,8 @@ test('StackRegistry.ensure: 다른 스택이 쓰는 포트를 다시 고르지 �
   const cfg = cfgWith({ stacks: { max: 2 } });
   // stacks.root 를 덮어썼으니 임시 폴더를 다시 준다.
   cfg.stacks.root = mkdtempSync(path.join(tmpdir(), 'arma-mcp-stacks-'));
-  const { registry } = registryFor(cfg);
+  const playing = new Set(['a', 'b']);
+  const { registry } = registryFor(cfg, { playing });
   const a = await registry.ensure('a');
   const b = await registry.ensure('b');
   assert.ok(a.ok && b.ok);
@@ -225,6 +229,60 @@ test('StackRegistry.ensure: 다른 스택이 쓰는 포트를 다시 고르지 �
   assert.match(!c.ok ? c.error : '', /stacks\.max=2/);
   const bad = await registry.ensure('Bad');
   assert.equal(bad.ok, false);
+});
+
+test('StackRegistry.ensure: 다 찼으면 게임 없는 스택을 쉬게 하고, 쉬던 스택은 같은 포트로 다시 연다', async () => {
+  const cfg = cfgWith({ stacks: { max: 2 } });
+  cfg.stacks.root = mkdtempSync(path.join(tmpdir(), 'arma-mcp-stacks-'));
+  const playing = new Set(['a']);
+  const { registry, log } = registryFor(cfg, { playing });
+  const a = await registry.ensure('a');
+  const b = await registry.ensure('b');
+  assert.ok(a.ok && b.ok);
+  const c = await registry.ensure('c');
+  assert.ok(c.ok, '게임 없는 b 를 두고 거절했다');
+  assert.deepEqual(registry.list().map((x) => x.ctx.id), ['default', 'a', 'c']);
+  assert.ok(log.includes('stop b') && !log.includes('stop a'));
+  assert.ok(existsSync(b.bundle.ctx.root), '쉬는 스택의 폴더를 지웠다');
+  assert.equal(await registry.isSaved('b'), true);
+  assert.equal(await registry.isSaved('zzz'), false);
+  playing.clear();
+  const deps = { stacks: registry, session: createSessionContext('relay') } as unknown as Deps;
+  const again = await resolveStackDeps(deps, 'b');
+  assert.ok(again.ok, '쉬는 스택을 도구가 다시 못 열었다');
+  assert.equal(registry.get('b')?.ctx.port, b.bundle.ctx.port);
+});
+
+test('StackRegistry.loadPersisted: 상한보다 많으면 최근에 쓴 스택부터 연다', async () => {
+  const cfg = cfgWith({ stacks: { max: 2 } });
+  cfg.stacks.root = mkdtempSync(path.join(tmpdir(), 'arma-mcp-stacks-'));
+  ['old', 'mid', 'new'].forEach((id, i) => {
+    const root = path.join(cfg.stacks.root, id);
+    mkdirSync(path.join(root, 'client1'), { recursive: true });
+    writeFileSync(path.join(root, 'stack.json'), JSON.stringify({ v: 1, id, port: 2400 + i * 10, createdAt: 1 }));
+    const at = 1_700_000_000 + i * 1000;
+    for (const p of [root, path.join(root, 'client1')]) utimesSync(p, at, at);
+  });
+  const { registry } = registryFor(cfg);
+  assert.deepEqual(await registry.loadPersisted(), ['new', 'mid']);
+  // 게임이 떠 있는 스택은 오래됐어도, 상한을 넘어도 연다.
+  const running = registryFor(cfg, { live: ['old', 'mid', 'new'] });
+  assert.deepEqual(await running.registry.loadPersisted(), ['new', 'mid', 'old']);
+});
+
+test('StackRegistry: 호출이 쥔 스택은 쉬게 하지 않고, 쉬는 스택이 많아도 포트가 모자라지 않는다', async () => {
+  const cfg = cfgWith({ stacks: { max: 1 } });
+  cfg.stacks.root = mkdtempSync(path.join(tmpdir(), 'arma-mcp-stacks-'));
+  const { registry } = registryFor(cfg);
+  assert.ok((await registry.ensure('a')).ok);
+  const release = registry.pin('a');
+  assert.equal((await registry.ensure('b')).ok, false, '기다리는 호출의 파이프를 닫았다');
+  release();
+  assert.ok((await registry.ensure('b')).ok);
+  for (let i = 0; i < 70; i++) {
+    const made = await registry.ensure(`s${i}`);
+    assert.ok(made.ok, `${i}번째 스택: ${made.ok ? '' : made.error}`);
+  }
 });
 
 test('StackRegistry.loadPersisted: 적어 둔 스택을 같은 포트로 다시 연다', async () => {

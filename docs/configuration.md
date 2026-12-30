@@ -27,6 +27,8 @@ copy arma-mcp.config.example.json "$env:USERPROFILE\.arma-mcp\config.json"
 항목 전체는 [`arma-mcp.config.example.json`](../arma-mcp.config.example.json) 에 있다.
 멀티플레이는 `mp` 블록(포트, 비밀번호, profiles 경로)을 쓰고 모두 기본값이 있다.
 
+여러 세션이 시험 게임을 차례대로 띄우는 규칙(`testSlots`)과 녹화에 쓰는 ffmpeg(`media`)는 [시험 자리 문서](slots.md#설정)에 있다.
+
 데몬 운영은 [데몬 문서](daemon.md)에 있다. 데몬은 릴레이가 자동으로 띄우고 항상 `127.0.0.1:5303` 에만 바인딩한다.
 
 ## 웹 게시

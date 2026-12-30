@@ -12,6 +12,7 @@ import { DEFAULT_STACK_ID, validateStackId } from '../stack/stackContext.js';
 import type { StackBundle } from '../stack/stackRuntime.js';
 import { type Deps, jsonContent } from './deps.js';
 import type { SessionContext } from './session.js';
+import { withSlotNotice } from './slotGate.js';
 
 export const STACK_INPUT = z
   .string()
@@ -74,7 +75,8 @@ export async function resolveStackDeps(
   }
   const known = registry.get(check.id);
   if (known) return { ok: true, deps: withStack(deps, known), created: false };
-  if (!opts.create) {
+  // 쉬는 스택은 어느 도구가 불러도 다시 연다. 그 스택의 RPT 를 읽을 수 있어야 한다.
+  if (!opts.create && !(await registry.isSaved?.(check.id))) {
     return {
       ok: false,
       result: jsonContent({
@@ -92,16 +94,25 @@ export async function resolveStackDeps(
 /**
  * 도구 핸들러를 stack 입력으로 감싼다. 핸들러는 고른 스택의 deps 를 첫 인자로 받는다.
  * create 는 실행 계열 도구만 true 다. 스택을 못 고르면 핸들러를 부르지 않고 오류로 답한다.
+ * passive 는 게임에 아무것도 안 시키는 도구다. 노는 게임인지 셀 때 쓴 것으로 치지 않는다.
  */
 export function onStack<A extends { stack?: string }, E, R>(
   shared: Deps,
-  opts: { create?: boolean },
+  opts: { create?: boolean; passive?: boolean },
   handler: (deps: Deps, args: A, extra: E) => Promise<R>,
 ): (args: A, extra: E) => Promise<R | ReturnType<typeof jsonContent>> {
   return async (args, extra) => {
     const picked = await resolveStackDeps(shared, args.stack, opts);
     if (!picked.ok) return picked.result;
-    return noticeCrash(shared, picked.deps, await handler(picked.deps, args, extra));
+    const stack = picked.deps.stack?.id ?? DEFAULT_STACK_ID;
+    const done = opts.passive ? undefined : shared.slots?.beginCall(stack);
+    const unpin = shared.stacks?.pin?.(stack);
+    try {
+      return withSlotNotice(shared, stack, await noticeCrash(shared, picked.deps, await handler(picked.deps, args, extra)));
+    } finally {
+      done?.();
+      unpin?.();
+    }
   };
 }
 

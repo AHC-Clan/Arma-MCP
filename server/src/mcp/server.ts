@@ -19,6 +19,10 @@ import { registerZeusTools } from './tools/zeus.js';
 import { registerEdenTools } from './tools/eden.js';
 import { registerCrashTool } from './tools/crash.js';
 import { registerRecompileTool } from './tools/recompile.js';
+import { registerSlotTool } from './tools/slot.js';
+import { registerBatchTool } from './tools/batch.js';
+import { registerMeasureTool } from './tools/measure.js';
+import { registerVideoTool } from './tools/video.js';
 import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
@@ -52,6 +56,10 @@ export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_web_publish',
   'arma_capture',
   'arma_window',
+  'arma_slot',
+  'arma_batch',
+  'arma_measure',
+  'arma_video',
   'arma_tacmap_subtitle',
   'arma_tacmap_mark',
   'arma_tacmap_open',
@@ -113,6 +121,10 @@ export function buildMcpServer(deps: Deps): McpServer {
   registerWebTools(host, deps);
   registerCaptureTool(host, deps);
   registerWindowTool(host, deps);
+  registerSlotTool(host, deps);
+  registerBatchTool(host, deps);
+  registerMeasureTool(host, deps);
+  registerVideoTool(host, deps);
   registerTacMapTools(host, deps);
   registerZeusTools(host, deps);
   registerEdenTools(host, deps);

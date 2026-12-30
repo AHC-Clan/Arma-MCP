@@ -457,6 +457,7 @@ export async function planLaunchTestMods(
     mods,
     testModDir: stack.ctx.testModDir,
     overlayDir: stack.ctx.overlayDir,
+    stack: { root: stack.ctx.root, id: stack.ctx.id },
     maxBytes: (cfg.stacks?.testModMaxMB ?? 512) * MB,
     overlayCopyMaxBytes: (cfg.stacks?.overlayCopyMaxMB ?? 1024) * MB,
   });

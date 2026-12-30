@@ -19,6 +19,7 @@ import { BROADCAST_POLICY_KO } from '../broadcastPolicy.js';
 import { listProfileNames, resolveLaunchProfilesFile } from '../../launch/launchProfiles.js';
 import { withAbortSignals } from '../abort.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
+import { holdsSlot } from '../../slots/types.js';
 import {
   blockingDialog,
   describeDialog,
@@ -93,6 +94,16 @@ export function statusReadiness(deps: Deps): Readiness {
     telemetryFresh,
     bridgeReady,
     dedicatedReady: bridgeReady && snap.dedicated,
+  };
+}
+
+function slotSummary(control: NonNullable<Deps['slots']>): Record<string, unknown> {
+  const seen = control.seen();
+  const problem = control.problem();
+  return {
+    running: seen ? seen.state.tickets.filter(holdsSlot).length : 0,
+    waiting: seen ? seen.plan.order.length : 0,
+    ...(problem ? { problem } : {}),
   };
 }
 
@@ -297,7 +308,7 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
           .describe('waitFor 대기 제한(ms, 기본 30000, 최대 600000).'),
       },
     },
-    onStack(shared, {}, async (deps, args, extra) => {
+    onStack(shared, { passive: true }, async (deps, args, extra) => {
       const waitFor = args.waitFor ?? 'none';
       const timeoutMs =
         waitFor === 'none'
@@ -486,6 +497,8 @@ export function registerStatusTool(server: ToolHost, shared: Deps): void {
         listener: deps.gateway.getListenerState(),
         web: deps.web.statusInfo(),
         serverUptimeMs: Date.now() - deps.serverStartMs,
+        // 이 PC 의 시험 자리. 자세한 것은 arma_slot 이 답한다.
+        ...(deps.slots ? { slots: slotSummary(deps.slots) } : {}),
         config: {
           pipeName: deps.cfg.pipeName,
           tcp: deps.cfg.tcp,

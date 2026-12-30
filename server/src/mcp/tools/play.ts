@@ -6,6 +6,7 @@
 // 인게임 뒤의 준비 마커 대기와 셋업 SQF 는 playFollowUps.ts 가, 프로필 저장과 병합은
 // launchProfiles.ts 가 맡는다. 둘 다 실행 lease 를 쥔 채로 돈다.
 
+import path from 'node:path';
 import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
@@ -16,6 +17,8 @@ import { describeCrash } from '../../crash/crashNotice.js';
 import { latestCrash, watchCrash } from '../../crash/crashState.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
 import { ROLE_ROW_MAX, ROLE_TEXT_MAX } from '../../launch/autoSlot.js';
+import { SLOT_INPUT, editedMission, inSlot, spawnedAny } from '../slotGate.js';
+import { SAME_AS_INPUT, sameAsProblem } from '../../launch/modCompare.js';
 import {
   PROFILE_NAME_RE,
   READY_TIMEOUT_MAX_MS,
@@ -57,6 +60,7 @@ export const ROLE_INPUT = z.union([
 
 export const PLAY_INPUT = {
   stack: STACK_INPUT,
+  slot: SLOT_INPUT,
   mode: z
     .enum(['sp', 'mp'])
     .optional()
@@ -71,6 +75,7 @@ export const PLAY_INPUT = {
     .describe("모드셋 소스(기본 'rpt'). mp 는 서버와 클라에 동일 적용."),
   mods: z.array(z.string()).optional().describe("modset='explicit' 일 때 모드 경로 배열."),
   testMods: TEST_MODS_INPUT,
+  sameAs: SAME_AS_INPUT,
   clients: CLIENTS_INPUT,
   killRunning: z.boolean().optional().describe('이미 실행 중이면 강제 종료 후 실행(기본 false).'),
   clientExtraArgs: z.array(z.string()).optional().describe(PROFILE_ARGS_NOTE('클라이언트 추가 실행 인자.')),
@@ -221,8 +226,17 @@ function shownArgs(opts: Record<string, unknown>): Record<string, unknown> {
   return shown;
 }
 
+/** 안쪽에서 부를 때만 쓴다(시험 묶음). */
+export interface PlayHooks {
+  /** 앞서 줄을 서서 받아 둔 자리. 없으면 빈 글을 준다. */
+  ticket?: string;
+  /** 자리를 받은 뒤 띄우기 바로 전. 글을 돌려주면 띄우지 않는다. */
+  beforeLaunch?: () => Promise<string | null>;
+  onResult?: (result: PlayResult) => void;
+}
+
 /**
- * arma_play 한 번. 프로필 병합, lease, 실행, 뒤처리, 프로필 저장 순이다.
+ * arma_play 한 번. 프로필 병합, 시험 자리, lease, 실행, 뒤처리, 프로필 저장 순이다.
  * 등록 함수와 분리한 이유는 테스트가 스키마를 거치지 않고 부르기 위해서다.
  * requestSignal 은 이 호출 하나의 취소 신호다(SDK 의 extra.signal).
  */
@@ -230,8 +244,9 @@ export async function handlePlay(
   deps: Deps,
   args: PlayToolArgs,
   requestSignal?: AbortSignal,
+  hooks: PlayHooks = {},
 ): Promise<ReturnType<typeof jsonContent>> {
-  const { profile: profileNameArg, saveProfile, then, stack: _stack, ...rest } = args;
+  const { profile: profileNameArg, saveProfile, then, stack: _stack, slot, sameAs, ...rest } = args;
   const profilesFile = resolveLaunchProfilesFile(deps.cfg);
   const namedStack = deps.stack !== undefined && !deps.stack.isDefault;
 
@@ -273,10 +288,50 @@ export async function handlePlay(
     if (problem) return jsonContent({ ok: false, error: problem });
   }
 
+  if (!playOpts.dryRun) {
+    const mp = playOpts.mode === 'mp';
+    const need = {
+      clients: mp ? (playOpts.clients ?? Math.max(1, playOpts.roles?.length ?? 1)) : 1,
+      servers: mp ? 1 : 0,
+      mods: deps.launcher.plannedMods?.(playOpts) ?? null,
+      title: path.basename((playOpts.mission ?? playOpts.name ?? 'arma_play').replace(/[\\/]+$/, '')),
+      killRunning: playOpts.killRunning === true,
+      refusedBy: mp ? ('any' as const) : ('client' as const),
+    };
+    // 줄을 서기 전에 한 번, 띄우기 바로 전에 한 번 본다. 기다리는 동안 배포본이 바뀔 수 있다.
+    const different = await sameAsProblem(sameAs);
+    if (different) return jsonContent({ ok: false, error: different });
+    return inSlot(deps, need, slot, requestSignal, async () => {
+      const before = async (): Promise<string | null> => (await sameAsProblem(sameAs)) ?? (await hooks.beforeLaunch?.()) ?? null;
+      const played = await playNow(deps, args, opts, requestSignal, before);
+      if (played.result) hooks.onResult?.(played.result);
+      return {
+        result: played.content,
+        launched: spawnedAny(played.result?.launch),
+        ready: played.result?.ok === true,
+        ...editedMission(deps, played.result?.launch, played.result?.mission.path ?? played.result?.mission.ref),
+      };
+    }, hooks.ticket);
+  }
+  return (await playNow(deps, args, opts, requestSignal)).content;
+}
+
+/** 자리를 받은 뒤의 실행. lease, 실행, 뒤처리, 프로필 저장 순이다. opts 는 프로필을 얹은 인자다. */
+async function playNow(
+  deps: Deps,
+  args: PlayToolArgs,
+  opts: Omit<PlayToolArgs, 'profile' | 'saveProfile' | 'then' | 'stack' | 'slot' | 'sameAs'>,
+  requestSignal?: AbortSignal,
+  /** lease 를 쥔 뒤 띄우기 바로 전에 부른다. 글을 돌려주면 띄우지 않는다. */
+  before?: () => Promise<string | null>,
+): Promise<{ content: ReturnType<typeof jsonContent>; result: PlayResult | null }> {
+  const { profile: profileNameArg, saveProfile, then } = args;
+  const profilesFile = resolveLaunchProfilesFile(deps.cfg);
+  const { ready, ...playOpts } = opts;
   // dryRun 도 lease 를 잡는다. 미션 폴더 생성이 공유 파일시스템 변경이라
   // 다른 세션의 launch 직전 내용을 덮을 수 있다.
   const acquired = deps.operationCoordinator.tryAcquire('arma_play', operationOwner(deps));
-  if (!acquired.acquired) return operationBusy(deps, acquired.busy);
+  if (!acquired.acquired) return { content: operationBusy(deps, acquired.busy), result: null };
   const combined = combineAbortSignals(
     acquired.lease.signal,
     deps.session.abortController.signal,
@@ -287,6 +342,8 @@ export async function handlePlay(
   const crashed = watchCrash(() => latestCrash(deps.stack?.id ?? 'default', callStartedAt));
   const followSignal = combineAbortSignals(combined.signal, crashed.signal);
   try {
+    const refused = (await before?.()) ?? null;
+    if (refused) return { content: jsonContent({ ok: false, error: refused }), result: null };
     const result = await deps.playOrchestrator.play(playOpts, combined.signal);
     const followStartedAt = Date.now();
     const follow = result.dryRun
@@ -338,7 +395,7 @@ export async function handlePlay(
       out.profile = section;
     }
     if (!result.dryRun) attachGameDialogs(out, deps.stack?.id ?? 'default', callStartedAt);
-    return jsonContent(out);
+    return { content: jsonContent(out), result };
   } finally {
     crashed.dispose();
     followSignal.dispose();

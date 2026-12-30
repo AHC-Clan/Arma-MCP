@@ -128,6 +128,13 @@ export class WebServer {
   private retryTimer: NodeJS.Timeout | null = null;
   private pingTimer: NodeJS.Timeout | null = null;
 
+  /** 파일이 아니라 그때그때 만드는 페이지. 키는 / 로 시작하는 경로다. */
+  private readonly live = new Map<string, () => Promise<{ type: string; body: string }>>();
+
+  serveLive(pathname: string, make: () => Promise<{ type: string; body: string }>): void {
+    this.live.set(pathname, make);
+  }
+
   constructor(web: Config['web'], webRoot: string) {
     this.cfg = web;
     this.root = path.resolve(webRoot);
@@ -334,6 +341,14 @@ export class WebServer {
     }
     if (pathname.includes('\0')) {
       this.notFound(res);
+      return;
+    }
+
+    const live = this.live.get(pathname);
+    if (live) {
+      const page = await live();
+      res.writeHead(200, { 'Content-Type': page.type, 'Cache-Control': 'no-store' });
+      res.end(method === 'HEAD' ? undefined : page.body);
       return;
     }
 

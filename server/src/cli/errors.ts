@@ -19,6 +19,8 @@ export const EXIT = {
   busy: 4,
   /** 기다리던 것이 시간 안에 오지 않았다. */
   timeout: 5,
+  /** 시험 자리가 아직 없어 줄에 섰다. 게임은 안 떴다. */
+  queued: 6,
   internal: 70,
   interrupted: 130,
 } as const;

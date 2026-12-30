@@ -87,6 +87,7 @@ import {
   plannedTiles,
   watchBlockingDialog,
 } from '../tiler/tilerService.js';
+import { noteSlotGame, refuseIfHeld } from '../slots/current.js';
 import { TILE_SLOTS, stackAllowed } from '../tiler/windowTiler.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
 import {
@@ -797,6 +798,7 @@ export class MpLauncher {
     const prevServerRptName = prevServerRpt ? prevServerRpt.name : '';
     let serverProcess: DetachedProcess;
     try {
+      await refuseIfHeld();
       serverProcess = await spawnDetached(serverExePath, [serverArgString], {
         windowsVerbatimArguments: true,
         ...(ctx ? { env: stackSpawnEnv(ctx) } : {}),
@@ -809,6 +811,7 @@ export class MpLauncher {
     }
     base.server.launched = true;
     log.info(`[launchMp] server pid=${base.server.pid} port=${port} mods=${mods.length}`);
+    noteSlotGame(ctx?.id ?? DEFAULT_STACK_ID, base.server.pid, 'server');
     noteLaunchedServer({ pid: base.server.pid, stack: ctx?.id ?? DEFAULT_STACK_ID });
     // 서버나 클라가 데몬이 누르지 않는 Windows 메시지 창에 멈추면 시간 제한까지 기다리지 않고 끝낸다.
     const dialogBlock = watchBlockingDialog(ctx?.id ?? DEFAULT_STACK_ID);
@@ -997,6 +1000,7 @@ export class MpLauncher {
       }
       let clientProcess: DetachedProcess;
       try {
+        await refuseIfHeld();
         clientProcess = await spawnDetached(this.cfg.arma.exePath, [client.argString], {
           windowsVerbatimArguments: true,
           ...(ctx ? { env: stackSpawnEnv(ctx) } : {}),
@@ -1014,6 +1018,7 @@ export class MpLauncher {
       }
       client.launched = true;
       log.info(`[launchMp] client ${index} pid=${client.pid} -connect=127.0.0.1:${port}`);
+      noteSlotGame(ctx?.id ?? DEFAULT_STACK_ID, client.pid, 'client');
       noteLaunchedClient({
         pid: client.pid,
         stack: ctx?.id ?? DEFAULT_STACK_ID,

@@ -17,6 +17,8 @@ import { execCommand } from './commands/exec.js';
 import { helpText, overview } from './commands/help.js';
 import { killCommand } from './commands/kill.js';
 import { playCommand } from './commands/play.js';
+import { slotCommand } from './commands/slot.js';
+import { batchCommand } from './commands/batch.js';
 import { statusCommand } from './commands/status.js';
 import { waitCommand } from './commands/wait.js';
 import { CliContext, type CliCommand, type CliIo } from './context.js';
@@ -51,6 +53,8 @@ export const COMMANDS: readonly CliCommand[] = [
   waitCommand,
   killCommand,
   playCommand,
+  slotCommand,
+  batchCommand,
   crashCommand,
   callCommand,
   doctorCommand,

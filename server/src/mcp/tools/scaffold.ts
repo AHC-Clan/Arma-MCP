@@ -9,6 +9,8 @@ import { scaffoldMission, defaultScaffoldDir } from '../../launch/scaffold.js';
 import { combineAbortSignals } from '../abort.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
 import { STACK_INPUT, onStack } from '../stackDeps.js';
+import { SLOT_INPUT, editedMission, inSlot, spawnedAny } from '../slotGate.js';
+import type { LaunchResult } from '../../launch/launcher.js';
 
 export function registerScaffoldTool(server: ToolHost, shared: Deps): void {
   server.registerTool(
@@ -49,14 +51,16 @@ export function registerScaffoldTool(server: ToolHost, shared: Deps): void {
           ),
         initSqf: z.string().optional().describe('init.sqf 내용(엔진이 preprocess — 주석 OK).'),
         launch: z.boolean().optional().describe('true(기본)면 생성 후 바로 실행.'),
+        slot: SLOT_INPUT,
         killRunning: z.boolean().optional().describe('실행 시 이미 켜져 있으면 강제 종료 후 실행.'),
         waitForNewRptMs: z.number().optional().describe('실행 시 새 RPT 대기(ms, 기본 30000).'),
         dryRun: z.boolean().optional().describe('실행 인자만 확인(게임 미실행).'),
         overwrite: z.boolean().optional().describe('기존 미션 폴더 덮어쓰기(기본 true).'),
       },
     },
-    onStack(shared, { create: true }, async (deps, args, extra) => {
+    onStack(shared, { create: true }, async (deps, { slot, ...args }, extra) => {
       const doLaunch = args.launch ?? true;
+      let launched: LaunchResult | undefined;
       const run = async (signal?: AbortSignal): Promise<ReturnType<typeof jsonContent>> => {
         let result;
         try {
@@ -98,6 +102,7 @@ export function registerScaffoldTool(server: ToolHost, shared: Deps): void {
           dryRun: args.dryRun,
           signal,
         });
+        launched = launch;
 
         return jsonContent({
           ok: launch.ok,
@@ -112,24 +117,41 @@ export function registerScaffoldTool(server: ToolHost, shared: Deps): void {
         });
       };
 
-      // 미션 폴더 생성/교체도 공유 파일시스템 변경이다. launch 여부와 관계없이
-      // 같은 전역 lease 안에서 직렬화해야 다른 세션이 launch 직전 내용을 덮지 않는다.
-      const acquired = deps.operationCoordinator.tryAcquire(
-        'arma_scaffold_mission',
-        operationOwner(deps),
-      );
-      if (!acquired.acquired) return operationBusy(deps, acquired.busy);
-      const combined = combineAbortSignals(
-        acquired.lease.signal,
-        deps.session.abortController.signal,
-        extra?.signal,
-      );
-      try {
-        return await run(combined.signal);
-      } finally {
-        combined.dispose();
-        acquired.lease.release();
-      }
+      const locked = async (): Promise<ReturnType<typeof jsonContent>> => {
+        // 미션 폴더 생성/교체도 공유 파일시스템 변경이다. launch 여부와 관계없이
+        // 같은 전역 lease 안에서 직렬화해야 다른 세션이 launch 직전 내용을 덮지 않는다.
+        const acquired = deps.operationCoordinator.tryAcquire(
+          'arma_scaffold_mission',
+          operationOwner(deps),
+        );
+        if (!acquired.acquired) return operationBusy(deps, acquired.busy);
+        const combined = combineAbortSignals(
+          acquired.lease.signal,
+          deps.session.abortController.signal,
+          extra?.signal,
+        );
+        try {
+          return await run(combined.signal);
+        } finally {
+          combined.dispose();
+          acquired.lease.release();
+        }
+      };
+
+      if (!doLaunch || args.dryRun) return locked();
+      const need = {
+        clients: 1,
+        servers: 0,
+        mods: deps.launcher.plannedMods?.({ modset: 'rpt' }) ?? null,
+        title: args.name ?? '즉석 미션',
+        killRunning: args.killRunning === true,
+        refusedBy: 'client' as const,
+      };
+      return inSlot(deps, need, slot, extra?.signal, async () => {
+        const result = await locked();
+        const { missionPath } = JSON.parse(result.content[0]!.text) as { missionPath?: string };
+        return { result, launched: spawnedAny(launched), ready: false, ...editedMission(deps, launched, missionPath) };
+      });
     }),
   );
 }

@@ -19,6 +19,7 @@ const REFUSED: Record<string, { particle: '은' | '는'; reason: string }> = {
   arma_launch_mp: { particle: '는', reason: PROCESS_REASON },
   arma_launch_server: { particle: '는', reason: PROCESS_REASON },
   arma_play: { particle: '는', reason: PROCESS_REASON },
+  arma_batch: { particle: '는', reason: '게임을 띄우는 도구는 batch 명령으로 부른다.' },
   arma_scaffold_mission: { particle: '은', reason: MISSION_REASON },
   arma_web_open: { particle: '은', reason: BROADCAST_REASON },
   arma_web_publish: { particle: '는', reason: BROADCAST_REASON },
@@ -44,7 +45,7 @@ MCP 도구 하나를 부르고 결과 JSON 을 찍는다.
 인자는 JSON 객체 하나, 표준 입력(-), key=value 목록 중 하나로 준다.
 key=value 의 값은 JSON 으로 읽히면 JSON 이고, 아니면 문자열이다.
 
-프로세스를 바꾸는 도구(arma_kill, arma_launch, arma_launch_mp, arma_launch_server, arma_play)와
+프로세스를 바꾸는 도구(arma_kill, arma_launch, arma_launch_mp, arma_launch_server, arma_play, arma_batch)와
 arma_scaffold_mission 은 부르지 않는다. 방송 도구(arma_web_*, arma_tacmap_*)도 부르지 않는다.
 
   --json   도구 JSON 을 한 줄로 찍는다. 기본은 들여쓴 JSON 이다

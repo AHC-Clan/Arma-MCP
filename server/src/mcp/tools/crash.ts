@@ -86,6 +86,6 @@ export function registerCrashTool(server: ToolHost, shared: Deps): void {
       },
       annotations: { readOnlyHint: true },
     },
-    onStack(shared, {}, async (deps, args: CrashToolArgs) => jsonContent(await runCrash(deps.stack?.id ?? 'default', args))),
+    onStack(shared, { passive: true }, async (deps, args: CrashToolArgs) => jsonContent(await runCrash(deps.stack?.id ?? 'default', args))),
   );
 }

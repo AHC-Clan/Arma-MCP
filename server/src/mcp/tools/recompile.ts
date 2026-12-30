@@ -59,6 +59,8 @@ export function registerRecompileTool(server: ToolHost, shared: Deps): void {
             error: 'Eden 에디터에서는 미션이 돌지 않는다. 미리보기나 arma_play 로 미션을 띄운 뒤 부른다',
           });
         }
+        // 켠 채 고치는 중이다. 이 뒤로 한동안은 노는 게임으로 보지 않는다.
+        deps.slots?.noteEditing(deps.stack?.id ?? 'default');
         const serverExe = resolveServerExePath(deps.cfg);
         const result = await runRecompile(
           { files: args.files, functions: args.functions, timeoutMs: args.timeoutMs },

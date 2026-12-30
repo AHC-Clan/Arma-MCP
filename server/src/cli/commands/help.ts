@@ -5,7 +5,7 @@ import { usageError } from '../errors.js';
 
 const EXIT_CODES =
   '종료 코드: 0 성공, 1 도구나 게임 실패, 2 사용법 오류, 3 데몬 연결 문제, ' +
-  '4 lease 사용 중, 5 대기 시간 초과, 70 내부 오류, 130 중단';
+  '4 lease 사용 중, 5 대기 시간 초과, 6 시험 자리를 기다리는 중, 70 내부 오류, 130 중단';
 
 /** 명령 목록. 명령이 없거나 모르는 명령일 때도 이 글을 stderr 에 쓴다. */
 export function overview(commands: readonly CliCommand[]): string {

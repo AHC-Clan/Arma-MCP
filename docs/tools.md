@@ -59,7 +59,7 @@ cli 세션은 응답 전에 연결이 끊겨도 같다. 그때는 세션도 닫�
 - `arma_kill` 은 그 스택의 프로세스만 pid 로 끈다. 다른 스택의 게임은 건드리지 않는다.
   `forget:true` 면 그 스택의 게임을 모두 끈 뒤 파이프를 닫고 스택 폴더를 지운다(default 는 지울 수 없다).
 - 데몬이 다시 뜨면 `stack.json` 이 있는 스택의 파이프를 다시 연다. 돌던 서버가 제 파이프로 다시 붙는다.
-- 스택 수 상한은 `stacks.max`(기본 4), 스택당 클라 수 상한은 `stacks.maxClients`(기본 4)다.
+- 함께 열어 두는 스택 수의 상한은 `stacks.max`(기본 4)다. 다 차면 게임이 없는 스택 가운데 가장 오래 안 쓴 것을 쉬게 하고, 그 이름을 다시 부르면 같은 폴더로 열린다. 모두 게임을 돌리고 있으면 새 스택을 거절한다. 스택당 클라 수 상한은 `stacks.maxClients`(기본 4)다.
 - 세션의 `lastExecCursor`(`arma_rpt_errors` 의 `since:'lastExec'`)는 스택마다 따로다.
 
 ### 다중 클라(`clients`)
@@ -135,9 +135,9 @@ PBO 가 든 `addons` 폴더 중 하나다.
    게임은 복사본을 잠그므로 원본 빌드 출력은 게임이 도는 동안에도 다시 빌드할 수 있다.
 2. 새 PBO 의 헤더 `prefix` 나 파일 이름이 어떤 기본 모드의 `addons\*.pbo` 와 같으면, 그 기본 모드를 `<스택>\overlay\<모드 폴더명>` 으로
    다시 엮는다. 폴더는 새로 만들고 파일은 하드링크로 잇되 겹친 PBO 와 그 `.bisign` 과 겹친 DLL 은 뺀다. `-mod` 의 그 자리를 오버레이로 바꾼다.
-3. 하드링크는 같은 드라이브에서만 된다. 다른 드라이브면 그 모드가 `stacks.overlayCopyMaxMB`(기본 1024) 이하일 때만 복사한다.
-   넘으면 게임을 띄우기 전에 거절하고 `stacks.root` 를 둘 드라이브를 알려 준다. 고친 모드 PBO 를 시험하려면 `stacks.root` 를
-   그 모드와 같은 드라이브에 둔다.
+3. 하드링크는 같은 드라이브에서만 된다. 다른 드라이브면 그 모드가 `stacks.overlayCopyMaxMB`(기본 1024) 이하일 때는 스택 폴더로 복사한다.
+   넘으면 그 모드의 드라이브에 `<드라이브>:\.arma-mcp\overlays` 폴더를 만들어 하드링크로 엮는다. 모드 폴더 안에는 아무것도 만들지 않는다.
+   어디에 엮었는지는 스택 폴더의 `far-overlays.json` 에 남고, 다음 실행이 안 쓰는 것을, `forget` 이 모두를 치운다.
 4. 테스트 애드온 전체가 `stacks.testModMaxMB`(기본 512)를 넘거나, 경로가 없거나, 같은 이름 파일이 둘이면 실행 전에 거절한다.
 5. 결과의 `testMods` 는 `{ ok, dir, files[{source,name,bytes}], overlays[{base,path,excluded,method,files}] }` 다. dryRun 은 계획만 싣고 복사하지 않는다.
 
@@ -984,7 +984,7 @@ arma_kill { "target": "all", "unlockPaths": ["D:\\mods\\@my_mod\\addons"] }   # 
 `arma_play` 는 미션 준비부터 인게임 진입 확인까지를 한 흐름으로 묶는다.
 
 ```
-{ stack?, mode?('sp'|'mp', 'sp' 기본), mission?, modset?, mods?, testMods?, killRunning?, clientExtraArgs?,
+{ stack?, slot?, mode?('sp'|'mp', 'sp' 기본), mission?, modset?, mods?, testMods?, sameAs?, killRunning?, clientExtraArgs?,
   dryRun?, inGameTimeoutMs?(180000),
   world?, name?('mcp_play'), playerType?, position?, safeSpawn?, initSqf?,   # mission 미지정 시
   waitForNewRptMs?,                                                          # sp
@@ -994,6 +994,8 @@ arma_kill { "target": "all", "unlockPaths": ["D:\\mods\\@my_mod\\addons"] }   # 
   ready?: { rpt, source?('client'), timeoutMs?(60000) },                      # 준비 마커
   then?: { code, mode?('server'), target?, timeoutMs?(10000) } }              # 셋업 SQF
 ```
+- **slot**: 시험 자리에 적을 것(`who`, `title`, `minutes`, `priority`, `blocking`, `exclusive`, `waitMs`, `force`). 안 줘도 자리는 스스로 받는다. 자리가 없으면 띄우지 않고 `queued:true` 로 답한다. [시험 자리 문서](slots.md)
+- **sameAs**: 띄우기 전에 시험 모드의 PBO 와 DLL 을 배포본과 견준다. `[{ mod, as, except? }]`. 다르면 띄우지 않고 다른 파일을 알려 준다.
 - **mode='sp'**: `-autotest` 로 미션을 바로 로드한다. 진입 판정은 시뮬레이션 진행(`missionTime` 증가)이다.
 - **mode='mp'**: 데디 서버를 `-autoInit` 으로 띄워 미션을 먼저 시작하고, 클라이언트를 `-connect` 로
   붙인 뒤 로비 슬롯까지 넘긴다. `autoInit` 과 `serverOnly` 는 입력받지 않고 고정한다.
@@ -1404,3 +1406,60 @@ arma_window { "pid": 44288, "width": 1280, "height": 720 }                    # 
 ```
 
 셸에서는 `arma-mcp call arma_window pid=44288 width=1920 height=1080 seconds=120` 처럼 부른다. 스택은 `--stack` 으로 준다.
+
+## arma_slot: 시험 자리 보기와 옮기기
+
+이 PC 의 여러 세션이 시험 게임을 차례대로 띄우게 하는 자리를 본다. 규칙은 [시험 자리 문서](slots.md)에 있다.
+`arma_play` 와 `arma_launch*` 는 스스로 자리를 받으므로 먼저 부를 필요가 없다.
+
+| `action` | 하는 일 |
+|---|---|
+| `status`(기본) | 도는 시험, 기다리는 시험과 까닭과 어림한 시작, 컴퓨터 상태, 자리 없이 뜬 게임, 방금 끝난 시험 |
+| `take` | 게임을 직접 띄울 자리를 청한다. `clients`, `servers`, `waitMs` 와 자리에 적을 것을 준다. 답의 `ports` 는 이 자리만 쓰는 포트의 처음과 끝이다 |
+| `wait` | `id` 의 차례를 `waitMs` 동안 기다린다. `granted` 가 true 면 차례가 왔다 |
+| `done`, `cancel` | 자리를 비운다. `cancel` 은 아직 안 띄운 자리만 된다 |
+| `keep`, `extend` | 쉬는 게임을 `minutes`(기본 10) 동안 끄지 않게 한다. 시험 시간을 늘린다 |
+| `front`, `back`, `pause`, `resume` | 순서를 옮긴다. 사람이 정할 때만 쓴다. `pause` 와 `resume` 의 `id` 에 `all` 을 주면 모든 시험을 멈추고 다시 돌린다 |
+| `quiet` | `seconds`(기본 60) 동안 새 게임을 띄우지 않게 한다. 키와 마우스 입력을 시험할 때 쓴다 |
+
+도구 결과에 `slotNotice` 가 붙으면 자리의 주인이 알아야 할 일이다. 차례가 왔거나, 노는 게임이라 곧 끄거나, 말한 시간이 지났다.
+
+## arma_batch: 시험 묶음 맡기기
+
+볼 것을 한 번에 맡기면 차례가 왔을 때 띄우고, 돌리고, 결과를 모으고, 끈다. 시험 코드에서 쓰는 함수와 결과는 [시험 묶음 문서](slots.md#시험-묶음)에 있다.
+
+| `action` | 하는 일 |
+|---|---|
+| `run`(기본) | `tests` 를 맡긴다. 바로 돌아온다. `play` 는 `arma_play` 와 같은 인자다 |
+| `plan` | 게임을 띄우지 않고 무엇을 왜 돌리고 무엇을 건너뛸지(`run`, `unchanged`)와 걸릴 시간(`minutes`)을 답한다 |
+| `status` | 맡은 묶음들 |
+| `result`, `wait` | 결과를 본다. `wait` 은 `waitMs`(기본 60000) 동안 끝나기를 기다린다 |
+| `cancel` | 그만두고 띄운 게임을 끈다 |
+
+맡기기 전에 파일이 있는지, 괄호와 따옴표의 짝, 정규식, 클라 번호, `sameAs` 를 보고 잘못을 모두 모아 한 번에 답한다.
+`state` 는 `waiting`, `launching`, `running`, `closing`(판정이 나서 게임을 끄는 중), `done`, `failed`, `cancelled`, `interrupted` 다. 뒤의 넷이면 `over` 가 true 다.
+결과의 `tests[]` 는 `{ name, ok, why?, seconds, value?, checks?, wrong?, logs?, shots?, videos?, frames?, fps?, errors?, lines?, notes? }` 다.
+긴 값은 400자까지만 싣고 전체는 결과 폴더의 `result.json` 에 있다. `warnings` 는 안 꺼진 게임처럼 시험과 따로 알아야 할 것이다.
+바뀐 것이 없어 돌리지 않은 시험은 `unchanged` 에 있고 `passed` 에 세지 않는다. `all` 을 주면 모두 돌린다. 고르는 규칙은 [필요한 시험만 돌리기](slots.md#필요한-시험만-돌리기)에 있다.
+말한 `minutes` 가 지나 시작하지 않은 시험은 `skipped` 에 있고 `timeUp` 이 true 다.
+
+## arma_measure: 동작과 비용 재기
+
+떠 있는 게임에서 잰다. 게임을 띄우거나 끄지 않는다.
+
+- `frames`: `code` 나 `file` 을 돌리는 동안 녹화하고 `record.values` 의 식을 프레임마다 적는다. 영상, 그림판, CSV, 가장 크게 튄 때를 답한다. `fps` 를 주면 화면을 그 장수로 늦춰 잰다.
+- `perf`: `before` 와 `after` 를 `diag_codePerformance` 로 이전, 새것, 새것, 이전 차례로 `rounds` 번 잰다. 가장 낮은 값과 가운데 값, 차이, `verdict`, 떠 있던 다른 게임 수를 답한다. `shake` 는 같은 셈의 값이 재는 동안 벌어진 배수다.
+
+## arma_video: 시험 영상 살피기
+
+찍어 둔 영상을 살핀다. 게임이 떠 있지 않아도 된다. ffmpeg 가 있어야 한다.
+
+| `action` | 하는 일 |
+|---|---|
+| `sheet` | `from` 부터 `to` 까지 `everyMs`(기본 50) 간격의 장을 시각과 함께 한 장에 늘어놓는다. 0 이면 모든 프레임이다. 칸은 120개까지다 |
+| `check` | 까만 장(`black`), 깜빡임(`flicker`), 화면 일부의 깜빡임(`partial`), 멈칫(`stall`), 갑자기 바뀐 때(`change`)를 찾는다. 찾은 장을 앞뒤와 함께 그림판으로 보여 준다 |
+| `compare` | `file`(고치기 전)과 `after` 를 나란히 놓은 영상과 위아래로 짝지은 그림판을 만든다. `from` 과 `afterFrom` 으로 같은 동작의 시작을 맞춘다 |
+| `clip` | 잘라서 H.264 mp4 로 만든다. `slow` 를 주면 뒤에 느린 재생을 붙인다 |
+
+`check` 가 본 구간은 `from` 과 `to` 에 적힌다. 긴 영상은 나눠 읽어 끝까지 본다.
+`check` 는 줄인 흑백 그림으로 앞뒤 장을 견준다. 못 찾았다고 흠이 없는 것은 아니다. 작은 물건 하나의 튐은 `arma_measure` 의 값으로 본다.

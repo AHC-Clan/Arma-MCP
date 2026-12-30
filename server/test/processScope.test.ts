@@ -130,7 +130,7 @@ const PROCESSES: ArmaProcessInfo[] = [
   { pid: 203, image: 'arma3_x64.exe', commandLine: `"${EXE}" -profiles="${ROOT}\\b\\client2"` },
 ];
 
-function scoped(stackId: string, opts: { failList?: boolean; othersActive?: boolean } = {}) {
+function scoped(stackId: string, opts: { failList?: boolean; othersActive?: boolean; foreign?: { roots: string[]; pids: number[]; own: number[] } } = {}) {
   let alive = new Set(PROCESSES.map((p) => p.pid));
   const killed: number[][] = [];
   const procs = createScopedProcs({
@@ -138,6 +138,7 @@ function scoped(stackId: string, opts: { failList?: boolean; othersActive?: bool
     stackId,
     stacksRoot: ROOT,
     othersActive: () => opts.othersActive ?? false,
+    ...(opts.foreign ? { foreign: async () => opts.foreign! } : {}),
     lister: async () =>
       opts.failList ? null : PROCESSES.filter((p) => alive.has(p.pid)),
     killer: async (pids) => {
@@ -169,6 +170,18 @@ test('list: 스택마다 제 프로세스만 역할과 순번을 붙여 돌려�
       [203, 'client', 2],
     ],
   );
+});
+
+test('default 스택은 다른 데몬과 다른 자리의 게임을 제 것으로 세지도 끄지도 않는다', async () => {
+  const foreign = { roots: ['C:\\Users\\me\\.arma-mcp\\server'], pids: [103], own: [] as number[] };
+  const { procs, killed } = scoped('default', { foreign });
+  assert.deepEqual((await procs.list(true))?.map((p) => p.pid), [101]);
+  await procs.killProcAsync('arma3_x64.exe');
+  assert.deepEqual(killed, [[101]]);
+  assert.equal(await procs.findRunningServerImage(), null);
+  // 제가 띄웠다고 적은 게임은 프로필이 어디에 있든 제 것이다.
+  const own = scoped('default', { foreign: { ...foreign, own: [102] } });
+  assert.deepEqual((await own.procs.list(true))?.map((p) => p.pid), [101, 102]);
 });
 
 test('killProcAsync: default 스택 종료는 default pid 만 끈다', async () => {

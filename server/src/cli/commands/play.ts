@@ -35,6 +35,7 @@ import {
   type Rendered,
   type ToolPayload,
 } from '../render.js';
+import { SLOT_OPTIONS, slotFields, waitForSlot } from './slot.js';
 
 /** launchProfiles.ts 의 PROFILE_NAME_RE 와 같다. 명령줄에서 먼저 걸러 준다. */
 const PROFILE_NAME_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -94,11 +95,17 @@ arma_play 한 번으로 게임을 띄워 인게임까지 들어간다. 준 옵�
   --deadline D           이 시간 안에 돌아오도록 데몬의 대기 한도를 줄여 보낸다
                          그래도 넘기면 호출을 끊는다(종료 코드 5). 게임은 그대로 둔다
                          ready 한도를 줄여야 하면 --save 와 함께 쓰지 않는다
+  --wait 50m             시험 자리가 없으면 차례가 올 때까지 기다렸다가 띄운다
+                         없으면 줄에 세우고 종료 코드 6 으로 끝난다
+  --now                  자리를 기다리지 않고 띄운다. 사람이 지금 띄우라고 했을 때만 쓴다
+  --who, --title, --minutes, --priority, --blocking, --exclusive
+                         시험 자리에 적을 것(arma-mcp help slot 참고)
   --json                 도구 JSON 을 한 줄로 찍는다
 
 --stack 이름 으로 테스트 스택을 고른다(arma-mcp help 참고).
 --mission, --mod, --test-mod 는 게임 기계의 경로다. 터널 연결에서는 절대 경로로 준다.
-종료 코드는 인게임과 ready, then 이 모두 성공하면 0, 실패는 1, 다른 작업이 lease 를 쥐고 있으면 4 다.`;
+종료 코드는 인게임과 ready, then 이 모두 성공하면 0, 실패는 1, 다른 작업이 lease 를 쥐고 있으면 4,
+시험 자리를 기다리는 중이면 6 이다.`;
 
 type PlayMode = 'sp' | 'mp';
 
@@ -126,6 +133,8 @@ export interface PlayRequest {
   json: boolean;
   /** --deadline. 주지 않았으면 undefined. */
   deadlineMs?: number;
+  /** --wait. 시험 자리를 기다릴 시간. 주지 않았으면 undefined. */
+  slotWaitMs?: number;
 }
 
 /**
@@ -333,6 +342,9 @@ export function parsePlayArgs(argv: string[], ctx: CliContext): PlayRequest | nu
     save: { type: 'string' },
     'dry-run': { type: 'boolean' },
     deadline: { type: 'string' },
+    ...SLOT_OPTIONS,
+    wait: { type: 'string' },
+    now: { type: 'boolean' },
     json: { type: 'boolean' },
   });
   if (flagOption(values, 'help')) return null;
@@ -478,7 +490,18 @@ export function parsePlayArgs(argv: string[], ctx: CliContext): PlayRequest | nu
   }
   if (readyToSend !== undefined) args.ready = readyToSend;
 
-  return { args, profile, json: flagOption(values, 'json'), deadlineMs };
+  const waitText = stringOption(values, 'wait');
+  if (waitText !== undefined && deadlineMs !== undefined) {
+    throw usageError('--wait 와 --deadline 은 함께 쓰지 않는다. 차례가 언제 올지 몰라 시간을 나눌 수 없다.');
+  }
+  const slotWaitMs = waitText === undefined ? undefined : parseDuration(waitText, '--wait');
+  const slot: Record<string, unknown> = slotFields(values);
+  // --wait 의 시간은 이 명령이 잰다. 데몬이 따로 기다리면 준 시간을 넘긴 뒤에 뜰 수 있다.
+  if (slotWaitMs !== undefined) slot.waitMs = 0;
+  if (flagOption(values, 'now')) slot.force = true;
+  if (Object.keys(slot).length > 0) args.slot = slot;
+
+  return { args, profile, json: flagOption(values, 'json'), deadlineMs, ...(slotWaitMs === undefined ? {} : { slotWaitMs }) };
 }
 
 function inGameMs(result: Record<string, unknown>): number {
@@ -611,7 +634,23 @@ async function run(argv: string[], ctx: CliContext): Promise<number> {
     return EXIT.ok;
   }
 
-  return ctx.withSession(async (session) => {
+  const first = await playOnce(request, ctx, startedAt);
+  if (first.queued === null || request.slotWaitMs === undefined) return first.code;
+  // 차례를 받은 뒤 띄우기 직전에 놓칠 수 있다. 그러면 줄에 남아 있으니 이어 기다린다.
+  const until = startedAt + request.slotWaitMs;
+  for (let id = first.queued; ; ) {
+    const waited = await waitForSlot(ctx, id, Math.max(0, until - Date.now()));
+    if (waited !== EXIT.ok) return waited;
+    const again = await playOnce(request, ctx, startedAt);
+    if (again.queued === null) return again.code;
+    id = again.queued;
+  }
+}
+
+/** arma_play 를 한 번 부르고 결과를 찍는다. 줄에 섰으면 queued 에 자리 번호를 담는다. */
+async function playOnce(request: PlayRequest, ctx: CliContext, startedAt: number): Promise<{ code: number; queued: string | null }> {
+  let queued: string | null = null;
+  const code = await ctx.withSession(async (session) => {
     // --deadline 은 데몬 쪽 한도를 줄여 보내지만, 합이 어긋나도 이 시각에는 호출을 끊는다.
     // 요청 취소가 데몬의 play 를 멈추고 lease 를 푼다. 떠 있는 게임은 그대로 남는다.
     const callTimeoutMs =
@@ -638,6 +677,13 @@ async function run(argv: string[], ctx: CliContext): Promise<number> {
       return EXIT.failure;
     }
     const result = payload.json;
+    if (result.queued === true && isRecord(result.slot)) {
+      queued = str(result.slot.id);
+      if (request.json && request.slotWaitMs === undefined) ctx.out(jsonLine(payload));
+      const eta = Number.isFinite(num(result.slot.startsInMin)) ? `, 약 ${num(result.slot.startsInMin)}분 뒤` : '';
+      ctx.err(`시험 자리 ${queued}: ${num(result.slot.rank)}번째로 기다린다${eta}. ${str(result.slot.why)}`);
+      return EXIT.queued;
+    }
     const code = toolExitCode(payload);
     if (request.json) ctx.out(jsonLine(payload));
     if (code === EXIT.busy) {
@@ -649,6 +695,7 @@ async function run(argv: string[], ctx: CliContext): Promise<number> {
     for (const line of rendered.stderr) ctx.err(line);
     return code;
   });
+  return { code, queued };
 }
 
 export const playCommand: CliCommand = {

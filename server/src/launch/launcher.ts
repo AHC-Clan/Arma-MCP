@@ -45,6 +45,7 @@ import { log } from '../log.js';
 import { planSummary, stageTestMods, type StageResult } from '../stack/testMods.js';
 import { spawnDetached } from './spawn.js';
 import { noteLaunchedClient, plannedTiles } from '../tiler/tilerService.js';
+import { noteSlotGame, refuseIfHeld } from '../slots/current.js';
 import type { TilePlan } from '../tiler/tileGeometry.js';
 import { DEFAULT_STACK_ID } from '../stack/stackContext.js';
 import { combineAbortSignals } from '../mcp/abort.js';
@@ -110,7 +111,8 @@ export class Launcher {
     this.procs = { ...DEFAULT_LAUNCHER_PROCS, ...procs };
   }
 
-  private resolveMissionPath(mission: string): string | null {
+  /** 실행기가 띄울 미션 폴더의 절대경로. 없으면 null. */
+  resolveMissionPath(mission: string): string | null {
     if (path.isAbsolute(mission) || /[\\/]/.test(mission)) {
       return existsSync(mission) ? path.resolve(mission) : null;
     }
@@ -130,6 +132,17 @@ export class Launcher {
     const escaped = missionPath.replace(/"/g, '""');
     const text = `class TestMissions\n{\n    class AutoMission\n    {\n        campaign = "";\n        mission = "${escaped}";\n    };\n};\n`;
     return { path: cfgPath, text };
+  }
+
+  /** 이 인자로 띄우면 실을 모드. 시험 자리에서 쓸 메모리를 어림할 때 쓴다. 못 정하면 null. */
+  plannedMods(opts: { modset?: 'rpt' | 'explicit' | 'none'; mods?: string[] }): string[] | null {
+    try {
+      const dirs = this.stack?.modsetRptDir ?? this.rptDir;
+      const { modString } = resolveModset(this.cfg, dirs, opts, { stacksRoot: this.stack?.stacksRoot });
+      return modString.split(';').filter(Boolean);
+    } catch {
+      return null;
+    }
   }
 
   killRunning(): Promise<{ killed: boolean; detail: string }> {
@@ -306,6 +319,7 @@ export class Launcher {
     // spawn: 단일 문자열 verbatim (mod 경로 인용부호 보존).
     let processRef;
     try {
+      await refuseIfHeld();
       processRef = await spawnDetached(this.cfg.arma.exePath, [argString], {
         windowsVerbatimArguments: true,
         ...(ctx ? { env: stackSpawnEnv(ctx) } : {}),
@@ -316,6 +330,7 @@ export class Launcher {
     }
     const pid = processRef.pid;
     log.info(`[launch] launched pid=${pid} modSource=${modSource} mods=${mods.length}`);
+    noteSlotGame(ctx?.id ?? DEFAULT_STACK_ID, pid, 'client');
     noteLaunchedClient({
       pid,
       stack: ctx?.id ?? DEFAULT_STACK_ID,

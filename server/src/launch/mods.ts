@@ -9,6 +9,7 @@ import path from 'node:path';
 import type { Config } from '../config.js';
 import { newestRpt, type RptDirs } from '../rpt/rptFiles.js';
 import { OVERLAY_MARKER } from '../stack/testMods.js';
+import { isFarOverlay } from '../stack/farOverlay.js';
 
 /** 최신 클라 RPT 헤더(처음 5줄)에서 -mod= 값 추출. */
 export function modsetFromRptHeader(rptDir: RptDirs): { mod: string; rpt: string } | null {
@@ -109,7 +110,7 @@ export function stripStackMods(
   const restored: string[] = [];
   const kept: string[] = [];
   for (const seg of modString.split(';').map((x) => x.trim()).filter(Boolean)) {
-    if (!isUnder(seg, stacksRoot)) {
+    if (!isUnder(seg, stacksRoot) && !isFarOverlay(seg)) {
       kept.push(seg);
       continue;
     }
