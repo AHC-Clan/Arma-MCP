@@ -14,6 +14,8 @@ import { profilesArg } from '../stack/processIndex.js';
 import { planTestMods, type TestModPlan } from '../stack/testMods.js';
 import { allowBrowser } from './browserConsent.js';
 import { markWelcomeSeen } from './profileVars.js';
+import { applyGraphics, pickUserGraphics, type UserGraphics } from './userGraphics.js';
+import { KEYS_ENV } from '../keys/keyMod.js';
 import { DEFAULT_ASPECT, WINDOW_FRAME, tileClient, type TilePlan } from '../tiler/tileGeometry.js';
 import { log } from '../log.js';
 
@@ -210,9 +212,15 @@ export function describeTile(tile: TilePlan | null): string {
   return `${tile.width}x${tile.height}${slot}${at}`;
 }
 
-/** 게임 프로세스 환경. DLL 이 이 스택의 파이프로 붙게 한다. */
-export function stackSpawnEnv(ctx: StackContext): NodeJS.ProcessEnv {
-  return { ...process.env, [GAME_PIPE_ENV]: ctx.pipeName };
+/**
+ * 게임 프로세스 환경. DLL 이 이 스택의 파이프로 붙게 한다.
+ * client 를 주고 그 클라가 데몬이 만든 프로필로 뜨면 키 입력 DLL 도 허락한다(keys/keyMod.ts).
+ */
+export function stackSpawnEnv(ctx: StackContext, client?: number): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, [GAME_PIPE_ENV]: ctx.pipeName };
+  delete env[KEYS_ENV];
+  if (client !== undefined && ctx.clientProfilesDir(client)) env[KEYS_ENV] = '1';
+  return env;
 }
 
 /** 창 모드 클라의 창과 렌더 크기. */
@@ -233,6 +241,8 @@ export interface ClientProfileOptions {
   aspect?: ClientWindowSize;
   /** 이 클라가 들어갈 서버의 웹 브라우저 동의 키(browserConsent.ts 의 launchConsentKeys). */
   consentKeys?: readonly string[];
+  /** 이 프로필에 넣을 사용자의 그래픽 값. 없으면 지난 실행이 넣은 것을 되돌린다(userGraphics.ts). */
+  graphics?: UserGraphics | null;
   /** 화면 설정을 가져올 사용자 Arma3.cfg. 주지 않으면 문서 폴더에서 찾고, null 이면 가져오지 않는다. */
   userCfg?: string | null;
   /** Windows 사용자 이름. Arma 는 -profiles 아래 Users\<이 이름>\Arma3.cfg 를 읽는다. */
@@ -390,6 +400,13 @@ export async function prepareClientProfile(dir: string | null, opts: ClientProfi
   if (opts.name) {
     const aspect = opts.aspect ?? DEFAULT_ASPECT;
     try {
+      if (applyGraphics(clientArma3ProfilePath(dir, opts.name), opts.graphics ?? null)) {
+        log.info(`[launch] 프로필 그래픽 값: ${opts.name} <- ${opts.graphics ? opts.graphics.profile : '원래 값'}`);
+      }
+    } catch (e) {
+      log.warn(`[launch] 프로필 그래픽 값 바꾸기 실패(${opts.name}): ${(e as Error).message}`);
+    }
+    try {
       const { changed, before } = forceProfileAspect(dir, opts.name, aspect);
       if (changed && before !== null) {
         log.info(
@@ -429,13 +446,27 @@ export async function prepareClientProfile(dir: string | null, opts: ClientProfi
 
 const SHELL_FOLDERS_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders';
 
-/** 사용자의 Arma3.cfg. 문서 폴더는 OneDrive 로 옮겨져 있을 수 있어 레지스트리를 먼저 본다. */
-async function defaultUserArmaCfg(): Promise<string> {
+/** 사용자의 문서 폴더. OneDrive 로 옮겨져 있을 수 있어 레지스트리를 먼저 본다. */
+async function userDocuments(): Promise<string> {
   const raw = await defaultQueryRegistry(SHELL_FOLDERS_KEY, 'Personal');
-  const documents = raw
+  return raw
     ? raw.replace(/%([^%]+)%/g, (m, name: string) => process.env[name] ?? m)
     : path.join(homedir(), 'Documents');
-  return path.join(documents, 'Arma 3', 'Arma3.cfg');
+}
+
+async function defaultUserArmaCfg(): Promise<string> {
+  return path.join(await userDocuments(), 'Arma 3', 'Arma3.cfg');
+}
+
+/** 실행 인자 graphics 를 푼다. 안 줬으면 graphics 는 null 이다. */
+export async function planGraphics(
+  ctx: StackContext | undefined,
+  which: string | undefined,
+  documents?: string,
+): Promise<{ ok: true; graphics: UserGraphics | null } | { ok: false; error: string }> {
+  if (which === undefined) return { ok: true, graphics: null };
+  if (!ctx?.clientProfilesDir(1)) return { ok: false, error: 'graphics 는 데몬이 만든 프로필로 띄울 때만 쓴다. -profiles 나 -name 과 함께 주지 않는다' };
+  return pickUserGraphics(documents ?? (await userDocuments()), which);
 }
 
 const MB = 1024 * 1024;

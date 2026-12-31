@@ -11,6 +11,7 @@ import { type Deps, type ToolHost, jsonContent, imageContent } from '../deps.js'
 import { STACK_INPUT, onStack } from '../stackDeps.js';
 import { resolveCaptureDir } from '../../config.js';
 import { CLIENT_IMAGE, SERVER_IMAGE, isProcRunningAsync } from '../../procs.js';
+import { HIDE_UI_INPUT, HIDE_UI_SETTLE_MS, hideUi, showUi, type HideUi } from '../../capture/hideUi.js';
 import { captureWindow, pruneCaptures, type HelperRunner } from '../../capture/capture.js';
 
 function stamp(): string {
@@ -202,11 +203,23 @@ export function registerCaptureTool(server: ToolHost, shared: Deps, io: CaptureI
         "눈으로 검증하는 용도. scope='screen' 은 주 모니터 전체를 찍는다(크래시 다이얼로그·런처 등 " +
         '게임 창 밖 확인용). 메타의 method 가 screen 이면 화면 그대로를 찍은 것이라 게임 창이 ' +
         '다른 창에 가려져 있으면 그 내용이 나온다.',
-      inputSchema: { stack: STACK_INPUT, ...CAPTURE_INPUT },
+      inputSchema: { stack: STACK_INPUT, ...CAPTURE_INPUT, hideUi: HIDE_UI_INPUT },
     },
-    onStack(shared, {}, async (deps, args) => {
-      const { content } = await captureForTool(deps, args, io);
-      return { content };
+    onStack(shared, {}, async (deps, { hideUi: hide, ...args }: CaptureToolArgs & { stack?: string; hideUi?: HideUi }) => {
+      if (!hide) return { content: (await captureForTool(deps, args, io)).content };
+      const client = args.client ?? 1;
+      const settle = Math.max(args.delayMs ?? 0, HIDE_UI_SETTLE_MS);
+      const problem = await hideUi(deps, client, 'capture', hide, 30 + settle / 1000);
+      if (problem) return jsonContent({ ok: false, error: problem });
+      let left: string | null = null;
+      try {
+        const { content } = await captureForTool(deps, { ...args, delayMs: settle }, io);
+        left = await showUi(deps, client, 'capture');
+        return { content: left ? [...content, ...jsonContent({ warning: left }).content] : content };
+      } catch (error) {
+        await showUi(deps, client, 'capture');
+        throw error;
+      }
     }),
   );
 }

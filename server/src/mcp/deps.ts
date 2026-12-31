@@ -28,6 +28,7 @@ import type { StackRegistry } from '../stack/stackRegistry.js';
 import type { ScopedProcs } from '../stack/processScope.js';
 import type { SlotControl } from '../slots/control.js';
 import type { BatchManager } from '../batch/manager.js';
+import type { Recordings } from '../media/follow.js';
 
 export interface MissionMarker {
   /** 현재 미션 접속 시점의 RPT 커서(없으면 null). */
@@ -66,6 +67,8 @@ export interface SharedDeps {
   slots?: SlotControl;
   /** 맡은 시험 묶음들. 데몬에만 있다. */
   batches?: BatchManager;
+  /** arma_record 가 켠 녹화들. 데몬에만 있다. */
+  recordings?: Recordings;
 }
 
 export interface Deps extends SharedDeps {

@@ -496,7 +496,7 @@ test('ffmpeg 로 그림판, 나란히 놓기, 자르기를 만들고 그 시각�
   const dir = path.join(root, 'video 한글');
   mkdirSync(dir);
   const file = path.join(dir, "it's.mp4");
-  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=2', '-vf', "drawbox=0:0:iw:ih:black:fill:enable='eq(n,61)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file]);
+  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=2,hue=s=0', '-vf', "drawbox=0:0:iw:ih:black:fill:enable='eq(n,61)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file]);
   const frames = await readGray(ff!, file, 0, 10);
   assert.equal(frames.length, 120);
   const odd = findOddFrames(frames);
@@ -517,7 +517,7 @@ test('영상 도구는 원본을 덮지 않고, 영상 밖의 구간을 맞았�
   const dir = path.join(root, 'video-tool');
   mkdirSync(dir);
   const file = path.join(dir, 'A.MP4');
-  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file]);
+  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=1,hue=s=0', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', file]);
   const deps = { cfg: { media: {}, capture: {} } } as never;
   const ask = (args: object) => videoForTool(deps, args as never).then((r) => JSON.parse((r as { content: { text: string }[] }).content.at(-1)!.text) as Record<string, unknown>);
   const size = readFileSync(file).length;
@@ -533,7 +533,7 @@ test('영상 도구는 원본을 덮지 않고, 영상 밖의 구간을 맞았�
   // 나눠 읽어도 같은 것을 한 번씩만 찾는다. 나눈 자리(120장째, 180장째)와 그 앞뒤에 흠을 둔다.
   const long = path.join(dir, 'long.mp4');
   const bad = [40, 90, 119, 120, 150, 180, 240].map((k) => `eq(n,${k})`).join('+');
-  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=5', '-vf', `drawbox=0:0:iw:ih:black:fill:enable='${bad}'`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', long]);
+  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=5,hue=s=0', '-vf', `drawbox=0:0:iw:ih:black:fill:enable='${bad}'`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', long]);
   const whole = await scanVideo(ff!, long, 0, 60);
   const parts = await scanVideo(ff!, long, 0, 60, undefined, 120);
   assert.equal(whole.frames, 300);
@@ -542,7 +542,7 @@ test('영상 도구는 원본을 덮지 않고, 영상 밖의 구간을 맞았�
   assert.equal(whole.found.length, 6);
   // 나눈 자리에 걸친 까만 구간은 이어서 센다.
   const dark = path.join(dir, 'dark.mp4');
-  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=5', '-vf', "drawbox=0:0:iw:ih:black:fill:enable='between(n,85,130)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', dark]);
+  await run(ff!.ffmpeg, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=60:d=5,hue=s=0', '-vf', "drawbox=0:0:iw:ih:black:fill:enable='between(n,85,130)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', dark]);
   const one = (await scanVideo(ff!, dark, 0, 60)).found.map((f) => f.finding);
   const two = (await scanVideo(ff!, dark, 0, 60, undefined, 120)).found.map((f) => f.finding);
   assert.equal(one[0]!.frames, 46);

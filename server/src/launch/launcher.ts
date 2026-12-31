@@ -35,6 +35,7 @@ import {
   planLaunchTestMods,
   prepareClientProfile,
   stackOwnedIn,
+  planGraphics,
   stackSpawnEnv,
   stripStackOwned,
   windowPositionArgs,
@@ -43,6 +44,8 @@ import {
 } from './stackArgs.js';
 import { log } from '../log.js';
 import { planSummary, stageTestMods, type StageResult } from '../stack/testMods.js';
+import { keyModDir, prepareKeyMod } from '../keys/keyMod.js';
+import type { UserGraphics } from './userGraphics.js';
 import { spawnDetached } from './spawn.js';
 import { noteLaunchedClient, plannedTiles } from '../tiler/tilerService.js';
 import { noteSlotGame, refuseIfHeld } from '../slots/current.js';
@@ -66,6 +69,8 @@ export interface LaunchOptions {
   waitForNewRptMs?: number;
   /** 새로 빌드한 PBO 나 작은 모드 폴더. 스택 전용 테스트 애드온으로 복사해 붙인다. */
   testMods?: string[];
+  /** 그래픽 값을 가져올 사용자 프로필 이름. 'user' 면 마지막으로 쓴 프로필이다. */
+  graphics?: string;
   /** Internal process-wide launch cancellation; not exposed as MCP input. */
   signal?: AbortSignal;
 }
@@ -85,6 +90,8 @@ export interface LaunchResult {
   warning?: string;
   /** 테스트 애드온. dryRun 은 계획, 실제 실행은 만든 결과다. */
   testMods?: StageResult;
+  /** 옮긴 그래픽 값과 읽은 프로필. */
+  graphics?: UserGraphics;
   /** 미션의 allowFunctionsRecompile. 시험 미션이면 실행 전에 넣는다. dryRun 에는 없다. */
   functionsRecompile?: FunctionsRecompileState;
 }
@@ -177,7 +184,10 @@ export class Launcher {
     const testPlan = await planLaunchTestMods(this.stack, this.cfg, mods, opts.testMods);
     if (!testPlan.ok) return this.fail(testPlan.error, modSource, mods, '');
     if (testPlan.plan) mods = testPlan.plan.mods;
-    const finalModString = mods.join(';');
+    const gfx = await planGraphics(ctx, opts.graphics);
+    if (!gfx.ok) return this.fail(gfx.error, modSource, mods, '');
+    const keyMod = keyModDir(ctx, 1);
+    const finalModString = [...mods, ...(keyMod ? [keyMod] : [])].join(';');
 
     // 인자 조립. 스택 클라는 제 profiles 폴더와 이름을 받고 설정의 -profiles, -name 은 쓰지 않는다.
     const ownProfile = ctx?.clientProfilesDir(1) ?? null;
@@ -221,6 +231,7 @@ export class Launcher {
       prevNewestRpt: prevNewestName,
       warning,
       ...(testPlan.plan ? { testMods: planSummary(testPlan.plan) } : {}),
+      ...(gfx.graphics ? { graphics: gfx.graphics } : {}),
     };
 
     if (opts.dryRun) {
@@ -293,7 +304,9 @@ export class Launcher {
         name: ctx.clientName(1),
         aspect: clientWindowSize(this.cfg),
         consentKeys: launchConsentKeys(ctx.port, argString),
+        graphics: gfx.graphics,
       });
+      prepareKeyMod(ctx, 1);
     }
 
     if (missionPath) {
@@ -322,7 +335,7 @@ export class Launcher {
       await refuseIfHeld();
       processRef = await spawnDetached(this.cfg.arma.exePath, [argString], {
         windowsVerbatimArguments: true,
-        ...(ctx ? { env: stackSpawnEnv(ctx) } : {}),
+        ...(ctx ? { env: stackSpawnEnv(ctx, 1) } : {}),
       });
       invalidateProcCache();
     } catch (e) {

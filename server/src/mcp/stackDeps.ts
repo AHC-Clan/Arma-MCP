@@ -38,6 +38,15 @@ export const TEST_MODS_INPUT = z
       '큰 기본 모드는 여기에 넣지 않고 mods 나 모드셋으로 그대로 싣는다.',
   );
 
+export const GRAPHICS_INPUT = z
+  .string()
+  .min(1)
+  .optional()
+  .describe(
+    "사용자의 Arma 3 프로필에서 그래픽 값(텍스처, 그림자, 시야 거리, 밝기)을 이번 실행에만 가져온다. 'user' 는 마지막으로 쓴 프로필, " +
+      '아니면 프로필 이름이다. 사용자의 프로필은 읽기만 한다. 대표 그림이나 화질을 볼 때 쓴다. 기본은 가져오지 않는다.',
+  );
+
 export const CLIENTS_INPUT = z
   .number()
   .int()

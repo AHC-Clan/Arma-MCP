@@ -32,6 +32,7 @@ import {
   type MoveCommand,
   type TiledWindowInfo,
   type TilerState,
+  type AgentWindow,
 } from './windowTiler.js';
 
 const SAVE_DEBOUNCE_MS = 1000;
@@ -103,6 +104,11 @@ export function tiledWindows(): TiledWindowInfo[] | null {
 /** pid 게임 창의 핸들. 창 헬퍼가 그 창을 보고 있지 않으면 null. */
 export function gameWindowHandle(pid: number): number | null {
   return current?.windowHandle(pid) ?? null;
+}
+
+/** pid 의 보이는 창 하나. 게임 창이 아직 없으면 시작 화면 창이다. 창이 없으면 0, 헬퍼가 돌지 않거나 그 게임을 못 봤으면 null. */
+export function gameAnyWindow(pid: number): number | null {
+  return current?.anyWindow(pid) ?? null;
 }
 
 const TILER_OFF: HoldResult = { ok: false, error: '창 타일러가 돌지 않아 크기를 정하지 못한다' };
@@ -234,9 +240,22 @@ async function defaultSpawnAgent(opts: TilerServiceOptions): Promise<ChildProces
   return spawn(helper.exe, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
 }
 
+/** 화면에 보이는 창 하나. 게임 창이 먼저다. 시작 화면은 메시지 창과 같은 클래스(#32770)라 클래스로 거르지 않는다. */
+export function pickVisibleWindow(wins: readonly Pick<AgentWindow, 'h' | 'cls' | 'r' | 'min'>[]): number {
+  const area = (w: { r: AgentWindow['r'] }): number => (w.r[2] - w.r[0]) * (w.r[3] - w.r[1]);
+  const shown = wins.filter((w) => !w.min && area(w) > 0).sort((a, b) => area(b) - area(a));
+  return (shown.find((w) => w.cls === 'Arma 3') ?? shown[0])?.h ?? 0;
+}
+
 export class WindowTilerService {
   /** 마지막 관찰에서 본 게임 창들. */
   private readonly handles = new Map<number, number>();
+  /** 마지막 관찰에서 본 게임마다 보이는 창 하나. 게임 창이 없으면 가장 큰 창이다. */
+  private readonly visible = new Map<number, number>();
+
+  anyWindow(pid: number): number | null {
+    return this.visible.get(pid) ?? null;
+  }
 
   windowHandle(pid: number): number | null {
     return this.handles.get(pid) ?? null;
@@ -435,9 +454,11 @@ export class WindowTilerService {
         const snap = msg as unknown as AgentSnapshot;
         this.tiler.onSnapshot(snap);
         this.handles.clear();
+        this.visible.clear();
         for (const p of snap.procs) {
           const win = p.wins.find((w) => w.cls === 'Arma 3');
           if (win) this.handles.set(p.pid, win.h);
+          this.visible.set(p.pid, pickVisibleWindow(p.wins));
         }
         if (this.opts.onProcesses && snap.at && !this.stopped) {
           const list = this.tiler.processes(snap);

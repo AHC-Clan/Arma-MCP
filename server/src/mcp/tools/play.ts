@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
-import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
+import { CLIENTS_INPUT, GRAPHICS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import type { PlayResult } from '../../launch/playOrchestrator.js';
 import { describeCrash } from '../../crash/crashNotice.js';
 import { latestCrash, watchCrash } from '../../crash/crashState.js';
@@ -75,6 +75,7 @@ export const PLAY_INPUT = {
     .describe("모드셋 소스(기본 'rpt'). mp 는 서버와 클라에 동일 적용."),
   mods: z.array(z.string()).optional().describe("modset='explicit' 일 때 모드 경로 배열."),
   testMods: TEST_MODS_INPUT,
+  graphics: GRAPHICS_INPUT,
   sameAs: SAME_AS_INPUT,
   clients: CLIENTS_INPUT,
   killRunning: z.boolean().optional().describe('이미 실행 중이면 강제 종료 후 실행(기본 false).'),

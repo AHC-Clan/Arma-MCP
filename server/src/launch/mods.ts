@@ -9,6 +9,7 @@ import path from 'node:path';
 import type { Config } from '../config.js';
 import { newestRpt, type RptDirs } from '../rpt/rptFiles.js';
 import { OVERLAY_MARKER } from '../stack/testMods.js';
+import { KEY_MOD_DIR_NAME } from '../keys/keyMod.js';
 import { isFarOverlay } from '../stack/farOverlay.js';
 
 /** 최신 클라 RPT 헤더(처음 5줄)에서 -mod= 값 추출. */
@@ -118,7 +119,8 @@ export function stripStackMods(
     if (source) {
       kept.push(source);
       restored.push(source);
-    } else {
+    } else if (path.basename(seg) !== KEY_MOD_DIR_NAME) {
+      // 키 입력 폴더는 데몬이 실행마다 붙인다. 뺐다고 알리지 않는다.
       removed.push(seg);
     }
   }

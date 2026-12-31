@@ -65,7 +65,10 @@ Windows 와 MSVC(VS 2019 이상 C++ 도구)가 필요하다.
 powershell build\get-hemtt.ps1                 # hemtt.exe 준비, 처음 한 번
 powershell build\test-cpp.ps1                  # C++ 단위 시험과 DLL, Node 루프백
 powershell build\build-all.ps1                 # DLL 둘, PBO, dist\release\@AHC_ArmaMCP 조립
+powershell build\build-testkey.ps1             # arma_key 의 DLL. extension\testkey 를 고쳤을 때만
 ```
+
+`arma_key` 의 DLL 은 브리지와 따로다. `server\native` 에 커밋해 플러그인과 함께 나가고, 모드 폴더에는 넣지 않는다. 같은 소스는 같은 파일이 된다.
 
 DLL 은 두 개를 만든다. `arma_mcp_x64.dll` 은 `arma3_x64.exe` 용이고, `arma_mcp.dll` 은 `arma3.exe` 용이다. 32비트 쪽은 Steam Workshop 게시 요건이라 늘 함께 만든다.
 

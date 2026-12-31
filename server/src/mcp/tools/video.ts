@@ -15,7 +15,7 @@ const VIDEO_INPUT = {
   action: z
     .enum(['sheet', 'check', 'compare', 'clip'])
     .describe(
-      "'sheet' everyMs 간격의 장을 시각과 함께 한 장에 늘어놓는다 | 'check' 까만 장, 한 프레임 깜빡임, 반쪽만 그려진 장, 멈칫을 찾는다 | " +
+      "'sheet' everyMs 간격의 장을 시각과 함께 한 장에 늘어놓는다 | 'check' 까만 장, 한 프레임 깜빡임, 반쪽만 그려진 장, 자홍색(깨진 텍스처), 멈칫을 찾는다 | " +
         "'compare' 고치기 전(file)과 뒤(after)를 나란히 놓은 영상과 그림판을 만든다 | 'clip' 잘라서 보여 주기 좋은 mp4 로 만든다",
     ),
   file: z.string().describe('영상의 절대경로. compare 에서는 고치기 전이다.'),

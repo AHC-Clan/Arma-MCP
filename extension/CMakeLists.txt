@@ -46,7 +46,7 @@ endif()
 # ---- unit tests (console exes; build on any platform) ---------------------
 enable_testing()
 
-foreach(t test_utf8 test_safearray test_json test_queue test_wrapbody test_openurl test_pipeoverride test_connect test_inputguard)
+foreach(t test_utf8 test_safearray test_json test_queue test_wrapbody test_openurl test_pipeoverride test_connect test_inputguard test_testkey)
     add_executable(${t} tests/${t}.cpp ${CORE_SOURCES})
     if(MSVC)
         target_compile_options(${t} PRIVATE /utf-8)

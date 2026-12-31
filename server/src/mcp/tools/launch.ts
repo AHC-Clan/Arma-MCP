@@ -6,7 +6,7 @@ import { type Deps, type ToolHost, jsonContent } from '../deps.js';
 import { combineAbortSignals } from '../abort.js';
 import { killSucceeded } from '../../launch/mpLauncher.js';
 import { operationBusy, operationOwner } from '../operationOwner.js';
-import { CLIENTS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
+import { CLIENTS_INPUT, GRAPHICS_INPUT, PROFILE_ARGS_NOTE, STACK_INPUT, TEST_MODS_INPUT, onStack } from '../stackDeps.js';
 import { ROLE_INPUT } from './play.js';
 import { attachGameDialogs } from '../../tiler/tilerService.js';
 import { SLOT_INPUT, editedMission, inSlot, leaveSlot, spawnedAny, stackHasGame, type LaunchOutcome } from '../slotGate.js';
@@ -73,6 +73,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
         dryRun: z.boolean().optional().describe('실행하지 않고 인자만 반환.'),
         waitForNewRptMs: z.number().optional().describe('새 RPT 대기(ms, 기본 30000, 0=대기 안함).'),
         testMods: TEST_MODS_INPUT,
+        graphics: GRAPHICS_INPUT,
       },
     },
     onStack(shared, { create: true }, async (deps, { slot, ...args }, extra) => {
@@ -160,6 +161,7 @@ export function registerLaunchTools(server: ToolHost, shared: Deps): void {
               'null 과 모자라는 클라는 서버 기본 배정이다. clients 보다 많이 줄 수 없다.',
           ),
         testMods: TEST_MODS_INPUT,
+        graphics: GRAPHICS_INPUT,
       },
     },
     onStack(shared, { create: true }, async (deps, rawArgs, extra) => {

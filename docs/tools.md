@@ -815,6 +815,17 @@ arma_crash { "mdmp": "C:\\Users\\me\\AppData\\Local\\Arma 3\\Arma3_x64_2026-12-3
 
 ## Launch 툴
 
+### 사용자의 그래픽 값(`graphics`)
+
+시험 클라는 데몬이 만든 프로필로 떠서 텍스처, 그림자, 시야 거리가 게임 기본값이다.
+화질을 보거나 대표 그림을 찍을 때는 `arma_play`, `arma_launch`, `arma_launch_mp` 에 `graphics` 를 준다. `"user"` 는 사용자가 마지막으로 쓴 프로필이고, 프로필 이름을 줘도 된다.
+
+- 텍스처, 그림자, 지형, 물체, 시야 거리, 밝기와 색을 옮긴다. 화면 비율과 UI 크기는 옮기지 않는다.
+- 사용자의 프로필은 읽기만 한다. 읽은 이름과 값은 결과의 `graphics` 에 나온다.
+- 이번 실행에만 쓴다. 다음 실행이 `graphics` 를 주지 않으면 원래 값으로 돌아간다. `saveProfile` 은 이 값도 저장한다.
+- 그래픽 메모리를 더 쓴다. 기능만 보는 시험에는 주지 않는다.
+- 모드가 `profileNamespace` 에 따로 저장하는 그래픽 설정은 옮기지 않는다.
+
 데몬이 띄우는 클라(`arma_launch`, `arma_launch_mp`, `arma_play` 의 SP 와 MP, 모든 스택)는 `-noPause` 를 늘 받는다.
 `arma.baseArgs` 나 호출 인자에 이미 있으면 한 번만 들어간다. 엔진은 창이 포커스를 잃으면 SP 게임 시간을 멈추고
 프레임을 약 20 FPS 로 늦춘다. `-noPause` 는 창 모드 인게임(클라 상태 10)에서 이것을 풀고 60 FPS 로 묶는다.
@@ -1353,6 +1364,7 @@ UI 표시·씬 상태를 직접 눈으로 검증하는 용도.
 | `format` | `jpeg`(기본, 작음) / `png`(무손실) |
 | `quality` | jpeg 품질. 기본 80. [1,100] |
 | `maxWidth` | 이 폭 초과 시 다운스케일. 기본 1568(비전 토큰 최적). [320,3840] |
+| `hideUi` | 찍는 동안 UI 를 모두 끈다. `true` 나 `{ "keep": [46, "RscTitleDisplayEmpty"] }`. [아래](#ui-끄고-찍기) |
 
 출력(메타): `{ ok, file, method:'printwindow'|'screen', windowRect:{x,y,w,h}|null, imageW, imageH, bytes, elapsedMs, note?, pruned? }`
 
@@ -1371,7 +1383,19 @@ arma_capture {}                                              # 게임 창 캡처
 arma_capture { "scope": "screen" }                           # 주 모니터 전체(다이얼로그 등)
 arma_capture { "delayMs": 500, "format": "png" }             # 0.5s 대기 후 png
 arma_capture { "target": "server", "scope": "screen" }       # 데디 서버 화면
+arma_capture { "hideUi": true }                              # HUD 와 알림 없이
 ```
+
+### UI 끄고 찍기
+
+`arma_capture` 와 `arma_record` 의 `hideUi` 는 찍는 동안 게임과 모드의 HUD, 대화창, 알림 띠, 채팅, 3D 아이콘을 끈다.
+모드가 다시 켜도 프레임마다 끈다. 끝나면 끈 컨트롤만 다시 켜고 HUD 와 채팅을 원래 값으로 되돌린다. 데몬이 죽어도 정한 시간이 지나면 되돌아온다.
+
+- 남길 창은 `keep` 에 준다. 숫자는 IDD, 글은 그 창이 든 `uiNamespace` 변수 이름이다.
+- 힌트와 `cutText`, `titleText` 글은 엔진이 그려서 숨길 수 없다. 지우고 되돌리지 않는다.
+- 열린 지도와 메뉴도 꺼진다. 지도를 찍으려면 `"keep": [12]` 를 준다.
+- Steam FPS 숫자처럼 게임 밖의 오버레이는 남는다. 그 프로그램에서 끈다.
+- 미션 안에서만 된다. 로딩과 메인 화면에서는 오류로 답한다.
 
 ## arma_window: 게임 창 크기 잠깐 바꾸기
 
@@ -1450,6 +1474,59 @@ arma_window { "pid": 44288, "width": 1280, "height": 720 }                    # 
 - `frames`: `code` 나 `file` 을 돌리는 동안 녹화하고 `record.values` 의 식을 프레임마다 적는다. 영상, 그림판, CSV, 가장 크게 튄 때를 답한다. `fps` 를 주면 화면을 그 장수로 늦춰 잰다.
 - `perf`: `before` 와 `after` 를 `diag_codePerformance` 로 이전, 새것, 새것, 이전 차례로 `rounds` 번 잰다. 가장 낮은 값과 가운데 값, 차이, `verdict`, 떠 있던 다른 게임 수를 답한다. `shake` 는 같은 셈의 값이 재는 동안 벌어진 배수다.
 
+## arma_record: 게임 화면 녹화
+
+게임 창을 녹화한다. 다른 창에 가려도 게임만 찍힌다. 소리는 찍지 않는다. ffmpeg 가 있어야 한다.
+게임을 띄우기 전에 `start` 를 부르면 시작 화면과 로딩부터 찍는다. 시작 화면이 닫히고 게임 창이 새로 떠도 한 파일로 잇는다.
+
+| 입력 | 설명 |
+|---|---|
+| `action` | `start` 는 바로 돌아온다. `stop` 은 영상을 마무리하고 파일을 돌려준다. `status` 는 상태를 본다 |
+| `stack`, `client` | 찍을 클라. 클라마다 하나씩 찍는다. 없는 스택이면 만든다 |
+| `seconds` | 이 시간이 지나면 저절로 끝난다. 기본 300, 최대 1800 |
+| `width`, `height` | 영상 크기. 기본 1280x720. 창 크기가 바뀌어도 이 크기로 찍고, 비율이 다르면 검은 띠가 붙는다 |
+| `fps` | 초당 최대 장수. 기본 60 |
+| `hideUi` | 찍는 동안 [UI 를 끈다](#ui-끄고-찍기). 미션에 들어간 뒤에 `start` 할 때만 된다 |
+| `out` | 결과 mp4 의 절대경로. 기본은 캡처 폴더다 |
+
+`stop` 은 `file`, 첫 장의 시각 `startedAt`(epoch ms), `seconds`, 창마다의 `parts`(영상에서 시작하는 때 `at`), `endedBy` 를 답한다.
+다음 창이 뜰 때까지 비는 동안은 앞의 마지막 장이 멈춰 보인다. 그래서 영상의 시각이 실제 시각과 맞는다.
+게임이 꺼지면 저절로 끝난다(`endedBy: "gameExit"`). 끝난 녹화의 결과는 `stop` 이나 `status` 로 다시 읽는다.
+
+```
+arma_record { "stack": "a", "action": "start" }
+arma_play   { "stack": "a", "profile": "loading" }
+arma_record { "stack": "a", "action": "stop" }
+```
+
+코드를 돌리며 프레임마다 값을 적으려면 `arma_measure` 를 쓴다.
+
+## arma_key: 시험 게임에 키 입력
+
+데몬이 띄운 시험 게임 안에서만 키를 누른다. 게임에는 진짜 키로 보인다. `KeyDown`, CBA 키 설정, 걷기, 무기 바꾸기, 핸들이 모두 움직인다.
+창을 앞으로 가져오지 않고 사람의 키보드와 마우스를 건드리지 않는다. 다 누르고 뗀 뒤에 돌아온다.
+
+| 입력 | 설명 |
+|---|---|
+| `keys` | 차례로 누를 키. `"H"`, `"Ctrl+Shift+F"`, `{ "key": "W+A", "ms": 2000, "times": 2, "gapMs": 300 }` |
+| `client` | 클라 순번(기본 1) |
+
+- 이름은 글자, 숫자, `F1`~`F12`, `Esc`, `Tab`, `Space`, `Enter`, `Backspace`, `Ctrl`, `Shift`, `Alt`(오른쪽은 `RCtrl`, `RShift`, `RAlt`), `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `Numpad0`~`Numpad9`, `NumpadAdd`, `NumpadEnter` 다. DIK 번호(`35`, `"0x23"`)도 받는다. 숫자 하나는 숫자 키다.
+- 기본은 0.1초 누르고 0.1초 쉰다. 조합 키 뒤에는 0.25초 쉰다. 엔진이 Ctrl 을 뗀 뒤에도 0.1초쯤 다음 키를 Ctrl 조합으로 보기 때문이다.
+- 한 번에 60초까지다. 취소하면 멈추고 누른 키를 모두 뗀다.
+- `ok` 는 게임이 키를 읽었다는 뜻이다. 무엇이 일어났는지는 `arma_exec` 나 `arma_capture` 로 본다.
+- `disableUserInput true` 인 동안에는 게임이 키를 버린다. 결과의 `warning` 이 알린다.
+- 누르는 동안 게임은 앞에 있는 창처럼 돈다. 그동안 사람이 친 키와 마우스 움직임은 그 게임에 들어가지 않는다.
+
+키는 별도 DLL `server/native/arma_mcp_key_x64.dll` 이 누른다. 이 DLL 은 브리지 모드에 없다.
+데몬이 만든 프로필로 띄운 클라만 스택 폴더의 빈 모드 폴더 `@arma_mcp_keys` 를 싣고, `arma_key` 를 부를 때 거기에 DLL 이 놓인다.
+사람이 직접 켠 게임, 자기 프로필(`-profiles`, `-name`)로 띄운 게임, 전용 서버에서는 되지 않는다.
+
+```
+arma_key { "keys": ["Ctrl+H"] }
+arma_key { "stack": "a", "keys": [{ "key": "W+D", "ms": 2000 }] }   # 운전석에서 오른쪽으로 돈다
+```
+
 ## arma_video: 시험 영상 살피기
 
 찍어 둔 영상을 살핀다. 게임이 떠 있지 않아도 된다. ffmpeg 가 있어야 한다.
@@ -1457,9 +1534,9 @@ arma_window { "pid": 44288, "width": 1280, "height": 720 }                    # 
 | `action` | 하는 일 |
 |---|---|
 | `sheet` | `from` 부터 `to` 까지 `everyMs`(기본 50) 간격의 장을 시각과 함께 한 장에 늘어놓는다. 0 이면 모든 프레임이다. 칸은 120개까지다 |
-| `check` | 까만 장(`black`), 깜빡임(`flicker`), 화면 일부의 깜빡임(`partial`), 멈칫(`stall`), 갑자기 바뀐 때(`change`)를 찾는다. 찾은 장을 앞뒤와 함께 그림판으로 보여 준다 |
+| `check` | 까만 장(`black`), 깜빡임(`flicker`), 화면 일부의 깜빡임(`partial`), 자홍색 덩어리(`magenta`, 깨진 셰이더나 텍스처), 멈칫(`stall`), 갑자기 바뀐 때(`change`)를 찾는다. 찾은 장을 앞뒤와 함께 그림판으로 보여 준다 |
 | `compare` | `file`(고치기 전)과 `after` 를 나란히 놓은 영상과 위아래로 짝지은 그림판을 만든다. `from` 과 `afterFrom` 으로 같은 동작의 시작을 맞춘다 |
 | `clip` | 잘라서 H.264 mp4 로 만든다. `slow` 를 주면 뒤에 느린 재생을 붙인다 |
 
 `check` 가 본 구간은 `from` 과 `to` 에 적힌다. 긴 영상은 나눠 읽어 끝까지 본다.
-`check` 는 줄인 흑백 그림으로 앞뒤 장을 견준다. 못 찾았다고 흠이 없는 것은 아니다. 작은 물건 하나의 튐은 `arma_measure` 의 값으로 본다.
+`check` 는 줄인 그림으로 앞뒤 장을 견준다. 못 찾았다고 흠이 없는 것은 아니다. 작은 물건 하나의 튐은 `arma_measure` 의 값으로 본다.

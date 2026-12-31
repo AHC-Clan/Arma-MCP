@@ -260,7 +260,7 @@ unlock   D:\Mods\@my_mod 풀림, 420ms
 
 ```
 arma-mcp play [PROFILE] [--mode sp|mp] [--mission PATH] [--mod PATH]... [--mods-file FILE]
-              [--modset rpt|none] [--test-mod PATH]... [--clients N] [--role ROLE]... [--kill] [--ready PATTERN] [--ready-source client|server]
+              [--modset rpt|none] [--test-mod PATH]... [--graphics NAME] [--clients N] [--role ROLE]... [--kill] [--ready PATTERN] [--ready-source client|server]
               [--ready-timeout 60s] [--setup FILE] [--save NAME] [--dry-run] [--deadline D]
               [--wait 50m | --now] [--who NAME] [--title TEXT] [--minutes N] [--priority P] [--blocking] [--exclusive] [--json]
 ```
@@ -277,6 +277,7 @@ arma-mcp play [PROFILE] [--mode sp|mp] [--mission PATH] [--mod PATH]... [--mods-
 | `--mods-file FILE` | 모드 경로 목록 파일이다. 줄이나 `;` 로 나눈다. 빈 줄과 `#`, `//` 로 시작하는 줄은 건너뛴다. `-mod=` 접두어는 벗긴다 |
 | `--modset` | `rpt` 는 최근 RPT 의 모드를 쓴다. `none` 은 모드 없이 띄운다. `--mod`, `--mods-file`, 모드가 저장된 프로필과는 함께 쓰지 않는다 |
 | `--test-mod PATH` | 새로 빌드한 PBO, `addons` 가 있는 작은 모드 폴더, PBO 가 든 `addons` 폴더다. 여러 번 준다. 스택 전용 테스트 애드온으로 복사해 붙이므로 빌드 출력이 잠기지 않는다 |
+| `--graphics NAME` | 사용자의 Arma 3 프로필에서 그래픽 값을 이번 실행에만 가져온다. `user` 는 마지막으로 쓴 프로필이다. [자세히](tools.md#사용자의-그래픽-값graphics) |
 | `--clients N` | mp 에서 로컬로 붙일 클라 수다. 기본은 `--role` 을 준 수이고, 그것도 없으면 1 이다. sp 와는 함께 쓰지 않는다 |
 | `--role ROLE` | mp 에서 서버가 클라에게 배정할 역할이다. 여러 번 주면 클라 1, 2 순서다. 숫자만 있으면 역할 번호(로비 목록의 역할 순서, 진영을 가로질러 0부터)다. 그 밖은 유닛 변수 이름이 같은 빈 슬롯, 없으면 역할 설명에 대소문자 무시 부분 일치하는 빈 슬롯이다. `""` 와 `--role` 을 받지 못한 클라는 서버 기본 배정이다. `arma_play` 의 `roles` 로 간다. `--clients` 보다 많이 줄 수 없고 큰따옴표는 넣을 수 없다 |
 | `--kill` | 이미 떠 있는 그 스택의 Arma 를 끝내고 띄운다 |

@@ -80,6 +80,7 @@ arma_play 한 번으로 게임을 띄워 인게임까지 들어간다. 준 옵�
                          --mod 나 모드가 저장된 프로필과는 함께 쓰지 않는다
   --test-mod PATH        새로 빌드한 PBO, 작은 모드 폴더, addons 폴더. 여러 번 준다
                          스택 전용 테스트 애드온으로 복사해 붙이므로 빌드 출력이 잠기지 않는다
+  --graphics NAME        사용자 프로필의 그래픽 값을 이번 실행에만 쓴다. user 는 마지막으로 쓴 프로필
   --clients N            mp 에서 로컬로 붙일 클라 수(기본 --role 수, 없으면 1)
   --role ROLE            mp 에서 서버가 클라에게 배정할 역할. 여러 번 주면 클라 1, 2 순서다
                          숫자는 역할 번호(로비 목록의 역할 순서, 진영을 가로질러 0부터)
@@ -332,6 +333,7 @@ export function parsePlayArgs(argv: string[], ctx: CliContext): PlayRequest | nu
     'mods-file': { type: 'string' },
     modset: { type: 'string' },
     'test-mod': { type: 'string', multiple: true },
+    graphics: { type: 'string' },
     clients: { type: 'string' },
     role: { type: 'string', multiple: true },
     kill: { type: 'boolean' },
@@ -385,6 +387,8 @@ export function parsePlayArgs(argv: string[], ctx: CliContext): PlayRequest | nu
     normalizeGamePath(value, '--test-mod', ctx.gamePaths),
   );
   if (testMods.length > 0) args.testMods = testMods;
+  const graphics = stringOption(values, 'graphics');
+  if (graphics !== undefined) args.graphics = graphics;
   const clientsText = stringOption(values, 'clients');
   if (clientsText !== undefined) {
     const clients = Number(clientsText);

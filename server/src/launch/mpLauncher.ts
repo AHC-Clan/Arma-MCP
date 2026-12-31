@@ -49,6 +49,7 @@ import {
   planLaunchTestMods,
   prepareClientProfile,
   stackOwnedIn,
+  planGraphics,
   stackSpawnEnv,
   stripStackOwned,
   windowPositionArgs,
@@ -62,6 +63,8 @@ import {
 } from './stackArgs.js';
 import { primaryWorkArea } from './screenArea.js';
 import { planSummary, stageTestMods, type StageResult } from '../stack/testMods.js';
+import { keyModDir, prepareKeyMod } from '../keys/keyMod.js';
+import type { UserGraphics } from './userGraphics.js';
 import { buildServerCfg, writeServerCfg, deployMissionToMpMissions } from './serverCfg.js';
 import {
   autoSlotEntries,
@@ -185,6 +188,8 @@ export interface MpLaunchOptions {
   autoSlotRoles?: PlayRole[];
   /** 새로 빌드한 PBO 나 작은 모드 폴더. 스택 전용 테스트 애드온으로 복사해 붙인다. */
   testMods?: string[];
+  /** 그래픽 값을 가져올 사용자 프로필 이름. 'user' 면 마지막으로 쓴 프로필이다. */
+  graphics?: string;
 }
 
 /** arma_launch_server 의 입력. autoSlot 은 받고 클라 지정(autoSlotRoles)은 받지 않는다. */
@@ -197,6 +202,7 @@ export type DedicatedLaunchOptions = Omit<
   | 'clients'
   | 'clientArgsFor'
   | 'autoSlotRoles'
+  | 'graphics'
 >;
 
 /** 띄운 클라 하나. 순번은 1부터다. */
@@ -282,6 +288,8 @@ export interface MpLaunchResult {
   warning?: string;
   /** 테스트 애드온. dryRun 은 계획, 실제 실행은 만든 결과다. */
   testMods?: StageResult;
+  /** 옮긴 그래픽 값과 읽은 프로필. */
+  graphics?: UserGraphics;
   /** 미션의 allowFunctionsRecompile. 시험 미션이면 배치 전에 넣는다. dryRun 에는 없다. */
   functionsRecompile?: FunctionsRecompileState;
 }
@@ -503,6 +511,8 @@ export class MpLauncher {
     if (!testPlan.ok) return failBase(testPlan.error);
     const mods = testPlan.plan ? testPlan.plan.mods : baseMods;
     const finalModString = mods.join(';');
+    const gfx = await planGraphics(ctx, opts.graphics);
+    if (!gfx.ok) return failBase(gfx.error);
 
     // 인자 조립.
     const plannedCfgPath = path.join(path.resolve(cfgDir), 'server.cfg');
@@ -590,7 +600,9 @@ export class MpLauncher {
       parts.push(...positionArgs);
       // 창이 포커스를 잃어도 게임이 멈추지 않게 한다. 설정에 이미 있으면 그대로 둔다.
       const withPause = withNoPause(parts);
-      if (finalModString) withPause.push(`-mod="${finalModString}"`);
+      const keyMod = keyModDir(ctx, index);
+      const clientMods = [...mods, ...(keyMod ? [keyMod] : [])].join(';');
+      if (clientMods) withPause.push(`-mod="${clientMods}"`);
       const position = positionArgs.length > 0 ? windowPositions?.[index - 1] : undefined;
       return { argString: withPause.join(' '), ...(position ? { position } : {}) };
     };
@@ -674,6 +686,7 @@ export class MpLauncher {
           : undefined,
       ),
       ...(testPlan.plan ? { testMods: planSummary(testPlan.plan) } : {}),
+      ...(gfx.graphics ? { graphics: gfx.graphics } : {}),
       ...(autoSlot ? { autoSlot } : {}),
       ...(windowLayout ? { windowLayout } : {}),
     };
@@ -996,14 +1009,16 @@ export class MpLauncher {
           name: ctx.clientName(index),
           aspect: configuredWindow,
           consentKeys: launchConsentKeys(port, client.argString),
+          graphics: gfx.graphics,
         });
+        prepareKeyMod(ctx, index);
       }
       let clientProcess: DetachedProcess;
       try {
         await refuseIfHeld();
         clientProcess = await spawnDetached(this.cfg.arma.exePath, [client.argString], {
           windowsVerbatimArguments: true,
-          ...(ctx ? { env: stackSpawnEnv(ctx) } : {}),
+          ...(ctx ? { env: stackSpawnEnv(ctx, index) } : {}),
         });
         client.pid = clientProcess.pid;
         invalidateProcCache();

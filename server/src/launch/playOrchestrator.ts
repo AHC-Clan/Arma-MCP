@@ -120,6 +120,8 @@ export interface PlayOptions {
 
   /** 새로 빌드한 PBO 나 작은 모드 폴더. 스택 전용 테스트 애드온으로 복사해 붙인다. */
   testMods?: string[];
+  /** 그래픽 값을 가져올 사용자 프로필 이름. 'user' 면 마지막으로 쓴 프로필이다. */
+  graphics?: string;
 }
 
 export interface PlayStep {
@@ -574,6 +576,7 @@ export class PlayOrchestrator {
       waitForNewRptMs: opts.waitForNewRptMs,
       dryRun: opts.dryRun,
       testMods: opts.testMods,
+      graphics: opts.graphics,
       signal,
     });
     if (launch.warning) warnings.push(launch.warning);
@@ -667,6 +670,7 @@ export class PlayOrchestrator {
         autoSlot,
         ...(autoSlot ? { autoSlotRoles: roles } : {}),
         testMods: opts.testMods,
+        graphics: opts.graphics,
         dryRun: opts.dryRun,
         serverReadyTimeoutMs: opts.serverReadyTimeoutMs,
         bridgeReadyTimeoutMs: opts.bridgeReadyTimeoutMs,

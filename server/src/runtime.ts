@@ -24,6 +24,7 @@ import { CLIENT_IMAGE, CLIENT_IMAGE_CANDIDATES, SERVER_IMAGE_CANDIDATES } from '
 import { observeArmaProcesses } from './stack/processIndex.js';
 import { SERVER_RPT_RE, newestRpt } from './rpt/rptFiles.js';
 import { BatchManager } from './batch/manager.js';
+import { Recordings } from './media/follow.js';
 import { SlotControl } from './slots/control.js';
 import { setCurrentSlots } from './slots/current.js';
 import { slotsView, type SlotsView } from './slots/describe.js';
@@ -207,6 +208,8 @@ export async function startSharedRuntime(
 
   const batches = new BatchManager(deps);
   deps.batches = batches;
+  const recordings = new Recordings();
+  deps.recordings = recordings;
   void batches.resume().catch((error: Error) => log.warn(`[batch] 남은 묶음을 잇지 못했다: ${error.message}`));
 
   let stopped = false;
@@ -223,6 +226,7 @@ export async function startSharedRuntime(
         sessions.remove(session.id);
       }
       await batches.stop();
+      await recordings.stopAll();
       slots?.stop();
       setCurrentSlots(null);
       await tiler?.stop();

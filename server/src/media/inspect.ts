@@ -3,6 +3,7 @@
 //   black    까만 장. 화면 전체가 까매졌다 돌아온다
 //   flicker  몇 장만 달라졌다 바로 돌아온다. 한 프레임 깜빡임이 여기 든다
 //   partial  화면 일부만 그렇게 깜빡인다. 반쪽만 그려진 장이 여기 든다
+//   magenta  자홍색 덩어리가 있는 장. 셰이더나 텍스처가 깨졌을 때 이 색이 나온다
 //   stall    새 그림이 안 온 시간. 게임이 멈칫한 것이다
 //   change   화면이 한 번에 바뀌어 그대로 남는다. 카메라를 바꾼 것일 수 있다
 //
@@ -17,7 +18,7 @@ const TILE = 6;
 const COLS = W / TILE;
 const ROWS = H / TILE;
 
-export type FindingKind = 'black' | 'flicker' | 'partial' | 'stall' | 'change';
+export type FindingKind = 'black' | 'flicker' | 'partial' | 'magenta' | 'stall' | 'change';
 
 export interface Finding {
   kind: FindingKind;
@@ -26,13 +27,15 @@ export interface Finding {
   /** 이어진 시간(초). */
   seconds: number;
   frames: number;
-  /** partial 의 자리. 화면 폭과 높이를 1 로 본 [왼쪽, 위, 오른쪽, 아래]. */
+  /** partial 과 magenta 의 자리. 화면 폭과 높이를 1 로 본 [왼쪽, 위, 오른쪽, 아래]. */
   area?: [number, number, number, number];
 }
 
 export interface GrayFrame {
   t: number;
   px: Uint8Array;
+  /** 자홍색 점들이 든 자리. 없으면 그런 점이 없다. */
+  magenta?: [number, number, number, number];
 }
 
 function tileMeans(px: Uint8Array): Float32Array {
@@ -150,6 +153,15 @@ export function findOddFrames(frames: readonly GrayFrame[]): Finding[] {
     }
   }
 
+  for (let i = 0; i < n; i++) {
+    const area = frames[i]!.magenta;
+    if (!area) continue;
+    let j = i;
+    while (j + 1 < n && frames[j + 1]!.magenta) j += 1;
+    out.push({ kind: 'magenta', at: round(frames[i]!.t), seconds: round(endOf(j) - frames[i]!.t), frames: j - i + 1, area });
+    i = j;
+  }
+
   gaps.forEach((g, i) => {
     if (g > Math.max(0.12, usual * 5)) out.push({ kind: 'stall', at: round(frames[i]!.t), seconds: round(g), frames: 1 });
   });
@@ -211,12 +223,33 @@ export async function scanVideo(ff: Ffmpeg, file: string, from: number, seconds:
   }
 }
 
-/** 영상을 줄인 흑백 장들로 읽는다. 시각은 영상의 것이다. */
+/** 색차 두 값이 모두 이보다 크면 자홍색이다. 순수한 자홍색은 220 안팎이고 노을과 보라색 불빛은 이 아래다. */
+const MAGENTA_CHROMA = 180;
+/** 한두 점은 압축 얼룩일 수 있다. 화면의 0.1% 쯤이다. */
+const MAGENTA_POINTS = 5;
+
+/** 색차 그림 둘에서 자홍색 점들이 든 자리. 적으면 undefined. */
+export function magentaArea(u: Uint8Array, v: Uint8Array): [number, number, number, number] | undefined {
+  let points = 0;
+  let [l, t, r, b] = [W, H, 0, 0];
+  for (let i = 0; i < W * H; i++) {
+    if (u[i]! < MAGENTA_CHROMA || v[i]! < MAGENTA_CHROMA) continue;
+    points += 1;
+    const x = i % W;
+    const y = (i / W) | 0;
+    [l, t, r, b] = [Math.min(l, x), Math.min(t, y), Math.max(r, x + 1), Math.max(b, y + 1)];
+  }
+  if (points < MAGENTA_POINTS) return undefined;
+  return [l / W, t / H, r / W, b / H].map((n) => Math.round(n * 100) / 100) as [number, number, number, number];
+}
+
+/** 영상을 줄인 흑백 장들로 읽는다. 색차는 자홍색을 찾는 데만 쓰고 버린다. 시각은 영상의 것이다. */
 export async function readGray(ff: Ffmpeg, file: string, from: number, seconds: number, signal?: AbortSignal, most = GRAY_MAX_FRAMES): Promise<GrayFrame[]> {
   const range = ['-ss', from.toFixed(3), '-to', (from + seconds).toFixed(3), '-copyts'];
   if (signal?.aborted) throw new Error('그만두라고 해서 영상을 읽지 않았다');
-  const size = W * H;
-  const frames: Uint8Array[] = [];
+  const plane = W * H;
+  const size = plane * 3;
+  const frames: Omit<GrayFrame, 't'>[] = [];
   let carry = Buffer.alloc(0);
   let log = '';
   // showinfo 가 장마다 시각을 stderr 에 적는다. 같은 디코드에서 나온 시각이라 장과 어긋나지 않는다.
@@ -224,7 +257,7 @@ export async function readGray(ff: Ffmpeg, file: string, from: number, seconds: 
   await new Promise<void>((resolve, reject) => {
     const child = spawn(
       ff.ffmpeg,
-      ['-v', 'info', '-nostats', ...range, '-i', file, '-an', '-fps_mode', 'passthrough', '-vf', `scale=${W}:${H}:flags=area,format=gray,showinfo=checksum=0`, '-frames:v', String(most), '-f', 'rawvideo', '-'],
+      ['-v', 'info', '-nostats', ...range, '-i', file, '-an', '-fps_mode', 'passthrough', '-vf', `scale=${W}:${H}:flags=area:out_range=pc,format=yuv444p,showinfo=checksum=0`, '-frames:v', String(most), '-f', 'rawvideo', '-'],
       { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     const kill = (): void => {
@@ -235,7 +268,10 @@ export async function readGray(ff: Ffmpeg, file: string, from: number, seconds: 
     child.stdout.on('data', (chunk: Buffer) => {
       const data = carry.length > 0 ? Buffer.concat([carry, chunk]) : chunk;
       let i = 0;
-      for (; i + size <= data.length; i += size) frames.push(Uint8Array.from(data.subarray(i, i + size)));
+      for (; i + size <= data.length; i += size) {
+        const magenta = magentaArea(data.subarray(i + plane, i + 2 * plane), data.subarray(i + 2 * plane, i + size));
+        frames.push({ px: Uint8Array.from(data.subarray(i, i + plane)), ...(magenta ? { magenta } : {}) });
+      }
       carry = Buffer.from(data.subarray(i));
     });
     child.stderr.on('data', (chunk: Buffer) => {
@@ -254,5 +290,5 @@ export async function readGray(ff: Ffmpeg, file: string, from: number, seconds: 
       else reject(new Error(`ffmpeg 가 영상을 읽지 못했다(${code ?? '끊김'}): ${file}`));
     });
   });
-  return frames.slice(0, times.length).map((px, i) => ({ t: times[i]!, px }));
+  return frames.slice(0, times.length).map((f, i) => ({ t: times[i]!, ...f }));
 }

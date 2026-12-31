@@ -23,6 +23,8 @@ import { registerSlotTool } from './tools/slot.js';
 import { registerBatchTool } from './tools/batch.js';
 import { registerMeasureTool } from './tools/measure.js';
 import { registerVideoTool } from './tools/video.js';
+import { registerRecordTool } from './tools/record.js';
+import { registerKeyTool } from './tools/key.js';
 import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
@@ -60,6 +62,8 @@ export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_batch',
   'arma_measure',
   'arma_video',
+  'arma_record',
+  'arma_key',
   'arma_tacmap_subtitle',
   'arma_tacmap_mark',
   'arma_tacmap_open',
@@ -125,6 +129,8 @@ export function buildMcpServer(deps: Deps): McpServer {
   registerBatchTool(host, deps);
   registerMeasureTool(host, deps);
   registerVideoTool(host, deps);
+  registerRecordTool(host, deps);
+  registerKeyTool(host, deps);
   registerTacMapTools(host, deps);
   registerZeusTools(host, deps);
   registerEdenTools(host, deps);

@@ -58,6 +58,7 @@ const ProfileSchema = z.object({
   roles: z.array(z.union([z.number().int().min(0), z.string().min(1), z.null()])).optional(),
   clients: z.number().int().min(1).max(16).optional(),
   testMods: z.array(z.string()).optional(),
+  graphics: z.string().optional(),
   ready: ReadySchema.optional(),
   savedAt: z.string(),
 });
@@ -88,6 +89,7 @@ export interface ProfileArgs {
   roles?: PlayRole[];
   clients?: number;
   testMods?: string[];
+  graphics?: string;
   world?: string;
   name?: string;
   playerType?: string;
@@ -260,6 +262,7 @@ export function mergeProfile<T extends ProfileArgs>(
   if (out.testMods === undefined && profile.testMods !== undefined) {
     out.testMods = [...profile.testMods];
   }
+  if (out.graphics === undefined && profile.graphics !== undefined) out.graphics = profile.graphics;
   // mp 프로필을 sp 로 부르면 mp 전용 값은 얹지 않는다. 얹으면 호출자가 주지 않은 인자가
   // "무시된 인자" 경고로 나온다.
   if (out.mode === 'mp') {
@@ -340,6 +343,7 @@ export function profileFromPlay(
   if (opts.testMods && opts.testMods.length > 0) {
     profile.testMods = opts.testMods.map((p) => path.resolve(p));
   }
+  if (opts.graphics !== undefined) profile.graphics = opts.graphics;
 
   if (opts.clientExtraArgs && opts.clientExtraArgs.length > 0) {
     profile.clientExtraArgs = [...opts.clientExtraArgs];
