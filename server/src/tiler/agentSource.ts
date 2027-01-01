@@ -142,6 +142,7 @@ static class TilerAgent {
   const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
   const int ProcessCommandLineInformation = 60;
   const string ExeName = "arma3_x64";
+  static readonly HashSet<string> clientExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ExeName };
   static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
   // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
   static readonly HashSet<string> serverExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -230,10 +231,10 @@ static class TilerAgent {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
-      if (args[i] == "--server" || args[i] == "--aux") {
+      if (args[i] == "--server" || args[i] == "--aux" || args[i] == "--client") {
         string s = args[i + 1].Trim();
         if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
-        HashSet<string> set = args[i] == "--server" ? serverExes : auxExes;
+        HashSet<string> set = args[i] == "--server" ? serverExes : args[i] == "--client" ? clientExes : auxExes;
         if (s.Length > 0 && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) set.Add(s);
       }
     }
@@ -538,7 +539,7 @@ static class TilerAgent {
     try {
       using (Process p = Process.GetProcessById(pid)) {
         string name = p.ProcessName;
-        return string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase) || auxExes.Contains(name) || serverExes.Contains(name);
+        return clientExes.Contains(name) || auxExes.Contains(name) || serverExes.Contains(name);
       }
     } catch { return false; }
   }
@@ -855,7 +856,7 @@ static class TilerAgent {
       if (string.Equals(name, CrashExe, StringComparison.OrdinalIgnoreCase)) { crashes[p.Id] = StartMs(p); p.Dispose(); continue; }
       if (serverExes.Contains(name)) servers.Add(p.Id);
       else if (auxExes.Contains(name)) aux.Add(p.Id);
-      else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
+      else if (!clientExes.Contains(name)) { p.Dispose(); continue; }
       ps.Add(p);
     }
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();

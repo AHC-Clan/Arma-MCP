@@ -14,13 +14,35 @@ import {
   stackOfProfiles,
   type ArmaProcessInfo,
 } from '../src/stack/processIndex.js';
-import { createScopedProcs } from '../src/stack/processScope.js';
+import { createScopedProcs, watchedImages } from '../src/stack/processScope.js';
 import { captureForTool } from '../src/mcp/tools/capture.js';
 import type { HelperRunner } from '../src/capture/capture.js';
 
 const ROOT = 'C:\\Users\\me\\.arma-mcp\\stacks';
 const EXE = 'G:\\Steam\\Arma 3\\Arma3_x64.exe';
 const SRV = 'G:\\Steam\\Arma 3\\arma3server_x64.exe';
+
+test('분석용 실행 파일을 고른 데몬만 해당 클라이언트를 스택에서 찾는다', async () => {
+  const c = cfg();
+  const profiling = 'arma3profiling_x64.exe';
+  assert.equal(watchedImages(c).includes(profiling), false);
+  c.arma.exePath = EXE.replace(/arma3_x64.exe/i, profiling.toUpperCase());
+  assert.ok(watchedImages(c).includes(profiling));
+  const killed: number[] = [];
+  const procs = createScopedProcs({
+    cfg: c, stacksRoot: ROOT, stackId: 'b',
+    lister: async images => images.includes(profiling) ? [
+      { pid: 17, image: profiling, commandLine: `-profiles="${ROOT}\\b\\client1"` },
+      { pid: 18, image: profiling, commandLine: `-profiles="${ROOT}\\a\\client1"` },
+      { pid: 19, image: profiling, commandLine: '-skipIntro' },
+    ] : [],
+    killer: async ids => { killed.push(...ids); return {ok:true, detail:''}; },
+  });
+  assert.deepEqual((await procs.list())?.map(p => [p.pid,p.role,p.index]), [[17,'client',1]]);
+  assert.equal(await procs.isProcRunningAsync('arma3_x64.exe'), true);
+  await procs.killProcAsync('arma3_x64.exe');
+  assert.deepEqual(killed,[17]);
+});
 
 function cfg(): Config {
   const dir = mkdtempSync(path.join(tmpdir(), 'arma-mcp-scope-'));

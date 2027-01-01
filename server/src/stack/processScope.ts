@@ -5,6 +5,7 @@
 // 잠금 해제 로직은 그대로 두고, default 스택의 종료가 다른 스택의 게임을 죽이지 않는다.
 
 import path from 'node:path';
+import { CLIENT_IMAGE_CANDIDATES, watchedClients } from '../armaImages.js';
 import type { Config } from '../config.js';
 import { resolveServerImage, resolveServerProfilesDir } from '../config.js';
 import {
@@ -82,7 +83,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 export function watchedImages(cfg: Config): string[] {
-  return [CLIENT_IMAGE, resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES];
+  return [...watchedClients(cfg.arma.exePath), resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES];
 }
 
 // 한 번 읽은 목록을 모든 스택이 분류한다. 긴 -mod 인자까지 스택마다 다시 파싱하지 않는다.
@@ -99,7 +100,7 @@ export function classify(
   }
   const { profiles } = parsed;
   const role: StackProcess['role'] =
-    info.image.toLowerCase() === CLIENT_IMAGE.toLowerCase() ? 'client' : 'server';
+    CLIENT_IMAGE_CANDIDATES.includes(info.image.toLowerCase()) ? 'client' : 'server';
   return {
     stack: stackOfProfiles(profiles, stacksRoot),
     process: {
@@ -154,11 +155,13 @@ export function createScopedProcs(opts: ScopedProcsOptions): ScopedProcs {
   };
 
   const ofImage = (procs: StackProcess[], image: string): StackProcess[] =>
-    procs.filter((p) => p.image.toLowerCase() === image.toLowerCase());
+    procs.filter((p) => p.image.toLowerCase() === image.toLowerCase() ||
+      (!isDefault && image === CLIENT_IMAGE && p.role === 'client'));
 
   const isRunning: MpProcFns['isProcRunningAsync'] = async (image, force = false) => {
     const procs = await list(force);
     if (procs === null) return canFallBack() ? isProcRunningAsync(image, force) : false;
+    if (image === CLIENT_IMAGE) return procs.some(p => p.role === 'client');
     return ofImage(procs, image).length > 0;
   };
 

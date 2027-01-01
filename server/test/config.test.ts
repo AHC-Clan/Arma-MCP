@@ -30,6 +30,7 @@ test('defaults applied when file missing', () => {
   assert.equal(cfg.pipeName, '\\\\.\\pipe\\arma_mcp');
   assert.equal(cfg.exec.defaultTimeoutMs, 5000);
   assert.equal(cfg.tcp.enabled, false);
+  assert.equal(cfg.testSlots.maxClientsWhilePlaying, 2);
   assert.deepEqual(cfg.windowTiler, {
     enabled: true,
     stacks: [],
@@ -40,6 +41,17 @@ test('defaults applied when file missing', () => {
     releaseKeys: true,
     dismissDialogs: true,
   });
+});
+
+test('본게임 중에는 시험 클라이언트 둘을 허용하고 명시한 이전 설정도 지킨다', () => {
+  const slots = (testSlots: object) => loadConfig(tmpConfig({ testSlots })).testSlots;
+  assert.equal(slots({ dir: 'test' }).maxClientsWhilePlaying, 2);
+  assert.equal(slots({ waitWhilePlaying: true }).maxClientsWhilePlaying, 0);
+  assert.equal(slots({ waitWhilePlaying: false }).waitWhilePlaying, false);
+  assert.equal(slots({ maxClientsWhilePlaying: 0 }).maxClientsWhilePlaying, 0);
+  const one = slots({ waitWhilePlaying: false, maxClientsWhilePlaying: 1 });
+  assert.equal(one.maxClientsWhilePlaying, 1);
+  assert.equal(one.waitWhilePlaying, true);
 });
 
 test('포커스 가드는 기존 창 배치 설정에 명시한 경우에만 켠다', () => {

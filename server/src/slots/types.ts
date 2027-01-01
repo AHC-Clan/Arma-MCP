@@ -75,8 +75,10 @@ export interface SlotLimits {
   maxGames: number;
   /** 게임들이 바라는 그래픽 메모리의 합을 카드 용량의 몇 배까지 허락하나. 뒤에 있는 게임은 드라이버가 덜 올려 둔다. */
   vramOvercommit: number;
-  /** 사람이 게임하는 동안 새 시험을 미룬다. */
+  /** 본게임을 하는 동안 제한을 적용한다. 이전 데몬은 이 값만 읽고 기다린다. */
   waitWhilePlaying: boolean;
+  /** 본게임을 하는 동안 함께 띄울 시험 클라이언트 수. 0 이나 이전 데몬의 빈 값이면 새 시험을 미룬다. */
+  maxClientsWhilePlaying?: number;
   /** 차례를 받고 띄우기까지 기다려 주는 시간. */
   claimMs: number;
   /** 말한 시간을 이만큼 넘기면 게임을 끈다. 없거나 null 이면 끄지 않는다. */

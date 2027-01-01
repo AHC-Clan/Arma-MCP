@@ -29,7 +29,7 @@ const TICKET_FIELDS = {
     .optional()
     .describe("급한 정도(기본 'normal'). 'urgent' 는 사람이 급하다고 할 때만 쓴다. 사람이 게임하는 중에도 띄운다."),
   blocking: z.boolean().optional().describe('다른 일이 이 시험의 결과를 기다리면 true.'),
-  exclusive: z.boolean().optional().describe('성능을 잴 때 true. 다른 시험이 모두 끝난 뒤 혼자 돈다.'),
+  exclusive: z.boolean().optional().describe('성능을 잴 때 true. 다른 시험과 겹치지 않는다. 본게임과는 함께 돌 수 있다.'),
 };
 
 export const SLOT_INPUT = z

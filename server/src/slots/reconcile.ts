@@ -11,7 +11,7 @@
 import path from 'node:path';
 import { splitCommandLine } from '../cmdline.js';
 import { profilesArg } from '../stack/processIndex.js';
-import { estimateOne, learn, maxUsage, modNames } from './learn.js';
+import { LEARN_MIN_MS, estimateOne, learn, maxUsage, modNames } from './learn.js';
 import {
   holdsSlot,
   isLaunchOf,
@@ -46,8 +46,6 @@ const STARTING_MAX_MS = 30 * MIN;
 /** 아무 소식이 없는 기다림을 지우기까지. */
 export const FORGOTTEN_MS = 60 * MIN;
 export const MAX_MISSED = 3;
-/** 이보다 짧게 뜬 게임에서는 쓰는 양을 배우지 않는다. 덜 뜬 값이다. */
-const LEARN_MIN_MS = 150_000;
 const KEEP_ENDED = 30;
 
 /** 거두기를 그만두고 도는 자리로 되돌린다. */

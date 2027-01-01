@@ -1467,6 +1467,34 @@ arma_window { "pid": 44288, "width": 1280, "height": 720 }                    # 
 바뀐 것이 없어 돌리지 않은 시험은 `unchanged` 에 있고 `passed` 에 세지 않는다. `all` 을 주면 모두 돌린다. 고르는 규칙은 [필요한 시험만 돌리기](slots.md#필요한-시험만-돌리기)에 있다.
 말한 `minutes` 가 지나 시작하지 않은 시험은 `skipped` 에 있고 `timeUp` 이 true 다.
 
+## arma_addon_audit
+
+게임을 켜지 않고 PBO나 소스 폴더를 검사한다.
+전체 크기, 파일 수, P3D, 텍스처 해상도, 예상 메모리, 해상도 상한별 절감량을 반환한다.
+원본 파일을 바꾸지 않는다.
+
+```json
+{"input":"D:/Mods/@Example/addons","match":"example_","top":8}
+```
+
+`input`과 선택 항목 `out`은 절대 경로다.
+`out`을 생략하면 임시 폴더에 HTML, JSON, CSV를 만든다.
+[파일 집계 기준과 결과 읽는 방법](addon-audit.md)에 소스 검사와 축소 후보 선정 예제가 있다.
+
+## arma_profile
+
+Arma가 기록한 엔진 구간과 SQF 함수별 시간을 읽는다.
+`inspect`는 저장된 파일을 읽는다.
+`sample`은 시험 미션의 현재 상태를 조회한다.
+`capture`는 분석용 게임에서 프레임도 기록한다.
+게임을 시작하거나 종료하지 않는다.
+
+```json
+{"action":"capture","stack":"bench","frames":3,"radius":30,"audit":"D:/Reports/Example-01/audit.json"}
+```
+
+[엔진 프로파일링](profiling.md)에 실행 파일, 캡처 조건, 경로 대조와 결과 해석을 정리했다.
+
 ## arma_measure: 동작과 비용 재기
 
 떠 있는 게임에서 잰다. 게임을 띄우거나 끄지 않는다.

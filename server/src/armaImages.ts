@@ -7,11 +7,13 @@
 export const CLIENT_IMAGE = 'arma3_x64.exe';
 export const SERVER_IMAGE = 'arma3server_x64.exe';
 
-/**
- * 클라 RPT 를 남길 수 있는 이미지. RPT 탐색만 이 목록을 쓴다.
- * 클라 프로세스 탐지와 종료는 아직 CLIENT_IMAGE 하나만 본다.
- */
+// RPT 탐색은 둘 다 본다. 프로세스는 분석용 게임을 실행하도록 설정했을 때만 두 이름을 본다.
 export const CLIENT_IMAGE_CANDIDATES: readonly string[] = [CLIENT_IMAGE, 'arma3profiling_x64.exe'];
+
+export function watchedClients(exePath = ''): string[] {
+  const image = exePath.split(/[\\/]/).pop()?.toLowerCase();
+  return CLIENT_IMAGE_CANDIDATES.filter(name => name === CLIENT_IMAGE || name === image);
+}
 
 // 데디 서버로 쓰일 수 있는 알려진 이미지명. 운영자가 프로파일링 빌드로 서버를 띄우는 경우가
 // 있는데, 고정 이름 하나만 보면 "실행 중"을 놓쳐 launch 가드가 뚫리고 서버가 이중 실행된다.

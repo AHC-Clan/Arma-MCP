@@ -59,6 +59,8 @@ export interface TilerServiceOptions {
   releaseKeys?: boolean;
   /** 위 둘이 볼, 직접 띄운 시험 게임의 -profiles 가 놓이는 상위 폴더들. 비면 창 타일러가 보는 게임만이다. */
   testRoots?: readonly string[];
+  /** 이 데몬이 띄우는 추가 클라이언트 이름. */
+  clientImages?: readonly string[];
   /** 헬퍼가 칸에 놓지 않고 보기만 할 다른 클라 이미지 이름(프로파일링 exe). */
   auxImages?: readonly string[];
   /**
@@ -234,6 +236,7 @@ async function defaultSpawnAgent(opts: TilerServiceOptions): Promise<ChildProces
   if ('error' in helper) return helper;
   const args = [
     ...(opts.serverImages ?? []).flatMap((img) => ['--server', img]),
+    ...(opts.clientImages ?? []).flatMap((img) => ['--client', img]),
     ...(opts.auxImages ?? []).flatMap((img) => ['--aux', img]),
     ...(opts.returnFocus === true ? ['--keep-focus'] : []),
   ];

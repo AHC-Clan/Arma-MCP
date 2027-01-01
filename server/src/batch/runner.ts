@@ -212,8 +212,6 @@ export class BatchRunner {
         this.tails.set(m, { tail, reader });
         tail.start();
       }
-      const ready = await this.io.exec('all', PRELUDE_SQF);
-      if (!ready.ok) return outcome(`시험 함수를 넣지 못했다: ${ready.error ?? '답이 없다'}`);
       for (const [i, step] of this.plan.setup.entries()) {
         if (this.signal.aborted) return outcome(GIVEN_UP);
         const bad = await this.setup(step, i);
@@ -342,10 +340,12 @@ export class BatchRunner {
     this.prefix = prefix;
     this.shotCount = 0;
     const id = `${this.run36}${tag}`;
+    // 접속 직후에는 서버의 답이 먼저 온다. 클라이언트가 초기화 전에 시작 코드를 받지 않도록 한 번에 보낸다.
+    const init = this.names.size === 0 ? `${PRELUDE_SQF}; ` : '';
     this.names.set(id, name);
     this.id = id;
     this.begun.clear();
-    const sent = await this.io.exec('all', beginTestSqf(id));
+    const sent = await this.io.exec('all', init + beginTestSqf(id));
     if (!sent.ok) return { why: `게임에 보내지 못했다: ${sent.error ?? '답이 없다'}` };
     const until = Date.now() + BEGIN_WAIT_MS;
     for (;;) {

@@ -542,6 +542,9 @@ export class SlotControl {
         }
         if (left?.state === 'waiting') {
           Object.assign(left, wanted);
+          // 데몬이 다시 뜬 뒤 이어받은 대기표도 현재 본게임 설정을 따른다.
+          left.limits.waitWhilePlaying = this.opts.limits.waitWhilePlaying;
+          left.limits.maxClientsWhilePlaying = this.opts.limits.maxClientsWhilePlaying;
           return { result: hold(left.id) };
         }
         // 받아 둔 차례보다 큰 것을 띄우려 한다. 그 차례로는 못 띄우므로 새로 선다.

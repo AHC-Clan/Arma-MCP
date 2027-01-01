@@ -1,0 +1,29 @@
+{
+  "stack": "perfcheck",
+  "play": {
+    "world": "Stratis",
+    "position": [1950, 5600],
+    "safeSpawn": "land",
+    "modset": "none"
+  },
+  "scenes": [
+    { "name": "idle" },
+    { "name": "ai10", "kind": "ai", "units": 10 },
+    { "name": "ai30", "kind": "ai", "units": 30 },
+    { "name": "ai60", "kind": "ai", "units": 60 },
+    { "name": "ai120", "kind": "ai", "units": 120 },
+    { "name": "crowd48", "kind": "crowd", "units": 48 },
+    { "name": "combat40", "kind": "combat", "units": 40 },
+    { "name": "map", "kind": "map" },
+    { "name": "cycle50", "kind": "cycle" }
+  ],
+  "variants": [
+    { "id": "base" },
+    {
+      "id": "long",
+      "scenes": [
+        { "name": "soak", "kind": "soak", "seconds": 600, "repeat": 6 }
+      ]
+    }
+  ]
+}

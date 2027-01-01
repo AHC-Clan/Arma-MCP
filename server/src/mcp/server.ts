@@ -22,6 +22,8 @@ import { registerRecompileTool } from './tools/recompile.js';
 import { registerSlotTool } from './tools/slot.js';
 import { registerBatchTool } from './tools/batch.js';
 import { registerMeasureTool } from './tools/measure.js';
+import { registerAddonAuditTool } from './tools/addonAudit.js';
+import { registerProfileTool } from './tools/profile.js';
 import { registerVideoTool } from './tools/video.js';
 import { registerRecordTool } from './tools/record.js';
 import { registerKeyTool } from './tools/key.js';
@@ -29,10 +31,9 @@ import { BROADCAST_POLICY_EN } from './broadcastPolicy.js';
 import { ARMA_MCP_VERSION } from '../version.js';
 
 export const SERVER_INSTRUCTIONS =
-  'Runs Arma 3; tools take stack. Call arma_status first unless fresh. ' +
-  'Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, ' +
-  'arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. Size windows only with arma_window. SQF needs an active mission bridge; ' +
-  'do not launch or mutate for source-only work. ' +
+  'Arma 3 stacks. arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, ' +
+  'arma_zeus_find for names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. ' +
+  'Size windows only with arma_window. SQF needs an active mission bridge. Use arma_addon_audit for PBOs, do not launch or mutate for source-only work. ' +
   BROADCAST_POLICY_EN;
 
 /** 이 빌드가 등록할 수 있는 전체 툴 이름 — disableTools 오타 검증용. */
@@ -61,6 +62,8 @@ export const ALL_TOOL_NAMES: readonly string[] = [
   'arma_slot',
   'arma_batch',
   'arma_measure',
+  'arma_addon_audit',
+  'arma_profile',
   'arma_video',
   'arma_record',
   'arma_key',
@@ -128,6 +131,8 @@ export function buildMcpServer(deps: Deps): McpServer {
   registerSlotTool(host, deps);
   registerBatchTool(host, deps);
   registerMeasureTool(host, deps);
+  registerAddonAuditTool(host, deps);
+  registerProfileTool(host, deps);
   registerVideoTool(host, deps);
   registerRecordTool(host, deps);
   registerKeyTool(host, deps);

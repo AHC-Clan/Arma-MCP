@@ -139,6 +139,9 @@ test('시험을 차례로 돌려 값, 맞음, 사진, 고른 줄을 모으고 RP
   assert.deepEqual(a!.lines.map((l) => l.replace(/^\S+ /, '')), ['[T33] 손 0.12']);
   assert.deepEqual(g.shots, ['01-펴기-사진1-펼친-화면.jpg']);
   assert.ok(g.sent.some((s) => s.code.startsWith('AMT_shotDone = 1')), '찍었다고 게임에 알리지 않았다');
+  assert.ok(g.sent[0]!.code.startsWith(PRELUDE_SQF + '; '));
+  assert.match(g.sent[0]!.code, /AMT_now = "\w+t0"/);
+  assert.equal(g.sent.filter(s => s.code.includes(PRELUDE_SQF)).length, 1);
   assert.equal(b!.ok, false);
   assert.match(b!.why!, /기운 각/);
   assert.deepEqual(b!.checks, [{ label: '기운 각', ok: false, detail: '3.2도' }]);
@@ -231,6 +234,8 @@ test('접속자 둘: 같은 때에 다른 곳에서 돌리고 모두 끝나야 �
   assert.equal(o.tests[0]!.value, 'A');
   assert.equal(o.tests[0]!.checks.length, 1);
   assert.deepEqual([...new Set(g.sent.map((s) => s.on))].sort(), ['all', 'client1', 'client2']);
+  assert.ok(g.sent[0]!.code.startsWith(PRELUDE_SQF + '; '));
+  assert.match(g.sent[0]!.code, /"begin", 0/);
 });
 
 test('모든 기계에서 돌린 시험은 가장 늦은 기계까지 기다린다', async () => {

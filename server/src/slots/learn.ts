@@ -7,6 +7,9 @@ import path from 'node:path';
 import { TEST_MOD_DIR_NAME } from '../stack/stackContext.js';
 import { ZERO_USAGE, type GameRole, type LearnedUsage, type Usage } from './types.js';
 
+/** 이보다 짧게 뜬 게임은 아직 로딩 중일 수 있다. */
+export const LEARN_MIN_MS = 150_000;
+
 /** 배운 것이 없을 때의 값. 모드가 없는 게임과 모드를 실은 게임, 전용 서버다. */
 const DEFAULTS: Record<'plain' | 'modded' | 'server', Usage> = {
   plain: { vram: 3000, ram: 5000, commit: 6500, cores: 2.5 },

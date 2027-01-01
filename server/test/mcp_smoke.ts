@@ -111,7 +111,17 @@ async function main(): Promise<void> {
   check(names.includes('arma_zeus_module'), 'arma_zeus_module 등록됨');
   check(names.includes('arma_eden_find'), 'arma_eden_find 등록됨');
   check(names.includes('arma_crash'), 'arma_crash 등록됨');
-  check(names.length === 37, `툴 37개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
+  check(names.length === 39, `툴 39개 등록됨 (실제 ${names.length}: ${names.join(',')})`);
+  const profileInput=path.join(smokeRoot,'captureFrame-1.test.log');
+  writeFileSync(profileInput,'* Thread Main Thread\ntotal; 0; 15;""\n gsEva; 1; 3;"call ui_fnc_test"');
+  const prof=await client.callTool({name:'arma_profile',arguments:{action:'inspect',input:profileInput,out:path.join(smokeRoot,'profile')}});
+  const parsedProfile=JSON.parse((prof.content as {text:string}[])[0]!.text);
+  check(parsedProfile.ok && parsedProfile.results[0].functions[0].name==='ui_fnc_test','게임 없이 엔진 프레임 분석');
+  const modelPath=path.join(smokeRoot,'sample.p3d');
+  writeFileSync(modelPath,Buffer.from([77,76,79,68,1,0,0,0]));
+  const audit=await client.callTool({name:'arma_addon_audit',arguments:{input:modelPath,out:path.join(smokeRoot,'audit')}});
+  const result=JSON.parse((audit.content as {text:string}[])[0]!.text);
+  check(result.ok && result.totals.models===1 && readFileSync(result.report,'utf8').includes('P3D'), '게임 없이 애드온 파일 검사');
 
   // 플레이어 눈에 보이는 툴은 전부 "요청받았을 때만" 규칙을 달고 나가야 한다.
   const BROADCAST_TOOLS = [

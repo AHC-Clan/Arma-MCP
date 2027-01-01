@@ -144,7 +144,7 @@ const ConfigSchema = z.object({
   // vramOvercommit 은 게임들이 바라는 그래픽 메모리의 합을 카드 용량의 몇 배까지 허락하는지다.
   // idleMinutes 동안 게임에 아무것도 안 시키면 알리고 graceMinutes 뒤에 끈다. 기다리는 시험이 없으면 idleAloneMinutes 를 쓴다.
   // closeOvertime 은 말한 시간을 overtimeGraceMinutes 넘긴 시험 게임을 끈다. 'own' 은 데몬이 띄운 것만, 'all' 은 자리를 받아 직접 띄운 것까지다.
-  // closeIdle false 면 알리기만 한다. waitWhilePlaying 은 사람이 게임하는 동안 새 시험을 미룬다.
+  // closeIdle false 면 알리기만 한다. 본게임을 하는 동안은 시험 클라이언트 수만 따로 제한한다.
   testSlots: z
     .object({
       enabled: z.boolean().default(true),
@@ -159,22 +159,17 @@ const ConfigSchema = z.object({
       closeIdle: z.boolean().default(true),
       closeOvertime: z.enum(['off', 'own', 'all']).default('off'),
       overtimeGraceMinutes: z.number().min(0).max(60).default(1),
-      waitWhilePlaying: z.boolean().default(true),
+      maxClientsWhilePlaying: z.number().int().min(0).max(32).optional(),
+      waitWhilePlaying: z.boolean().optional(),
     })
-    .default({
-      enabled: true,
-      dir: '',
-      maxGames: 0,
-      vramOvercommit: 1.35,
-      defaultMinutes: 15,
-      claimMinutes: 3,
-      idleMinutes: 5,
-      idleAloneMinutes: 15,
-      graceMinutes: 2,
-      closeIdle: true,
-      closeOvertime: 'off',
-      overtimeGraceMinutes: 1,
-      waitWhilePlaying: true,
+    .prefault({})
+    .transform((s) => {
+      // 이전 설정만 있으면 true 는 전부 대기, false 는 제한 없음이다.
+      if (s.maxClientsWhilePlaying === undefined && s.waitWhilePlaying !== undefined) {
+        return { ...s, waitWhilePlaying: s.waitWhilePlaying, maxClientsWhilePlaying: s.waitWhilePlaying ? 0 : undefined };
+      }
+      // 이전 데몬도 자리를 줄 수 있으므로 제한이 있으면 대기 표시를 함께 보낸다.
+      return { ...s, waitWhilePlaying: true, maxClientsWhilePlaying: s.maxClientsWhilePlaying ?? 2 };
     }),
   // 녹화와 그림판(arma_batch 의 record, arma_video, arma_measure)이 쓰는 ffmpeg. '' → PATH 에서 찾는다.
   media: z

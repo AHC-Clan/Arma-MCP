@@ -13,11 +13,13 @@ import { ensureMcpToken } from './daemon/token.js';
 import { runRelay } from './relay.js';
 import { runSelfUpdateCli } from './selfupdate/cli.js';
 import { runCli, watchProcessSignals } from './cli/main.js';
+import { auditCli } from './assets/audit.js';
+import { profileCli } from './profiling/command.js';
 import type { LogLevel } from './log.js';
 
-type RunMode = 'daemon' | 'relay' | 'standalone' | 'doctor' | 'selfupdate' | 'cli';
+type RunMode = 'daemon' | 'relay' | 'standalone' | 'doctor' | 'selfupdate' | 'cli' | 'audit' | 'profile';
 
-const RUN_MODES: RunMode[] = ['daemon', 'relay', 'standalone', 'doctor', 'selfupdate', 'cli'];
+const RUN_MODES: RunMode[] = ['daemon', 'relay', 'standalone', 'doctor', 'selfupdate', 'cli', 'audit', 'profile'];
 
 const LOG_LEVELS: LogLevel[] = ['debug', 'info', 'warn', 'error'];
 
@@ -158,6 +160,15 @@ async function main(): Promise<void> {
   // MCP stdio mode owns stdout. All diagnostics remain on stderr in every mode.
   redirectConsoleToStderr();
   const mode = parseMode(process.argv.slice(2));
+
+  if (mode === 'audit' || mode === 'profile') {
+    try { await (mode === 'audit' ? auditCli : profileCli)(process.argv.slice(3)); }
+    catch (error) {
+      process.stderr.write((error as Error).message+'\n');
+      process.exitCode=1;
+    }
+    return;
+  }
 
   // self-update 는 서버 설정과 무관하고, 설정 파일이 없는 플러그인 캐시에서도 돌아야 한다.
   // loadConfig() 를 건너뛰어 세션 시작 임계 경로에 zod 파싱과 stderr 한 줄을 더하지 않는다.

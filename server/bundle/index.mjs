@@ -3366,8 +3366,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path80) {
-      let input3 = path80;
+    function removeDotSegments(path88) {
+      let input3 = path88;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3441,11 +3441,11 @@ var require_utils = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path80) {
-      if (path80 === "" || path80[0] === "/") {
-        return removeDotSegments(path80);
+    function removeDotSegmentsRelative(path88) {
+      if (path88 === "" || path88[0] === "/") {
+        return removeDotSegments(path88);
       }
-      const segments = path80.split("/");
+      const segments = path88.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3808,8 +3808,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path80 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path80 && path80 !== "/" ? path80 : void 0;
+        const path88 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path88 && path88 !== "/" ? path88 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -4234,13 +4234,13 @@ var require_fast_uri = __commonJS({
       }
       const introducerMatch = uri.match(AUTHORITY_INTRODUCER_REGION);
       if (introducerMatch !== null) {
-        const region = introducerMatch[1];
-        const normalizedRegion = region.replace(/[\t\n\r]/g, "");
+        const region2 = introducerMatch[1];
+        const normalizedRegion = region2.replace(/[\t\n\r]/g, "");
         if (normalizedRegion.length >= 2) {
           if (normalizedRegion.slice(0, 2) !== "//") {
             parsed.error = parsed.error || "URI authority must not contain a literal backslash.";
             malformedAuthorityOrPort = true;
-          } else if (region.length !== normalizedRegion.length) {
+          } else if (region2.length !== normalizedRegion.length) {
             parsed.error = parsed.error || "URI authority introducer must not contain whitespace.";
             malformedAuthorityOrPort = true;
           }
@@ -7360,7 +7360,7 @@ var require_dist = __commonJS({
 });
 
 // src/index.ts
-import path79 from "node:path";
+import path87 from "node:path";
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
@@ -8182,10 +8182,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path80) {
-  if (!path80)
+function getElementAtPath(obj, path88) {
+  if (!path88)
     return obj;
-  return path80.reduce((acc, key) => acc?.[key], obj);
+  return path88.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -8525,11 +8525,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path80, issues) {
+function prefixIssues(path88, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path80);
+    iss.path.unshift(path88);
     return iss;
   });
 }
@@ -8991,16 +8991,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path80 = []) => {
+  const processError = (error63, path88 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path80, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path88, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path80, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path88, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path80, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path88, ...issue2.path]);
       } else {
-        const fullpath = [...path80, ...issue2.path];
+        const fullpath = [...path88, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9039,17 +9039,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path80 = []) => {
+  const processError = (error63, path88 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path80, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path88, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path80, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path88, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path80, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path88, ...issue2.path]);
       } else {
-        const fullpath = [...path80, ...issue2.path];
+        const fullpath = [...path88, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9088,8 +9088,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path80 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path80) {
+  const path88 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path88) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26227,13 +26227,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path80 = ref.slice(1).split("/").filter(Boolean);
-  if (path80.length === 0) {
+  const path88 = ref.slice(1).split("/").filter(Boolean);
+  if (path88.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path80[0] === defsKey) {
-    const key = path80[1] === void 0 ? void 0 : decodeJSONPointerSegment(path80[1]);
+  if (path88[0] === defsKey) {
+    const key = path88[1] === void 0 ? void 0 : decodeJSONPointerSegment(path88[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -28774,6 +28774,10 @@ function redirectConsoleToStderr() {
 var CLIENT_IMAGE = "arma3_x64.exe";
 var SERVER_IMAGE = "arma3server_x64.exe";
 var CLIENT_IMAGE_CANDIDATES = [CLIENT_IMAGE, "arma3profiling_x64.exe"];
+function watchedClients(exePath = "") {
+  const image = exePath.split(/[\\/]/).pop()?.toLowerCase();
+  return CLIENT_IMAGE_CANDIDATES.filter((name2) => name2 === CLIENT_IMAGE || name2 === image);
+}
 var SERVER_IMAGE_CANDIDATES = [
   SERVER_IMAGE,
   "arma3serverprofiling_x64.exe",
@@ -28905,7 +28909,7 @@ var ConfigSchema = external_exports.object({
   // vramOvercommit 은 게임들이 바라는 그래픽 메모리의 합을 카드 용량의 몇 배까지 허락하는지다.
   // idleMinutes 동안 게임에 아무것도 안 시키면 알리고 graceMinutes 뒤에 끈다. 기다리는 시험이 없으면 idleAloneMinutes 를 쓴다.
   // closeOvertime 은 말한 시간을 overtimeGraceMinutes 넘긴 시험 게임을 끈다. 'own' 은 데몬이 띄운 것만, 'all' 은 자리를 받아 직접 띄운 것까지다.
-  // closeIdle false 면 알리기만 한다. waitWhilePlaying 은 사람이 게임하는 동안 새 시험을 미룬다.
+  // closeIdle false 면 알리기만 한다. 본게임을 하는 동안은 시험 클라이언트 수만 따로 제한한다.
   testSlots: external_exports.object({
     enabled: external_exports.boolean().default(true),
     dir: external_exports.string().default(""),
@@ -28919,21 +28923,13 @@ var ConfigSchema = external_exports.object({
     closeIdle: external_exports.boolean().default(true),
     closeOvertime: external_exports.enum(["off", "own", "all"]).default("off"),
     overtimeGraceMinutes: external_exports.number().min(0).max(60).default(1),
-    waitWhilePlaying: external_exports.boolean().default(true)
-  }).default({
-    enabled: true,
-    dir: "",
-    maxGames: 0,
-    vramOvercommit: 1.35,
-    defaultMinutes: 15,
-    claimMinutes: 3,
-    idleMinutes: 5,
-    idleAloneMinutes: 15,
-    graceMinutes: 2,
-    closeIdle: true,
-    closeOvertime: "off",
-    overtimeGraceMinutes: 1,
-    waitWhilePlaying: true
+    maxClientsWhilePlaying: external_exports.number().int().min(0).max(32).optional(),
+    waitWhilePlaying: external_exports.boolean().optional()
+  }).prefault({}).transform((s) => {
+    if (s.maxClientsWhilePlaying === void 0 && s.waitWhilePlaying !== void 0) {
+      return { ...s, waitWhilePlaying: s.waitWhilePlaying, maxClientsWhilePlaying: s.waitWhilePlaying ? 0 : void 0 };
+    }
+    return { ...s, waitWhilePlaying: true, maxClientsWhilePlaying: s.maxClientsWhilePlaying ?? 2 };
   }),
   // 녹화와 그림판(arma_batch 의 record, arma_video, arma_measure)이 쓰는 ffmpeg. '' → PATH 에서 찾는다.
   media: external_exports.object({ ffmpegPath: external_exports.string().default("") }).default({ ffmpegPath: "" }),
@@ -29215,7 +29211,7 @@ function loadConfig(configPath, opts = {}) {
 import { execFile as execFile9 } from "node:child_process";
 import { closeSync as closeSync5, mkdirSync as mkdirSync19, openSync as openSync5, readFileSync as readFileSync19, readdirSync as readdirSync8 } from "node:fs";
 import net4 from "node:net";
-import path66 from "node:path";
+import path73 from "node:path";
 import { promisify as promisify7 } from "node:util";
 
 // src/daemon/token.ts
@@ -31816,8 +31812,8 @@ function getErrorMap2() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path80, errorMaps, issueData } = params;
-  const fullPath = [...path80, ...issueData.path || []];
+  const { data, path: path88, errorMaps, issueData } = params;
+  const fullPath = [...path88, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -31932,11 +31928,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path80, key) {
+  constructor(parent, value, path88, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path80;
+    this._path = path88;
     this._key = key;
   }
   get path() {
@@ -35487,11 +35483,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path80) {
-  if (path80.length === 0) {
+function getDotPath(path88) {
+  if (path88.length === 0) {
     return "object root";
   }
-  return path80.reduce((acc, seg, index2) => {
+  return path88.reduce((acc, seg, index2) => {
     if (index2 === 0) {
       return String(seg);
     }
@@ -40551,8 +40547,10 @@ function reasonText(r, state, now) {
       return `\uB0A8\uC740 \uB7A8\uC774 ${gb(r.left)} GB \uBFD0\uC774\uB77C \uAC8C\uC784\uC744 \uB744\uC6B0\uBA74 PC \uAC00 \uBA48\uCD9C \uC218 \uC788\uB2E4. \uB7A8\uC744 \uB9CE\uC774 \uC4F0\uB294 \uD504\uB85C\uADF8\uB7A8\uC744 \uB2EB\uB294\uB2E4`;
     case "count":
       return `\uD568\uAED8 \uB744\uC6B8 \uC218 \uC788\uB294 ${r.max}\uAC1C\uAC00 \uB2E4 \uCC3C\uB2E4(testSlots.maxGames)`;
+    case "playingLimit":
+      return `\uBCF8\uAC8C\uC784 \uD50C\uB808\uC774 \uC911\uC5D0\uB294 \uC2DC\uD5D8 \uD074\uB77C\uC774\uC5B8\uD2B8\uB97C ${r.max}\uAC1C\uAE4C\uC9C0 \uB744\uC6B4\uB2E4. \uD604\uC7AC ${r.used}\uAC1C\uAC00 \uB5A0 \uC788\uACE0 \uC774\uBC88 \uC2DC\uD5D8\uC5D0 ${r.requested}\uAC1C\uAC00 \uD544\uC694\uD558\uB2E4`;
     case "alone":
-      return "\uD63C\uC790 \uB3CC\uC544\uC57C \uD558\uB294 \uC2DC\uD5D8\uC774\uB77C \uB2E4\uB978 \uAC8C\uC784\uC774 \uBAA8\uB450 \uB05D\uB098\uAE30\uB97C \uAE30\uB2E4\uB9B0\uB2E4";
+      return "\uC131\uB2A5\uC744 \uC7AC\uAE30 \uC704\uD574 \uB2E4\uB978 \uC2DC\uD5D8\uC774 \uBAA8\uB450 \uB05D\uB098\uAE30\uB97C \uAE30\uB2E4\uB9B0\uB2E4";
     case "measuring":
       return `\uD63C\uC790 \uB3CC\uC544\uC57C \uD558\uB294 \uC2DC\uD5D8\uC774 \uB3CC\uACE0 \uC788\uB2E4: ${name(state, r.id)}`;
     case "starting":
@@ -40719,7 +40717,7 @@ var TICKET_FIELDS = {
   minutes: external_exports.number().min(1).max(240).optional().describe("\uAC8C\uC784\uC744 \uB744\uC6CC \uB458 \uC2DC\uAC04(\uBD84). \uC9E7\uAC8C \uC801\uC744\uC218\uB85D \uBA3C\uC800 \uB4E4\uC5B4\uAC00\uAE30 \uC27D\uB2E4."),
   priority: external_exports.enum(["urgent", "high", "normal", "low"]).optional().describe("\uAE09\uD55C \uC815\uB3C4(\uAE30\uBCF8 'normal'). 'urgent' \uB294 \uC0AC\uB78C\uC774 \uAE09\uD558\uB2E4\uACE0 \uD560 \uB54C\uB9CC \uC4F4\uB2E4. \uC0AC\uB78C\uC774 \uAC8C\uC784\uD558\uB294 \uC911\uC5D0\uB3C4 \uB744\uC6B4\uB2E4."),
   blocking: external_exports.boolean().optional().describe("\uB2E4\uB978 \uC77C\uC774 \uC774 \uC2DC\uD5D8\uC758 \uACB0\uACFC\uB97C \uAE30\uB2E4\uB9AC\uBA74 true."),
-  exclusive: external_exports.boolean().optional().describe("\uC131\uB2A5\uC744 \uC7B4 \uB54C true. \uB2E4\uB978 \uC2DC\uD5D8\uC774 \uBAA8\uB450 \uB05D\uB09C \uB4A4 \uD63C\uC790 \uB3C8\uB2E4.")
+  exclusive: external_exports.boolean().optional().describe("\uC131\uB2A5\uC744 \uC7B4 \uB54C true. \uB2E4\uB978 \uC2DC\uD5D8\uACFC \uACB9\uCE58\uC9C0 \uC54A\uB294\uB2E4. \uBCF8\uAC8C\uC784\uACFC\uB294 \uD568\uAED8 \uB3CC \uC218 \uC788\uB2E4.")
 };
 var SLOT_INPUT = external_exports.object({
   ...TICKET_FIELDS,
@@ -42444,7 +42442,7 @@ async function listLockables(dir) {
 }
 async function waitPathsWritable(paths, opts) {
   const pollMs = Math.max(10, opts.pollMs ?? 200);
-  const open8 = opts.open ?? ((file2, flags) => fsp.open(file2, flags));
+  const open9 = opts.open ?? ((file2, flags) => fsp.open(file2, flags));
   const startedAt = Date.now();
   const deadline = startedAt + Math.max(0, opts.timeoutMs);
   const waitOne = async (target) => {
@@ -42470,7 +42468,7 @@ async function waitPathsWritable(paths, opts) {
       const still = [];
       for (const file2 of pending) {
         try {
-          const fh = await open8(file2, "r+");
+          const fh = await open9(file2, "r+");
           await fh.close();
         } catch (e) {
           const code = errCode(e);
@@ -43420,7 +43418,7 @@ import { access, readdir as readdir4 } from "node:fs/promises";
 import path26 from "node:path";
 
 // src/version.ts
-var ARMA_MCP_VERSION = "0.5.30";
+var ARMA_MCP_VERSION = "0.5.31";
 function compareVersions(left, right) {
   const parse3 = (value) => value.split(".").map((part) => {
     const numeric = Number.parseInt(part, 10);
@@ -44536,12 +44534,12 @@ var DumpReader = class _DumpReader {
   async modules(b) {
     const out2 = [];
     for (const at of items(b, MODULE_SIZE)) {
-      const path80 = await this.text(b.readUInt32LE(at + 20));
+      const path88 = await this.text(b.readUInt32LE(at + 20));
       const ms = b.readUInt32LE(at + 32);
       const ls = b.readUInt32LE(at + 36);
       out2.push({
-        name: path80.slice(path80.lastIndexOf("\\") + 1),
-        path: path80,
+        name: path88.slice(path88.lastIndexOf("\\") + 1),
+        path: path88,
         base: b.readBigUInt64LE(at),
         size: b.readUInt32LE(at + 8),
         timestamp: b.readUInt32LE(at + 16),
@@ -45036,13 +45034,13 @@ function describe3(dump, rpt) {
   const findings = [];
   const ex = dump?.exception;
   const fatal = ex?.code === hex3(ENGINE_FATAL) || /^0*DEAD\b/i.test(rpt?.exception ?? "");
-  let summary;
+  let summary2;
   if (fatal) {
-    summary = rpt?.errorMessage ? `\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4: ${rpt.errorMessage.replace(/\.$/, "")}` : "\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4(0xdead). RPT \uC5D0\uC11C ErrorMessage \uC904\uC744 \uBABB \uCC3E\uC74C";
+    summary2 = rpt?.errorMessage ? `\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4: ${rpt.errorMessage.replace(/\.$/, "")}` : "\uAC8C\uC784 \uC5D4\uC9C4\uC774 \uCE58\uBA85 \uC624\uB958\uB85C \uC2A4\uC2A4\uB85C \uBA48\uCDA4(0xdead). RPT \uC5D0\uC11C ErrorMessage \uC904\uC744 \uBABB \uCC3E\uC74C";
   } else if (ex) {
-    summary = `${ex.name}(${ex.code}): ${ex.at}${ex.access ? ` \uC5D0\uC11C ${ex.access}` : ""}`;
+    summary2 = `${ex.name}(${ex.code}): ${ex.at}${ex.access ? ` \uC5D0\uC11C ${ex.access}` : ""}`;
   } else {
-    summary = rpt?.exception ? `\uC608\uC678 ${rpt.exception}` : "\uC608\uC678\uB97C \uBABB \uC77D\uC74C";
+    summary2 = rpt?.exception ? `\uC608\uC678 ${rpt.exception}` : "\uC608\uC678\uB97C \uBABB \uC77D\uC74C";
   }
   if (fatal && rpt?.errorContext) findings.push(`\uADF8 \uC624\uB958\uB97C \uB0B4\uBA70 \uD558\uB358 \uC77C: ${rpt.errorContext}`);
   const mod = dump?.stack.find((f) => f.kind === "mod");
@@ -45056,7 +45054,7 @@ function describe3(dump, rpt) {
   if (rpt?.mission || rpt?.world) findings.push(`\uBBF8\uC158 ${rpt.mission || "(\uC5C6\uC74C)"}, \uB9F5 ${rpt.world || "(\uC5C6\uC74C)"}`);
   if (rpt?.lastExec) findings.push(`\uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 exec: ${rpt.lastExec}`);
   if (rpt && rpt.scriptErrors.length > 0) findings.push(`\uD06C\uB798\uC2DC \uC804 \uB9C8\uC9C0\uB9C9 SQF \uC624\uB958: ${rpt.scriptErrors.at(-1).split("\n").at(-1)}`);
-  return { summary, findings };
+  return { summary: summary2, findings };
 }
 async function analyzeCrash(src) {
   const problems = [];
@@ -45301,6 +45299,7 @@ static class TilerAgent {
   const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
   const int ProcessCommandLineInformation = 60;
   const string ExeName = "arma3_x64";
+  static readonly HashSet<string> clientExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ExeName };
   static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
   // 전용 서버 이미지(확장자 없이). --server 로 받는다. 없으면 알려진 이름을 쓴다(armaImages.ts 의 SERVER_IMAGE_CANDIDATES).
   static readonly HashSet<string> serverExes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -45389,10 +45388,10 @@ static class TilerAgent {
     int tickMs = 250;
     for (int i = 0; i < args.Length - 1; i++) {
       if (args[i] == "--tick") int.TryParse(args[i + 1], out tickMs);
-      if (args[i] == "--server" || args[i] == "--aux") {
+      if (args[i] == "--server" || args[i] == "--aux" || args[i] == "--client") {
         string s = args[i + 1].Trim();
         if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) s = s.Substring(0, s.Length - 4);
-        HashSet<string> set = args[i] == "--server" ? serverExes : auxExes;
+        HashSet<string> set = args[i] == "--server" ? serverExes : args[i] == "--client" ? clientExes : auxExes;
         if (s.Length > 0 && !string.Equals(s, ExeName, StringComparison.OrdinalIgnoreCase)) set.Add(s);
       }
     }
@@ -45697,7 +45696,7 @@ static class TilerAgent {
     try {
       using (Process p = Process.GetProcessById(pid)) {
         string name = p.ProcessName;
-        return string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase) || auxExes.Contains(name) || serverExes.Contains(name);
+        return clientExes.Contains(name) || auxExes.Contains(name) || serverExes.Contains(name);
       }
     } catch { return false; }
   }
@@ -46014,7 +46013,7 @@ static class TilerAgent {
       if (string.Equals(name, CrashExe, StringComparison.OrdinalIgnoreCase)) { crashes[p.Id] = StartMs(p); p.Dispose(); continue; }
       if (serverExes.Contains(name)) servers.Add(p.Id);
       else if (auxExes.Contains(name)) aux.Add(p.Id);
-      else if (!string.Equals(name, ExeName, StringComparison.OrdinalIgnoreCase)) { p.Dispose(); continue; }
+      else if (!clientExes.Contains(name)) { p.Dispose(); continue; }
       ps.Add(p);
     }
     Dictionary<int, List<IntPtr>> wins = new Dictionary<int, List<IntPtr>>();
@@ -46405,8 +46404,8 @@ var EXTERNAL_STACK = "~external";
 var SLOT_NAMES = ["\uC67C\uCABD \uC704", "\uC624\uB978\uCABD \uC704", "\uC67C\uCABD \uC544\uB798", "\uC624\uB978\uCABD \uC544\uB798"];
 function slotName(slot) {
   const monitor = Math.floor(slot / TILE_SLOTS);
-  const cell2 = SLOT_NAMES[slot % TILE_SLOTS];
-  return monitor === 0 ? cell2 : `\uBAA8\uB2C8\uD130 ${monitor + 1} ${cell2}`;
+  const cell3 = SLOT_NAMES[slot % TILE_SLOTS];
+  return monitor === 0 ? cell3 : `\uBAA8\uB2C8\uD130 ${monitor + 1} ${cell3}`;
 }
 function tileAreas(snap) {
   const mons = (snap.mons ?? []).filter((m) => m[2] > m[0] && m[3] > m[1]);
@@ -47754,6 +47753,7 @@ async function defaultSpawnAgent(opts) {
   if ("error" in helper3) return helper3;
   const args = [
     ...(opts.serverImages ?? []).flatMap((img) => ["--server", img]),
+    ...(opts.clientImages ?? []).flatMap((img) => ["--client", img]),
     ...(opts.auxImages ?? []).flatMap((img) => ["--aux", img]),
     ...opts.returnFocus === true ? ["--keep-focus"] : []
   ];
@@ -48756,7 +48756,7 @@ function withBrowserAllowed(text2, serverKeys) {
     return line.test(body) ? body.replace(line, `	${key}=1;`) : `${body}	${key}=1;${eol}`;
   }, servers);
   let out2 = hasSp ? text2.replace(SP_RE, SP_LINE) : append(text2, SP_LINE);
-  if (hasMp) out2 = out2.replace(MP_RE, (_all, open8, servers) => `${open8}${allowKeys(servers)}};`);
+  if (hasMp) out2 = out2.replace(MP_RE, (_all, open9, servers) => `${open9}${allowKeys(servers)}};`);
   else if (serverKeys.length > 0) out2 = append(out2, `class wBrowserMP${eol}{${eol}${allowKeys("")}};`);
   return out2;
 }
@@ -52400,8 +52400,8 @@ async function runMark(deps, args) {
     note: joinNotes([...notes, webNote])
   };
 }
-function resolveTacMapUrl(ack, baseUrl, path80, lanIp) {
-  const suffix = path80.startsWith("/") ? path80 : "/" + path80;
+function resolveTacMapUrl(ack, baseUrl, path88, lanIp) {
+  const suffix = path88.startsWith("/") ? path88 : "/" + path88;
   let host = "";
   let port = "8088";
   if (ack !== null) {
@@ -52893,11 +52893,11 @@ function mapMissionRow(r) {
     ...typeof dist === "number" && dist >= 0 ? { dist } : {}
   };
 }
-function groupTemplateExpr(path80) {
-  return ["configFile", '"CfgGroups"', ...path80.split("|").map((p) => sqfString(p))].join(" >> ");
+function groupTemplateExpr(path88) {
+  return ["configFile", '"CfgGroups"', ...path88.split("|").map((p) => sqfString(p))].join(" >> ");
 }
 function mapPaletteRow(r) {
-  const [kind, cls, label2, path80, side, flags, score2] = r;
+  const [kind, cls, label2, path88, side, flags, score2] = r;
   const k = asStr(kind);
   const c = asStr(cls);
   const f = asNum(flags);
@@ -52907,7 +52907,7 @@ function mapPaletteRow(r) {
       kind: k,
       label: asStr(label2),
       class: isGroup ? c.split("|").pop() ?? c : c,
-      path: asStr(path80),
+      path: asStr(path88),
       side: asStr(side),
       sqf: isGroup ? groupTemplateExpr(c) : sqfString(c)
     }),
@@ -53597,7 +53597,7 @@ var PLACE_TYPE = {
   marker: "marker"
 };
 function mapAssetRow(r) {
-  const [kind, cls, label2, path80, side, flags, score2] = r;
+  const [kind, cls, label2, path88, side, flags, score2] = r;
   const k = typeof kind === "string" ? kind : "";
   const c = typeof cls === "string" ? cls : "";
   const f = typeof flags === "number" ? flags : 0;
@@ -53608,7 +53608,7 @@ function mapAssetRow(r) {
   } else {
     out2.class = c;
   }
-  if (typeof path80 === "string" && path80 !== "") out2.path = path80;
+  if (typeof path88 === "string" && path88 !== "") out2.path = path88;
   if (typeof side === "string" && side !== "") out2.side = side;
   if (k === "module") {
     out2.is3DEN = (f & AF.is3DEN) !== 0;
@@ -56763,9 +56763,9 @@ function collectModeWarnings(mode, opts, warnings) {
     "expectPlayers",
     "clients"
   ];
-  const ignored = (mode === "sp" ? mpOnly : spOnly).filter((k) => opts[k] !== void 0);
-  if (ignored.length > 0) {
-    warnings.push(`${mode} \uBAA8\uB4DC\uC5D0\uC11C \uBB34\uC2DC\uB41C \uC778\uC790: ${ignored.join(", ")}`);
+  const ignored2 = (mode === "sp" ? mpOnly : spOnly).filter((k) => opts[k] !== void 0);
+  if (ignored2.length > 0) {
+    warnings.push(`${mode} \uBAA8\uB4DC\uC5D0\uC11C \uBB34\uC2DC\uB41C \uC778\uC790: ${ignored2.join(", ")}`);
   }
   if (opts.lobbyProbe !== void 0) {
     warnings.push("lobbyProbe \uB294 \uC4F0\uC9C0 \uC54A\uC544 \uBB34\uC2DC\uD588\uB2E4. \uB85C\uBE44 \uC5ED\uD560\uC740 \uC11C\uBC84\uAC00 \uBC30\uC815\uD55C\uB2E4(autoSlot, roles).");
@@ -56826,9 +56826,9 @@ var OperationCoordinator = class {
    */
   abortActive(reason = "operation aborted") {
     if (!this.active) return null;
-    const snapshot = this.toSnapshot(this.active);
+    const snapshot2 = this.toSnapshot(this.active);
     this.active.controller.abort(new Error(reason));
-    return snapshot;
+    return snapshot2;
   }
   snapshot() {
     return this.active ? this.toSnapshot(this.active) : null;
@@ -56892,7 +56892,7 @@ function sleep2(ms, signal) {
   });
 }
 function watchedImages(cfg) {
-  return [CLIENT_IMAGE, resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES];
+  return [...watchedClients(cfg.arma.exePath), resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES];
 }
 var parsedProfiles = /* @__PURE__ */ new WeakMap();
 function classify(info, stacksRoot) {
@@ -56902,7 +56902,7 @@ function classify(info, stacksRoot) {
     parsedProfiles.set(info, parsed);
   }
   const { profiles } = parsed;
-  const role = info.image.toLowerCase() === CLIENT_IMAGE.toLowerCase() ? "client" : "server";
+  const role = CLIENT_IMAGE_CANDIDATES.includes(info.image.toLowerCase()) ? "client" : "server";
   return {
     stack: stackOfProfiles(profiles, stacksRoot),
     process: {
@@ -56944,10 +56944,11 @@ function createScopedProcs(opts) {
       return !foreign.roots.some((root) => inside(dir, root));
     });
   };
-  const ofImage = (procs, image) => procs.filter((p) => p.image.toLowerCase() === image.toLowerCase());
+  const ofImage = (procs, image) => procs.filter((p) => p.image.toLowerCase() === image.toLowerCase() || !isDefault && image === CLIENT_IMAGE && p.role === "client");
   const isRunning = async (image, force = false) => {
     const procs = await list2(force);
     if (procs === null) return canFallBack() ? isProcRunningAsync(image, force) : false;
+    if (image === CLIENT_IMAGE) return procs.some((p) => p.role === "client");
     return ofImage(procs, image).length > 0;
   };
   const findServer = async (preferred = "", force = false) => {
@@ -57317,9 +57318,9 @@ var StackRegistry = class {
     return records.flatMap((r) => r ? [r.port] : []);
   }
   async pickPort() {
-    const open8 = [...this.bundles.values()].map((b) => b.ctx.port);
+    const open9 = [...this.bundles.values()].map((b) => b.ctx.port);
     const saved = await this.savedPorts();
-    return await this.findPort(/* @__PURE__ */ new Set([...open8, ...saved])) ?? await this.findPort(new Set(open8));
+    return await this.findPort(/* @__PURE__ */ new Set([...open9, ...saved])) ?? await this.findPort(new Set(open9));
   }
   async findPort(taken) {
     const step = this.cfg.stacks.portStep;
@@ -57642,7 +57643,7 @@ function sqfProblem(text2, where) {
   return null;
 }
 function bracketProblem(source) {
-  const open8 = [];
+  const open9 = [];
   const pair = { ")": "(", "]": "[", "}": "{" };
   let line = 1;
   for (let i = 0; i < source.length; i++) {
@@ -57664,14 +57665,14 @@ function bracketProblem(source) {
         if (source[i + 1] !== ch) break;
         i += 1;
       }
-    } else if ("([{".includes(ch)) open8.push({ ch, line });
+    } else if ("([{".includes(ch)) open9.push({ ch, line });
     else if (pair[ch]) {
-      const last = open8.pop();
+      const last = open9.pop();
       if (!last) return `${line}\uBC88\uC9F8 \uC904\uC758 ${ch} \uC5D0 \uC9DD\uC774 \uC5C6\uB2E4`;
       if (last.ch !== pair[ch]) return `${last.line}\uBC88\uC9F8 \uC904\uC758 ${last.ch} \uB97C ${line}\uBC88\uC9F8 \uC904\uC758 ${ch} \uAC00 \uB2EB\uB294\uB2E4`;
     }
   }
-  const left = open8.pop();
+  const left = open9.pop();
   return left ? `${left.line}\uBC88\uC9F8 \uC904\uC758 ${left.ch} \uAC00 \uC548 \uB2EB\uD614\uB2E4` : null;
 }
 function clientOf2(on) {
@@ -58174,6 +58175,7 @@ import path59 from "node:path";
 
 // src/slots/learn.ts
 import path55 from "node:path";
+var LEARN_MIN_MS = 15e4;
 var DEFAULTS = {
   plain: { vram: 3e3, ram: 5e3, commit: 6500, cores: 2.5 },
   modded: { vram: 5500, ram: 1e4, commit: 13e3, cores: 3 },
@@ -58280,20 +58282,27 @@ function runsOf(state, now) {
     if (!holdsSlot(t)) continue;
     if (state.tickets.some((n) => n.replaces.includes(t.id) && (n.state === "granted" || n.state === "starting"))) continue;
     let used = ZERO_USAGE;
+    let loaded = t.state === "running";
+    let peak = ZERO_USAGE;
     const parts = [];
     for (const g of t.games) {
       const s = live.get(g.pid);
-      if (!s) continue;
+      if (!s || !sameProcess(g, s)) continue;
+      const missingVram = s.role === "client" && state.sample?.gpu && s.vramMB <= 0;
+      if (s.start <= 0 || now - s.start < LEARN_MIN_MS || s.ramMB <= 0 || s.commitMB <= 0 || missingVram) loaded = false;
       const usage = { vram: s.vramMB, ram: s.ramMB, commit: s.commitMB, cores: 0 };
-      parts.push({ pid: g.pid, usage });
+      parts.push({ pid: g.pid, role: g.role, usage });
       used = addUsage(used, usage);
+      peak = addUsage(peak, maxUsage(g.peak, usage));
     }
+    const complete = parts.length === t.clients + t.servers && parts.filter((p) => p.role === "client").length === t.clients;
     const end = t.startedAt || t.until ? promisedEnd(t) : now + STARTUP_MS2 + t.minutes * MIN3;
     runs.push({
       id: t.id,
       kind: "slot",
-      usage: maxUsage(used, t.estimate),
+      usage: loaded && complete ? { ...peak, cores: t.estimate.cores } : maxUsage(used, t.estimate),
       games: t.clients + t.servers,
+      clients: t.clients,
       endAt: Math.max(end, now + MIN3),
       exclusive: t.exclusive,
       parts
@@ -58305,6 +58314,8 @@ function runsOf(state, now) {
       kind: o.kind,
       usage: o.usage,
       games: 1,
+      clients: o.kind === "test" && o.role === "client" ? 1 : 0,
+      playing: o.kind === "person" && state.personAt > 0 && now - state.personAt < PERSON_REST_MS,
       endAt: o.kind === "test" ? Math.max(o.seenAt + OTHER_MS, now + 3 * MIN3) : now + HORIZON_MS,
       exclusive: false,
       pid: o.pid
@@ -58317,22 +58328,33 @@ function rivals(t, runs) {
     const closing = (r.parts ?? []).filter((p) => t.kills.includes(p.pid));
     if (closing.length === 0) return r;
     const usage = maxUsage(closing.reduce((u, p) => addUsage(u, p.usage, -1), r.usage), ZERO_USAGE);
-    return { ...r, usage, games: Math.max(0, r.games - closing.length) };
+    const clients = Math.max(0, r.clients - closing.filter((p) => p.role === "client").length);
+    return { ...r, usage, clients, games: Math.max(0, r.games - closing.length) };
   });
 }
+function playingLimit(t, runs) {
+  if (!t.limits.waitWhilePlaying || t.swap || t.priority === "urgent" || !runs.some((r) => r.playing)) return null;
+  const max = t.limits.maxClientsWhilePlaying ?? 0;
+  if (max === 0) return { kind: "person" };
+  if (!t.clients) return null;
+  const used = runs.reduce((n, r) => n + r.clients, 0);
+  return used + t.clients > max ? { kind: "playingLimit", max, used, requested: t.clients } : null;
+}
 function shortage(t, all, room, otherVramMB) {
-  const { limits } = t;
+  const { limits: limits2 } = t;
   const runs = rivals(t, all);
   const measuring = runs.find((r) => r.exclusive);
   if (measuring) return { kind: "measuring", id: measuring.id };
-  if (t.exclusive && runs.some((r) => r.kind !== "server")) return { kind: "alone" };
+  const limit = playingLimit(t, runs);
+  if (limit) return limit;
+  if (t.exclusive && runs.some((r) => r.kind === "slot" || r.kind === "test")) return { kind: "alone" };
   const games = runs.reduce((n, r) => n + r.games, 0);
-  if (limits.maxGames > 0 && games + t.clients + t.servers > limits.maxGames) return { kind: "count", max: limits.maxGames };
+  if (limits2.maxGames > 0 && games + t.clients + t.servers > limits2.maxGames) return { kind: "count", max: limits2.maxGames };
   if (runs.length === 0) {
     return room.emptyRam < room.floorRam ? { kind: "floor", left: room.emptyRam, need: room.floorRam } : null;
   }
   const used = runs.reduce((u, r) => addUsage(u, r.usage), ZERO_USAGE);
-  const vramRoom = room.vram === null ? null : room.vram * limits.vramOvercommit - otherVramMB;
+  const vramRoom = room.vram === null ? null : room.vram * limits2.vramOvercommit - otherVramMB;
   const checks = [
     ["vram", vramRoom],
     ["ram", room.ram],
@@ -58374,18 +58396,21 @@ function runFor(t, now) {
     kind: "slot",
     usage: t.estimate,
     games: t.clients + t.servers,
+    clients: t.clients,
     // 앞 자리의 끝나는 때를 이어받았으면 그때까지만 쓴다.
     endAt: t.until > now ? t.until : now + STARTUP_MS2 + t.minutes * MIN3,
     exclusive: t.exclusive
   };
 }
 function pick2(order, runs, scene, now, drain) {
-  const head = order[0];
+  const people = runs.filter((r) => r.kind === "person");
+  const eligible = people.length ? order.filter((t) => !shortage(t, people, scene.room, scene.otherVram)) : order;
+  const head = eligible[0];
   if (!head) return null;
   if (!shortage(head, runs, scene.room, scene.otherVram)) return { ticket: head, between: false };
-  if (drain) return null;
+  if (drain && head === order[0]) return null;
   const start2 = earliest(head, runs, scene, now);
-  for (const t of order.slice(1)) {
+  for (const t of eligible.slice(1)) {
     if (t.exclusive || t.replaces.length > 0 || shortage(t, runs, scene.room, scene.otherVram)) continue;
     const mine = runFor(t, now);
     if (mine.endAt <= start2 || earliest(head, [...runs, mine], scene, now) <= start2) return { ticket: t, between: true };
@@ -58397,7 +58422,6 @@ function closedFor(t, state, now) {
   const starting = state.tickets.find((o) => o.id !== t.id && !t.replaces.includes(o.id) && (o.state === "starting" || o.state === "granted" || o.state === "closing"));
   if (starting) return { kind: "starting", id: starting.id };
   if (state.quiet && state.quiet.until > now) return { kind: "quiet", ...state.quiet };
-  if (t.limits.waitWhilePlaying && !t.swap && t.priority !== "urgent" && state.personAt > 0 && now - state.personAt < PERSON_REST_MS && state.others.some((o) => o.kind === "person" && !t.kills.includes(o.pid))) return { kind: "person" };
   return null;
 }
 function plan(state, now) {
@@ -58411,9 +58435,9 @@ function plan(state, now) {
   }
   const scene = { room: roomOf(state.sample), otherVram: otherVram(state.sample) };
   const runs = runsOf(state, now);
-  const open8 = ready.filter((t) => closedFor(t, state, now) === null);
-  const head = open8[0];
-  const grant = pick2(open8, runs, scene, now, head !== void 0 && head.headSince > 0 && now - head.headSince > DRAIN_MS);
+  const open9 = ready.filter((t) => closedFor(t, state, now) === null);
+  const head = open9[0];
+  const grant = pick2(open9, runs, scene, now, head !== void 0 && head.headSince > 0 && now - head.headSince > DRAIN_MS);
   const starts = state.hold ? /* @__PURE__ */ new Map() : simulate(ready, runs, scene, state, now);
   ready.forEach((t, i) => {
     if (t.id === grant?.ticket.id) return;
@@ -58458,7 +58482,6 @@ var ORPHAN_MS = 6e4;
 var STARTING_MAX_MS = 30 * MIN4;
 var FORGOTTEN_MS = 60 * MIN4;
 var MAX_MISSED = 3;
-var LEARN_MIN_MS = 15e4;
 var KEEP_ENDED = 30;
 function reopen(t, now) {
   t.state = "running";
@@ -59172,6 +59195,8 @@ var SlotControl = class {
         }
         if (left?.state === "waiting") {
           Object.assign(left, wanted);
+          left.limits.waitWhilePlaying = this.opts.limits.waitWhilePlaying;
+          left.limits.maxClientsWhilePlaying = this.opts.limits.maxClientsWhilePlaying;
           return { result: hold(left.id) };
         }
         if (left) endTicket(state, left, "cancelled", now);
@@ -60041,31 +60066,31 @@ async function scanVideo(ff, file2, from, seconds, signal, most = GRAY_MAX_FRAME
   const to = from + seconds;
   let start2 = from;
   let kept = -Infinity;
-  let open8 = null;
+  let open9 = null;
   for (; ; ) {
     const frames = await readGray(ff, file2, start2, to - start2, signal, most);
     const last = frames.length < most;
     if (frames.length === 0) return out2;
     const cut = last ? Infinity : frames[frames.length - OVERLAP / 2].t;
     const found = findOddFrames(frames);
-    const lead = open8 ? found.find((f) => f.kind === "black" && f.at < kept) : void 0;
-    if (open8 && lead) {
-      const f = open8.finding;
+    const lead = open9 ? found.find((f) => f.kind === "black" && f.at < kept) : void 0;
+    if (open9 && lead) {
+      const f = open9.finding;
       const until = lead.at + lead.seconds;
       const half = (frames[1].t - frames[0].t) / 2;
       f.seconds = Math.round((until - f.at) * 1e3) / 1e3;
       f.frames += frames.filter((x) => x.t > out2.end + half && x.t < until - half).length;
       const after = frames.find((x) => x.t >= until - half);
-      if (after) open8.around = [...open8.around.slice(0, 2), after.t];
+      if (after) open9.around = [...open9.around.slice(0, 2), after.t];
     }
-    open8 = lead && !last && lead.at + lead.seconds >= frames.at(-1).t ? open8 : null;
+    open9 = lead && !last && lead.at + lead.seconds >= frames.at(-1).t ? open9 : null;
     for (const finding of found) {
       if (finding.at < kept || finding.at >= cut) continue;
       const i = frames.findIndex((x) => x.t >= finding.at - 5e-4);
       const around = [i - 1, i, i + finding.frames].flatMap((k) => frames[k] ? [frames[k].t] : []);
       const entry = { finding, around };
       out2.found.push(entry);
-      if (!last && finding.kind === "black" && finding.at + finding.seconds >= frames.at(-1).t) open8 = entry;
+      if (!last && finding.kind === "black" && finding.at + finding.seconds >= frames.at(-1).t) open9 = entry;
     }
     out2.frames += frames.filter((f) => f.t >= kept && f.t < cut).length;
     out2.end = frames.at(-1).t;
@@ -60182,9 +60207,9 @@ async function makeSheet(ff, o, signal) {
   const also = (o.also ?? []).filter((t) => t >= from && t <= to).slice(0, 24);
   cells += also.length;
   const cols = Math.min(o.cols ?? (cells <= 12 ? 4 : cells <= 36 ? 6 : 8), cells);
-  const cell2 = even(o.cell ?? Math.min(480, Math.floor(1920 / cols)));
+  const cell3 = even(o.cell ?? Math.min(480, Math.floor(1920 / cols)));
   const rows = Math.ceil(cells / cols);
-  const vf = `${pickFrames(everyMs, also)}${cropFilter(o.crop)}scale=${cell2}:-2,${stamp2(cell2)},tile=${cols}x${rows}:padding=2:color=0x202020`;
+  const vf = `${pickFrames(everyMs, also)}${cropFilter(o.crop)}scale=${cell3}:-2,${stamp2(cell3)},tile=${cols}x${rows}:padding=2:color=0x202020`;
   await run(ff.ffmpeg, ["-y", "-v", "error", ...input2(o.file, from, to - from), "-vf", vf, "-frames:v", "1", "-q:v", "3", o.out], { signal });
   return { file: o.out, from, to, everyMs, cells, cols, cut };
 }
@@ -60532,8 +60557,6 @@ var BatchRunner = class {
         this.tails.set(m, { tail: tail2, reader });
         tail2.start();
       }
-      const ready = await this.io.exec("all", PRELUDE_SQF);
-      if (!ready.ok) return outcome2(`\uC2DC\uD5D8 \uD568\uC218\uB97C \uB123\uC9C0 \uBABB\uD588\uB2E4: ${ready.error ?? "\uB2F5\uC774 \uC5C6\uB2E4"}`);
       for (const [i, step] of this.plan.setup.entries()) {
         if (this.signal.aborted) return outcome2(GIVEN_UP);
         const bad = await this.setup(step, i);
@@ -60655,10 +60678,11 @@ var BatchRunner = class {
     this.prefix = prefix;
     this.shotCount = 0;
     const id = `${this.run36}${tag}`;
+    const init = this.names.size === 0 ? `${PRELUDE_SQF}; ` : "";
     this.names.set(id, name2);
     this.id = id;
     this.begun.clear();
-    const sent = await this.io.exec("all", beginTestSqf(id));
+    const sent = await this.io.exec("all", init + beginTestSqf(id));
     if (!sent.ok) return { why: `\uAC8C\uC784\uC5D0 \uBCF4\uB0B4\uC9C0 \uBABB\uD588\uB2E4: ${sent.error ?? "\uB2F5\uC774 \uC5C6\uB2E4"}` };
     const until = Date.now() + BEGIN_WAIT_MS;
     for (; ; ) {
@@ -60679,11 +60703,11 @@ var BatchRunner = class {
     const from = new Map([...this.tails].map(([m, { tail: tail2 }]) => [m, tail2.offset()]));
     const began = Date.now();
     const scripts = [{ key: "s0", step: t, until: t.until }, ...also.map((step, k) => ({ key: `s${k + 1}`, step, until: void 0 }))];
-    const open8 = new Set(scripts.flatMap((s) => this.targets(s.step.on).map((m) => `${m}/${s.key}`)));
+    const open9 = new Set(scripts.flatMap((s) => this.targets(s.step.on).map((m) => `${m}/${s.key}`)));
     let why;
     const ended = new Promise((resolve) => {
       this.waiting = {
-        open: open8,
+        open: open9,
         finish: (reason) => {
           why ??= reason;
           this.waiting = null;
@@ -61850,10 +61874,1592 @@ function registerMeasureTool(server, shared) {
   );
 }
 
+// src/assets/audit.ts
+import { mkdir as mkdir2, mkdtemp, realpath, stat as stat6 } from "node:fs/promises";
+import { tmpdir as tmpdir3 } from "node:os";
+import path67 from "node:path";
+import { parseArgs } from "node:util";
+
+// src/assets/analyze.ts
+import { createHash as createHash9 } from "node:crypto";
+import path65 from "node:path";
+
+// src/assets/archive.ts
+import { open as open8, lstat, readdir as readdir5, readFile as readFile5 } from "node:fs/promises";
+import path64 from "node:path";
+var MiB = 1024 * 1024;
+var maxEntry = 128 * MiB;
+var slash = (s) => s.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+var ignored = /* @__PURE__ */ new Set([".git", ".svn", ".hemttout", ".hemtt", "node_modules", ".idea", ".vscode"]);
+function directory(b, fileSize) {
+  let i = 0, prefix = "", total = 0;
+  const entries = [];
+  function str3() {
+    const end = b.indexOf(0, i);
+    if (end < 0) throw new RangeError("PBO \uD5E4\uB354\uAC00 \uC798\uB838\uC2B5\uB2C8\uB2E4.");
+    const s = b.toString("utf8", i, end);
+    i = end + 1;
+    return s;
+  }
+  while (true) {
+    const name2 = str3(), method = b.readUInt32LE(i), original = b.readUInt32LE(i + 4), length = b.readUInt32LE(i + 16);
+    i += 20;
+    if (!name2 && method === 1449489011 && !entries.length) {
+      let k;
+      while (k = str3()) {
+        const v = str3();
+        if (k.toLowerCase() === "prefix") prefix = slash(v);
+      }
+    } else if (!name2) {
+      if (method || length) throw Error("PBO \uD5E4\uB354 \uC885\uB8CC \uD45C\uC2DC\uB97C \uD655\uC778\uD558\uC138\uC694.");
+      break;
+    } else {
+      entries.push({ name: slash(name2), method, original, length, offset: total });
+      total += length;
+      if (entries.length > 25e4) throw Error("PBO\uC5D0 \uD30C\uC77C\uC774 25\uB9CC \uAC1C\uB97C \uB118\uC2B5\uB2C8\uB2E4.");
+    }
+  }
+  if (i + total > fileSize) throw Error("PBO\uC758 \uD30C\uC77C \uBAA9\uB85D\uACFC \uC2E4\uC81C \uD06C\uAE30\uAC00 \uB2E4\uB985\uB2C8\uB2E4.");
+  for (const e of entries) e.offset += i;
+  return { entries, prefix, overhead: fileSize - total };
+}
+async function region(f, offset, length) {
+  const b = Buffer.allocUnsafe(length);
+  let pos = 0;
+  while (pos < length) {
+    const { bytesRead } = await f.read(b, pos, length - pos, offset + pos);
+    if (!bytesRead) throw Error("\uD30C\uC77C\uC744 \uB05D\uAE4C\uC9C0 \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.");
+    pos += bytesRead;
+  }
+  return b;
+}
+async function readPboDirectory(f, size) {
+  const limit = Math.min(size, 32 * MiB);
+  for (let n = Math.min(65536, limit); ; n = Math.min(n * 2, limit)) {
+    const b = await region(f, 0, n);
+    try {
+      return directory(b, size);
+    } catch (e) {
+      if (!(e instanceof RangeError) || n === limit) throw e;
+    }
+  }
+}
+function expand(src, size) {
+  if (size > maxEntry || size < 1 || size > src.length * 9) throw Error("Cprs \uC6D0\uBCF8 \uD06C\uAE30\uAC00 \uC798\uBABB\uB410\uC2B5\uB2C8\uB2E4.");
+  const dst = Buffer.alloc(size);
+  let ip = 0, op = 0, sum = 0;
+  const take = () => {
+    if (ip >= src.length - 4) throw Error("Cprs \uB370\uC774\uD130\uAC00 \uC798\uB838\uC2B5\uB2C8\uB2E4.");
+    return src[ip++];
+  };
+  const put = (v) => {
+    dst[op++] = v;
+    sum = sum + v >>> 0;
+  };
+  while (op < size) {
+    const flags = take();
+    for (let bit = 1; bit <= 128 && op < size; bit *= 2) {
+      if (flags & bit) put(take());
+      else {
+        const a = take(), b = take(), back = a + ((b & 240) << 4), len = (b & 15) + 3;
+        if (!back || op + len > size) throw Error("\uC798\uBABB\uB41C Cprs \uCC38\uC870\uC785\uB2C8\uB2E4.");
+        for (let j = 0; j < len; j++) put(op < back ? 32 : dst[op - back]);
+      }
+    }
+  }
+  if (ip !== src.length - 4 || src.readUInt32LE(ip) !== sum) throw Error("Cprs \uAC80\uC0AC\uAC12\uC774 \uB2E4\uB985\uB2C8\uB2E4.");
+  return dst;
+}
+async function scanFiles(options, visit2) {
+  const { input: input3, match, signal } = options;
+  const root = await lstat(input3);
+  if (!root.isFile() && !root.isDirectory()) throw Error("\uC77C\uBC18 \uD30C\uC77C\uC774\uB098 \uD3F4\uB354\uB97C \uC9C0\uC815\uD558\uC138\uC694.");
+  const list2 = [];
+  const warnings = [];
+  const walk = async (dir, prefix = "", base = input3, group = ".") => {
+    signal?.throwIfAborted();
+    const all = await readdir5(dir, { withFileTypes: true });
+    const marker = all.find((d) => d.isFile() && /^\$pboprefix\$(?:\.txt)?$/i.test(d.name));
+    if (marker) {
+      const file2 = path64.join(dir, marker.name);
+      if ((await lstat(file2)).size > 8192) throw Error("PBO \uACBD\uB85C \uD30C\uC77C\uC774 \uB108\uBB34 \uD07D\uB2C8\uB2E4.");
+      prefix = slash((await readFile5(file2, "utf8")).trim().split(/\r?\n/)[0] ?? "");
+      base = dir;
+      group = slash(path64.relative(input3, dir)) || ".";
+    }
+    for (const entry of all) {
+      const file2 = path64.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!ignored.has(entry.name.toLowerCase())) await walk(file2, prefix, base, group);
+      } else if (entry.isFile()) {
+        list2.push({
+          file: file2,
+          relative: slash(path64.relative(input3, file2)),
+          name: slash(path64.relative(base, file2)),
+          prefix,
+          group
+        });
+        if (list2.length > 25e4) throw Error("\uB300\uC0C1 \uD30C\uC77C \uC218\uAC00 \uB9CE\uC2B5\uB2C8\uB2E4. \uC560\uB4DC\uC628 \uD3F4\uB354\uB97C \uC881\uD600 \uC8FC\uC138\uC694.");
+      } else warnings.push("\uB9C1\uD06C\uB098 \uD2B9\uC218 \uD30C\uC77C \uC0DD\uB7B5 " + slash(path64.relative(input3, file2)));
+    }
+  };
+  if (root.isDirectory()) await walk(input3);
+  else
+    list2.push({ file: input3, relative: path64.basename(input3), prefix: "", name: path64.basename(input3), group: "." });
+  list2.sort((a, b) => a.relative.localeCompare(b.relative, "en"));
+  const mode = options.mode === "auto" ? list2.some((f) => /\.pbo$/i.test(f.name)) ? "pbo" : "source" : options.mode;
+  if (match && mode !== "pbo")
+    throw Error("match\uB294 PBO \uD30C\uC77C \uC774\uB984\uC758 \uC55E\uBD80\uBD84\uC785\uB2C8\uB2E4. PBO \uBAA8\uB4DC\uC5D0\uC11C\uB9CC \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.");
+  const selected = list2.filter(
+    (x) => mode === "pbo" ? /\.pbo$/i.test(x.name) && path64.basename(x.name).toLowerCase().startsWith((match ?? "").toLowerCase()) : !/\.(pbo|bisign|bikey)$/i.test(x.name)
+  );
+  if (!selected.length) throw Error("\uC870\uAC74\uC5D0 \uB9DE\uB294 \uD30C\uC77C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  const packages = [], sources = /* @__PURE__ */ new Map();
+  let diskBytes = 0, count2 = 0;
+  const emit3 = async (info) => {
+    signal?.throwIfAborted();
+    if (++count2 > 25e4) throw Error("\uB0B4\uBD80 \uD30C\uC77C \uC218\uAC00 25\uB9CC \uAC1C\uB97C \uB118\uC2B5\uB2C8\uB2E4. \uB300\uC0C1\uC744 \uC881\uD600 \uC8FC\uC138\uC694.");
+    await visit2(info);
+  };
+  for (const { file: file2, relative, prefix, name: name2, group } of selected) {
+    signal?.throwIfAborted();
+    const stat7 = await lstat(file2);
+    if (!stat7.isFile()) throw Error("\uAC80\uC0AC \uC911 \uD30C\uC77C\uC774 \uBC14\uB00C\uC5C8\uC2B5\uB2C8\uB2E4. " + relative);
+    diskBytes += stat7.size;
+    if (mode === "source") {
+      let item = sources.get(group);
+      if (!item) {
+        item = { name: group, prefix, entries: 0, diskBytes: 0, overhead: 0 };
+        sources.set(group, item);
+        packages.push(item);
+      }
+      item.entries++;
+      item.diskBytes += stat7.size;
+      await emit3({
+        group,
+        name: relative,
+        virtual: slash(prefix + "/" + name2),
+        stored: stat7.size,
+        length: stat7.size,
+        read: async () => {
+          if (stat7.size > maxEntry) throw Error("128 MiB \uCD08\uACFC \uD30C\uC77C\uC758 \uC138\uBD80 \uBD84\uC11D\uC744 \uC0DD\uB7B5\uD588\uC2B5\uB2C8\uB2E4.");
+          return readFile5(file2);
+        }
+      });
+      continue;
+    }
+    const f = await open8(file2, "r");
+    try {
+      const h = await readPboDirectory(f, stat7.size);
+      packages.push({
+        name: relative,
+        prefix: h.prefix,
+        diskBytes: stat7.size,
+        entries: h.entries.length,
+        overhead: h.overhead
+      });
+      for (const e of h.entries) {
+        const size = e.method ? e.original : e.length;
+        await emit3({
+          group: relative,
+          name: e.name,
+          virtual: slash(h.prefix + "/" + e.name),
+          length: size,
+          stored: e.length,
+          read: async () => {
+            if (e.length > maxEntry || size > maxEntry)
+              throw Error("128 MiB \uCD08\uACFC \uD30C\uC77C\uC758 \uC138\uBD80 \uBD84\uC11D\uC744 \uC0DD\uB7B5\uD588\uC2B5\uB2C8\uB2E4.");
+            if (e.method && e.method !== 1131442803) throw Error("\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 PBO \uC800\uC7A5 \uD615\uC2DD\uC785\uB2C8\uB2E4.");
+            const b = await region(f, e.offset, e.length);
+            return e.method ? expand(b, size) : b;
+          }
+        });
+      }
+      const end = await f.stat();
+      if (end.size !== stat7.size || end.mtimeMs !== stat7.mtimeMs)
+        throw Error("\uAC80\uC0AC \uC911 PBO\uAC00 \uBC14\uB00C\uC5C8\uC2B5\uB2C8\uB2E4. " + relative);
+    } finally {
+      await f.close();
+    }
+  }
+  return { mode, packages, warnings, diskBytes };
+}
+
+// src/assets/texture.ts
+function imageDimensions(b, ext) {
+  function dimensions(width, height) {
+    if (width <= 0 || height <= 0 || width > 1e6 || height > 1e6) throw Error("\uC774\uBBF8\uC9C0 \uD06C\uAE30\uB97C \uD655\uC778\uD558\uC138\uC694.");
+    return { width, height };
+  }
+  if (ext === "png" && b.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" && b.toString("ascii", 12, 16) === "IHDR")
+    return dimensions(b.readUInt32BE(16), b.readUInt32BE(20));
+  if (ext === "psd" && b.toString("ascii", 0, 4) === "8BPS")
+    return dimensions(b.readUInt32BE(18), b.readUInt32BE(14));
+  if (ext === "bmp" && b.toString("ascii", 0, 2) === "BM") {
+    if (b.readUInt32LE(14) === 12) return dimensions(b.readUInt16LE(18), b.readUInt16LE(20));
+    return dimensions(b.readInt32LE(18), Math.abs(b.readInt32LE(22)));
+  }
+  if (ext === "tga" && b.length >= 18 && [1, 2, 3, 9, 10, 11].includes(b[2]))
+    return dimensions(b.readUInt16LE(12), b.readUInt16LE(14));
+  if ((ext === "jpeg" || ext === "jpg") && b.readUInt16BE(0) === 65496) {
+    let pos = 2;
+    while (pos + 4 <= b.length && b[pos] === 255) {
+      while (b[pos] === 255) pos++;
+      const marker = b[pos++];
+      if (marker === 218 || marker === 217) break;
+      const length = b.readUInt16BE(pos);
+      if (length < 2 || pos + length > b.length) break;
+      if (length >= 8 && marker >= 192 && marker <= 207 && ![196, 200, 204].includes(marker))
+        return dimensions(b.readUInt16BE(pos + 5), b.readUInt16BE(pos + 3));
+      pos += length;
+    }
+  }
+  throw Error("\uC6D0\uBCF8 \uC774\uBBF8\uC9C0\uC758 \uD574\uC0C1\uB3C4\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.");
+}
+var paaTypes = {
+  65281: ["DXT1", 8],
+  65282: ["DXT2", 16],
+  65283: ["DXT3", 16],
+  65284: ["DXT4", 16],
+  65285: ["DXT5", 16],
+  17476: ["RGBA4444", -2],
+  5461: ["RGBA5551", -2],
+  34952: ["RGBA8888", -4],
+  32896: ["LA88", -2]
+};
+function encodedBytes(w, h, unit) {
+  return unit > 0 ? Math.ceil(w / 4) * Math.ceil(h / 4) * unit : w * h * -unit;
+}
+function texture(format, levels, layers = 1) {
+  const first = levels[0];
+  if (!first) throw Error("\uBC09\uB9F5\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  return {
+    format,
+    width: first.width,
+    height: first.height,
+    layers,
+    levels,
+    topBytes: first.bytes,
+    bytes: levels.reduce((n, l) => n + l.bytes, 0)
+  };
+}
+function paa(b) {
+  const encoding = paaTypes[b.readUInt16LE(0)];
+  if (!encoding) throw Error("\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 PAA \uD615\uC2DD 0x" + b.readUInt16LE(0).toString(16));
+  const [format, unit] = encoding;
+  let i = 2;
+  while (b.toString("latin1", i, i + 4) === "GGAT") i += 12 + b.readUInt32LE(i + 8);
+  i += 2 + b.readUInt16LE(i) * 3;
+  const levels = [];
+  while (i < b.length) {
+    const raw = b.readUInt16LE(i), width = raw & 32767, height = b.readUInt16LE(i + 2);
+    if (!raw && !height) break;
+    const len = b.readUIntLE(i + 4, 3);
+    const prev = levels.at(-1);
+    if (!width || !height || !len || i + 7 + len > b.length || levels.length >= 32 || prev && (width > prev.width || height > prev.height || width === prev.width && height === prev.height)) {
+      throw Error("PAA \uBC09\uB9F5\uC758 \uD06C\uAE30\uB098 \uC21C\uC11C\uAC00 \uC798\uBABB\uB410\uC2B5\uB2C8\uB2E4.");
+    }
+    const size = encodedBytes(width, height, unit);
+    if (unit > 0 && !(raw & 32768) && len !== size) throw Error("PAA\uC758 \uBE14\uB85D \uC218\uC640 \uB370\uC774\uD130 \uAE38\uC774\uAC00 \uB2E4\uB985\uB2C8\uB2E4.");
+    levels.push({ width, height, bytes: size, storedBytes: len, lzo: !!(raw & 32768) });
+    i += 7 + len;
+  }
+  return texture(format, levels);
+}
+function dxgi(code) {
+  for (const [idx, base] of [70, 73, 76, 79, 82, 94, 97].entries()) {
+    if (code >= base && code <= base + 2) return ["BC" + (idx + 1), idx === 0 || idx === 3 ? 8 : 16];
+  }
+  if (code >= 27 && code <= 32 || code === 87 || code === 91) return ["RGBA8", -4];
+  if (code === 61) return ["R8", -1];
+  return void 0;
+}
+function dds(b) {
+  if (b.toString("latin1", 0, 4) !== "DDS " || b.readUInt32LE(4) !== 124 || b.readUInt32LE(76) !== 32)
+    throw Error("\uC798\uBABB\uB41C DDS \uD5E4\uB354\uC785\uB2C8\uB2E4.");
+  let w = b.readUInt32LE(16), h = b.readUInt32LE(12);
+  const count2 = Math.max(1, b.readUInt32LE(28)), flags = b.readUInt32LE(80), caps = b.readUInt32LE(112);
+  if (!w || !h || Math.max(w, h) > 65536 || count2 > 1 + Math.floor(Math.log2(Math.max(w, h))) || caps & 2097152) {
+    throw Error("DDS\uC758 \uD06C\uAE30\uB098 \uCC28\uC6D0\uC744 \uD655\uC778\uD558\uC138\uC694.");
+  }
+  const type = b.toString("latin1", 84, 88);
+  const formats = {
+    DXT1: ["DXT1", 8],
+    DXT2: ["DXT2", 16],
+    DXT3: ["DXT3", 16],
+    DXT4: ["DXT4", 16],
+    DXT5: ["DXT5", 16],
+    ATI1: ["BC4", 8],
+    BC4U: ["BC4", 8],
+    BC4S: ["BC4", 8],
+    ATI2: ["BC5", 16],
+    BC5U: ["BC5", 16],
+    BC5S: ["BC5", 16]
+  };
+  let i = 128, layers = 1, encoding;
+  if (flags & 4 && type === "DX10") {
+    if (b.readUInt32LE(132) !== 3) throw Error("2D DDS\uB9CC \uC9C0\uC6D0\uD569\uB2C8\uB2E4.");
+    encoding = dxgi(b.readUInt32LE(128));
+    layers = b.readUInt32LE(140) * (b.readUInt32LE(136) & 4 ? 6 : 1);
+    i += 20;
+  } else {
+    if (caps & 512) layers = (caps & 64512).toString(2).split("1").length - 1;
+    const bits = b.readUInt32LE(88);
+    if (flags & 4) encoding = formats[type];
+    else if (flags & 131138 && [8, 16, 24, 32].includes(bits)) encoding = [bits + "bpp", -bits / 8];
+  }
+  if (!encoding || !layers || layers > 12288) throw Error("\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 DDS \uD615\uC2DD\uC785\uB2C8\uB2E4.");
+  const levels = [];
+  for (let j = 0; j < count2; j++) {
+    const size = encodedBytes(w, h, encoding[1]) * layers;
+    i += size;
+    if (i > b.length) throw Error("DDS \uBC09\uB9F5 \uB370\uC774\uD130\uAC00 \uC798\uB838\uC2B5\uB2C8\uB2E4.");
+    levels.push({ width: w, height: h, bytes: size, storedBytes: size });
+    w = Math.max(1, w >> 1);
+    h = Math.max(1, h >> 1);
+  }
+  return texture(encoding[0], levels, layers);
+}
+function capped(t, limit) {
+  let width = t.width, height = t.height;
+  if (Math.max(width, height) <= limit) return { width, height, bytes: t.bytes, saved: 0 };
+  while (Math.max(width, height) > limit) {
+    width = Math.max(1, width >> 1);
+    height = Math.max(1, height >> 1);
+  }
+  const smaller = t.levels.filter((l) => Math.max(l.width, l.height) <= limit);
+  let remaining = smaller.reduce((n, l) => n + l.bytes, 0);
+  if (!smaller.length || smaller[0].width !== width || smaller[0].height !== height) {
+    const block = /^(DXT|BC)/.test(t.format);
+    const area = (w, h) => block ? Math.ceil(w / 4) * Math.ceil(h / 4) : w * h;
+    remaining += t.topBytes / area(t.width, t.height) * area(width, height);
+  }
+  return { width, height, bytes: remaining, saved: t.bytes - remaining };
+}
+
+// src/assets/analyze.ts
+var limits = [2048, 1024, 512, 256];
+var assetKey = (s) => s.toLowerCase().replace(/\\/g, "/").replace(/^\/+/, "").replace(/\/+/g, "/");
+var isTexture = (ext) => ["paa", "pac", "dds"].includes(ext);
+var isSource = (ext) => ["jpg", "jpeg", "png", "tga", "tif", "tiff", "bmp", "psd", "webp", "exr"].includes(ext);
+var withReferences = (ext) => ["p3d", "rvmat", "cpp", "hpp", "bin", "sqf", "ext", "cfg"].includes(ext);
+function textureUsage(name2) {
+  const s = name2.toLowerCase().replace(/\.[^.]+$/, "");
+  const suffix = s.match(/_(nohq|nopx|no|dt|smdi|sm|as|co|ca|mco|mc|mask|lco|dtsmdi|detail|ti)$/);
+  if (suffix && ["nohq", "nopx", "no"].includes(suffix[1])) return "normal";
+  if (/(^|[\\/])(icons?|ui|gui)[\\/]/.test(s)) return "ui";
+  return suffix?.[1] ?? "unknown";
+}
+function references(data) {
+  const found = /* @__PURE__ */ new Set();
+  const text2 = data.toString("latin1");
+  const parts = /(?:^|[^%a-z0-9_@.\\/-])([a-z0-9_@.\\/-][a-z0-9_@. ()\\/-]{0,510}\.(?:paa|pac|dds|rvmat|p3d))(?=$|[^a-z0-9_])/gi;
+  for (const m of text2.matchAll(parts)) {
+    const ref = assetKey(m[1]);
+    if (ref && !ref.includes("..") && !ref.startsWith(".")) found.add(ref);
+    if (found.size > 5e4) throw Error("\uD30C\uC77C \uD558\uB098\uC5D0\uC11C \uCC38\uC870\uAC00 5\uB9CC \uAC1C\uB97C \uB118\uC5C8\uC2B5\uB2C8\uB2E4.");
+  }
+  return [...found].sort();
+}
+function connectAssets(files) {
+  const index2 = /* @__PURE__ */ new Map();
+  const edges = [];
+  for (const a of files) {
+    const k = assetKey(a.virtual);
+    if (!index2.has(k)) index2.set(k, []);
+    index2.get(k).push(a.id);
+  }
+  for (const a of files) {
+    for (const name2 of a.refs ?? []) {
+      const ids = index2.get(name2) ?? index2.get(assetKey(path65.posix.join(path65.posix.dirname(a.virtual), name2)));
+      if (ids?.length === 1) {
+        const to = ids[0];
+        (files[to].referencedBy ??= []).push(a.id);
+        edges.push({ from: a.id, path: name2, to, status: "local" });
+      } else edges.push({ from: a.id, path: name2, status: ids ? "ambiguous" : "externalOrMissing" });
+    }
+    delete a.refs;
+  }
+  const children = /* @__PURE__ */ new Map();
+  for (const edge of edges)
+    if (edge.to !== void 0) {
+      if (!children.has(edge.from)) children.set(edge.from, []);
+      children.get(edge.from).push(edge.to);
+    }
+  for (const model of files.filter((a) => a.ext === "p3d")) {
+    const ids = /* @__PURE__ */ new Set();
+    const add = (id) => {
+      if (isTexture(files[id].ext)) ids.add(id);
+    };
+    for (const id of children.get(model.id) ?? []) {
+      add(id);
+      if (files[id].ext === "rvmat") for (const nested of children.get(id) ?? []) add(nested);
+    }
+    model.textureIds = [...ids];
+    model.localTextureBytes = 0;
+    for (const id of ids) {
+      const a = files[id];
+      (a.models ??= []).push(model.id);
+      model.localTextureBytes += a.texture?.bytes ?? 0;
+    }
+  }
+  return edges;
+}
+function sumAssets(list2, fn) {
+  return list2.reduce((n, v) => n + fn(v), 0);
+}
+function breakdown(list2, field) {
+  const data = /* @__PURE__ */ new Map();
+  for (const a of list2) {
+    const k = field(a);
+    if (!data.has(k)) data.set(k, []);
+    data.get(k).push(a);
+  }
+  return [...data].map(([name2, items2]) => ({
+    name: name2,
+    count: items2.length,
+    stored: sumAssets(items2, (a) => a.stored),
+    length: sumAssets(items2, (a) => a.length),
+    textures: items2.filter((a) => isTexture(a.ext)).length,
+    models: items2.filter((a) => a.ext === "p3d").length,
+    textureBytes: sumAssets(items2, (a) => a.texture?.bytes ?? 0),
+    saved1024: sumAssets(items2, (a) => a.scenarios?.[1024]?.saved ?? 0)
+  })).sort((a, b) => b.textureBytes - a.textureBytes || b.stored - a.stored);
+}
+async function analyze(options) {
+  const files = [];
+  const hashes = /* @__PURE__ */ new Map();
+  const inventory = await scanFiles(options, async (item) => {
+    const { name: name2, group, virtual, stored, length } = item;
+    const ext = path65.posix.extname(name2).slice(1).toLowerCase() || "(none)";
+    const a = { id: files.length, name: name2, group, virtual, ext, stored, length };
+    files.push(a);
+    if (/^texheaders\.bin$/i.test(path65.posix.basename(name2)) || !isTexture(ext) && !isSource(ext) && !withReferences(ext))
+      return;
+    try {
+      const data = await item.read();
+      if (isSource(ext)) {
+        a.image = imageDimensions(data, ext);
+      } else if (isTexture(ext)) {
+        a.usage = textureUsage(name2);
+        a.texture = ext === "dds" ? dds(data) : paa(data);
+        a.scenarios = Object.fromEntries(limits.map((cap) => [cap, capped(a.texture, cap)]));
+        const hash3 = createHash9("sha256").update(data).digest("hex");
+        a.sha256 = hash3;
+        const ids = hashes.get(hash3) ?? [];
+        if (ids.length) a.duplicateOf = ids[0];
+        ids.push(a.id);
+        hashes.set(hash3, ids);
+      } else {
+        if (ext === "p3d") {
+          const type = data.toString("latin1", 0, 4);
+          a.model = ["MLOD", "ODOL"].includes(type) ? type : "unknown";
+          if (a.model !== "unknown") a.version = data.readUInt32LE(4);
+          else a.issue = "P3D \uD615\uC2DD\uC744 \uD655\uC778\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.";
+        }
+        a.refs = references(data);
+      }
+    } catch (e) {
+      a.issue = e.message;
+    }
+    if (files.length % 64 === 0) await new Promise((resolve) => setImmediate(resolve));
+  });
+  const edges = connectAssets(files);
+  const textures = files.filter((a) => isTexture(a.ext));
+  const known = textures.filter((a) => a.texture);
+  const models = files.filter((a) => a.ext === "p3d");
+  const images = files.filter((a) => isSource(a.ext));
+  const imageSide = (a) => a.image ? Math.max(a.image.width, a.image.height) : 0;
+  const duplicates = [...hashes].filter(([, ids]) => ids.length > 1).map(([sha256, ids]) => ({
+    sha256,
+    ids,
+    extraStored: sumAssets(ids.slice(1), (i) => files[i].stored),
+    extraBytes: sumAssets(ids.slice(1), (i) => files[i].texture.bytes)
+  })).sort((a, b) => b.extraBytes - a.extraBytes);
+  const diskBytes = inventory.diskBytes;
+  const textureBytes = sumAssets(known, (a) => a.texture.bytes);
+  const scenarios = limits.map((limit) => {
+    const changes2 = known.filter((a) => a.scenarios[limit].saved > 0);
+    const saved = sumAssets(changes2, (a) => a.scenarios[limit].saved);
+    return { limit, changed: changes2.length, saved, remaining: textureBytes - saved };
+  });
+  const area = (a) => a.texture.width * a.texture.height;
+  const dimension = (a) => Math.max(a.texture.width, a.texture.height);
+  const byResolution = [...known].sort(
+    (a, b) => dimension(b) - dimension(a) || area(b) - area(a) || b.texture.bytes - a.texture.bytes
+  );
+  const byMemory = [...known].sort((a, b) => b.texture.bytes - a.texture.bytes);
+  const maxSide = byResolution.length ? dimension(byResolution[0]) : null;
+  const totals = {
+    diskBytes,
+    storedBytes: sumAssets(files, (a) => a.stored),
+    logicalBytes: sumAssets(files, (a) => a.length),
+    pbo: inventory.mode === "pbo" ? inventory.packages.length : 0,
+    files: files.length,
+    models: models.length,
+    modelStoredBytes: sumAssets(models, (a) => a.stored),
+    materials: files.filter((a) => a.ext === "rvmat").length,
+    textures: textures.length,
+    parsed: known.length,
+    images: images.length,
+    imagesParsed: images.filter((a) => a.image).length,
+    imageStoredBytes: sumAssets(images, (a) => a.stored),
+    textureStoredBytes: sumAssets(textures, (a) => a.stored),
+    textureBytes,
+    topBytes: sumAssets(known, (a) => a.texture.topBytes),
+    maxSide,
+    maxSideCount: known.filter((a) => dimension(a) === maxSide).length,
+    uniqueTextures: hashes.size,
+    uniqueTextureBytes: textureBytes - sumAssets(duplicates, (g) => g.extraBytes),
+    extraStoredBytes: sumAssets(duplicates, (g) => g.extraStored),
+    duplicateGroups: duplicates.length,
+    localReferences: edges.filter((e) => e.status === "local").length,
+    unresolved: edges.filter((e) => e.status !== "local").length,
+    noReferenceFound: textures.filter((a) => !a.referencedBy?.length).length,
+    issues: files.filter((a) => a.issue).length + inventory.warnings.length
+  };
+  const packStats = new Map(breakdown(files, (a) => a.group).map((g) => [g.name, g]));
+  const byGroup = /* @__PURE__ */ new Map();
+  for (const a of known) {
+    if (!byGroup.has(a.group)) byGroup.set(a.group, []);
+    byGroup.get(a.group).push(a);
+  }
+  const packages = inventory.packages.map((p) => {
+    const list2 = byGroup.get(p.name) ?? [];
+    const savings = Object.fromEntries(limits.map((n) => [n, sumAssets(list2, (a) => a.scenarios[n].saved)]));
+    return { ...packStats.get(p.name), ...p, savings };
+  });
+  return {
+    schema: 1,
+    created: (/* @__PURE__ */ new Date()).toISOString(),
+    input: options.input,
+    mode: inventory.mode,
+    match: options.match,
+    estimate: "stored mip levels, encoded bytes per path, excludes external assets, source images and GPU overhead",
+    totals,
+    scenarios,
+    packages,
+    extensions: breakdown(files, (a) => a.ext),
+    formats: breakdown(known, (a) => a.texture.format),
+    dimensions: breakdown(known, (a) => a.texture.width + "\xD7" + a.texture.height),
+    usages: breakdown(known, (a) => a.usage),
+    modelTypes: breakdown(models, (a) => a.model ?? "unknown"),
+    rankings: {
+      resolution: byResolution.map((a) => a.id),
+      memory: byMemory.map((a) => a.id),
+      images: images.sort((a, b) => imageSide(b) - imageSide(a) || b.stored - a.stored).map((a) => a.id),
+      models: models.sort((a, b) => b.stored - a.stored).map((a) => a.id)
+    },
+    duplicates,
+    files,
+    edges,
+    warnings: inventory.warnings
+  };
+}
+function summary(report, top) {
+  const { totals, scenarios, rankings, files, mode, estimate: estimate2 } = report;
+  const brief = (id) => {
+    const a = files[id], t = a.texture;
+    return {
+      id,
+      group: a.group,
+      name: a.name,
+      usage: a.usage,
+      format: t.format,
+      width: t.width,
+      height: t.height,
+      mips: t.levels.length,
+      bytes: t.bytes,
+      stored: a.stored,
+      models: a.models?.length ?? 0,
+      saved1024: a.scenarios[1024].saved,
+      saved512: a.scenarios[512].saved
+    };
+  };
+  return {
+    schema: report.schema,
+    input: report.input,
+    match: report.match,
+    mode,
+    estimate: estimate2,
+    totals,
+    scenarios,
+    heaviestPackages: [...report.packages].sort((a, b) => (b.textureBytes ?? 0) - (a.textureBytes ?? 0)).slice(0, top),
+    highestResolution: rankings.resolution.slice(0, top).map(brief),
+    highestMemory: rankings.memory.slice(0, top).map(brief),
+    largestSourceImages: rankings.images.slice(0, top).map((id) => {
+      const a = files[id];
+      return { id, group: a.group, name: a.name, stored: a.stored, ...a.image, issue: a.issue };
+    }),
+    largestModels: rankings.models.slice(0, top).map((i) => {
+      const a = files[i];
+      return {
+        id: i,
+        group: a.group,
+        name: a.name,
+        stored: a.stored,
+        model: a.model,
+        localTextureBytes: a.localTextureBytes
+      };
+    }),
+    warnings: [
+      ...report.warnings,
+      ...files.filter((a) => a.issue).map((a) => a.group + " " + a.name + " " + a.issue)
+    ].slice(0, top)
+  };
+}
+
+// src/assets/report.ts
+import { writeFile as writeFile2 } from "node:fs/promises";
+import path66 from "node:path";
+function cell2(value) {
+  if (value == null) return "";
+  if (typeof value === "number") return String(value);
+  const raw = String(value);
+  return '"' + (/^\s*[-+=@]/.test(raw) ? "'" : "") + raw.replaceAll('"', '""') + '"';
+}
+async function writeReport(r, out2) {
+  const write = (name2, text2) => writeFile2(path66.join(out2, name2), text2, { flag: "wx" });
+  const csv = (name2, header, rows) => write(name2 + ".csv", "\uFEFF" + header + "\r\n" + rows.map((row) => row.map(cell2).join(",")).join("\r\n"));
+  const file2 = (id) => r.files[id];
+  await write("audit.json", JSON.stringify(r, null, 2));
+  await csv(
+    "files",
+    "id,package,path,virtualPath,extension,storedBytes,logicalBytes,width,height,issue",
+    r.files.map((a) => [
+      a.id,
+      a.group,
+      a.name,
+      a.virtual,
+      a.ext,
+      a.stored,
+      a.length,
+      a.texture?.width ?? a.image?.width,
+      a.texture?.height ?? a.image?.height,
+      a.issue
+    ])
+  );
+  await csv(
+    "textures",
+    "id,package,path,virtualPath,format,usage,width,height,layers,mips,storedBytes,topBytes,textureBytes,saved2048,saved1024,saved512,saved256,directRefs,models,duplicateOf,sha256,issue",
+    r.files.filter((a) => ["paa", "pac", "dds"].includes(a.ext)).sort((a, b) => (b.texture?.bytes ?? 0) - (a.texture?.bytes ?? 0)).map((a) => {
+      const t = a.texture;
+      return [
+        a.id,
+        a.group,
+        a.name,
+        a.virtual,
+        t?.format,
+        a.usage,
+        t?.width,
+        t?.height,
+        t?.layers,
+        t?.levels.length,
+        a.stored,
+        t?.topBytes,
+        t?.bytes,
+        ...r.scenarios.map((s) => a.scenarios?.[s.limit]?.saved),
+        a.referencedBy?.length ?? 0,
+        a.models?.length ?? 0,
+        a.duplicateOf,
+        a.sha256,
+        a.issue
+      ];
+    })
+  );
+  await csv(
+    "models",
+    "id,package,path,format,version,storedBytes,localTextureCount,localTextureBytes,issue",
+    r.rankings.models.map((id) => {
+      const a = file2(id);
+      return [
+        id,
+        a.group,
+        a.name,
+        a.model,
+        a.version,
+        a.stored,
+        a.textureIds?.length,
+        a.localTextureBytes,
+        a.issue
+      ];
+    })
+  );
+  await csv(
+    "references",
+    "sourceId,sourcePath,path,status,targetId",
+    r.edges.map((e) => [e.from, file2(e.from).virtual, e.path, e.status, e.to])
+  );
+  await csv(
+    "packages",
+    "package,prefix,files,diskBytes,overhead,models,textures,textureBytes,saved2048,saved1024,saved512,saved256",
+    r.packages.map((p) => [
+      p.name,
+      p.prefix,
+      p.entries,
+      p.diskBytes,
+      p.overhead,
+      p.models,
+      p.textures,
+      p.textureBytes,
+      ...r.scenarios.map((s) => p.savings[s.limit])
+    ])
+  );
+  await csv(
+    "mips",
+    "textureId,path,level,width,height,storedBytes,textureBytes,lzo",
+    r.rankings.memory.flatMap(
+      (id) => file2(id).texture.levels.map((m, n) => [
+        id,
+        file2(id).virtual,
+        n,
+        m.width,
+        m.height,
+        m.storedBytes,
+        m.bytes,
+        m.lzo
+      ])
+    )
+  );
+  await write("index.html", auditHtml(r));
+}
+function auditHtml(r) {
+  const data = { ...r, edges: void 0, files: r.files.map(({ sha256, ...a }) => a) };
+  return '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arma 3 \uC560\uB4DC\uC628 \uD30C\uC77C \uBD84\uC11D</title><script type="application/json" id="data">' + JSON.stringify(data).replaceAll("<", "\\u003c") + "</script>" + auditPage;
+}
+var auditPage = String.raw`<style>
+*{box-sizing:border-box}body{margin:0;background:#10191c;color:#e8f1f2;font:14px/1.62 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:1480px;margin:auto;padding:36px 4% 80px}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-.05em}h2{font-size:20px;margin-bottom:6px}
+section{margin-top:32px;border-top:1px solid #334449;padding-top:23px}p,small{color:#a9bfc3;overflow-wrap:anywhere}
+nav,.filters{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px;align-items:center}a,header small,strong{color:#8ee7be}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}select,input,button{max-width:100%;padding:8px 12px;color:inherit;background:#1a2a2f;border:1px solid #496067;border-radius:6px;font:inherit}
+button,select,input[type=checkbox],th{cursor:pointer}button:hover,button:focus{border-color:#8ee7be}
+.metrics,.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:20px 0}
+.split{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.metrics div{background:#1a292d;padding:16px;border-radius:8px;min-width:0}.metrics b{display:block;font-size:24px;font-weight:620;color:#f9fffd}
+.grid{max-height:490px;overflow:auto;border:1px solid #34484d;border-radius:8px;margin:12px 0;min-width:0}
+table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;background:#142125}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #28383d}th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:#24353a;font-weight:600;color:#c0d4d5}tr:hover{background:#25383d}
+td button{border:0;padding:0;background:none;color:#9ceac9;text-align:left}
+.bar{height:7px;border-radius:4px;background:#26383e;overflow:hidden;margin:6px 0 12px}.bar div{background:#7cd5af;height:100%}
+.amount{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.amount b{white-space:nowrap}
+#change{background:#17332f;border-left:3px solid #82d6b1;padding:12px 14px;margin-top:16px;color:#cbffe7}
+#warning{color:#ffbc8a}details{margin:16px 0}summary{cursor:pointer}dialog{max-width:min(850px,94vw);width:100%;background:#142125;color:inherit;max-height:85vh;border:1px solid #51686e;border-radius:10px;padding:20px}
+dialog::backdrop{background:#000a}dialog h2,li{overflow-wrap:anywhere}dialog form{float:right}ul{padding-left:20px}#count{margin:12px 0}
+@media(max-width:600px){main{padding-top:22px}.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:10px}.metrics b{font-size:19px}h1{font-size:26px}}
+</style><main><header><small>ARMA 3 &nbsp; ASSET AUDIT</small><h1>애드온 파일 분석</h1><p id="title"></p></header>
+<nav><a href="#textures">텍스처</a><a href="#packages">구성별 용량</a><a href="#models">모델</a><a href="#duplicates">중복과 누락</a><a href="audit.json">전체 JSON</a><a href="textures.csv">텍스처 CSV</a></nav>
+<div class="metrics" id="metrics"></div>
+<p>예상 메모리는 경로별로 저장된 밉맵 전체를 같은 압축 형식으로 올린 경우입니다. 실제 VRAM 사용량은 게임 장면과 스트리밍에 따라 다릅니다.</p>
+<p id="coverage"></p><p id="warning"></p>
+<div class="split"><div><h2>해상도별 예상 메모리</h2><div id="resolution"></div></div><div><h2>용도별 예상 메모리</h2><div id="usage"></div><p>용도는 파일 이름과 폴더에서 추정했습니다.</p></div></div>
+<section id="textures"><h2>해상도를 줄이면 얼마나 달라질까</h2><p>긴 변이 상한에 들어올 때까지 두 변을 절반씩 줄이는 계산입니다. 필터로 대상을 좁히면 선택한 파일만 계산합니다. 원본 파일은 그대로 유지됩니다.</p>
+<div class="filters"><label>긴 변 상한 <select id="cap"><option>2048</option><option selected>1024</option><option>512</option><option>256</option></select></label>
+<input type="search" id="query" placeholder="경로 또는 파일명" aria-label="경로 또는 파일명">
+<select id="group" aria-label="구성"><option value="">전체 구성</option></select><select id="type" aria-label="용도"><option value="">전체 용도</option></select>
+<label><input type="checkbox" id="affected">줄어드는 파일만</label></div>
+<p id="change"></p><p id="count"></p><p>파일 이름을 누르면 밉맵과 참조 경로가 열립니다. 표 머리글을 누르면 정렬됩니다.</p><div id="tex"></div>
+<nav><a href="mips.csv">밉맵 CSV</a><a href="references.csv">참조 CSV</a></nav></section>
+<section id="originals" hidden><h2>원본 이미지</h2><p>게임용 텍스처와 중복될 수 있어 예상 메모리 합계에서 뺐습니다.</p><div id="images"></div></section>
+<section id="packages"><h2>구성별 용량</h2><div id="pack"></div><h2>파일 종류</h2><div id="extensions"></div><h2>텍스처 형식</h2><div id="formats"></div>
+<nav><a href="packages.csv">구성 CSV</a><a href="files.csv">파일 전체 CSV</a></nav></section>
+<section id="models"><h2>P3D 모델</h2><p>모델과 재질 파일에서 경로를 찾은 내부 텍스처만 셉니다. 여러 모델이 같은 텍스처를 쓸 수 있어 모델별 메모리를 더하면 중복됩니다.</p>
+<div id="model"></div><a href="models.csv">모델 CSV</a></section>
+<section id="duplicates"><h2>중복과 누락</h2><p id="duplicateInfo"></p><div id="same"></div><p id="refInfo"></p><div id="problems"></div></section>
+<dialog id="detail"><form method="dialog"><button>닫기</button></form><div id="content"></div></dialog>
+</main><script>
+const $=id=>document.getElementById(id),r=JSON.parse($('data').textContent),t=r.totals,files=r.files;
+const order=new Intl.Collator('ko',{numeric:true});
+const count=n=>n.toLocaleString('ko-KR'), mb=n=>(n/1048576).toLocaleString('ko-KR',{maximumFractionDigits:3})+' MiB';
+function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value??'';parent.append(el);return el}
+const usage=u=>({normal:'노멀맵',ui:'화면과 아이콘',unknown:'분류 안 됨',co:'색상 (co)',ca:'색상과 알파 (ca)'})[u]??u;
+function table(root,rows,cols,click){
+ root.replaceChildren();if(!rows.length){add(root,'p','해당 항목이 없습니다.');return}
+ const box=add(root,'div');box.className='grid';const tab=add(box,'table'),head=tab.createTHead().insertRow(),body=tab.createTBody();
+ const draw=()=>{body.replaceChildren();for(const row of rows){const tr=body.insertRow();for(const [i,[label,key,fmt]] of cols.entries()){
+ const td=tr.insertCell(),value=row[key],text=value==null?'':fmt?fmt(value):value;
+ if(!i&&click){const b=add(td,'button',text);b.onclick=()=>click(row)}else td.textContent=text;
+ }}};
+ for(const [label,key] of cols){const h=add(head,'th',label);let dir=1;h.tabIndex=0;
+ h.onclick=()=>{dir=-dir;rows.sort((a,b)=>dir*order.compare(String(a[key]??''),String(b[key]??'')));draw();box.scrollTop=0};
+ h.onkeydown=e=>{if(e.key==='Enter')h.click()}}
+ draw();
+}
+function bars(el,groups,fn){
+ for(const g of groups.slice(0,7)){const line=add(el,'div');line.className='amount';add(line,'span',fn(g.name)+' ('+g.count+'개)');add(line,'b',mb(g.textureBytes));
+ const bar=add(el,'div');bar.className='bar';add(bar,'div').style.width=100*g.textureBytes/Math.max(t.textureBytes,1)+'%'}
+}
+$('title').textContent=r.input+(r.match?'  ('+r.match+'*)':'')+'  |  '+new Date(r.created).toLocaleString('ko-KR');
+for(const [label,value,note] of [['전체 파일 크기',mb(t.diskBytes),t.pbo?t.pbo+'개 PBO':'소스 폴더'],['텍스처',count(t.textures)+'개',mb(t.textureStoredBytes)+' 저장'],['예상 메모리',mb(t.textureBytes),'최상위 밉 '+mb(t.topBytes)],['가장 긴 변',t.maxSide?t.maxSide+' px':'미확인',t.maxSideCount+'개'],['P3D 모델',count(t.models)+'개',mb(t.modelStoredBytes)+' 저장']]){
+ const card=add($('metrics'),'div');add(card,'small',label);add(card,'b',value);add(card,'small',note)}
+$('coverage').textContent='전체 파일 '+count(t.files)+'개 중 재질 파일 '+t.materials+'개입니다. 텍스처 '+t.textures+'개 중 '+t.parsed+'개를 계산했습니다. 원본 이미지 '+t.images+'개와 외부 파일은 제외했습니다.';
+if(t.issues)$('warning').textContent='확인이 필요한 항목 '+t.issues+'개가 있습니다. 아래 중복과 누락을 확인하세요.';
+bars($('resolution'),r.dimensions,x=>x);bars($('usage'),r.usages,usage);
+function details({id}){
+ const a=files[id],box=$('content');box.replaceChildren();add(box,'h2',a.name);add(box,'p',a.group+'  |  '+a.virtual);
+ if(a.texture){const tex=a.texture;add(box,'p',tex.format+'  |  '+usage(a.usage)+'  |  '+mb(tex.bytes)+'  |  '+count(tex.bytes)+' 바이트');
+ if(a.usage==='normal')add(box,'p','노멀맵은 가까이에서 표면의 결이나 주름이 얼마나 달라지는지 확인하세요.');
+ table(add(box,'div'),tex.levels.map((v,i)=>({...v,i})),[['밉','i'],['가로','width'],['세로','height'],['저장 B','storedBytes',count],['예상 B','bytes',count]]);
+ table(add(box,'div'),Object.entries(a.scenarios).reverse().map(([cap,v])=>({...v,cap})),[['상한','cap'],['가로','width'],['세로','height'],['예상','bytes',mb],['절감','saved',mb]])}
+ for(const [name,ids] of [['이 파일을 직접 참조한 파일',a.referencedBy],['연결된 모델',a.models],['연결된 텍스처',a.textureIds]]){
+ if(!ids?.length)continue;const d=add(box,'details');add(d,'summary',name+' '+ids.length+'개');const ul=add(d,'ul');for(const n of ids)add(ul,'li',files[n].virtual)}
+ if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=0;
+}
+for(const p of r.packages)add($('group'),'option',p.name).value=p.name;
+for(const u of r.usages)add($('type'),'option',usage(u.name)).value=u.name;
+function render(){
+ const cap=$('cap').value,q=$('query').value.toLowerCase(),g=$('group').value,u=$('type').value;
+ const rows=[];let saved=0,changed=0;
+ for(const id of r.rankings.resolution){const a=files[id],v=a.texture,c=a.scenarios[cap];
+ if((g&&g!==a.group)||(u&&u!==a.usage)||!(a.name+' '+a.virtual).toLowerCase().includes(q))continue;
+ if(c.saved){changed++;saved+=c.saved}else if($('affected').checked)continue;
+ rows.push({id,name:a.name,group:a.group,format:v.format,use:usage(a.usage),size:v.width+'×'+v.height,side:Math.max(v.width,v.height),bytes:v.bytes,mips:v.levels.length,
+ next:c.width+'×'+c.height,saved:c.saved,models:a.models?.length??0,refs:a.referencedBy?.length??0,stored:a.stored})}
+ $('change').textContent=changed+'개 축소 시 '+mb(saved)+' 절감 예상  |  전체 '+mb(t.textureBytes)+' → '+mb(t.textureBytes-saved);
+ $('count').textContent='표시한 텍스처 '+count(rows.length)+'개';
+ table($('tex'),rows,[['파일','name'],['해상도','size'],['긴 변','side'],['형식','format'],['예상 메모리','bytes',mb],['변경 후','next'],['절감','saved',mb],['저장','stored',mb],['밉','mips'],['모델','models'],['직접 참조','refs'],['용도','use'],['구성','group']],details);
+}
+for(const id of ['query','group','type','cap','affected'])$(id).oninput=render;render();
+if(t.images){
+ $('originals').hidden=false;
+ table($('images'),r.rankings.images.map(id=>({...files[id],...files[id].image})),[['파일','name'],['형식','ext'],['가로','width'],['세로','height'],['저장','stored',mb],['구성','group']]);
+}
+table($('pack'),r.packages.map(p=>({...p,saved512:p.savings[512]})).sort((a,b)=>b.textureBytes-a.textureBytes),[['구성','name'],['파일','entries'],['전체','diskBytes',mb],['모델','models'],['텍스처','textures'],['예상 메모리','textureBytes',mb],['1024 절감','saved1024',mb],['512 절감','saved512',mb]]);
+for(const k of ['extensions','formats'])table($(k),r[k],[['종류','name'],['파일','count'],['저장','stored',mb],['원본','length',mb],['예상 메모리','textureBytes',mb]]);
+table($('model'),r.rankings.models.map(id=>({...files[id],n:files[id].textureIds.length})),[['모델','name'],['형식','model'],['버전','version'],['저장','stored',mb],['내부 텍스처','n'],['연결된 메모리','localTextureBytes',mb],['구성','group']],details);
+$('duplicateInfo').textContent='내용이 같은 텍스처 '+t.duplicateGroups+'그룹입니다. 한 벌씩만 계산하면 '+mb(t.uniqueTextureBytes)+'입니다. 실제로 메모리를 공유하는지는 알 수 없습니다.';
+table($('same'),r.duplicates.map(g=>({paths:g.ids.map(i=>files[i].virtual).join('  |  '),n:g.ids.length,...g})),[['동일 파일 경로','paths'],['파일','n'],['중복 저장','extraStored',mb],['중복 추정','extraBytes',mb]]);
+$('refInfo').textContent='내부 경로 참조 '+count(t.localReferences)+'건, 외부 또는 확인하지 못한 참조 '+count(t.unresolved)+'건입니다. 정적 참조가 보이지 않는 텍스처 '+t.noReferenceFound+'개는 실행 중에 쓰일 수도 있습니다.';
+for(const s of r.warnings)add($('problems'),'p',s);for(const a of files)if(a.issue)add($('problems'),'p',a.virtual+'  '+a.issue);
+</script></html>`;
+
+// src/assets/audit.ts
+var inputShape = {
+  input: external_exports.string().min(1).describe("\uC560\uB4DC\uC628 \uD3F4\uB354 \uB610\uB294 PBO \uD30C\uC77C\uC758 \uC808\uB300 \uACBD\uB85C"),
+  mode: external_exports.enum(["auto", "source", "pbo"]).optional().describe("auto\uB294 PBO\uAC00 \uC788\uC73C\uBA74 PBO\uB9CC, \uC5C6\uC73C\uBA74 \uC18C\uC2A4 \uD30C\uC77C\uB9CC \uAC80\uC0AC\uD55C\uB2E4"),
+  match: external_exports.string().min(1).max(255).regex(/^[^\\/]+$/).optional().describe("PBO \uD30C\uC77C \uC774\uB984\uC758 \uC55E\uBD80\uBD84. \uB300\uC18C\uBB38\uC790\uB97C \uAD6C\uBD84\uD558\uC9C0 \uC54A\uB294\uB2E4"),
+  top: external_exports.number().int().min(1).max(50).optional().describe("\uC21C\uC704\uBCC4 \uBC18\uD658 \uAC1C\uC218. \uAE30\uBCF8 8\uAC1C"),
+  out: external_exports.string().min(1).optional().describe("\uBCF4\uACE0\uC11C\uC6A9 \uC0C8 \uD3F4\uB354\uC758 \uC808\uB300 \uACBD\uB85C. \uC0DD\uB7B5\uD558\uBA74 \uC784\uC2DC \uD3F4\uB354\uB97C \uB9CC\uB4E0\uB2E4")
+};
+var auditSchema = external_exports.object(inputShape);
+function isWithinInput(base, target) {
+  const rel = path67.relative(base, target);
+  return !path67.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path67.sep);
+}
+async function runAudit(args, signal) {
+  const { input: input3, mode = "auto", match, top = 8, out: out2 } = auditSchema.parse(args);
+  if (!path67.isAbsolute(input3) || out2 && !path67.isAbsolute(out2))
+    throw Error("\uC785\uB825\uACFC \uCD9C\uB825\uC5D0 \uC808\uB300 \uACBD\uB85C\uB97C \uC9C0\uC815\uD558\uC138\uC694.");
+  const root = await realpath(input3);
+  const dir = (await stat6(root)).isDirectory();
+  const target = out2 ? path67.resolve(out2) : path67.join(tmpdir3(), "arma-assets-");
+  if (dir && isWithinInput(root, target)) throw Error("\uAC80\uC0AC\uD560 \uD3F4\uB354 \uBC16\uC5D0 \uBCF4\uACE0\uC11C\uB97C \uC800\uC7A5\uD558\uC138\uC694.");
+  const r = await analyze({ input: root, mode, match, signal });
+  signal?.throwIfAborted();
+  await mkdir2(path67.dirname(target), { recursive: true });
+  if (dir && isWithinInput(root, await realpath(path67.dirname(target))))
+    throw Error("\uCD9C\uB825 \uACBD\uB85C\uAC00 \uAC80\uC0AC\uD560 \uD3F4\uB354 \uC548\uC5D0 \uC788\uC2B5\uB2C8\uB2E4.");
+  const folder = out2 ? await mkdir2(target).then(() => target) : await mkdtemp(target);
+  await writeReport(r, folder);
+  return {
+    ok: true,
+    complete: r.totals.issues === 0,
+    out: folder,
+    report: path67.join(folder, "index.html"),
+    json: path67.join(folder, "audit.json"),
+    ...summary(r, top)
+  };
+}
+async function auditCli(args) {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      out: { type: "string" },
+      match: { type: "string" },
+      mode: { type: "string" },
+      top: { type: "string" },
+      help: { type: "boolean" }
+    }
+  });
+  const how = "node server/bundle/index.mjs audit INPUT [--mode auto|source|pbo] [--match PREFIX] [--top N] [--out NEW_DIRECTORY]";
+  if (values.help) {
+    process.stdout.write(how + "\n");
+    return;
+  }
+  if (positionals.length !== 1 || !positionals[0]) throw Error(how);
+  const opts = auditSchema.parse({
+    ...values,
+    input: path67.resolve(positionals[0]),
+    out: values.out ? path67.resolve(values.out) : void 0,
+    top: values.top ? Number(values.top) : void 0
+  });
+  const result = await runAudit(opts);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (!result.complete) process.exitCode = 2;
+}
+
+// src/mcp/tools/addonAudit.ts
+function registerAddonAuditTool(server, shared) {
+  server.registerTool(
+    "arma_addon_audit",
+    {
+      title: "\uC560\uB4DC\uC628 \uD30C\uC77C\uACFC \uD14D\uC2A4\uCC98 \uBA54\uBAA8\uB9AC \uBD84\uC11D",
+      description: "\uAC8C\uC784\uC744 \uCF1C\uC9C0 \uC54A\uACE0 PBO \uB610\uB294 \uC18C\uC2A4 \uD3F4\uB354\uB97C \uC77D\uB294\uB2E4. \uC804\uCCB4 \uD06C\uAE30, P3D\uC640 \uD14D\uC2A4\uCC98 \uC218, \uD574\uC0C1\uB3C4\uC640 \uC608\uC0C1 \uBA54\uBAA8\uB9AC \uC21C\uC704, \uAE34 \uBCC0\uC744 \uC904\uC77C \uB54C\uC758 \uC608\uC0C1 \uC808\uAC10\uB7C9\uC744 \uBC18\uD658\uD55C\uB2E4. HTML, JSON, CSV\uC5D0 \uD30C\uC77C\uBCC4 \uBC09\uB9F5, \uC911\uBCF5\uACFC \uCC38\uC870\uB97C \uB0A8\uAE34\uB2E4. \uC2E4\uC81C VRAM \uCE21\uC815\uAC12\uACFC \uAD6C\uBD84\uD55C\uB2E4. \uC6D0\uBCF8\uC740 \uBCC0\uACBD\uD558\uC9C0 \uC54A\uB294\uB2E4.",
+      inputSchema: inputShape
+    },
+    async (args, extra) => withAbortSignals([shared.session.abortController.signal, extra?.signal], async (signal) => {
+      try {
+        return jsonContent(await runAudit(args, signal));
+      } catch (error62) {
+        return jsonContent({ ok: false, error: error62.message });
+      }
+    })
+  );
+}
+
+// src/mcp/tools/profile.ts
+import { randomBytes as randomBytes7 } from "node:crypto";
+import path70 from "node:path";
+
+// src/profiling/inspect.ts
+import { createReadStream as createReadStream5 } from "node:fs";
+import { lstat as lstat2, readFile as readFile6 } from "node:fs/promises";
+import { createInterface as createInterface3 } from "node:readline";
+import path68 from "node:path";
+
+// src/profiling/frames.ts
+var msValue = (n) => Math.round(n * 1e4) / 1e4;
+var normalAsset = (s) => s.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
+function decodeTrace(text2) {
+  const data = JSON.parse(text2.replace(/[\x00-\x1f]/g, " "));
+  const events = Array.isArray(data) ? data : data?.traceEvents;
+  if (!Array.isArray(events)) throw Error("trace \uC774\uBCA4\uD2B8 \uBAA9\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  const names = /* @__PURE__ */ new Map();
+  for (const e of events)
+    if (e?.ph === "M" && e.name === "thread_name" && typeof e.args?.name === "string")
+      names.set(e.tid, e.args.name);
+  const spans = [];
+  for (const e of events) {
+    if (e?.ph !== "X" || typeof e.name !== "string" || !Number.isFinite(e.ts) || !Number.isFinite(e.dur) || e.dur <= 0)
+      continue;
+    spans.push({
+      thread: names.get(e.tid) ?? "T" + e.tid,
+      name: e.name,
+      start: e.ts / 1e3,
+      end: (e.ts + e.dur) / 1e3,
+      info: typeof e.args?.info === "string" ? e.args.info : ""
+    });
+  }
+  return spans;
+}
+function decodeLog(text2) {
+  const spans = [];
+  let thread = "Main Thread";
+  for (const line of text2.split(/\r?\n/)) {
+    const head = /^\s*\*?\s*Thread\s*:?\s+(.+)$/i.exec(line);
+    if (head) {
+      thread = head[1].trim();
+      continue;
+    }
+    const m = /^\s*([^\s;]+);\s*([^;]+);\s*([^;]+);\s*(.*)$/.exec(line);
+    if (!m) continue;
+    const start2 = Number(m[2]), duration3 = Number(m[3]);
+    if (!Number.isFinite(start2) || !Number.isFinite(duration3) || duration3 <= 0) continue;
+    spans.push({ thread, name: m[1], start: start2, end: start2 + duration3, info: m[4].replace(/^"|"$/g, "") });
+  }
+  return spans;
+}
+function safeFunctionLabel(s) {
+  if (s.name === "scrVM") return /^(\w+_fnc_\w+)(?::\d+)?$/i.exec(s.info.trim())?.[1];
+  if (s.name !== "gsEva") return;
+  return /^(?:\[[\w\s'".,+-]*\]\s*)?call\s+(\w+_fnc_\w+)\s*;?$/i.exec(s.info.trim())?.[1];
+}
+function frameFrom(text2, format) {
+  const spans = format === "trace" ? decodeTrace(text2) : decodeLog(text2);
+  if (!spans.length) throw Error("\uC77D\uC744 \uC218 \uC788\uB294 \uD504\uB85C\uD30C\uC77C\uB9C1 \uAD6C\uAC04\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+  const main2 = spans.find((s) => s.name === "total" && s.thread === "Main Thread") ?? spans.find((s) => s.name === "total") ?? spans.find((s) => s.name === "sLoop");
+  const byScope = /* @__PURE__ */ new Map();
+  const assets = /* @__PURE__ */ new Map();
+  function include(s, kind, name2) {
+    const id = JSON.stringify([s.thread, kind, name2]);
+    let bucket = byScope.get(id);
+    if (!bucket) {
+      bucket = { row: { thread: s.thread, kind, name: name2, calls: 0, ms: 0, longestMs: 0 }, until: -Infinity };
+      byScope.set(id, bucket);
+    }
+    const row = bucket.row;
+    row.calls++;
+    row.ms += Math.max(0, s.end - Math.max(s.start, bucket.until));
+    row.longestMs = Math.max(row.longestMs, s.end - s.start);
+    bucket.until = Math.max(bucket.until, s.end);
+  }
+  for (const s of spans.sort((a, b) => a.start - b.start)) {
+    include(s, "engine", s.name);
+    const fn = safeFunctionLabel(s);
+    if (fn) include(s, s.name === "scrVM" ? "scheduled" : "call", fn);
+    if (s.name === "scrVM" || s.name === "gsEva") continue;
+    const info = normalAsset(s.info);
+    for (const m of info.matchAll(
+      /(?:^|[:\s,])([a-z0-9_@.-]+(?:\/[a-z0-9_@.-]+)+\.(?:paa|pac|dds|p3d|rvmat))(?=$|[:,\s])/g
+    )) {
+      const raw = m[1];
+      const v = raw.includes(".pbo/") ? raw.replace(/^.*\/([^/]+\.pbo\/)/, "$1") : raw;
+      if (v.includes("..") || v.length > 512) continue;
+      const id = s.name + " " + v;
+      const hit = assets.get(id) ?? { scope: s.name, path: v, events: 0 };
+      hit.events++;
+      assets.set(id, hit);
+    }
+  }
+  const scopes = [...byScope.values()].map(({ row }) => ({ ...row, ms: msValue(row.ms), longestMs: msValue(row.longestMs) })).sort((a, b) => b.ms - a.ms);
+  return {
+    format,
+    events: spans.length,
+    root: main2?.name ?? null,
+    frameMs: main2 ? msValue(main2.end - main2.start) : null,
+    scopes,
+    assets: [...assets.values()]
+  };
+}
+function scopeSummary(frames) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const frame of frames)
+    for (const s of frame.scopes) {
+      const id = JSON.stringify([s.thread, s.kind, s.name]);
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(s);
+    }
+  return [...groups.values()].map((rows) => {
+    const { thread, kind, name: name2 } = rows[0];
+    const times = rows.map((r) => r.ms).sort((a, b) => a - b);
+    const n = times.length;
+    return {
+      thread,
+      kind,
+      name: name2,
+      seen: n,
+      captures: frames.length,
+      calls: rows.reduce((a, r) => a + r.calls, 0),
+      medianMs: msValue((times[n - 1 >> 1] + times[n >> 1]) / 2),
+      peakMs: times[n - 1]
+    };
+  }).sort((a, b) => b.medianMs - a.medianMs);
+}
+
+// src/profiling/inspect.ts
+var capturePattern = /^captureFrame-[\w.-]+\.(?:log|trace)$/i;
+async function readBounded(file2, limit = 96) {
+  const stat7 = await lstat2(file2);
+  if (!stat7.isFile() || stat7.size > limit * 1024 * 1024)
+    throw Error("\uC77C\uBC18 \uD30C\uC77C\uC778\uC9C0 \uD06C\uAE30\uAC00 \uC81C\uD55C \uC548\uC5D0 \uC788\uB294\uC9C0 \uD655\uC778\uD558\uC138\uC694. " + path68.basename(file2));
+  return (await readFile6(file2, "utf8")).replace(/^\uFEFF/, "");
+}
+async function namesFrom(source, signal) {
+  const names = /* @__PURE__ */ new Set();
+  const contexts = /* @__PURE__ */ new Map();
+  let world, mission;
+  if (source.capture) names.add(source.capture);
+  else if (source.rpt) {
+    let active2 = !source.token;
+    const stream = createReadStream5(source.rpt, { encoding: "utf8", signal });
+    try {
+      for await (const line of createInterface3({ input: stream, crlfDelay: Infinity })) {
+        const context = /^\s*(?:\S+,\s+)?\d+:\d+:\d+\s+Mission (file|world):\s*([\w. -]{1,100})\s*$/i.exec(line);
+        if (context) {
+          if (context[1].toLowerCase() === "file") {
+            mission = context[2].trim();
+            world = void 0;
+          } else world = context[2].trim();
+        }
+        if (source.token && line.includes("[A3P] " + source.token + " start")) {
+          active2 = true;
+          continue;
+        }
+        if (source.token && line.includes("[A3P] " + source.token + " end")) break;
+        if (!active2 || !line.includes("Capture Frame saved to file")) continue;
+        const m = /Capture Frame saved to file (?:.*[\\/])?(captureFrame-[\w.-]+\.(?:log|trace))\s*--/i.exec(line);
+        if (m) {
+          names.add(m[1]);
+          contexts.set(path68.parse(m[1]).name, { world, mission });
+        }
+      }
+    } finally {
+      stream.destroy();
+    }
+  }
+  const stems = /* @__PURE__ */ new Map();
+  for (const name2 of names) {
+    if (!capturePattern.test(name2)) throw Error("Arma \uD504\uB808\uC784 \uCEA1\uCC98 \uD30C\uC77C \uC774\uB984\uC744 \uD655\uC778\uD558\uC138\uC694.");
+    const stem = path68.parse(name2).name;
+    if (!stems.has(stem)) stems.set(stem, /* @__PURE__ */ new Set());
+    stems.get(stem).add(path68.extname(name2).toLowerCase());
+  }
+  if (stems.size > 300) throw Error("\uD504\uB808\uC784\uC774 300\uAC1C\uB97C \uB118\uC2B5\uB2C8\uB2E4. \uAC1C\uBCC4 \uCEA1\uCC98\uB97C \uC9C0\uC815\uD558\uC138\uC694.");
+  return { stems, contexts };
+}
+async function readFrames(source, warnings, signal) {
+  const frames = [];
+  const { stems, contexts } = await namesFrom(source, signal);
+  for (const [stem, exts] of stems) {
+    signal?.throwIfAborted();
+    const decoded = {};
+    for (const format of ["trace", "log"]) {
+      if (!source.capture && !exts.has("." + format)) continue;
+      const file2 = stem + "." + format;
+      try {
+        decoded[format] = frameFrom(await readBounded(path68.join(source.dir, file2)), format);
+      } catch (e) {
+        if (source.capture && !exts.has("." + format) && e.code === "ENOENT") continue;
+        warnings.push(file2 + " \uCEA1\uCC98\uB97C \uC77D\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4.");
+      }
+    }
+    const { trace, log: log2 } = decoded;
+    const chosen = trace ?? log2;
+    if (!chosen) continue;
+    let delta = null;
+    if (trace?.frameMs != null && log2?.frameMs != null && trace.root === log2.root) {
+      delta = msValue(Math.abs(trace.frameMs - log2.frameMs));
+      if (delta > 0.02) {
+        warnings.push(stem + " \uB450 \uD615\uC2DD\uC758 \uC804\uCCB4 \uC2DC\uAC04\uC774 \uB2EC\uB77C \uC81C\uC678\uD588\uC2B5\uB2C8\uB2E4.");
+        continue;
+      }
+    }
+    frames.push({ ...chosen, ...contexts.get(stem), file: stem + "." + chosen.format, pairDeltaMs: delta });
+  }
+  return frames;
+}
+function snapshot(logs, role) {
+  const values = (label2) => logs.filter((l) => l.label === label2).map((l) => l.value).filter((v) => Array.isArray(v) && v[0] === role);
+  const row = values("profileState").at(-1);
+  if (!row) return;
+  const [
+    ,
+    world,
+    version2,
+    build,
+    frame,
+    fps,
+    fpsMin,
+    active2,
+    sqfCount,
+    nearby,
+    supportsCapture,
+    requested,
+    slowMs,
+    radius
+  ] = row;
+  const chunks = (label2) => values(label2).flatMap((v) => Array.isArray(v[1]) ? v[1] : []).filter(Array.isArray);
+  const scripts = chunks("profileScripts").map(([fn, file2, running, line]) => ({
+    fn: typeof fn === "string" && /^\w+_fnc_\w+$/i.test(fn) ? fn : "",
+    file: typeof file2 === "string" && /^[\w.-]+\.sqf$/i.test(file2) ? file2 : "",
+    running: running === true,
+    line: Number(line)
+  })).filter((x) => x.fn || x.file);
+  const objects = chunks("profileObjects");
+  const paths = /* @__PURE__ */ new Map();
+  for (const [i, [model, textures, materials]] of objects.entries()) {
+    for (const p of [
+      model,
+      ...Array.isArray(textures) ? textures : [],
+      ...Array.isArray(materials) ? materials : []
+    ]) {
+      if (typeof p !== "string" || !/^[\w@. ()\\/+-]+\.(?:paa|pac|dds|p3d|rvmat)$/i.test(p)) continue;
+      const name2 = normalAsset(p);
+      if (!paths.has(name2)) paths.set(name2, /* @__PURE__ */ new Set());
+      paths.get(name2).add(i);
+    }
+  }
+  return {
+    world,
+    version: version2,
+    build,
+    frame,
+    fps,
+    fpsMin,
+    active: active2,
+    sqfCount,
+    nearby,
+    supportsCapture,
+    requested,
+    slowMs,
+    radius,
+    scanned: objects.length,
+    scripts,
+    assets: [...paths].map(([p, v]) => ({ scope: "object", path: p, events: v.size }))
+  };
+}
+function linkAssets(frames, state, audit) {
+  const matches = /* @__PURE__ */ new Map();
+  const materialTextures = /* @__PURE__ */ new Map();
+  for (const ref of audit?.edges ?? []) {
+    if (ref.to === void 0 || audit?.files[ref.from]?.ext !== "rvmat" || !audit.files[ref.to]?.texture) continue;
+    if (!materialTextures.has(ref.from)) materialTextures.set(ref.from, /* @__PURE__ */ new Set());
+    materialTextures.get(ref.from).add(ref.to);
+  }
+  for (const a of audit?.files ?? []) {
+    if (!["p3d", "rvmat", "paa", "pac", "dds"].includes(a.ext)) continue;
+    for (const name2 of [a.virtual, path68.basename(a.group) + "/" + a.name]) {
+      const k = normalAsset(name2);
+      if (!matches.has(k)) matches.set(k, /* @__PURE__ */ new Set());
+      matches.get(k).add(a.id);
+    }
+  }
+  const hits = /* @__PURE__ */ new Map();
+  for (const row of [...frames.flatMap((f) => f.assets), ...state?.assets ?? []]) {
+    const k = row.scope + " " + row.path;
+    const existing = hits.get(k);
+    if (existing) existing.events += row.events;
+    else hits.set(k, { ...row });
+  }
+  const all = /* @__PURE__ */ new Set();
+  const observations = [...hits.values()].map((row) => {
+    const ids = matches.get(normalAsset(row.path));
+    const match = ids?.size === 1 ? audit?.files[[...ids][0]] : void 0;
+    const candidates2 = match?.texture ? [match.id] : match?.textureIds ?? [...materialTextures.get(match?.id ?? -1) ?? []];
+    for (const id of candidates2) if (audit?.files[id]?.texture) all.add(id);
+    return { ...row, matchedPath: match?.virtual, modelOrTextureId: match?.id, textureCount: candidates2.length };
+  });
+  const candidates = [...all].map((id) => {
+    const a = audit.files[id];
+    return { id, path: a.virtual, bytes: a.texture.bytes, saved1024: a.scenarios?.[1024]?.saved };
+  }).sort((a, b) => b.bytes - a.bytes);
+  return { observations, candidates, estimatedBytes: candidates.reduce((n, a) => n + a.bytes, 0) };
+}
+async function inspectSources(sources, logs, auditFile, signal) {
+  const warnings = [];
+  let audit;
+  if (auditFile) {
+    audit = JSON.parse(await readBounded(auditFile, 192));
+    if (audit?.schema !== 1 || !Array.isArray(audit.files) || !audit.totals)
+      throw Error("\uC560\uB4DC\uC628 \uBD84\uC11D \uACB0\uACFC audit.json\uC744 \uC9C0\uC815\uD558\uC138\uC694.");
+  }
+  const roles = [];
+  for (const source of sources) {
+    const frames = await readFrames(source, warnings, signal);
+    const state = snapshot(logs, source.role);
+    if (!state && !frames.length) warnings.push(source.role + " \uD504\uB85C\uD30C\uC77C\uB9C1 \uAE30\uB85D\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    if (state && Number(state.requested) > frames.length) {
+      warnings.push(
+        !state.supportsCapture ? source.role + " \uC2E4\uD589 \uD30C\uC77C\uC5D0\uC11C \uD504\uB808\uC784 \uCEA1\uCC98\uB97C \uC9C0\uC6D0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4." : source.role + " \uC694\uCCAD " + state.requested + "\uAC1C \uC911 " + frames.length + "\uAC1C\uAC00 \uAE30\uB85D\uB410\uC2B5\uB2C8\uB2E4." + (state.slowMs ? " \uAE30\uC900 \uC2DC\uAC04\uC744 \uB118\uC9C0 \uC54A\uC558\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4." : "")
+      );
+    }
+    roles.push({
+      role: source.role,
+      state,
+      frames,
+      summary: scopeSummary(frames),
+      ...linkAssets(frames, state, audit)
+    });
+  }
+  return { schema: 1, audit: auditFile, warnings, roles };
+}
+async function inspectFile(input3, audit, signal) {
+  const dir = path68.dirname(input3), name2 = path68.basename(input3);
+  if (name2.toLowerCase() === "result.json") {
+    const result = JSON.parse(await readBounded(input3, 128));
+    const logs = result.tests?.flatMap((t) => t.logs ?? []) ?? [];
+    const sources = [];
+    for (const id of ["client1", "server"]) {
+      const rpt = path68.join(dir, id + ".rpt");
+      if (!(await lstat2(rpt).catch(() => null))?.isFile()) continue;
+      sources.push({ rpt, role: id === "client1" ? "client" : "server", dir: path68.join(dir, "engine", id) });
+    }
+    if (!sources.length) throw Error("result.json\uACFC \uAC19\uC740 \uD3F4\uB354\uC5D0 \uC2DC\uD5D8 RPT\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.");
+    const data = await inspectSources(sources, logs, audit, signal);
+    if (!result.ok) data.warnings.push("\uC2DC\uD5D8 \uBB36\uC74C \uC911 \uC2E4\uD328\uD55C \uAC80\uC0AC\uAC00 \uC788\uC2B5\uB2C8\uB2E4.");
+    return data;
+  }
+  const role = /^(?:arma3server|server)/i.test(name2) ? "server" : /\.rpt$/i.test(name2) ? "client" : "capture";
+  if (capturePattern.test(name2)) return inspectSources([{ dir, role, capture: name2 }], [], audit, signal);
+  if (!/\.rpt$/i.test(name2) || !(await lstat2(input3)).isFile())
+    throw Error("RPT, captureFrame \uB85C\uADF8, trace \uB610\uB294 result.json\uC744 \uC9C0\uC815\uD558\uC138\uC694.");
+  return inspectSources([{ dir, role, rpt: input3 }], [], audit, signal);
+}
+
+// src/profiling/output.ts
+import { mkdir as mkdir3, mkdtemp as mkdtemp2, writeFile as writeFile3 } from "node:fs/promises";
+import { tmpdir as tmpdir4 } from "node:os";
+import path69 from "node:path";
+async function profileFolder(out2) {
+  if (!out2) return mkdtemp2(path69.join(tmpdir4(), "arma-profile-"));
+  if (!path69.isAbsolute(out2)) throw Error("out\uC5D0 \uC0C8 \uD3F4\uB354\uC758 \uC808\uB300 \uACBD\uB85C\uB97C \uC9C0\uC815\uD558\uC138\uC694.");
+  await mkdir3(path69.dirname(out2), { recursive: true });
+  await mkdir3(out2);
+  return out2;
+}
+function csvValue(v) {
+  if (v == null) return "";
+  if (typeof v === "number") return String(v);
+  const s = String(v);
+  return '"' + (/^\s*[-+=@]/.test(s) ? "'" : "") + s.replaceAll('"', '""') + '"';
+}
+async function writeProfile(folder, data, filter = "") {
+  const write = (file2, content) => writeFile3(path69.join(folder, file2), content, { flag: "wx" });
+  const csv = (file2, keys, rows) => write(
+    file2,
+    "\uFEFF" + keys.join(",") + "\r\n" + rows.map((r) => keys.map((k) => csvValue(r[k])).join(",")).join("\r\n")
+  );
+  const { roles } = data;
+  await write("profile.json", JSON.stringify(data, null, 2));
+  await csv(
+    "frames.csv",
+    ["role", "file", "world", "mission", "format", "root", "frameMs", "events", "pairDeltaMs"],
+    roles.flatMap((r) => r.frames.map((f) => ({ role: r.role, ...f })))
+  );
+  await csv(
+    "scopes.csv",
+    ["role", "file", "thread", "kind", "name", "calls", "ms", "longestMs"],
+    roles.flatMap((r) => r.frames.flatMap((f) => f.scopes.map((s) => ({ role: r.role, file: f.file, ...s }))))
+  );
+  await csv(
+    "scripts.csv",
+    ["role", "fn", "file", "running", "line"],
+    roles.flatMap((r) => (r.state?.scripts ?? []).map((s) => ({ role: r.role, ...s })))
+  );
+  await csv(
+    "assets.csv",
+    ["role", "scope", "path", "events", "matchedPath", "modelOrTextureId", "textureCount"],
+    roles.flatMap((r) => r.observations.map((a) => ({ role: r.role, ...a })))
+  );
+  await csv(
+    "candidates.csv",
+    ["role", "id", "path", "bytes", "saved1024"],
+    roles.flatMap((r) => r.candidates.map((a) => ({ role: r.role, ...a })))
+  );
+  const payload = JSON.stringify({ roles, warnings: data.warnings, filter }).replaceAll("<", "\\u003c");
+  await write(
+    "index.html",
+    '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arma 3 \uC5D4\uC9C4 \uD504\uB85C\uD30C\uC77C</title><script type="application/json" id="data">' + payload + "</script>" + profilePage
+  );
+  return {
+    ok: roles.some((r) => r.frames.length || r.state),
+    complete: !data.warnings.length,
+    report: path69.join(folder, "index.html"),
+    json: path69.join(folder, "profile.json"),
+    warnings: data.warnings,
+    results: roles.map((r) => ({
+      role: r.role,
+      state: r.state ? { ...r.state, scripts: void 0, assets: void 0 } : void 0,
+      missions: [...new Set(r.frames.map((f) => [f.mission, f.world].filter(Boolean).join(" ")).filter(Boolean))],
+      frames: r.frames.length,
+      verifiedPairs: r.frames.filter((f) => f.pairDeltaMs != null).length,
+      timesMs: r.frames.slice(0, 20).map((f) => f.frameMs),
+      engine: r.summary.filter((s) => s.kind === "engine").slice(0, 8),
+      functions: r.summary.filter((s) => s.kind !== "engine" && s.name.toLowerCase().includes(filter.toLowerCase())).slice(0, 12),
+      assetPaths: new Set(r.observations.map((a) => a.path)).size,
+      matchedPaths: new Set(r.observations.map((a) => a.matchedPath).filter(Boolean)).size,
+      candidateTextures: r.candidates.length,
+      estimatedTextureBytes: r.estimatedBytes
+    }))
+  };
+}
+var profilePage = String.raw`<style>
+*{box-sizing:border-box}body{background:#10191c;color:#eaf1f2;margin:0;font:14px/1.62 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:1360px;margin:auto;padding:34px 4% 80px}header,nav,.controls{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2,p{margin:0}h1{letter-spacing:-.04em;font-size:29px}h2{font-size:19px}
+section{margin:24px 0;padding-top:20px;border-top:1px solid #334549}p{color:#acc2c5;margin:6px 0 12px;overflow-wrap:anywhere}
+small,a,b{color:#8ee7be}a{text-decoration:none}a:hover{text-decoration:underline}#warn{color:#ffb78a}
+select,input,button{border:1px solid #456067;color:inherit;background:#1a2b30;font:inherit;padding:6px 10px;border-radius:6px;max-width:100%}
+.scroller{overflow:auto;max-height:400px;border-radius:6px;margin-top:12px}table{width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;border-spacing:0}
+td,th{padding:7px 11px;text-align:right;border-bottom:1px solid #2c3f44}td:first-child,th:first-child{text-align:left}
+th{position:sticky;top:0;background:#24383e;cursor:pointer;color:#ccdfdf}td{background:#17262a}tr:hover td{background:#21353a}
+#timeline{display:flex;align-items:end;height:155px;gap:3px;overflow-x:auto;background:#122024;padding:8px}
+#timeline button{border:0;flex:1;min-width:12px;border-radius:3px;background:#76caaa;cursor:pointer;padding:0}
+#timeline button[data-slow=true]{background:#dd9e65}#timeline button:hover{background:white}#timeline button[aria-pressed=true]{outline:2px solid white}
+#headline{font-size:17px;color:#b2eed8}#frame{min-width:0}input{width:245px}#focus{color:#c8e2e5}
+</style><main><header><div><small>ARMA 3 &nbsp; ENGINE PROFILE</small><h1>엔진 프로파일</h1></div>
+<select id="role" aria-label="측정 대상"></select></header><p id="headline"></p><p id="warn"></p>
+<nav><a href="profile.json">전체 JSON</a><a href="frames.csv">프레임 CSV</a><a href="scopes.csv">구간 CSV</a><a href="scripts.csv">실행 중인 SQF</a><a href="assets.csv">관찰 경로</a><a href="candidates.csv">텍스처 후보</a></nav>
+<section id="frameSection"><h2>캡처한 프레임</h2><p>막대 하나가 캡처 한 장입니다. 주황색은 50ms를 넘은 프레임입니다. 선택한 프레임만 아래 표에 표시할 수 있습니다.</p>
+<div id="timeline"></div><p id="focus"></p><div class="controls"><select id="frame" aria-label="프레임 선택"></select><input type="search" id="query" placeholder="함수 이름 또는 엔진 구간 검색" aria-label="검색"></div>
+<p>표는 해당 구간을 관찰한 프레임에서의 중앙값과 최댓값입니다. 같은 스레드에서 같은 이름의 구간이 겹치면 한 번만 셉니다. 부모 구간과 자식 구간은 서로 겹치므로 더하지 마세요.</p>
+<h2>이름이 기록된 함수</h2><p>직접 호출은 gsEva, 예약 실행은 scrVM에서 이름을 확인했습니다. 시간에는 그 함수가 호출한 다른 작업도 포함됩니다.</p><div id="functions"></div>
+<h2>엔진 구간</h2><div id="engine"></div></section>
+<section id="sample"><h2>미션 상태</h2><p id="snapshot"></p><p>아래 목록은 조회 시점에 등록된 SQF입니다. 각 스크립트의 실행 시간은 이 목록에 없습니다.</p><div id="scripts"></div></section>
+<section><h2>엔진 기록에서 확인한 경로</h2><p>object는 주변 객체에서 읽은 모델과 선택 영역의 경로입니다. 나머지는 프레임에 기록된 경로입니다. 파일 접근만으로 화면 표시나 메모리 상주를 확인할 수 없습니다.</p><div id="assets"></div>
+<h2>애드온 분석 파일과 연결한 텍스처</h2><p id="note"></p><div id="candidate"></div></section></main>
+<script>
+const el=id=>document.getElementById(id),data=JSON.parse(el('data').textContent);
+const current=()=>data.roles[el('role').selectedIndex];
+function append(parent,tag,s){const e=document.createElement(tag);e.textContent=s??'';parent.append(e);return e}
+function table(id,rows,cols){
+ const root=el(id);root.replaceChildren();if(!rows.length){append(root,'p','표시할 결과가 없습니다.');return}
+ const wrap=append(root,'div');wrap.className='scroller';const t=append(wrap,'table'),h=t.createTHead().insertRow(),b=t.createTBody();
+ const fill=()=>{b.replaceChildren();for(const row of rows.slice(0,500)){const tr=b.insertRow();for(const key of Object.keys(cols)){append(tr,'td',row[key])}}};
+ for(const [k,v] of Object.entries(cols)){const th=append(h,'th',v);let dir=1;th.tabIndex=0;
+ th.onclick=()=>{dir*=-1;rows.sort((a,b)=>dir*(typeof a[k]==='number'?a[k]-b[k]:String(a[k]).localeCompare(String(b[k]))));fill()};
+ th.onkeydown=e=>{if(e.key==='Enter')th.click()}}
+ fill();if(rows.length>500)append(root,'p','처음 500행을 표시합니다. 전체 결과는 CSV에 있습니다.');
+}
+const labels={name:'이름',thread:'스레드',type:'유형',seen:'관찰 프레임',calls:'호출 수',medianMs:'중앙값 ms',peakMs:'최대 ms'};
+function scopes(){
+ const r=current(), f=r.frames[el('frame').selectedIndex-1],q=el('query').value.toLowerCase();
+ const rows=(f?f.scopes.map(s=>({...s,seen:1,medianMs:s.ms,peakMs:s.ms})):r.summary)
+ .filter(s=>s.name.toLowerCase().includes(q)).map(s=>({...s,type:({call:'직접 호출',scheduled:'예약 실행',engine:'엔진'})[s.kind]}));
+ table('functions',rows.filter(s=>s.kind!=='engine'),labels);
+ table('engine',rows.filter(s=>s.kind==='engine'),labels);
+ el('focus').textContent=f?[f.mission,f.world,f.file,(f.frameMs??'미확인')+' ms'].filter(Boolean).join('  |  '):'막대 순서는 파일 이름을 따릅니다. 캡처하지 않은 프레임은 표시되지 않습니다.';
+ [...el('timeline').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===el('frame').selectedIndex-1)));
+}
+function draw(){
+ const r=current(),s=r.state;el('headline').textContent='프레임 '+r.frames.length+'개  |  두 형식 대조 '+r.frames.filter(f=>f.pairDeltaMs!=null).length+'개  |  경로 기록 '+r.observations.length+'건';
+ const names=[...new Set(r.frames.map(f=>[f.mission,f.world].filter(Boolean).join(' ')).filter(Boolean))];
+ if(names.length)el('headline').textContent=names.join(', ')+'  |  '+el('headline').textContent;
+ el('frameSection').hidden=!r.frames.length;el('timeline').replaceChildren();el('frame').replaceChildren();append(el('frame'),'option','전체 캡처');
+ const max=Math.max(1,...r.frames.map(f=>f.frameMs??0));
+ r.frames.forEach((f,i)=>{const title=(i+1)+'번  '+(f.frameMs??'미확인')+' ms';append(el('frame'),'option',title);
+ const b=append(el('timeline'),'button');b.title=title;b.setAttribute('aria-label',title);b.style.height=Math.max(2,100*f.frameMs/max)+'%';b.dataset.slow=f.frameMs>50;b.onclick=()=>{el('frame').selectedIndex=i+1;scopes()}});
+ scopes();el('sample').hidden=!s;
+ if(s){el('snapshot').textContent=s.world+'  |  빌드 '+s.build+'  |  '+s.fps+' FPS  |  diag_fpsMin '+s.fpsMin+'  |  SQF '+s.sqfCount+'개  |  주변 '+s.nearby+'개 중 '+s.scanned+'개 확인';
+ table('scripts',s.scripts.map(x=>({...x,status:x.running?'실행 중':'대기'})),{fn:'함수',file:'파일',line:'줄',status:'상태'})}
+ table('assets',[...r.observations],{path:'관찰한 경로',scope:'구간',events:'횟수',matchedPath:'연결한 경로',textureCount:'관련 텍스처'});
+ el('note').textContent='텍스처 '+r.candidates.length+'개  |  '+(r.estimatedBytes/1048576).toFixed(3)+' MiB 추정. 분석 파일의 경로를 기준으로 중복을 뺐습니다. 캡처 당시와 빌드가 다를 수 있습니다.';
+ table('candidate',[...r.candidates],{path:'가상 경로',bytes:'추정 바이트',saved1024:'1024 상한 절감 바이트'});
+}
+for(const r of data.roles)append(el('role'),'option',({client:'클라이언트',server:'전용 서버',capture:'캡처 파일'})[r.role]??r.role);
+el('warn').textContent=data.warnings.join(' ');el('query').value=data.filter;el('role').onchange=draw;el('frame').onchange=scopes;el('query').oninput=scopes;draw();
+</script></html>`;
+
+// src/profiling/probe.ts
+function nativeProbe(token, count2 = 3, radius = 30, slowMs = 0) {
+  if (!/^[a-z0-9]{6,32}$/.test(token) || !Number.isInteger(count2) || count2 < 0 || count2 > 6 || !Number.isInteger(radius) || radius < 1 || radius > 200 || !Number.isInteger(slowMs) || slowMs < 0 || slowMs > 2e3 || slowMs > 0 && !count2)
+    throw Error("\uD504\uB85C\uD30C\uC77C\uB9C1 \uC778\uC790\uB97C \uD655\uC778\uD558\uC138\uC694.");
+  const capability = slowMs ? "diag_captureSlowFrame" : "diag_captureFrameToFile";
+  const capture = slowMs ? `call compile 'diag_captureSlowFrame ["total", ${slowMs / 1e3}, 3, true, ${count2}]'; uiSleep 10;` : `for "_i" from 1 to ${count2} do {
+        call compile "diag_captureFrameToFile 3";
+        uiSleep 1;
+    };`;
+  return `
+private _role = if (isDedicated) then {"server"} else {"client"};
+private _supported = !((supportInfo "u:${capability}*") isEqualTo []);
+private _scripts = diag_activeSQFScripts;
+private _active = [];
+{
+    _x params ["_name","_file","_running","_line"];
+    private _parts = _name splitString ": ";
+    private _fn = _parts param [0, ""];
+    if (count _fn > 96 || {(toLower _fn) find "_fnc_" < 1} || {(_name select [0,7]) == "<spawn>"}) then {_fn = ""};
+    private _path = _file splitString "/\\";
+    private _leaf = if (_path isEqualTo []) then {""} else {_path select ((count _path)-1)};
+    if (_fn != "" || {_leaf != ""}) then {_active pushBack [_fn,_leaf,_running,_line]};
+} forEach (_scripts select [0,256]);
+private _assets = [];
+private _objects = [];
+private _seen = 0;
+if (hasInterface && {!isNull player}) then {
+    _objects = [player,vehicle player,cursorObject] + attachedObjects player;
+    _objects append (player nearEntities [["CAManBase","LandVehicle","Air","Ship"],${radius}]);
+    _objects append ((allSimpleObjects []) select {_x distance player <= ${radius}});
+    _objects = (_objects arrayIntersect _objects) select {!isNull _x && {_x distance player <= ${radius}}};
+    _seen = count _objects;
+    {
+        private _model = (getModelInfo _x) param [1,""];
+        private _textures = (getObjectTextures _x) select {_x != "" && {_x select [0,1] != "#"}};
+        private _materials = (getObjectMaterials _x) select {_x != "" && {_x select [0,1] != "#"}};
+        _assets pushBack [_model,_textures select [0,32],_materials select [0,32]];
+    } forEach (_objects select [0,64]);
+};
+uiSleep 0.5;
+private _state = [_role,worldName,productVersion select 2,productVersion select 3,diag_frameNo,diag_fps,diag_fpsMin,diag_activeScripts,count _scripts,_seen,_supported,${count2},${slowMs},${radius}];
+diag_log text "[A3P] ${token} start";
+${count2 ? `if (_supported${slowMs ? " && {(productVersion select 2) >= 220}" : ""}) then {
+    ${capture}
+};` : ""}
+diag_log text "[A3P] ${token} end";
+["profileState",_state] call AMT_log;
+for "_i" from 0 to (count _active - 1) step 16 do {
+    ["profileScripts",[_role,_active select [_i,16]]] call AMT_log;
+};
+for "_i" from 0 to (count _assets - 1) step 4 do {
+    ["profileObjects",[_role,_assets select [_i,4]]] call AMT_log;
+};
+true`;
+}
+
+// src/mcp/tools/profile.ts
+var PROFILE_INPUT = {
+  stack: STACK_INPUT,
+  action: external_exports.enum(["inspect", "sample", "capture"]),
+  input: external_exports.string().optional().describe("inspect\uC5D0\uC11C \uC77D\uC744 RPT, captureFrame \uB85C\uADF8, trace \uB610\uB294 \uC2DC\uD5D8 result.json\uC758 \uC808\uB300 \uACBD\uB85C"),
+  audit: external_exports.string().optional().describe("\uACBD\uB85C\uB97C \uC5F0\uACB0\uD560 arma_addon_audit \uACB0\uACFC audit.json\uC758 \uC808\uB300 \uACBD\uB85C"),
+  filter: external_exports.string().max(96).optional().describe("\uD568\uC218 \uC774\uB984\uC758 \uC77C\uBD80. \uC804\uCCB4 \uACB0\uACFC \uD30C\uC77C\uC740 \uC720\uC9C0\uD55C\uB2E4"),
+  frames: external_exports.number().int().min(1).max(6).optional().describe("capture\uC5D0\uC11C \uAE30\uACC4\uB9C8\uB2E4 \uCEA1\uCC98\uD560 \uD504\uB808\uC784 \uC218. \uAE30\uBCF8 3\uAC1C"),
+  radius: external_exports.number().int().min(1).max(200).optional().describe("\uC8FC\uBCC0 \uAC1D\uCCB4\uB97C \uCC3E\uC744 \uBC18\uACBD(m). \uAE30\uBCF8 30"),
+  out: external_exports.string().optional().describe("\uBCF4\uACE0\uC11C\uB97C \uC800\uC7A5\uD560 \uC0C8 \uD3F4\uB354\uC758 \uC808\uB300 \uACBD\uB85C")
+};
+async function profileForTool(deps, args, signal) {
+  if ([args.input, args.out, args.audit].some((f) => f !== void 0 && !path70.isAbsolute(f)))
+    throw Error("\uD30C\uC77C\uACFC \uD3F4\uB354\uB294 \uC808\uB300 \uACBD\uB85C\uB85C \uC9C0\uC815\uD558\uC138\uC694.");
+  if (args.action === "inspect") {
+    if (!args.input || args.frames !== void 0 || args.radius !== void 0)
+      throw Error("inspect\uC5D0\uB294 \uC800\uC7A5\uB41C \uD30C\uC77C\uC744 input\uC73C\uB85C \uC9C0\uC815\uD558\uC138\uC694.");
+    const report = await inspectFile(args.input, args.audit, signal);
+    return writeProfile(await profileFolder(args.out), report, args.filter);
+  }
+  if (args.input !== void 0 || args.action === "sample" && args.frames !== void 0)
+    throw Error("\uC2E4\uD589 \uC911\uC778 \uAC8C\uC784\uC744 \uC870\uD68C\uD560 \uB54C\uB294 input\uC744 \uC0DD\uB7B5\uD558\uC138\uC694. frames\uB294 capture\uC5D0\uB9CC \uC501\uB2C8\uB2E4.");
+  if (!deps.stack || deps.stack.id === "default") throw Error("\uC2E4\uD589 \uC911\uC778 \uC2DC\uD5D8 \uC2A4\uD0DD \uC774\uB984\uC744 \uC9C0\uC815\uD558\uC138\uC694.");
+  if (!deps.batches || !deps.gateway.isConnected()) throw Error("\uBBF8\uC158\uC774 \uC5F0\uACB0\uB41C \uC2DC\uD5D8 \uC2A4\uD0DD\uC774 \uD544\uC694\uD569\uB2C8\uB2E4.");
+  const processes = await deps.procs?.list(true);
+  const clients = processes?.filter((p) => p.role === "client") ?? [];
+  if (clients.length !== 1 || clients[0].index !== 1)
+    throw Error("\uD074\uB77C\uC774\uC5B8\uD2B8 \uD55C \uB300\uAC00 \uC788\uB294 \uC2DC\uD5D8 \uC2A4\uD0DD\uC5D0\uC11C \uC2E4\uD589\uD558\uC138\uC694.");
+  const token = randomBytes7(10).toString("hex");
+  const code = nativeProbe(token, args.action === "capture" ? args.frames ?? 3 : 0, args.radius);
+  const out2 = await profileFolder(args.out);
+  const outcome2 = await deps.batches.measure(
+    deps,
+    {
+      tests: [{ name: "profile", on: "all", code, timeoutSec: 45 }],
+      setup: [],
+      collect: [],
+      ignoreErrors: [],
+      cleanProfile: false,
+      keepOpen: true
+    },
+    out2,
+    signal
+  );
+  const test = outcome2.tests[0];
+  if (!test || !outcome2.ok)
+    return { ok: false, out: out2, error: outcome2.error ?? test?.why ?? "\uD504\uB85C\uD30C\uC77C\uB9C1 \uC2DC\uD5D8 \uC2E4\uD328", errors: test?.errors };
+  const sources = outcome2.rpt.map((rpt, i) => ({
+    role: i === 0 ? "client" : "server",
+    rpt,
+    dir: path70.dirname(rpt),
+    token
+  }));
+  const data = await inspectSources(sources, test.logs, args.audit, signal);
+  return writeProfile(out2, data, args.filter);
+}
+function registerProfileTool(host, shared) {
+  host.registerTool(
+    "arma_profile",
+    {
+      title: "Arma \uC5D4\uC9C4 \uD504\uB85C\uD30C\uC77C\uB9C1",
+      description: "inspect\uB294 \uC800\uC7A5\uB41C \uC5D4\uC9C4 \uCEA1\uCC98\uB97C \uC77D\uB294\uB2E4. sample\uC740 \uC2E4\uD589 \uC911\uC778 \uC2DC\uD5D8 \uBBF8\uC158\uC5D0\uC11C FPS, \uD65C\uC131 SQF\uC640 \uC8FC\uBCC0 \uAC1D\uCCB4 \uACBD\uB85C\uB97C \uD655\uC778\uD55C\uB2E4. capture\uB294 \uBD84\uC11D\uC6A9 \uC2E4\uD589 \uD30C\uC77C\uC5D0\uC11C \uD504\uB808\uC784\uB3C4 \uAE30\uB85D\uD55C\uB2E4. \uAC8C\uC784\uC744 \uCF1C\uAC70\uB098 \uB044\uC9C0 \uC54A\uB294\uB2E4. \uD074\uB77C\uC774\uC5B8\uD2B8\uC640 \uC804\uC6A9 \uC11C\uBC84\uB97C \uBD84\uB9AC\uD574 HTML, JSON, CSV\uB97C \uB9CC\uB4E0\uB2E4.",
+      inputSchema: PROFILE_INPUT
+    },
+    onStack(
+      shared,
+      {},
+      async (deps, args, extra) => withAbortSignals([shared.session.abortController.signal, extra?.signal], async (signal) => {
+        try {
+          return jsonContent(await profileForTool(deps, args, signal ?? new AbortController().signal));
+        } catch (e) {
+          return jsonContent({ ok: false, error: e.message });
+        }
+      })
+    )
+  );
+}
+
 // src/mcp/tools/video.ts
 import { existsSync as existsSync24, mkdirSync as mkdirSync17 } from "node:fs";
-import { readFile as readFile5 } from "node:fs/promises";
-import path64 from "node:path";
+import { readFile as readFile7 } from "node:fs/promises";
+import path71 from "node:path";
 var VIDEO_INPUT = {
   action: external_exports.enum(["sheet", "check", "compare", "clip"]).describe(
     "'sheet' everyMs \uAC04\uACA9\uC758 \uC7A5\uC744 \uC2DC\uAC01\uACFC \uD568\uAED8 \uD55C \uC7A5\uC5D0 \uB298\uC5B4\uB193\uB294\uB2E4 | 'check' \uAE4C\uB9CC \uC7A5, \uD55C \uD504\uB808\uC784 \uAE5C\uBE61\uC784, \uBC18\uCABD\uB9CC \uADF8\uB824\uC9C4 \uC7A5, \uC790\uD64D\uC0C9(\uAE68\uC9C4 \uD14D\uC2A4\uCC98), \uBA48\uCE6B\uC744 \uCC3E\uB294\uB2E4 | 'compare' \uACE0\uCE58\uAE30 \uC804(file)\uACFC \uB4A4(after)\uB97C \uB098\uB780\uD788 \uB193\uC740 \uC601\uC0C1\uACFC \uADF8\uB9BC\uD310\uC744 \uB9CC\uB4E0\uB2E4 | 'clip' \uC798\uB77C\uC11C \uBCF4\uC5EC \uC8FC\uAE30 \uC88B\uC740 mp4 \uB85C \uB9CC\uB4E0\uB2E4"
@@ -61871,18 +63477,18 @@ var VIDEO_INPUT = {
   returnImage: external_exports.boolean().optional().describe("sheet \uC640 compare \uC758 \uADF8\uB9BC\uD310\uC744 \uD568\uAED8 \uB3CC\uB824\uC900\uB2E4(\uAE30\uBCF8 true).")
 };
 async function withImage(file2, meta3, show) {
-  return show ? imageContent((await readFile5(file2)).toString("base64"), "image/jpeg", meta3) : jsonContent(meta3);
+  return show ? imageContent((await readFile7(file2)).toString("base64"), "image/jpeg", meta3) : jsonContent(meta3);
 }
 async function videoForTool(deps, args, signal) {
   const ff = findFfmpeg(deps.cfg.media.ffmpegPath);
   if (!ff) return jsonContent({ ok: false, error: FFMPEG_MISSING });
   for (const f of [args.file, args.after]) {
-    if (f !== void 0 && (!path64.isAbsolute(f) || !existsSync24(f))) return jsonContent({ ok: false, error: `\uC601\uC0C1\uC774 \uC5C6\uB2E4. \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${f}` });
+    if (f !== void 0 && (!path71.isAbsolute(f) || !existsSync24(f))) return jsonContent({ ok: false, error: `\uC601\uC0C1\uC774 \uC5C6\uB2E4. \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${f}` });
   }
-  if (args.out !== void 0 && !path64.isAbsolute(args.out)) return jsonContent({ ok: false, error: `out \uC740 \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${args.out}` });
-  const dir = args.out ? path64.dirname(args.out) : resolveCaptureDir(deps.cfg);
+  if (args.out !== void 0 && !path71.isAbsolute(args.out)) return jsonContent({ ok: false, error: `out \uC740 \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${args.out}` });
+  const dir = args.out ? path71.dirname(args.out) : resolveCaptureDir(deps.cfg);
   mkdirSync17(dir, { recursive: true });
-  const base = path64.join(dir, `${path64.parse(args.file).name}-${args.action}-${Date.now().toString(36)}`);
+  const base = path71.join(dir, `${path71.parse(args.file).name}-${args.action}-${Date.now().toString(36)}`);
   const stem = (args.out ?? base).replace(/\.(mp4|jpg)$/i, "");
   const outputs = args.action === "compare" ? [`${stem}.mp4`, `${stem}.jpg`] : args.out ? [args.out] : [];
   if (outputs.some((o) => [args.file, args.after].some((f) => f !== void 0 && sameFile(f, o)))) {
@@ -61945,7 +63551,7 @@ function registerVideoTool(server, shared) {
 
 // src/mcp/tools/record.ts
 import { mkdirSync as mkdirSync18 } from "node:fs";
-import path65 from "node:path";
+import path72 from "node:path";
 
 // src/media/follow.ts
 import { promises as fsp15 } from "node:fs";
@@ -62108,11 +63714,11 @@ async function start(deps, args, stack, client, signal) {
   if (!recordings || !procs) return { ok: false, error: "\uB179\uD654\uB294 \uB370\uBAAC\uC5D0\uC11C\uB9CC \uC4F4\uB2E4" };
   const ff = findFfmpeg(deps.cfg.media.ffmpegPath);
   if (!ff) return { ok: false, error: FFMPEG_MISSING };
-  if (args.out !== void 0 && (!path65.isAbsolute(args.out) || !/\.mp4$/i.test(args.out))) return { ok: false, error: `out \uC740 mp4 \uC758 \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${args.out}` };
+  if (args.out !== void 0 && (!path72.isAbsolute(args.out) || !/\.mp4$/i.test(args.out))) return { ok: false, error: `out \uC740 mp4 \uC758 \uC808\uB300\uACBD\uB85C\uB85C \uC900\uB2E4: ${args.out}` };
   const old = recordings.get(stack, client);
   if (old && !old.done) return { ok: false, error: "\uC774\uBBF8 \uCC0D\uB294 \uC911\uC774\uB2E4. stop \uC73C\uB85C \uB05D\uB0B8\uB2E4", ...old.rec.status() };
-  const out2 = args.out ?? path65.join(resolveCaptureDir(deps.cfg), `record-${stack}-c${client}-${Date.now().toString(36)}.mp4`);
-  mkdirSync18(path65.dirname(out2), { recursive: true });
+  const out2 = args.out ?? path72.join(resolveCaptureDir(deps.cfg), `record-${stack}-c${client}-${Date.now().toString(36)}.mp4`);
+  mkdirSync18(path72.dirname(out2), { recursive: true });
   const seconds = args.seconds ?? DEFAULT_SECONDS2;
   const owner = `record${client}`;
   if (args.hideUi) {
@@ -62362,7 +63968,7 @@ function registerKeyTool(server, shared) {
 }
 
 // src/mcp/server.ts
-var SERVER_INSTRUCTIONS = "Runs Arma 3; tools take stack. Call arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for Zeus names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. Size windows only with arma_window. SQF needs an active mission bridge; do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
+var SERVER_INSTRUCTIONS = "Arma 3 stacks. arma_status first unless fresh. Use arma_play/arma_launch* on request, arma_mission_info for state, arma_zeus_find for names, arma_exec with verify for SQF, arma_watch for waits, arma_rpt_* and arma_capture for evidence, arma_crash for crashes. Size windows only with arma_window. SQF needs an active mission bridge. Use arma_addon_audit for PBOs, do not launch or mutate for source-only work. " + BROADCAST_POLICY_EN;
 var ALL_TOOL_NAMES = [
   "arma_exec",
   "arma_recompile",
@@ -62388,6 +63994,8 @@ var ALL_TOOL_NAMES = [
   "arma_slot",
   "arma_batch",
   "arma_measure",
+  "arma_addon_audit",
+  "arma_profile",
   "arma_video",
   "arma_record",
   "arma_key",
@@ -62443,6 +64051,8 @@ function buildMcpServer(deps) {
   registerSlotTool(host, deps);
   registerBatchTool(host, deps);
   registerMeasureTool(host, deps);
+  registerAddonAuditTool(host, deps);
+  registerProfileTool(host, deps);
   registerVideoTool(host, deps);
   registerRecordTool(host, deps);
   registerKeyTool(host, deps);
@@ -62635,11 +64245,11 @@ var McpHttpDaemon = class {
     if (server && closed) {
       const waitMs = Math.max(graceEndsAt - Date.now(), STOP_FORCE_WAIT_MS);
       if (!await settlesWithin(closed, waitMs)) {
-        const open8 = await new Promise(
+        const open9 = await new Promise(
           (resolve) => server.getConnections((error62, count2) => resolve(error62 ? -1 : count2))
         );
         log.warn(
-          `[mcp-daemon] ${open8 < 0 ? "some" : open8} connection(s) still open ${graceMs}ms after stop; closing them`
+          `[mcp-daemon] ${open9 < 0 ? "some" : open9} connection(s) still open ${graceMs}ms after stop; closing them`
         );
         server.closeAllConnections?.();
         if (!await settlesWithin(closed, STOP_FORCE_WAIT_MS)) {
@@ -62992,10 +64602,10 @@ async function isPortOpen(endpoint) {
   const port = Number(endpoint.port || 80);
   return new Promise((resolve) => {
     const socket = net4.connect({ host: endpoint.hostname, port });
-    const settle2 = (open8) => {
+    const settle2 = (open9) => {
       socket.removeAllListeners();
       socket.destroy();
-      resolve(open8);
+      resolve(open9);
     };
     socket.setTimeout(PROBE_TIMEOUT_MS);
     socket.once("connect", () => settle2(true));
@@ -63143,13 +64753,13 @@ function isProcessAlive(pid) {
 }
 async function replaceOldDaemon(endpoint, token, deps, pipeName) {
   const port = Number(endpoint.port || 80);
-  const snapshot = await deps.snapshot(port);
+  const snapshot2 = await deps.snapshot(port);
   const health = await deps.readHealth(endpoint, token);
   if (health && compareVersions(health.version, ARMA_MCP_VERSION) >= 0) {
     return { kind: "current", version: health.version };
   }
-  let target = pickDaemonPid({ snapshot, healthPid: health?.pid, selfPid: deps.selfPid });
-  const targetCommandLine = snapshot.processes.find((p) => p.pid === target)?.commandLine ?? "";
+  let target = pickDaemonPid({ snapshot: snapshot2, healthPid: health?.pid, selfPid: deps.selfPid });
+  const targetCommandLine = snapshot2.processes.find((p) => p.pid === target)?.commandLine ?? "";
   const lingerMs = health?.pid === void 0 ? LEGACY_LINGER_KILL_MS : LINGER_KILL_MS;
   const acknowledged = await deps.requestShutdown(endpoint, token);
   const startedAt = deps.now();
@@ -63274,8 +64884,8 @@ function loaderExecArgv(execArgv = process.execArgv) {
 }
 async function spawnDaemon(cfg, entry, configPath) {
   const dir = stateDir(cfg);
-  const out2 = openSync5(path66.join(dir, "daemon.stdout.log"), "a");
-  const err = openSync5(path66.join(dir, "daemon.log"), "a");
+  const out2 = openSync5(path73.join(dir, "daemon.stdout.log"), "a");
+  const err = openSync5(path73.join(dir, "daemon.log"), "a");
   try {
     return await spawnDetached(
       process.execPath,
@@ -63306,7 +64916,7 @@ async function waitForDaemon(cfg, endpoint, child, timeoutMs) {
       }
     }
     if (child.exitInfo() && !await isPortOpen(endpoint)) {
-      const tail2 = logTail(path66.join(stateDir(cfg), "daemon.log"));
+      const tail2 = logTail(path73.join(stateDir(cfg), "daemon.log"));
       throw new DaemonSetupError(
         "the Arma-MCP daemon exited during startup" + (tail2 ? `:
 ${tail2}` : "")
@@ -63406,7 +65016,7 @@ function connectToCurrent(version2, token) {
 
 // src/daemon/doctor.ts
 import { existsSync as existsSync26 } from "node:fs";
-import path67 from "node:path";
+import path74 from "node:path";
 function out(line = "") {
   process.stdout.write(line + "\n");
 }
@@ -63514,7 +65124,7 @@ async function runDoctor(cfg) {
   out(`ARMA_MCP_NO_AUTOSTART   : ${process.env.ARMA_MCP_NO_AUTOSTART ?? "\uBBF8\uC124\uC815"}`);
   out(`\uC790\uB3D9 \uAE30\uB3D9 : ${suppressed ? "\uC5B5\uC81C\uB428" : "\uAC00\uB2A5"}`);
   for (const name2 of ["daemon.log", "relay.log"]) {
-    const file2 = path67.join(dir, name2);
+    const file2 = path74.join(dir, name2);
     section(name2);
     const tail2 = logTail(file2, 12);
     out(tail2 || `(${existsSync26(file2) ? "\uBE44\uC5B4 \uC788\uC74C" : "\uD30C\uC77C \uC5C6\uC74C"})`);
@@ -63526,7 +65136,7 @@ async function runDoctor(cfg) {
 }
 
 // src/runtime.ts
-import path69 from "node:path";
+import path76 from "node:path";
 
 // src/daemon/sessionRegistry.ts
 var TRANSPORTS = ["relay", "remote-http", "standalone", "cli"];
@@ -63573,7 +65183,7 @@ var SessionRegistry = class {
 
 // src/game/bridgeMod.ts
 import { existsSync as existsSync27, readFileSync as readFileSync20 } from "node:fs";
-import path68 from "node:path";
+import path75 from "node:path";
 function readReportedModPath(file2) {
   try {
     const parsed = JSON.parse(readFileSync20(file2, "utf8"));
@@ -63585,7 +65195,7 @@ function readReportedModPath(file2) {
 }
 function resolveSelfModSource(cfg) {
   if (cfg.arma.selfModPath) return "config";
-  const reported = readReportedModPath(path68.join(resolveStateDir(cfg), "bridge-mod.json"));
+  const reported = readReportedModPath(path75.join(resolveStateDir(cfg), "bridge-mod.json"));
   if (!reported) return "none";
   cfg.arma.selfModPath = reported;
   log.info("[config] \uAC8C\uC784\uC774 \uC54C\uB824 \uC900 \uBAA8\uB4DC \uACBD\uB85C: " + reported);
@@ -63672,6 +65282,7 @@ function createSlotControl(cfg, stacks, sampler) {
       maxGames: s.maxGames,
       vramOvercommit: s.vramOvercommit,
       waitWhilePlaying: s.waitWhilePlaying,
+      maxClientsWhilePlaying: s.maxClientsWhilePlaying,
       claimMs: s.claimMinutes * MIN7
     },
     timing: {
@@ -63720,7 +65331,8 @@ async function startSharedRuntime(cfg, options = {}) {
   }
   await stacks.loadPersisted();
   const serverImages = [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))];
-  const images = [CLIENT_IMAGE, ...serverImages];
+  const clients = watchedClients(cfg.arma.exePath);
+  const images = [...clients, ...serverImages];
   const wt = cfg.windowTiler;
   const tiler = (wt.enabled || wt.focusGuard || wt.returnFocus || wt.releaseKeys || wt.dismissDialogs) && process.platform === "win32" ? new WindowTilerService({
     stacksRoot: resolveStacksRoot(cfg),
@@ -63733,13 +65345,14 @@ async function startSharedRuntime(cfg, options = {}) {
     returnFocus: wt.returnFocus,
     releaseKeys: wt.releaseKeys,
     testRoots: resolveTestGameRoots(cfg),
-    auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
+    clientImages: clients.filter((s) => s !== CLIENT_IMAGE),
+    auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => !clients.includes(s)),
     dismissDialogs: cfg.windowTiler.dismissDialogs,
     crashRoots: resolveCrashGameRoots(cfg),
     // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
     serverImages,
     onProcesses: (at, list2) => observeArmaProcesses(images, at, list2),
-    stateFile: path69.join(resolveStateDir(cfg), "window-tiler.json")
+    stateFile: path76.join(resolveStateDir(cfg), "window-tiler.json")
   }) : null;
   tiler?.start();
   slots = cfg.testSlots.enabled && process.platform === "win32" ? createSlotControl(cfg, stacks, options.slotSampler ?? sampleComputer) : void 0;
@@ -63908,8 +65521,8 @@ async function random(size) {
   const evenDistCutoff = Math.pow(2, 8) - Math.pow(2, 8) % mask.length;
   let result = "";
   while (result.length < size) {
-    const randomBytes8 = await getRandomValues(size - result.length);
-    for (const randomByte of randomBytes8) {
+    const randomBytes10 = await getRandomValues(size - result.length);
+    for (const randomByte of randomBytes10) {
       if (randomByte < evenDistCutoff) {
         result += mask[randomByte % mask.length];
       }
@@ -65595,7 +67208,7 @@ function describeError(error62) {
 // src/selfupdate/cli.ts
 import { readFileSync as readFileSync22 } from "node:fs";
 import os2 from "node:os";
-import path72 from "node:path";
+import path79 from "node:path";
 
 // src/selfupdate/plan.ts
 var DEFAULT_COOLDOWN_H = 6;
@@ -65684,13 +67297,13 @@ function urlMismatchNotice(input3) {
 import { spawnSync } from "node:child_process";
 import { existsSync as existsSync28, readFileSync as readFileSync21 } from "node:fs";
 import os from "node:os";
-import path71 from "node:path";
+import path78 from "node:path";
 
 // src/selfupdate/hosts.ts
 import { homedir as homedir10 } from "node:os";
-import path70 from "node:path";
+import path77 from "node:path";
 function normalizePath(value) {
-  return path70.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return path77.resolve(value).replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 }
 function isUnderPath(child, parent) {
   const c = normalizePath(child);
@@ -65714,15 +67327,15 @@ function segmentsOf(pluginRoot) {
 }
 function readPluginManifest(pluginRoot, manifestDirs, io) {
   for (const dir of manifestDirs) {
-    const manifest = io.readJson(path70.join(pluginRoot, dir, "plugin.json"));
+    const manifest = io.readJson(path77.join(pluginRoot, dir, "plugin.json"));
     if (manifest && typeof manifest.name === "string") return manifest;
   }
   return null;
 }
 function readSnapshotVersion(snapshotRoot, pluginName, io) {
   const candidates = [
-    path70.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
-    path70.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
+    path77.join(snapshotRoot, ".claude-plugin", "marketplace.json"),
+    path77.join(snapshotRoot, ".agents", "plugins", "marketplace.json")
   ];
   for (const file2 of candidates) {
     const manifest = io.readJson(file2);
@@ -65735,10 +67348,10 @@ var claudeAdapter = {
   name: "claude",
   cli: "claude",
   configDir(env) {
-    return env.CLAUDE_CONFIG_DIR || path70.join(homedir10(), ".claude");
+    return env.CLAUDE_CONFIG_DIR || path77.join(homedir10(), ".claude");
   },
   cacheRoot(env) {
-    return path70.join(this.configDir(env), "plugins", "cache");
+    return path77.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -65751,11 +67364,11 @@ var claudeAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".claude-plugin", ".codex-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const pluginsDir = path70.join(this.configDir(env), "plugins");
-    const known = io.readJson(path70.join(pluginsDir, "known_marketplaces.json"));
+    const pluginsDir = path77.join(this.configDir(env), "plugins");
+    const known = io.readJson(path77.join(pluginsDir, "known_marketplaces.json"));
     const entry = known?.[marketplace];
-    const snapshotRoot = entry?.installLocation || path70.join(pluginsDir, "marketplaces", marketplace);
-    const installed = io.readJson(path70.join(pluginsDir, "installed_plugins.json"));
+    const snapshotRoot = entry?.installLocation || path77.join(pluginsDir, "marketplaces", marketplace);
+    const installed = io.readJson(path77.join(pluginsDir, "installed_plugins.json"));
     const scopeRaw = installed?.plugins?.[`${pluginName}@${marketplace}`]?.[0]?.scope ?? null;
     return {
       marketplace,
@@ -65826,10 +67439,10 @@ var codexAdapter = {
   name: "codex",
   cli: "codex",
   configDir(env) {
-    return env.CODEX_HOME || path70.join(homedir10(), ".codex");
+    return env.CODEX_HOME || path77.join(homedir10(), ".codex");
   },
   cacheRoot(env) {
-    return path70.join(this.configDir(env), "plugins", "cache");
+    return path77.join(this.configDir(env), "plugins", "cache");
   },
   owns(pluginRoot, env) {
     return parseCachePath(pluginRoot, this.cacheRoot(env)) !== null;
@@ -65842,7 +67455,7 @@ var codexAdapter = {
     const pluginName = segments[segments.length - 2] ?? parsed.plugin;
     const manifest = readPluginManifest(pluginRoot, [".codex-plugin", ".claude-plugin"], io);
     const installedVersion = manifest?.version || parsed.version;
-    const toml = io.readText(path70.join(this.configDir(env), "config.toml"));
+    const toml = io.readText(path77.join(this.configDir(env), "config.toml"));
     const entry = toml ? parseCodexMarketplace(toml, marketplace) : null;
     const source = entry?.source ? stripExtendedPrefix(entry.source) : null;
     const isRemote = /^(?:https?|ssh|git):\/\//i.test(source ?? "");
@@ -65917,7 +67530,7 @@ function parseSha(stdout) {
   return SHA_RE.test(first) ? first.toLowerCase() : null;
 }
 function looksLikeDevCheckout(pluginRoot, io) {
-  return io.exists(path71.join(pluginRoot, ".git"));
+  return io.exists(path78.join(pluginRoot, ".git"));
 }
 function performSelfUpdate(input3) {
   const { pluginRoot, env, io, cliHint, force = false } = input3;
@@ -66191,7 +67804,7 @@ function readInstalledVersion(pluginRoot) {
   for (const dir of [".claude-plugin", ".codex-plugin"]) {
     try {
       const parsed = JSON.parse(
-        readFileSync22(path72.join(pluginRoot, dir, "plugin.json"), "utf8")
+        readFileSync22(path79.join(pluginRoot, dir, "plugin.json"), "utf8")
       );
       const version2 = parsed?.version;
       if (typeof version2 === "string" && version2) return version2;
@@ -66691,8 +68304,8 @@ async function runRelay(cfg, options = {}) {
 
 // src/cli/args.ts
 import { readFileSync as readFileSync23 } from "node:fs";
-import path73 from "node:path";
-import { parseArgs } from "node:util";
+import path80 from "node:path";
+import { parseArgs as parseArgs2 } from "node:util";
 
 // src/cli/errors.ts
 var EXIT = {
@@ -66764,7 +68377,7 @@ function translateParseError(command, error62) {
 function parseCommandArgs(command, argv, options) {
   rejectTokenFlag(argv);
   try {
-    const parsed = parseArgs({
+    const parsed = parseArgs2({
       args: argv,
       options: { ...options, help: { type: "boolean", short: "h" } },
       strict: true,
@@ -66805,7 +68418,7 @@ function deadlineOption(values) {
   return ms;
 }
 function normalizePathFlag(value, flag, ctx) {
-  if (ctx.platform !== "win32") return path73.resolve(ctx.cwd, value);
+  if (ctx.platform !== "win32") return path80.resolve(ctx.cwd, value);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
   if (value.startsWith("/")) {
@@ -66813,11 +68426,11 @@ function normalizePathFlag(value, flag, ctx) {
       `${flag} \uACBD\uB85C ${value} \uB294 Windows \uACBD\uB85C\uB85C \uBC14\uAFC0 \uC218 \uC5C6\uB2E4. cygpath -w \uB85C \uBC14\uAFD4 \uB118\uAE34\uB2E4. \uC608: ${flag} "$(cygpath -w '${value}')"`
     );
   }
-  return path73.win32.resolve(ctx.cwd, value);
+  return path80.win32.resolve(ctx.cwd, value);
 }
 function msysDrivePath(value) {
   const msys = /^\/([A-Za-z])(?:\/(.*))?$/.exec(value);
-  return msys ? path73.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
+  return msys ? path80.win32.resolve(`${msys[1].toUpperCase()}:/${msys[2] ?? ""}`) : null;
 }
 function isWindowsAbsolute(value) {
   return /^[A-Za-z]:[\\/]/.test(value) || /^(?:\\\\|\/\/)[^\\/]/.test(value);
@@ -66826,7 +68439,7 @@ function normalizeGamePath(value, flag, ctx) {
   if (!ctx.tunnel) return normalizePathFlag(value, flag, ctx);
   const drive = msysDrivePath(value);
   if (drive !== null) return drive;
-  if (isWindowsAbsolute(value)) return path73.win32.normalize(value);
+  if (isWindowsAbsolute(value)) return path80.win32.normalize(value);
   throw usageError(
     `${flag} \uACBD\uB85C ${value} \uB294 \uAC8C\uC784 \uAE30\uACC4\uC758 \uC808\uB300 \uACBD\uB85C\uB85C \uC900\uB2E4. \uD130\uB110 \uC5F0\uACB0(ARMA_MCP_TOKEN)\uC5D0\uC11C\uB294 \uC0C1\uB300 \uACBD\uB85C\uB97C \uC774 \uC178 \uAE30\uC900\uC73C\uB85C \uD480\uC9C0 \uC54A\uB294\uB2E4.`
   );
@@ -67325,7 +68938,7 @@ var crashCommand = {
 
 // src/cli/commands/exec.ts
 import { mkdirSync as mkdirSync20, writeFileSync as writeFileSync16 } from "node:fs";
-import path74 from "node:path";
+import path81 from "node:path";
 var EXEC_MODES = ["server", "all", "client"];
 var TIMEOUT_MIN_MS = 500;
 var TIMEOUT_MAX_MS = 6e5;
@@ -67442,7 +69055,7 @@ async function parseRequest(argv, ctx) {
   return { args, mode, raw, json: json3, rpt, capture, shot, out: out2 };
 }
 function shotFormatFor(file2) {
-  const ext = path74.extname(file2).toLowerCase();
+  const ext = path81.extname(file2).toLowerCase();
   if (ext === ".png") return "png";
   if (ext === ".jpg" || ext === ".jpeg") return "jpeg";
   throw usageError(`--shot \uD30C\uC77C\uC740 .jpg, .jpeg, .png \uB85C \uB05D\uB098\uC57C \uD55C\uB2E4: ${file2}`);
@@ -67452,7 +69065,7 @@ function shotFileName(reqId, mimeType) {
   return `shot-${id}.${mimeType === "image/png" ? "png" : "jpg"}`;
 }
 function writeShot(image, file2) {
-  mkdirSync20(path74.dirname(file2), { recursive: true });
+  mkdirSync20(path81.dirname(file2), { recursive: true });
   writeFileSync16(file2, Buffer.from(image.data, "base64"));
   return file2;
 }
@@ -67461,7 +69074,7 @@ function writeOutput(ctx, lines, out2) {
     for (const line of lines) ctx.out(line);
     return;
   }
-  mkdirSync20(path74.dirname(out2), { recursive: true });
+  mkdirSync20(path81.dirname(out2), { recursive: true });
   writeFileSync16(out2, lines.length > 0 ? lines.join("\n") + "\n" : "", "utf8");
   ctx.out(out2);
 }
@@ -67487,7 +69100,7 @@ async function run4(argv, ctx) {
       if (image) {
         shot = writeShot(
           image,
-          request.shot ?? path74.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
+          request.shot ?? path81.join(ctx.tempDir(), shotFileName(outcome2.reqId, image.mimeType))
         );
       } else {
         const meta3 = isRecord2(outcome2.capture) ? outcome2.capture : {};
@@ -67679,11 +69292,11 @@ var killCommand = {
 // src/cli/commands/play.ts
 import { existsSync as existsSync29, readFileSync as readFileSync24 } from "node:fs";
 import os3 from "node:os";
-import path76 from "node:path";
+import path83 from "node:path";
 
 // src/cli/commands/slot.ts
 import { mkdirSync as mkdirSync21, writeFileSync as writeFileSync17 } from "node:fs";
-import path75 from "node:path";
+import path82 from "node:path";
 var POLL_MS4 = 4e3;
 var LOST_MS = 9e4;
 var SLOT_WAIT_DEFAULT_MS = 50 * 6e4;
@@ -67947,7 +69560,7 @@ async function run6(argv, ctx) {
     if (action === "page") {
       if (rest.length !== 1) throw usageError("slot page \uC5D0\uB294 \uC4F8 \uD30C\uC77C \uD558\uB098\uB97C \uC900\uB2E4.");
       const file2 = normalizePathFlag(rest[0], "slot page", ctx.paths);
-      mkdirSync21(path75.dirname(file2), { recursive: true });
+      mkdirSync21(path82.dirname(file2), { recursive: true });
       writeFileSync17(file2, slotsPage(view, false), "utf8");
       ctx.out(file2);
       return EXIT.ok;
@@ -68047,7 +69660,7 @@ function lookupLocalProfile(ctx, name2) {
     return { state: "unknown", reason: "\uD130\uB110 \uC5F0\uACB0\uC774\uB77C \uD504\uB85C\uD544 \uD30C\uC77C\uC774 \uAC8C\uC784 \uAE30\uACC4\uC5D0 \uC788\uB2E4" };
   }
   const cfg = ctx.config();
-  const file2 = cfg.arma.profilesFile || path76.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
+  const file2 = cfg.arma.profilesFile || path83.join(os3.homedir(), ".arma-mcp", "launch-profiles.json");
   let raw;
   try {
     const text2 = readFileSync24(file2, "utf8");
@@ -68122,8 +69735,8 @@ function modsFromFlags(values, ctx) {
     const file2 = normalizePathFlag(modsFile, "--mods-file", ctx.paths);
     const entries = parseModsFile(readTextFile(file2, "--mods-file"));
     if (entries.length === 0) throw usageError(`--mods-file \uC5D0 \uBAA8\uB4DC \uACBD\uB85C\uAC00 \uC5C6\uB2E4: ${file2}`);
-    const base = { ...ctx.gamePaths, cwd: path76.win32.dirname(file2) };
-    if (ctx.io.platform !== "win32") base.cwd = path76.dirname(file2);
+    const base = { ...ctx.gamePaths, cwd: path83.win32.dirname(file2) };
+    if (ctx.io.platform !== "win32") base.cwd = path83.dirname(file2);
     for (const entry of entries) mods.push(normalizeGamePath(entry, "--mods-file", base));
   }
   for (const value of stringListOption(values, "mod")) {
@@ -68363,8 +69976,8 @@ function rptLine(rpt) {
   const parts = [];
   const keys = ["client", "server"].filter((key) => isRecord2(rpt[key]));
   for (const key of keys) {
-    const summary = rpt[key];
-    const count2 = str2(summary.error) ? "\uC77D\uC9C0 \uBABB\uD568" : String(num2(summary.errorBlocks));
+    const summary2 = rpt[key];
+    const count2 = str2(summary2.error) ? "\uC77D\uC9C0 \uBABB\uD568" : String(num2(summary2.errorBlocks));
     parts.push(keys.length > 1 ? `${key} ${count2}` : count2);
   }
   return parts.length > 0 ? `rpt errors ${parts.join(", ")}` : null;
@@ -68510,7 +70123,7 @@ var playCommand = {
 };
 
 // src/cli/commands/batch.ts
-import path77 from "node:path";
+import path84 from "node:path";
 var WAIT_DEFAULT_MS = 90 * 6e4;
 var USAGE7 = `arma-mcp batch [run|plan|status|result|wait|cancel] [\uC635\uC158]
 
@@ -68546,9 +70159,9 @@ function resolveFiles(spec, dir) {
   const fix = (v) => {
     if (!isRecord2(v)) return v;
     const out2 = { ...v };
-    if (typeof out2.file === "string" && !path77.win32.isAbsolute(out2.file)) out2.file = path77.win32.resolve(dir, out2.file);
+    if (typeof out2.file === "string" && !path84.win32.isAbsolute(out2.file)) out2.file = path84.win32.resolve(dir, out2.file);
     if (Array.isArray(out2.also)) out2.also = out2.also.map(fix);
-    if (Array.isArray(out2.covers)) out2.covers = out2.covers.map((c) => typeof c === "string" && !path77.win32.isAbsolute(c) ? path77.win32.resolve(dir, c) : c);
+    if (Array.isArray(out2.covers)) out2.covers = out2.covers.map((c) => typeof c === "string" && !path84.win32.isAbsolute(c) ? path84.win32.resolve(dir, c) : c);
     return out2;
   };
   return {
@@ -68684,7 +70297,7 @@ async function run8(argv, ctx) {
       throw error62;
     }
     if (!isRecord2(spec)) throw usageError("SPEC \uC740 JSON \uAC1D\uCCB4\uC5EC\uC57C \uD55C\uB2E4.");
-    args = resolveFiles(spec, path77.win32.dirname(file2));
+    args = resolveFiles(spec, path84.win32.dirname(file2));
   } else {
     const limit = stringOption(values, "timeout-sec");
     const rates = stringOption(values, "fps")?.split(",").map(Number);
@@ -68693,7 +70306,7 @@ async function run8(argv, ctx) {
       tests: tests.map((t) => {
         const file2 = normalizePathFlag(t, "--test", ctx.paths);
         return {
-          name: path77.win32.parse(file2).name.slice(0, 60),
+          name: path84.win32.parse(file2).name.slice(0, 60),
           file: file2,
           ...limit !== void 0 ? { timeoutSec: Number(limit) } : {},
           ...flagOption(values, "record") ? { record: true } : {},
@@ -68805,7 +70418,7 @@ var statusCommand = {
 };
 
 // src/cli/commands/wait.ts
-import { randomBytes as randomBytes7 } from "node:crypto";
+import { randomBytes as randomBytes8 } from "node:crypto";
 var WAIT_DEFAULT_MS2 = 1e5;
 var TOOL_WAIT_MAX_MS = 6e5;
 var SQF_WAIT_MAX_MS = 36e5;
@@ -69024,7 +70637,7 @@ function sampleLine(res) {
   return `samples ${samples.join(" ~ ")}${more}`;
 }
 async function waitSqf(ctx, session, request) {
-  const watchId = `cli_${randomBytes7(4).toString("hex")}`;
+  const watchId = `cli_${randomBytes8(4).toString("hex")}`;
   const base = watchArgs(request, watchId);
   const startedAt = Date.now();
   let spentMs = 0;
@@ -69107,7 +70720,7 @@ var waitCommand = {
 
 // src/cli/context.ts
 import os4 from "node:os";
-import path78 from "node:path";
+import path85 from "node:path";
 
 // src/cli/session.ts
 import http4 from "node:http";
@@ -70060,7 +71673,7 @@ var CliContext = class {
   /** CLI 가 기본으로 파일을 쓰는 곳. 작업 트리가 아니라 %TEMP%\arma-mcp 다. */
   tempDir() {
     const env = this.io.env;
-    return path78.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
+    return path85.join(env.TEMP || env.TMP || env.TMPDIR || os4.tmpdir(), "arma-mcp");
   }
 };
 
@@ -70196,8 +71809,54 @@ function watchProcessSignals() {
   };
 }
 
+// src/profiling/command.ts
+import { randomBytes as randomBytes9 } from "node:crypto";
+import path86 from "node:path";
+import { parseArgs as parseArgs3 } from "node:util";
+async function profileCli(args) {
+  const { values, positionals } = parseArgs3({
+    args,
+    allowPositionals: true,
+    options: {
+      out: { type: "string" },
+      audit: { type: "string" },
+      filter: { type: "string" },
+      help: { type: "boolean" },
+      probe: { type: "boolean" },
+      frames: { type: "string" },
+      radius: { type: "string" },
+      "slow-ms": { type: "string" }
+    }
+  });
+  const help = "node server/bundle/index.mjs profile INPUT [--audit audit.json] [--filter PREFIX] [--out NEW_DIRECTORY]\nnode server/bundle/index.mjs profile --probe [--frames 3] [--radius 30] [--slow-ms 50]";
+  if (values.help) {
+    process.stdout.write(help + "\n");
+    return;
+  }
+  if (values.probe) {
+    if (positionals.length || values.out || values.audit || values.filter) throw Error(help);
+    const sqf = nativeProbe(
+      randomBytes9(10).toString("hex"),
+      Number(values.frames ?? 3),
+      Number(values.radius ?? 30),
+      Number(values["slow-ms"] ?? 0)
+    );
+    process.stdout.write(sqf + "\n");
+    return;
+  }
+  if (positionals.length !== 1 || values.frames || values.radius || values["slow-ms"]) throw Error(help);
+  const data = await inspectFile(
+    path86.resolve(positionals[0]),
+    values.audit ? path86.resolve(values.audit) : void 0
+  );
+  const folder = await profileFolder(values.out ? path86.resolve(values.out) : void 0);
+  const result = await writeProfile(folder, data, values.filter);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (!result.complete || !result.ok) process.exitCode = 2;
+}
+
 // src/index.ts
-var RUN_MODES = ["daemon", "relay", "standalone", "doctor", "selfupdate", "cli"];
+var RUN_MODES = ["daemon", "relay", "standalone", "doctor", "selfupdate", "cli", "audit", "profile"];
 var LOG_LEVELS = ["debug", "info", "warn", "error"];
 function quietLogLevel() {
   const level = process.env.ARMA_MCP_LOG_LEVEL;
@@ -70215,7 +71874,7 @@ function resolveLogFile(cfg, mode) {
   if (cfg.logFile) return cfg.logFile;
   if (mode !== "relay") return "";
   try {
-    return path79.join(stateDir(cfg), "relay.log");
+    return path87.join(stateDir(cfg), "relay.log");
   } catch {
     return "";
   }
@@ -70312,6 +71971,15 @@ async function runDaemon(cfg) {
 async function main() {
   redirectConsoleToStderr();
   const mode = parseMode(process.argv.slice(2));
+  if (mode === "audit" || mode === "profile") {
+    try {
+      await (mode === "audit" ? auditCli : profileCli)(process.argv.slice(3));
+    } catch (error62) {
+      process.stderr.write(error62.message + "\n");
+      process.exitCode = 1;
+    }
+    return;
+  }
   if (mode === "selfupdate") {
     configureLogger({ level: quietLogLevel(), file: "" });
     await runSelfUpdateCli(process.argv.slice(3));

@@ -31,6 +31,7 @@ after(() => {
 });
 
 const LIMITS: SlotLimits = { maxGames: 0, vramOvercommit: 1.35, waitWhilePlaying: true, claimMs: 3 * MIN };
+const PLAY_LIMITS = { ...LIMITS, maxClientsWhilePlaying: 2 };
 const TIMING = { idleMs: 5 * MIN, idleAloneMs: 15 * MIN, graceMs: 2 * MIN, closeIdle: true };
 
 /** 램 96 GB, 그래픽 메모리 16 GB, 32 스레드. 게임 하나가 램 12 GB, 그래픽 메모리 6.2 GB 를 쓴다. */
@@ -192,6 +193,33 @@ test('막 떠서 아직 덜 쓰는 남의 게임은 다 떴을 때 쓸 양으로
   pc.now += 4 * MIN;
   await c.tick(true);
   assert.equal((await stateOf(c, ticket.id)).state, 'granted', '다 뜬 뒤에도 가볍게 도는 게임을 무겁게 셌다');
+});
+
+test('시험이 다 뜨면 이전 실행의 큰 예상치 대신 이번에 확인한 최대 메모리를 쓴다', async () => {
+  const pc = new FakePc();
+  pc.gpuMB = 7300;
+  const c = pc.control(tempDir(), 'loaded');
+  const first = await c.request(req('one', 'loaded'));
+  await c.claim(first.ticket.id);
+  const pid = pc.launch(profile('loaded', 'one'), { vram: 2200, ram: 4500 });
+  c.noteLaunched('one', pid, 'client');
+  pc.now += 10_000;
+  await c.launched(first.ticket.id, { ready: true });
+  const second = await c.request(req('two', 'loaded'));
+  assert.equal(second.ticket.state, 'waiting', '로딩 중에는 예상치를 남긴다');
+  pc.now += 3 * MIN;
+  const game = pc.games[0]!;
+  game.vramMB = 0;
+  await c.tick(true);
+  assert.equal((await stateOf(c, second.ticket.id)).state, 'waiting', '카운터가 없을 때는 예상치를 남긴다');
+  game.vramMB = 1000;
+  game.vramNowMB = 750;
+  pc.gpuMB = 6500;
+  await c.tick(true);
+  assert.equal((await stateOf(c, second.ticket.id)).state, 'waiting', '이번 실행에서 이미 2200 MB 를 썼다');
+  pc.gpuMB = 7300;
+  await c.tick(true);
+  assert.equal((await stateOf(c, second.ticket.id)).state, 'granted');
 });
 
 test('램이 바닥났으면 비어 있어도 띄우지 않고 까닭을 말한다', async () => {
@@ -474,7 +502,7 @@ test('끌 수 있는 게임: 자리에 묶이고, 시작 시각이 같고, 스�
   assert.equal(killable(ticket({}), { ...game, commandLine: '' }), false, '명령줄을 못 읽은 게임');
 });
 
-test('사람이 게임하는 동안 새 시험을 미루고, 급한 것과 5분 쉰 뒤는 띄운다', async () => {
+test('이전 대기표는 본게임 중에 기다리고 급한 것과 5분 쉰 뒤는 띄운다', async () => {
   const pc = new FakePc();
   const c = pc.control(tempDir(), 'person');
   const game = pc.launch('');
@@ -491,6 +519,91 @@ test('사람이 게임하는 동안 새 시험을 미루고, 급한 것과 5분 
   await c.tick(true);
   assert.equal((await stateOf(c, ticket.id)).state, 'granted');
   assert.deepEqual(pc.killed, []);
+});
+
+test('본게임 중 여러 데몬에서 시험 둘을 띄운다. 셋째는 본게임을 5분 쉬면 띄운다', async () => {
+  const pc = new FakePc();
+  pc.gpuMB = 32_000;
+  const dir = tempDir();
+  const a = pc.control(dir, 'aa', { limits: PLAY_LIMITS });
+  const b = pc.control(dir, 'bbb', { limits: PLAY_LIMITS });
+  pc.foregroundPid = pc.launch('');
+  pc.inputIdleMs = 50;
+  await run(pc, a, 'aa', 'one');
+  await run(pc, b, 'bbb', 'two');
+  const third = await b.request(req('three', 'bbb'));
+  assert.equal(third.ticket.state, 'waiting');
+  const view = slotsView(third.outcome.plan, third.outcome.state, pc.now);
+  assert.match(view.waiting[0]!.why, /2개까지.*현재 2개.*1개가 필요/);
+  assert.ok(view.waiting[0]!.startsInMin! > 0);
+  pc.foregroundPid = 0;
+  pc.now += 5 * MIN;
+  await a.tick(true);
+  assert.equal((await stateOf(a, third.ticket.id)).state, 'granted');
+  assert.deepEqual(pc.killed, []);
+});
+
+test('본게임 중 서버를 빼고 직접 띄운 시험 클라이언트까지 센다', async () => {
+  const pc = new FakePc();
+  pc.gpuMB = 32_000;
+  const c = pc.control(tempDir(), 'limit', { limits: PLAY_LIMITS });
+  pc.launch('');
+  pc.launch('T:\\temp\\manual');
+  pc.launch('T:\\temp\\server', { server: true });
+  const pair = await c.request(req('pair', 'limit', { clients: 2, servers: 1 }));
+  assert.equal(pair.ticket.state, 'waiting');
+  assert.deepEqual(pair.outcome.plan.waits.get(pair.ticket.id)?.reason, { kind: 'playingLimit', max: 2, used: 1, requested: 2 });
+  const mp = await c.request(req('mp', 'limit', { servers: 1, minutes: 2 }));
+  assert.equal(mp.ticket.state, 'granted');
+});
+
+test('본게임 중 한도를 넘는 큰 요청이 15분 넘게 기다려도 작은 시험은 진행한다', async () => {
+  const pc = new FakePc();
+  const c = pc.control(tempDir(), 'large', { limits: { ...PLAY_LIMITS, maxClientsWhilePlaying: 1 } });
+  pc.foregroundPid = pc.launch('');
+  pc.inputIdleMs = 100;
+  const big = await c.request(req('big', 'large', { clients: 2 }));
+  assert.equal(big.outcome.plan.waits.get(big.ticket.id)?.at, null);
+  pc.now += 16 * MIN;
+  const small = await c.request(req('small', 'large', { servers: 1 }));
+  assert.equal(small.ticket.state, 'granted');
+  assert.equal((await stateOf(c, big.ticket.id)).state, 'waiting');
+});
+
+test('성능 시험은 본게임과 함께 돌 수 있다. 다른 시험과는 겹치지 않는다', async () => {
+  const pc = new FakePc();
+  const c = pc.control(tempDir(), 'perf', { limits: PLAY_LIMITS });
+  pc.foregroundPid = pc.launch('');
+  pc.inputIdleMs = 10;
+  const other = await run(pc, c, 'perf', 'one');
+  const perf = await c.request(req('measure', 'perf', { exclusive: true, servers: 1 }));
+  assert.equal(perf.outcome.plan.waits.get(perf.ticket.id)?.reason.kind, 'alone');
+  pc.close(other.pid);
+  await c.release(other.id, 'done');
+  assert.equal((await stateOf(c, perf.ticket.id)).state, 'granted');
+  assert.deepEqual(pc.killed, []);
+});
+
+test('본게임의 그래픽 메모리도 센다. 시험 한도가 남아도 자원이 모자라면 기다린다', async () => {
+  const pc = new FakePc();
+  const c = pc.control(tempDir(), 'gpu', { limits: PLAY_LIMITS });
+  pc.launch('', { vram: 15_000 });
+  const t = await c.request(req('measure', 'gpu', { exclusive: true }));
+  assert.equal(t.outcome.plan.waits.get(t.ticket.id)?.reason.kind, 'vram');
+});
+
+test('대기 중이던 시험을 새 설정으로 이어 받으면 본게임 중에도 같은 차례로 띄운다', async () => {
+  const pc = new FakePc();
+  const dir = tempDir();
+  pc.launch('');
+  const old = pc.control(dir, 'resume');
+  const before = await old.request(req('job', 'resume', { exclusive: true }));
+  assert.equal(before.ticket.state, 'waiting');
+  old.leave(before.ticket.id);
+  const fresh = pc.control(dir, 'resume', { limits: PLAY_LIMITS });
+  const after = await fresh.request(req('job', 'resume', { exclusive: true, ticket: before.ticket.id }));
+  assert.equal(after.ticket.id, before.ticket.id);
+  assert.equal(after.ticket.state, 'granted');
 });
 
 test('사람이 켠 게임을 끄고 띄우라고 했으면 그 게임 때문에 기다리지 않는다', async () => {

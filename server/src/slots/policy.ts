@@ -6,11 +6,13 @@
 //   늦추는지는 도는 시험의 끝나는 때로 셈한다. 그 때가 어긋나 맨 앞이 오래 기다리면(drainMs) 더 넣지 않는다.
 // 비어 있는 컴퓨터에서는 어림한 양이 커도 하나는 띄운다. 그래야 줄이 멈추지 않는다.
 
-import { addUsage, maxUsage } from './learn.js';
+import { LEARN_MIN_MS, addUsage, maxUsage } from './learn.js';
 import {
   ZERO_USAGE,
   holdsSlot,
   promisedEnd,
+  sameProcess,
+  type GameRole,
   type Sample,
   type SlotPriority,
   type SlotStateFile,
@@ -40,12 +42,15 @@ export interface Run {
   kind: 'slot' | 'test' | 'person' | 'server';
   usage: Usage;
   games: number;
+  /** 본게임과 전용 서버를 뺀 시험 클라이언트 수. */
+  clients: number;
+  playing?: boolean;
   endAt: number;
   exclusive: boolean;
   /** 자리 없이 뜬 게임의 pid. */
   pid?: number;
   /** 자리의 게임마다 지금 쓰는 양. */
-  parts?: { pid: number; usage: Usage }[];
+  parts?: { pid: number; role: GameRole; usage: Usage }[];
 }
 
 /** 모든 Arma 가 함께 쓸 수 있는 양. */
@@ -62,6 +67,8 @@ export interface Room {
 export type Shortage =
   | { kind: 'vram' | 'ram' | 'commit' | 'cores'; need: number; left: number }
   | { kind: 'count'; max: number }
+  | { kind: 'person' }
+  | { kind: 'playingLimit'; max: number; used: number; requested: number }
   | { kind: 'alone' }
   | { kind: 'measuring'; id: string }
   | { kind: 'floor'; left: number; need: number };
@@ -72,7 +79,6 @@ export type WaitReason =
   | { kind: 'starting'; id: string }
   | { kind: 'quiet'; until: number; who: string; reason: string }
   | { kind: 'hold'; who: string; reason: string }
-  | { kind: 'person' }
   | { kind: 'paused' }
   | { kind: 'unknown' };
 
@@ -106,20 +112,28 @@ export function runsOf(state: SlotStateFile, now: number): Run[] {
     // 다시 띄우는 중이면 앞 자리의 게임은 곧 꺼진다. 둘을 함께 세지 않는다.
     if (state.tickets.some((n) => n.replaces.includes(t.id) && (n.state === 'granted' || n.state === 'starting'))) continue;
     let used = ZERO_USAGE;
+    let loaded = t.state === 'running';
+    let peak = ZERO_USAGE;
     const parts: NonNullable<Run['parts']> = [];
     for (const g of t.games) {
       const s = live.get(g.pid);
-      if (!s) continue;
+      if (!s || !sameProcess(g, s)) continue;
+      const missingVram = s.role === 'client' && state.sample?.gpu && s.vramMB <= 0;
+      if (s.start <= 0 || now - s.start < LEARN_MIN_MS || s.ramMB <= 0 || s.commitMB <= 0 || missingVram) loaded = false;
       const usage = { vram: s.vramMB, ram: s.ramMB, commit: s.commitMB, cores: 0 };
-      parts.push({ pid: g.pid, usage });
+      parts.push({ pid: g.pid, role: g.role, usage });
       used = addUsage(used, usage);
+      peak = addUsage(peak, maxUsage(g.peak, usage));
     }
+    // 전부 뜬 뒤에는 다른 미션에서 배운 큰 값 대신 이번 실행의 최대 메모리를 쓴다.
+    const complete = parts.length === t.clients + t.servers && parts.filter((p) => p.role === 'client').length === t.clients;
     const end = t.startedAt || t.until ? promisedEnd(t) : now + STARTUP_MS + t.minutes * MIN;
     runs.push({
       id: t.id,
       kind: 'slot',
-      usage: maxUsage(used, t.estimate),
+      usage: loaded && complete ? { ...peak, cores: t.estimate.cores } : maxUsage(used, t.estimate),
       games: t.clients + t.servers,
+      clients: t.clients,
       endAt: Math.max(end, now + MIN),
       exclusive: t.exclusive,
       parts,
@@ -131,6 +145,8 @@ export function runsOf(state: SlotStateFile, now: number): Run[] {
       kind: o.kind,
       usage: o.usage,
       games: 1,
+      clients: o.kind === 'test' && o.role === 'client' ? 1 : 0,
+      playing: o.kind === 'person' && state.personAt > 0 && now - state.personAt < PERSON_REST_MS,
       endAt: o.kind === 'test' ? Math.max(o.seenAt + OTHER_MS, now + 3 * MIN) : now + HORIZON_MS,
       exclusive: false,
       pid: o.pid,
@@ -148,8 +164,19 @@ function rivals(t: SlotTicket, runs: readonly Run[]): Run[] {
       const closing = (r.parts ?? []).filter((p) => t.kills.includes(p.pid));
       if (closing.length === 0) return r;
       const usage = maxUsage(closing.reduce((u, p) => addUsage(u, p.usage, -1), r.usage), ZERO_USAGE);
-      return { ...r, usage, games: Math.max(0, r.games - closing.length) };
+      const clients = Math.max(0, r.clients - closing.filter((p) => p.role === 'client').length);
+      return { ...r, usage, clients, games: Math.max(0, r.games - closing.length) };
     });
+}
+
+/** 본게임을 하는 동안에만 적용할 제한. 함께 띄우는 서버도 자원 계산에는 들어간다. */
+function playingLimit(t: SlotTicket, runs: readonly Run[]): Shortage | null {
+  if (!t.limits.waitWhilePlaying || t.swap || t.priority === 'urgent' || !runs.some((r) => r.playing)) return null;
+  const max = t.limits.maxClientsWhilePlaying ?? 0;
+  if (max === 0) return { kind: 'person' };
+  if (!t.clients) return null;
+  const used = runs.reduce((n, r) => n + r.clients, 0);
+  return used + t.clients > max ? { kind: 'playingLimit', max, used, requested: t.clients } : null;
 }
 
 /** 이 자리를 지금 띄우면 모자란 것. 들어가면 null. */
@@ -158,7 +185,9 @@ export function shortage(t: SlotTicket, all: readonly Run[], room: Room, otherVr
   const runs = rivals(t, all);
   const measuring = runs.find((r) => r.exclusive);
   if (measuring) return { kind: 'measuring', id: measuring.id };
-  if (t.exclusive && runs.some((r) => r.kind !== 'server')) return { kind: 'alone' };
+  const limit = playingLimit(t, runs);
+  if (limit) return limit;
+  if (t.exclusive && runs.some((r) => r.kind === 'slot' || r.kind === 'test')) return { kind: 'alone' };
   const games = runs.reduce((n, r) => n + r.games, 0);
   if (limits.maxGames > 0 && games + t.clients + t.servers > limits.maxGames) return { kind: 'count', max: limits.maxGames };
   // 비어 있으면 어림한 양을 보지 않는다. 램이 바닥났을 때만 멈춘다.
@@ -221,6 +250,7 @@ function runFor(t: SlotTicket, now: number): Run {
     kind: 'slot',
     usage: t.estimate,
     games: t.clients + t.servers,
+    clients: t.clients,
     // 앞 자리의 끝나는 때를 이어받았으면 그때까지만 쓴다.
     endAt: t.until > now ? t.until : now + STARTUP_MS + t.minutes * MIN,
     exclusive: t.exclusive,
@@ -235,12 +265,15 @@ function pick(
   now: number,
   drain: boolean,
 ): { ticket: SlotTicket; between: boolean } | null {
-  const head = order[0];
+  // 본게임을 그만둬야 들어가는 큰 요청이 오래 기다려도 작은 시험까지 막지 않는다.
+  const people = runs.filter((r) => r.kind === 'person');
+  const eligible = people.length ? order.filter((t) => !shortage(t, people, scene.room, scene.otherVram)) : order;
+  const head = eligible[0];
   if (!head) return null;
   if (!shortage(head, runs, scene.room, scene.otherVram)) return { ticket: head, between: false };
-  if (drain) return null;
+  if (drain && head === order[0]) return null;
   const start = earliest(head, runs, scene, now);
-  for (const t of order.slice(1)) {
+  for (const t of eligible.slice(1)) {
     // 약속한 시간을 넘겨 다시 띄우는 것은 사이에 넣지 않는다. 그 게임이 끝나야 맨 앞이 들어갈 수 있다.
     if (t.exclusive || t.replaces.length > 0 || shortage(t, runs, scene.room, scene.otherVram)) continue;
     const mine = runFor(t, now);
@@ -263,7 +296,6 @@ function closedFor(t: SlotTicket, state: SlotStateFile, now: number): WaitReason
   const starting = state.tickets.find((o) => o.id !== t.id && !t.replaces.includes(o.id) && (o.state === 'starting' || o.state === 'granted' || o.state === 'closing'));
   if (starting) return { kind: 'starting', id: starting.id };
   if (state.quiet && state.quiet.until > now) return { kind: 'quiet', ...state.quiet };
-  if (t.limits.waitWhilePlaying && !t.swap && t.priority !== 'urgent' && state.personAt > 0 && now - state.personAt < PERSON_REST_MS && state.others.some((o) => o.kind === 'person' && !t.kills.includes(o.pid))) return { kind: 'person' };
   return null;
 }
 

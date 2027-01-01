@@ -59,8 +59,10 @@ export function reasonText(r: WaitReason, state: SlotStateFile, now: number): st
       return `남은 램이 ${gb(r.left)} GB 뿐이라 게임을 띄우면 PC 가 멈출 수 있다. 램을 많이 쓰는 프로그램을 닫는다`;
     case 'count':
       return `함께 띄울 수 있는 ${r.max}개가 다 찼다(testSlots.maxGames)`;
+    case 'playingLimit':
+      return `본게임 플레이 중에는 시험 클라이언트를 ${r.max}개까지 띄운다. 현재 ${r.used}개가 떠 있고 이번 시험에 ${r.requested}개가 필요하다`;
     case 'alone':
-      return '혼자 돌아야 하는 시험이라 다른 게임이 모두 끝나기를 기다린다';
+      return '성능을 재기 위해 다른 시험이 모두 끝나기를 기다린다';
     case 'measuring':
       return `혼자 돌아야 하는 시험이 돌고 있다: ${name(state, r.id)}`;
     case 'starting':

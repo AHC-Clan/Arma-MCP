@@ -20,7 +20,7 @@ import { defaultStackContext } from './stack/stackContext.js';
 import { createStackBundle } from './stack/stackRuntime.js';
 import { StackRegistry } from './stack/stackRegistry.js';
 import { WindowTilerService } from './tiler/tilerService.js';
-import { CLIENT_IMAGE, CLIENT_IMAGE_CANDIDATES, SERVER_IMAGE_CANDIDATES } from './armaImages.js';
+import { CLIENT_IMAGE, CLIENT_IMAGE_CANDIDATES, SERVER_IMAGE_CANDIDATES, watchedClients } from './armaImages.js';
 import { observeArmaProcesses } from './stack/processIndex.js';
 import { SERVER_RPT_RE, newestRpt } from './rpt/rptFiles.js';
 import { BatchManager } from './batch/manager.js';
@@ -68,6 +68,7 @@ function createSlotControl(cfg: Config, stacks: StackRegistry, sampler: Sampler)
       maxGames: s.maxGames,
       vramOvercommit: s.vramOvercommit,
       waitWhilePlaying: s.waitWhilePlaying,
+      maxClientsWhilePlaying: s.maxClientsWhilePlaying,
       claimMs: s.claimMinutes * MIN,
     },
     timing: {
@@ -141,7 +142,8 @@ export async function startSharedRuntime(
 
   // 게임 창 4분할, 포커스 가드, 앞 창 되돌리기, 메시지 창과 Crash Reporter 창 처리는 게임 파이프를 가진 이 프로세스 하나만 돌린다.
   const serverImages = [...new Set([resolveServerImage(cfg), ...SERVER_IMAGE_CANDIDATES].map((s) => s.toLowerCase()))];
-  const images = [CLIENT_IMAGE, ...serverImages];
+  const clients = watchedClients(cfg.arma.exePath);
+  const images = [...clients, ...serverImages];
   const wt = cfg.windowTiler;
   const tiler =
     (wt.enabled || wt.focusGuard || wt.returnFocus || wt.releaseKeys || wt.dismissDialogs) && process.platform === 'win32'
@@ -156,7 +158,8 @@ export async function startSharedRuntime(
           returnFocus: wt.returnFocus,
           releaseKeys: wt.releaseKeys,
           testRoots: resolveTestGameRoots(cfg),
-          auxImages: CLIENT_IMAGE_CANDIDATES.filter((s) => s !== CLIENT_IMAGE),
+          clientImages: clients.filter(s => s !== CLIENT_IMAGE),
+          auxImages: CLIENT_IMAGE_CANDIDATES.filter(s => !clients.includes(s)),
           dismissDialogs: cfg.windowTiler.dismissDialogs,
           crashRoots: resolveCrashGameRoots(cfg),
           // 메시지 창은 전용 서버도 띄운다. 설정 exe 와 알려진 서버 이미지를 모두 본다.
